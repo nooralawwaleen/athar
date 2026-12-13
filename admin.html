@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة أرقام أَثَر | ATHAR Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .admin-wrap{max-width:880px;margin:0 auto;padding:44px 20px}
+  .admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
+  .admin-stat{background:linear-gradient(160deg,#1b2745,#141f3a);border:1px solid #ffffff1f;
+    border-radius:18px;padding:24px;text-align:center}
+  .admin-stat b{display:block;font-size:40px;color:var(--gold);font-family:Amiri,serif;line-height:1.2}
+  .admin-stat span{opacity:.85}
+  .admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .admin-login{max-width:400px;margin:24px auto}
+  .admin-login input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff33;
+    background:#101a32;color:var(--ivory);margin-top:10px;font-family:inherit;font-size:15px}
+</style>
+</head>
+<body>
+<main class="admin-wrap">
+  <p class="eyebrow" style="text-align:center">✦ نور الأولين</p>
+  <h1 style="text-align:center;margin:6px 0">لوحة أرقام أَثَر</h1>
+  <p class="muted" style="text-align:center">ATHAR Admin — للمالك فقط</p>
+
+  <div id="loginBox" class="card admin-login hidden">
+    <h3>تسجيل دخول المالك</h3>
+    <p class="muted">سجّل ببريد المشروع لعرض الأرقام.</p>
+    <button class="btn gold full" id="googleBtn" type="button">الدخول بحساب جوجل</button>
+    <div class="divider">أو بالإيميل</div>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" required autocomplete="email">
+      <input type="password" id="loginPassword" placeholder="كلمة المرور" required autocomplete="current-password">
+      <button class="btn full" type="submit">دخول</button>
+    </form>
+    <p class="msg" id="loginMsg"></p>
+  </div>
+
+  <div id="statsBox" class="hidden">
+    <div class="admin-grid">
+      <div class="admin-stat"><b id="visitsToday">—</b><span>👥 زوار اليوم</span></div>
+      <div class="admin-stat"><b id="visitsWeek">—</b><span>📅 زوار هذا الأسبوع</span></div>
+      <div class="admin-stat"><b id="visitsTotal">—</b><span>🌙 مجموع الزيارات</span></div>
+      <div class="admin-stat"><b id="registeredUsers">—</b><span>✉️ المسجلون</span></div>
+      <div class="admin-stat"><b id="investigationsCompleted">—</b><span>🔍 تحقيقات مكتملة</span></div>
+      <div class="admin-stat"><b id="totalXp">—</b><span>⭐ مجموع XP</span></div>
+    </div>
+    <p class="muted" id="updatedAt"></p>
+    <div class="admin-actions">
+      <button class="btn gold" id="refreshBtn" type="button">تحديث الأرقام</button>
+      <button class="btn ghost" id="logoutBtn" type="button">تسجيل الخروج</button>
+      <a class="btn ghost" href="index.html">العودة إلى أَثَر</a>
+    </div>
+  </div>
+
+  <p class="msg" id="adminMsg" style="text-align:center"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
