@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أَثَر | ATHAR — نور الأولين</title>
+<meta name="description" content="اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#home"><span class="star">✦</span> أَثَر <small>ATHAR</small></a>
+  <nav id="mainNav">
+    <a href="#home">الرئيسية</a><a href="#investigations">التحقيقات</a><a href="#games">الألعاب</a>
+    <a href="#library">المكتبة</a><a href="#leaders">المتصدرون</a><a href="#profile">ملفي</a>
+  </nav>
+  <div class="nav-actions">
+    <span class="xp-pill" id="xpPill">⭐ 0 XP</span>
+    <button class="btn gold" id="authBtn">تسجيل الدخول</button>
+  </div>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <p class="eyebrow">نور الأولين يقدّم</p>
+  <h1>هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
+  <p class="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
+  <div class="hero-cta">
+    <a class="btn gold big" href="#investigations">ابدأ أول تحقيق</a>
+    <a class="btn ghost big" href="#games">ساحة الألعاب</a>
+  </div>
+  <div class="stats" id="homeStats"></div>
+</section>
+
+<section class="section" id="dailySection">
+  <h2>⚡ تحدي اليوم</h2>
+  <div class="card" id="dailyCard"></div>
+</section>
+
+<section class="section" id="investigations">
+  <h2>🔍 غرفة التحقيقات</h2>
+  <p class="sub">ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.</p>
+  <div class="grid" id="invGrid"></div>
+  <div id="invPlay"></div>
+</section>
+
+<section class="section" id="games">
+  <h2>🎮 ساحة الألعاب</h2>
+  <div class="tabs">
+    <button class="tab active" data-game="quiz">اختيار من متعدد</button>
+    <button class="tab" data-game="order">ترتيب الأحداث</button>
+    <button class="tab" data-game="guess">تخمين الشخصية</button>
+  </div>
+  <div class="card" id="gameArea"></div>
+</section>
+
+<section class="section" id="library">
+  <h2>📚 المكتبة التاريخية</h2>
+  <div class="grid" id="libGrid"></div>
+</section>
+
+<section class="section" id="leaders">
+  <h2>🏆 قاعة المتصدرين</h2>
+  <p class="sub">أسماء تجريبية للعرض حتى إطلاق المنافسة الحقيقية بين المسجلين.</p>
+  <div class="card" id="leaderCard"></div>
+</section>
+
+<section class="section" id="profile">
+  <h2>👤 ملف المحقق</h2>
+  <div class="card" id="profileCard"></div>
+</section>
+</main>
+
+<footer>
+  <p><strong>أَثَر | ATHAR</strong> — سِيَرٌ تُروى بالنُّور 🌙</p>
+  <p><a href="https://www.instagram.com/nooralawwaleen" target="_blank" rel="noopener">إنستغرام</a> ·
+     <a href="https://www.tiktok.com/@nooralawwaleen" target="_blank" rel="noopener">تيك توك</a> ·
+     <a href="https://www.youtube.com/@nooralawwaleen" target="_blank" rel="noopener">يوتيوب</a> ·
+     <a href="https://ko-fi.com/nooralawwaleen" target="_blank" rel="noopener">ادعمنا</a> ·
+     <a href="privacy.html">سياسة الخصوصية</a></p>
+  <p class="muted">كل المحتوى التاريخي موثق بمصادره، ولا يُصوَّر الأنبياء عليهم السلام.</p>
+</footer>
+
+<div class="modal hidden" id="authModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button class="close" id="authClose" aria-label="إغلاق">✕</button>
+    <h3>تسجيل الدخول إلى أَثَر</h3>
+    <p class="muted" id="authNote">سجّل لحفظ تقدمك ونقاطك على كل أجهزتك، أو تابع كضيف.</p>
+    <button class="btn gold full" id="googleBtn">الدخول بحساب جوجل</button>
+    <div class="divider">أو بالإيميل</div>
+    <form id="authForm">
+      <input type="email" id="authEmail" placeholder="البريد الإلكتروني" required autocomplete="email">
+      <input type="password" id="authPassword" placeholder="كلمة المرور" required autocomplete="current-password" minlength="6">
+      <button class="btn full" type="submit" id="loginBtn">دخول</button>
+      <button class="btn ghost full" type="button" id="signupBtn">إنشاء حساب جديد</button>
+    </form>
+    <p class="msg" id="authMsg"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

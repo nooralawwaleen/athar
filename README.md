@@ -1,0 +1,51 @@
+# أَثَر | ATHAR — نور الأولين
+
+منصة تحقيقات وألعاب في التاريخ الإسلامي. موقع ثابت HTML/CSS/JS عربي RTL،
+تسجيل دخول بالإيميل وجوجل عبر Supabase، وحفظ التقدم والـXP في جداول
+`profiles` / `progress` / `xp_transactions` (محمية بـ Row Level Security)،
+ووضع ضيف محلي بدون تسجيل.
+
+## الملفات
+- `index.html` — الصفحة الرئيسية وكل الأقسام
+- `styles.css` — الهوية (كحلي #101A32، ذهبي #D6B56E، عاجي)
+- `data.js` — التحقيقات والألعاب والمكتبة (كلها بمصادر)
+- `app.js` — منطق اللعب والتسجيل والحفظ
+- `config.js` — إعدادات Supabase العامة
+- `privacy.html` — سياسة الخصوصية (لازمة لنشر شاشة موافقة جوجل)
+
+## قبل النشر: مفتاح Supabase
+1. افتح Supabase ← مشروع `athar-noor` ← Project Settings ← API Keys.
+2. انسخ مفتاح **anon / public** والصقه في `config.js` مكان
+   `REPLACE_WITH_SUPABASE_ANON_PUBLIC_KEY`.
+   (هذا مفتاح عام آمن في المتصفح؛ لا تضع `service_role` أبدًا.)
+3. في Supabase ← Authentication ← URL Configuration أضف رابط الموقع
+   بعد النشر إلى Site URL وRedirect URLs.
+
+## النشر على Vercel (مجاني)
+1. أنشئ حسابًا على vercel.com ببريد المشروع.
+2. Add New ← Project ← استورد مستودع GitHub (انظر الأسفل)
+   أو اسحب مجلد `athar-site` في خيار الرفع اليدوي.
+3. Framework Preset: **Other**، بدون أوامر بناء، مجلد الإخراج هو الجذر.
+4. Deploy ← يظهر رابط مثل `athar-noor.vercel.app`.
+5. أضف هذا الرابط في Supabase (الخطوة 3 أعلاه) وفي Google Cloud
+   ← OAuth consent screen ← Branding (الصفحة الرئيسية + رابط
+   `privacy.html`) ثم Publish app حتى يعمل دخول جوجل للجميع.
+
+## ربط GitHub
+1. أنشئ حساب GitHub ببريد المشروع، ثم مستودعًا جديدًا باسم `athar-site`.
+2. من داخل مجلد الموقع:
+   ```
+   git init
+   git add .
+   git commit -m "ATHAR MVP"
+   git branch -M main
+   git remote add origin https://github.com/<username>/athar-site.git
+   git push -u origin main
+   ```
+3. في Vercel اربط المستودع؛ كل `git push` بعدها ينشر تلقائيًا.
+
+## ملاحظات
+- لا أسرار في الكود؛ المفتاح الوحيد هو anon العام.
+- قاعة المتصدرين تعرض أسماء تجريبية موسومة حتى إطلاق المنافسة الحقيقية.
+- الـXP يُحسب في المتصفح حاليًا؛ التحقق الخادمي الكامل خطوة لاحقة
+  (Supabase Edge Functions) قبل أي جوائز حقيقية.
