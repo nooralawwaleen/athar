@@ -4,20 +4,64 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سياسة الخصوصية — أَثَر | ATHAR</title>
 <link rel="stylesheet" href="styles.css">
+<script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
 <main class="section">
-<h2>سياسة الخصوصية</h2>
-<p>منصة «أَثَر» من نور الأولين منصة تعليمية في التاريخ الإسلامي.</p>
-<h3>ما الذي نجمعه؟</h3>
-<p>عند إنشاء حساب نجمع بريدك الإلكتروني واسم العرض إن وُجد، ونحفظ تقدمك في التحقيقات والألعاب ونقاط XP في قاعدة بيانات Supabase. عند اللعب كضيف يُحفظ تقدمك على جهازك فقط ولا يُرسل إلينا.</p>
-<h3>كيف نستخدم البيانات؟</h3>
-<p>لحفظ تقدمك وعرض ملفك ولقبك وقاعة المتصدرين فقط. لا نبيع بياناتك ولا نشاركها مع أطراف تسويقية.</p>
-<h3>تسجيل الدخول بجوجل</h3>
-<p>عند الدخول بجوجل نتلقى بريدك واسمك وصورتك العامة من جوجل لغرض إنشاء حسابك فقط.</p>
-<h3>حقوقك</h3>
-<p>يمكنك طلب حذف حسابك وبياناتك بمراسلتنا عبر حسابات نور الأولين على إنستغرام أو تيك توك @nooralawwaleen.</p>
-<p><a href="index.html">← العودة إلى أَثَر</a></p>
+<p><button class="btn ghost" id="langBtn" type="button">English</button></p>
+<div id="content"></div>
+<p><a href="index.html" id="backLink">← العودة إلى أَثَر</a></p>
 </main>
+<script>
+(function () {
+  var PAGES = {
+    ar: {
+      title: "سياسة الخصوصية — أَثَر | ATHAR", btn: "English", back: "← العودة إلى أَثَر",
+      html:
+        "<h2>سياسة الخصوصية</h2>" +
+        "<p>منصة «أَثَر» من نور الأولين منصة تعليمية في التاريخ الإسلامي.</p>" +
+        "<h3>ما الذي نجمعه؟</h3>" +
+        "<p>عند إنشاء حساب نجمع بريدك الإلكتروني واسم العرض إن وُجد، ونحفظ تقدمك في التحقيقات والألعاب ونقاط XP في قاعدة بيانات Supabase. عند اللعب كضيف يُحفظ تقدمك على جهازك فقط ولا يُرسل إلينا.</p>" +
+        "<h3>كيف نستخدم البيانات؟</h3>" +
+        "<p>لحفظ تقدمك وعرض ملفك ولقبك وقاعة المتصدرين فقط. لا نبيع بياناتك ولا نشاركها مع أطراف تسويقية.</p>" +
+        "<h3>تسجيل الدخول بجوجل</h3>" +
+        "<p>عند الدخول بجوجل نتلقى بريدك واسمك وصورتك العامة من جوجل لغرض إنشاء حسابك فقط.</p>" +
+        "<h3>حقوقك</h3>" +
+        "<p>يمكنك طلب حذف حسابك وبياناتك بمراسلتنا عبر حسابات نور الأولين على إنستغرام أو تيك توك @nooralawwaleen.</p>"
+    },
+    en: {
+      title: "Privacy Policy — ATHAR | أَثَر", btn: "العربية", back: "← Back to ATHAR",
+      html:
+        "<h2>Privacy Policy</h2>" +
+        "<p>ATHAR, by Noor al-Awwaleen, is an educational platform about Islamic history.</p>" +
+        "<h3>What do we collect?</h3>" +
+        "<p>When you create an account, we collect your email address and display name if you provide one, and we store your progress in investigations and games and your XP in a Supabase database. When you play as a guest, your progress is stored on your device only and is not sent to us.</p>" +
+        "<h3>How do we use the data?</h3>" +
+        "<p>Only to save your progress and show your profile, title, and the leaderboard. We do not sell your data or share it with marketing parties.</p>" +
+        "<h3>Signing in with Google</h3>" +
+        "<p>When you sign in with Google, we receive your email, name, and public profile picture from Google solely to create your account.</p>" +
+        "<h3>Your rights</h3>" +
+        "<p>You can request deletion of your account and data by contacting us through the Noor al-Awwaleen accounts on Instagram or TikTok: @nooralawwaleen.</p>"
+    }
+  };
+  var lang = "ar";
+  try { if (localStorage.getItem("athar-lang") === "en") lang = "en"; } catch (e) {}
+  function render() {
+    var p = PAGES[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+    document.title = p.title;
+    document.getElementById("content").innerHTML = p.html;
+    document.getElementById("langBtn").textContent = p.btn;
+    document.getElementById("backLink").textContent = p.back;
+  }
+  document.getElementById("langBtn").onclick = function () {
+    lang = lang === "en" ? "ar" : "en";
+    try { localStorage.setItem("athar-lang", lang); } catch (e) {}
+    render();
+  };
+  render();
+})();
+</script>
 </body>
 </html>

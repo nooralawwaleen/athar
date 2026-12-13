@@ -8,15 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
 <header class="nav">
   <a class="brand" href="#home"><span class="star">✦</span> أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
-    <a href="#home">الرئيسية</a><a href="#investigations">التحقيقات</a><a href="#games">الألعاب</a>
-    <a href="#library">المكتبة</a><a href="#leaders">المتصدرون</a><a href="#profile">ملفي</a>
+    <a href="#home" data-i18n="nav_home">الرئيسية</a><a href="#investigations" data-i18n="nav_inv">التحقيقات</a><a href="#games" data-i18n="nav_games">الألعاب</a>
+    <a href="#library" data-i18n="nav_lib">المكتبة</a><a href="#leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#profile" data-i18n="nav_profile">ملفي</a>
   </nav>
   <div class="nav-actions">
+    <button class="btn ghost" id="langBtn" type="button">English</button>
     <span class="xp-pill" id="xpPill">⭐ 0 XP</span>
     <button class="btn gold" id="authBtn">تسجيل الدخول</button>
   </div>
@@ -24,77 +26,77 @@
 
 <main>
 <section id="home" class="hero">
-  <p class="eyebrow">نور الأولين يقدّم</p>
-  <h1>هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
-  <p class="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
+  <p class="eyebrow" data-i18n="eyebrow">نور الأولين يقدّم</p>
+  <h1 data-i18n="hero_h1">هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
+  <p class="tagline" data-i18n="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
   <div class="hero-cta">
-    <a class="btn gold big" href="#investigations">ابدأ أول تحقيق</a>
-    <a class="btn ghost big" href="#games">ساحة الألعاب</a>
+    <a class="btn gold big" href="#investigations" data-i18n="cta_start">ابدأ أول تحقيق</a>
+    <a class="btn ghost big" href="#games" data-i18n="cta_games">ساحة الألعاب</a>
   </div>
   <div class="stats" id="homeStats"></div>
 </section>
 
 <section class="section" id="dailySection">
-  <h2>⚡ تحدي اليوم</h2>
+  <h2 data-i18n="daily_h">⚡ تحدي اليوم</h2>
   <div class="card" id="dailyCard"></div>
 </section>
 
 <section class="section" id="investigations">
-  <h2>🔍 غرفة التحقيقات</h2>
-  <p class="sub">ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.</p>
+  <h2 data-i18n="inv_h">🔍 غرفة التحقيقات</h2>
+  <p class="sub" data-i18n="inv_sub">ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.</p>
   <div class="grid" id="invGrid"></div>
   <div id="invPlay"></div>
 </section>
 
 <section class="section" id="games">
-  <h2>🎮 ساحة الألعاب</h2>
+  <h2 data-i18n="games_h">🎮 ساحة الألعاب</h2>
   <div class="tabs">
-    <button class="tab active" data-game="quiz">اختيار من متعدد</button>
-    <button class="tab" data-game="order">ترتيب الأحداث</button>
-    <button class="tab" data-game="guess">تخمين الشخصية</button>
+    <button class="tab active" data-game="quiz" data-i18n="tab_quiz">اختيار من متعدد</button>
+    <button class="tab" data-game="order" data-i18n="tab_order">ترتيب الأحداث</button>
+    <button class="tab" data-game="guess" data-i18n="tab_guess">تخمين الشخصية</button>
   </div>
   <div class="card" id="gameArea"></div>
 </section>
 
 <section class="section" id="library">
-  <h2>📚 المكتبة التاريخية</h2>
+  <h2 data-i18n="lib_h">📚 المكتبة التاريخية</h2>
   <div class="grid" id="libGrid"></div>
 </section>
 
 <section class="section" id="leaders">
-  <h2>🏆 قاعة المتصدرين</h2>
-  <p class="sub">أسماء تجريبية للعرض حتى إطلاق المنافسة الحقيقية بين المسجلين.</p>
+  <h2 data-i18n="leaders_h">🏆 قاعة المتصدرين</h2>
+  <p class="sub" data-i18n="leaders_sub">أسماء تجريبية للعرض حتى إطلاق المنافسة الحقيقية بين المسجلين.</p>
   <div class="card" id="leaderCard"></div>
 </section>
 
 <section class="section" id="profile">
-  <h2>👤 ملف المحقق</h2>
+  <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
   <div class="card" id="profileCard"></div>
 </section>
 </main>
 
 <footer>
-  <p><strong>أَثَر | ATHAR</strong> — سِيَرٌ تُروى بالنُّور 🌙</p>
-  <p><a href="https://www.instagram.com/nooralawwaleen" target="_blank" rel="noopener">إنستغرام</a> ·
-     <a href="https://www.tiktok.com/@nooralawwaleen" target="_blank" rel="noopener">تيك توك</a> ·
-     <a href="https://www.youtube.com/@nooralawwaleen" target="_blank" rel="noopener">يوتيوب</a> ·
-     <a href="https://ko-fi.com/nooralawwaleen" target="_blank" rel="noopener">ادعمنا</a> ·
-     <a href="privacy.html">سياسة الخصوصية</a></p>
-  <p class="muted">كل المحتوى التاريخي موثق بمصادره، ولا يُصوَّر الأنبياء عليهم السلام.</p>
+  <p><strong>أَثَر | ATHAR</strong> — <span data-i18n="footer_tag">سِيَرٌ تُروى بالنُّور 🌙</span></p>
+  <p><a href="https://www.instagram.com/nooralawwaleen" target="_blank" rel="noopener" data-i18n="f_instagram">إنستغرام</a> ·
+     <a href="https://www.tiktok.com/@nooralawwaleen" target="_blank" rel="noopener" data-i18n="f_tiktok">تيك توك</a> ·
+     <a href="https://www.youtube.com/@nooralawwaleen" target="_blank" rel="noopener" data-i18n="f_youtube">يوتيوب</a> ·
+     <a href="https://ko-fi.com/nooralawwaleen" target="_blank" rel="noopener" data-i18n="f_support">ادعمنا</a> ·
+     <a href="privacy.html" data-i18n="f_privacy">سياسة الخصوصية</a></p>
+  <p class="muted" data-i18n="footer_note">كل المحتوى التاريخي موثق بمصادره، ولا يُصوَّر الأنبياء عليهم السلام.</p>
 </footer>
 
 <div class="modal hidden" id="authModal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <button class="close" id="authClose" aria-label="إغلاق">✕</button>
-    <h3>تسجيل الدخول إلى أَثَر</h3>
+    <h3 data-i18n="auth_title">تسجيل الدخول إلى أَثَر</h3>
     <p class="muted" id="authNote">سجّل لحفظ تقدمك ونقاطك على كل أجهزتك، أو تابع كضيف.</p>
-    <button class="btn gold full" id="googleBtn">الدخول بحساب جوجل</button>
-    <div class="divider">أو بالإيميل</div>
+    <button class="btn gold full" id="googleBtn" data-i18n="google_btn">الدخول بحساب جوجل</button>
+    <div class="divider" data-i18n="divider">أو بالإيميل</div>
     <form id="authForm">
-      <input type="email" id="authEmail" placeholder="البريد الإلكتروني" required autocomplete="email">
-      <input type="password" id="authPassword" placeholder="كلمة المرور" required autocomplete="current-password" minlength="6">
-      <button class="btn full" type="submit" id="loginBtn">دخول</button>
-      <button class="btn ghost full" type="button" id="signupBtn">إنشاء حساب جديد</button>
+      <input type="email" id="authEmail" placeholder="البريد الإلكتروني" data-i18n-ph="email_ph" required autocomplete="email">
+      <input type="password" id="authPassword" placeholder="كلمة المرور" data-i18n-ph="pass_ph" required autocomplete="current-password" minlength="6">
+      <button class="btn full" type="submit" id="loginBtn" data-i18n="login_btn">دخول</button>
+      <button class="btn ghost full" type="button" id="signupBtn" data-i18n="signup_btn">إنشاء حساب جديد</button>
     </form>
     <p class="msg" id="authMsg"></p>
   </div>

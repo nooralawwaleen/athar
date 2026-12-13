@@ -40,7 +40,7 @@ a{color:var(--gold);text-decoration:none}
  border-radius:999px;padding:2px 12px;font-size:13px;margin-inline-end:6px}
 .source{font-size:13px;opacity:.7;margin-top:10px}
 .options{display:grid;gap:10px;margin-top:14px}
-.option{text-align:right;background:#ffffff0a;border:1px solid #ffffff2a;color:var(--ivory);
+.option{text-align:start;background:#ffffff0a;border:1px solid #ffffff2a;color:var(--ivory);
  padding:13px 16px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:16px}
 .option:hover{border-color:var(--gold)}
 .option.correct{background:#1e4633;border-color:#3fae7a}
@@ -55,7 +55,8 @@ a{color:var(--gold);text-decoration:none}
 .order-item .moves button{background:var(--navy2);color:var(--gold);border:1px solid var(--gold2);
  border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px;margin-inline-start:6px}
 table{width:100%;border-collapse:collapse}
-td,th{padding:10px;border-bottom:1px solid #ffffff1a;text-align:right}
+td,th{padding:10px;border-bottom:1px solid #ffffff1a;text-align:start}
+#langBtn{padding:6px 14px;font-size:14px}
 tr.me td{color:var(--gold);font-weight:800}
 .progress-bar{height:12px;background:#ffffff1a;border-radius:999px;overflow:hidden;margin:10px 0}
 .progress-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
