@@ -18,11 +18,14 @@
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "ابدأ أول تحقيق", cta_games: "ساحة الألعاب",
+      guest_play: "العب كضيف فورًا، بدون تسجيل",
+      step1: "افتح الدليل", step2: "أجب عن السؤال", step3: "اجمع XP وارتقِ بلقبك",
+      bn_home: "الرئيسية", bn_inv: "التحقيقات", bn_games: "الألعاب", bn_profile: "ملفي",
       daily_h: "⚡ تحدي اليوم", inv_h: "🔍 غرفة التحقيقات",
       inv_sub: "ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.",
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
       tab_guess: "تخمين الشخصية", lib_h: "📚 المكتبة التاريخية", leaders_h: "🏆 قاعة المتصدرين",
-      leaders_sub: "أسماء تجريبية للعرض حتى إطلاق المنافسة الحقيقية بين المسجلين.",
+      leaders_sub: "المنافسة الحقيقية تبدأ قريبًا بين المسجلين.",
       profile_h: "👤 ملف المحقق", footer_tag: "سِيَرٌ تُروى بالنُّور 🌙",
       f_instagram: "إنستغرام", f_tiktok: "تيك توك", f_youtube: "يوتيوب", f_support: "ادعمنا",
       f_privacy: "سياسة الخصوصية",
@@ -64,6 +67,27 @@
       signing_in: "جارٍ الدخول…", welcome_back: "أهلًا بعودتك 🌙",
       creating: "جارٍ إنشاء الحساب…",
       check_email: "تم! افتح بريدك واضغط رابط التأكيد ثم سجّل الدخول.",
+      save_now: "احفظ تقدمي",
+      save_banner: "🎉 جمعت {n} XP! احفظ تقدمك بحساب جوجل حتى لا يضيع عند تغيير الجهاز.",
+      leader_empty_h: "كن أول من يتصدر هذا الأسبوع 🏆",
+      leader_empty_p: "قاعة المتصدرين الحقيقية تُفتح قريبًا للمسجلين. اجمع XP الآن وسجّل حسابك لتكون في الصدارة من أول يوم.",
+      leader_you: "نقاطك الحالية: {n} XP · لقبك: {t}",
+      streak_label: "🔥 سلسلة {n} يوم",
+      streak_start: "🔥 العب اليوم لتبدأ سلسلتك",
+      tomorrow_h: "🌙 تحدي الغد",
+      tomorrow_p: "سؤال جديد وجائزة 20 XP بعد منتصف الليل. عد غدًا لتحافظ على سلسلتك!",
+      badges_h: "🏅 شاراتي",
+      badge_first: "أول ملف", badge_streak3: "3 أيام متتالية", badge_streak7: "7 أيام متتالية",
+      badge_all: "كل الملفات", badge_xp100: "100 XP",
+      win_total: "مجموع نقاطك: {n} XP", win_title: "لقبك الآن: {t}",
+      next_file: "الملف التالي ←", share_wa: "واتساب", copy_link: "نسخ الرابط",
+      share_sys: "مشاركة", copied: "تم نسخ الرابط ✅",
+      challenge_text: "🏅 أغلقت ملف «{t}» في أَثَر وحصلت على {n} XP! هل تقدر تغلقه أنت؟ العب كضيف فورًا:",
+      download_card: "📸 بطاقة إنجاز للستوري",
+      card_closed: "أغلقت ملف", card_challenge: "هل تقدر تغلقه أنت؟",
+      book_note: "📖 أعجبك الملف؟ اقرأ القصة كاملة في كتاب نور الأولين:",
+      book_salman: "كتاب سلمان الفارسي — $5", book_bilal: "كتاب بلال بن رباح — $5",
+      save_progress_btn: "💾 احفظ تقدمي بحساب جوجل",
       r_daily: "تحدي اليوم", r_inv: "إكمال تحقيق ", r_quiz: "اختبار تاريخي",
       r_order: "ترتيب الأحداث", r_guess: "تخمين الشخصية"
     },
@@ -76,11 +100,14 @@
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "Start your first investigation", cta_games: "Gaming Arena",
+      guest_play: "Play as a guest right away — no sign-up needed",
+      step1: "Open the clue", step2: "Answer the question", step3: "Earn XP and rise in title",
+      bn_home: "Home", bn_inv: "Investigations", bn_games: "Games", bn_profile: "My Profile",
       daily_h: "⚡ Daily Challenge", inv_h: "🔍 Investigation Room",
       inv_sub: "Historical case files backed by sources. Unlock the evidence stage by stage and earn 50 XP on completion.",
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
       tab_guess: "Guess the Figure", lib_h: "📚 Historical Library", leaders_h: "🏆 Hall of Leaders",
-      leaders_sub: "Demo names for display until the real competition among registered investigators launches.",
+      leaders_sub: "The real competition among registered investigators launches soon.",
       profile_h: "👤 Investigator Profile", footer_tag: "Stories told in light 🌙",
       f_instagram: "Instagram", f_tiktok: "TikTok", f_youtube: "YouTube", f_support: "Support us",
       f_privacy: "Privacy Policy",
@@ -122,6 +149,27 @@
       signing_in: "Signing in…", welcome_back: "Welcome back 🌙",
       creating: "Creating your account…",
       check_email: "Done! Open your email, tap the confirmation link, then sign in.",
+      save_now: "Save my progress",
+      save_banner: "🎉 You earned {n} XP! Save your progress with a Google account so it is not lost when you switch devices.",
+      leader_empty_h: "Be the first to top the board this week 🏆",
+      leader_empty_p: "The real leaderboard opens soon for registered investigators. Earn XP now and create your account to lead from day one.",
+      leader_you: "Your current score: {n} XP · Your title: {t}",
+      streak_label: "🔥 {n}-day streak",
+      streak_start: "🔥 Play today to start your streak",
+      tomorrow_h: "🌙 Tomorrow's challenge",
+      tomorrow_p: "A new question and a 20 XP reward after midnight. Come back tomorrow to keep your streak alive!",
+      badges_h: "🏅 My badges",
+      badge_first: "First case file", badge_streak3: "3-day streak", badge_streak7: "7-day streak",
+      badge_all: "All case files", badge_xp100: "100 XP",
+      win_total: "Your total: {n} XP", win_title: "Your title now: {t}",
+      next_file: "Next case file →", share_wa: "WhatsApp", copy_link: "Copy link",
+      share_sys: "Share", copied: "Link copied ✅",
+      challenge_text: "🏅 I closed the case “{t}” on ATHAR and earned {n} XP! Can you close it too? Play as a guest right away:",
+      download_card: "📸 Achievement card for Stories",
+      card_closed: "I closed the case", card_challenge: "Can you close it too?",
+      book_note: "📖 Enjoyed the case? Read the full story in the Noor al-Awwaleen book:",
+      book_salman: "Salman al-Farsi book — $5", book_bilal: "Bilal ibn Rabah book — $5",
+      save_progress_btn: "💾 Save my progress with Google",
       r_daily: "Daily challenge", r_inv: "Completed investigation: ", r_quiz: "History quiz",
       r_order: "Ordering the events", r_guess: "Guess the figure"
     }
@@ -149,6 +197,9 @@
   };
   var state = store.get();
   state.xp = state.xp || 0; state.done = state.done || {}; state.awarded = state.awarded || {};
+  state.awardAmounts = state.awardAmounts || {}; // key -> XP, so guest progress can merge into an account
+  state.days = state.days || {}; // "YYYY-MM-DD" -> true, for streaks/badges
+  state.saveDismissed = !!state.saveDismissed;
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); }
   function level(xp) {
     var names = t("levels");
@@ -159,17 +210,164 @@
   }
   function renderXp() { $("#xpPill").textContent = "⭐ " + state.xp + " XP · " + level(state.xp).name; }
 
+  // ---------- Streak & badges ----------
+  function dayKey(offset) {
+    var d = new Date(); d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+  function streak() {
+    var n = 0, i = state.days[dayKey(0)] ? 0 : -1; // yesterday still counts until today is played
+    while (state.days[dayKey(i)]) { n++; i--; }
+    return n;
+  }
+  function badges() {
+    var doneCount = Object.keys(state.done).length, st = streak();
+    return [
+      { icon: "🗂️", label: t("badge_first"), earned: doneCount >= 1 },
+      { icon: "🔥", label: t("badge_streak3"), earned: st >= 3 },
+      { icon: "🌙", label: t("badge_streak7"), earned: st >= 7 },
+      { icon: "🏆", label: t("badge_all"), earned: doneCount >= D.investigations.length },
+      { icon: "⭐", label: t("badge_xp100"), earned: state.xp >= 100 }
+    ];
+  }
+  function streakText() {
+    var st = streak();
+    return st > 0 ? fmt(t("streak_label"), null, null, st) : t("streak_start");
+  }
+
+  // ---------- Anonymous event measurement (optional table) ----------
+  // Inserts into public.events (see supabase-events.sql). If that SQL
+  // has not been run yet the insert fails silently and nothing breaks.
+  // No personal data: event name, site language, short meta (e.g. file id).
+  function track(name, meta) {
+    try {
+      if (!sb || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+      sb.from("events").insert({ name: name, lang: LANG, meta: meta || null })
+        .then(function () {}, function () {});
+    } catch (e) {}
+  }
+
+  // ---------- Save-progress prompt (after first XP as guest) ----------
+  var saveBannerShown = false;
+  function showSavePrompt() {
+    if (user || state.saveDismissed || state.xp <= 0) return;
+    var banner = $("#saveBanner");
+    $("#saveBannerText").textContent = fmt(t("save_banner"), null, null, state.xp);
+    banner.classList.remove("hidden");
+    if (!saveBannerShown) { saveBannerShown = true; track("save_prompt_shown"); }
+  }
+  function hideSavePrompt() { $("#saveBanner").classList.add("hidden"); }
+
   function award(key, amount, reason) {
     if (state.awarded[key]) return false;
-    state.awarded[key] = true; state.xp += amount; save();
+    state.awarded[key] = true; state.awardAmounts[key] = amount; state.xp += amount;
+    state.days[dayKey(0)] = true;
+    save();
     if (sb && user) {
       sb.from("xp_transactions").insert({ user_id: user.id, amount: amount, reason: reason, source_key: key })
         .then(function () {}, function () {});
       sb.from("progress").upsert({ user_id: user.id, item_key: key, status: "completed", score: amount,
         completed_at: new Date().toISOString() }, { onConflict: "user_id,item_key" })
         .then(function () {}, function () {});
+    } else {
+      showSavePrompt();
     }
     return true;
+  }
+  function inferAmount(key) {
+    if (state.awardAmounts[key]) return state.awardAmounts[key];
+    if (key.indexOf("inv-") === 0) return 50;
+    if (key.indexOf("daily-") === 0) return 20;
+    if (key.indexOf("order-") === 0) return 30;
+    return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
+  }
+
+  // ---------- Share / challenge a friend ----------
+  function siteUrl() {
+    return (location.origin && location.origin.indexOf("http") === 0)
+      ? location.origin + location.pathname
+      : "https://athar-phi-lake.vercel.app/";
+  }
+  function toast(text) {
+    var el = $("#toast"); el.textContent = text; el.classList.remove("hidden");
+    setTimeout(function () { el.classList.add("hidden"); }, 2600);
+  }
+  function shareText(inv) {
+    return fmt(t("challenge_text"), null, null, inv.xp, inv.title) + " " + siteUrl();
+  }
+  function copyShare(inv) {
+    var text = shareText(inv);
+    function done() { toast(t("copied")); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt(t("copy_link"), text); });
+    } else { window.prompt(t("copy_link"), text); }
+    track("share_click", "copy:" + inv.id);
+  }
+  function systemShare(inv) {
+    if (navigator.share) {
+      navigator.share({ title: "أَثَر | ATHAR", text: shareText(inv), url: siteUrl() })
+        .then(function () {}, function () {});
+    } else { copyShare(inv); return; }
+    track("share_click", "system:" + inv.id);
+  }
+  // 1080x1920 achievement card for Instagram Stories, drawn on canvas.
+  function downloadCard(inv, correct, total) {
+    track("share_click", "card:" + inv.id);
+    var draw = function () {
+      var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+      var x = c.getContext("2d");
+      var g = x.createLinearGradient(0, 0, 0, 1920);
+      g.addColorStop(0, "#26334C"); g.addColorStop(0.55, "#101A32"); g.addColorStop(1, "#0D1330");
+      x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+      var glow = x.createRadialGradient(540, 620, 40, 540, 620, 560);
+      glow.addColorStop(0, "rgba(214,181,110,0.35)"); glow.addColorStop(1, "rgba(214,181,110,0)");
+      x.fillStyle = glow; x.fillRect(0, 0, 1080, 1920);
+      x.strokeStyle = "#D6B56E"; x.lineWidth = 4; x.strokeRect(48, 48, 984, 1824);
+      x.strokeStyle = "rgba(214,181,110,0.45)"; x.lineWidth = 2; x.strokeRect(72, 72, 936, 1776);
+      // eight-pointed star
+      x.save(); x.translate(540, 400); x.fillStyle = "#D6B56E"; x.beginPath();
+      for (var i = 0; i < 16; i++) {
+        var r = i % 2 ? 62 : 150, a = Math.PI * i / 8 - Math.PI / 2;
+        var px = Math.cos(a) * r, py = Math.sin(a) * r;
+        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.closePath(); x.fill(); x.restore();
+      x.textAlign = "center"; x.fillStyle = "#F2EBDD";
+      x.font = "700 64px Tajawal, sans-serif";
+      x.fillText(t("card_closed"), 540, 700);
+      // wrap investigation title
+      x.fillStyle = "#D6B56E"; x.font = "700 92px Amiri, serif";
+      var words = inv.title.split(" "), lines = [], line = "";
+      words.forEach(function (w) {
+        if (x.measureText(line + " " + w).width > 880 && line) { lines.push(line); line = w; }
+        else line = line ? line + " " + w : w;
+      });
+      if (line) lines.push(line);
+      lines.forEach(function (l, i) { x.fillText(l, 540, 830 + i * 120); });
+      var y = 830 + lines.length * 120 + 40;
+      x.fillStyle = "#F2EBDD"; x.font = "800 84px Tajawal, sans-serif";
+      x.fillText("+" + inv.xp + " XP  ·  " + correct + "/" + total, 540, y);
+      x.font = "700 58px Tajawal, sans-serif"; x.fillStyle = "#D6B56E";
+      x.fillText(level(state.xp).name + "  ·  " + streakText(), 540, y + 110);
+      x.fillStyle = "#F2EBDD"; x.font = "700 66px Amiri, serif";
+      x.fillText(t("card_challenge"), 540, 1560);
+      x.fillStyle = "#D6B56E"; x.font = "700 72px Amiri, serif";
+      x.fillText("أَثَر | ATHAR", 540, 1700);
+      x.font = "500 44px Tajawal, sans-serif"; x.fillStyle = "rgba(242,235,221,0.85)";
+      x.fillText("@nooralawwaleen", 540, 1780);
+      if (c.toBlob) {
+        c.toBlob(function (blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "athar-" + inv.id + ".png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        }, "image/png");
+      }
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw, draw);
+    else draw();
   }
 
   // ---------- Static texts ----------
@@ -209,7 +407,8 @@
       '<div class="options">' + item.options.map(function (o, i) {
         return '<button class="option" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
       '<div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) +
-      " · " + t("daily_prize") + "</p>";
+      " · " + t("daily_prize") + '</p><p><span class="badge">' + streakText() + "</span></p>" +
+      '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>";
     $("#dailyCard").querySelectorAll(".option").forEach(function (btn) {
       btn.onclick = function () {
         var ok = +btn.dataset.i === item.answer;
@@ -234,18 +433,58 @@
     });
   }
 
+  var BOOKS = {
+    salman: { url: "https://ko-fi.com/s/d85278d41f", label: "book_salman" },
+    bilal: { url: "https://ko-fi.com/s/113f4e5ae4", label: "book_bilal" }
+  };
   function playInvestigation(id) {
     var inv = D.investigations.filter(function (x) { return x.id === id; })[0];
+    if (!inv) return;
+    track("inv_start", inv.id);
     var stage = 0, correct = 0, box = $("#invPlay");
     function render() {
       if (stage >= inv.stages.length) {
         state.done[inv.id] = true;
         var got = award("inv-" + inv.id, inv.xp, t("r_inv") + inv.title);
-        box.innerHTML = '<div class="card"><h3>' + t("file_closed") + esc(inv.title) + "</h3><p>" +
+        track("inv_complete", inv.id);
+        var nextInv = D.investigations.filter(function (x) {
+          return x.id !== inv.id && !state.done[x.id];
+        })[0] || D.investigations.filter(function (x) { return x.id !== inv.id; })[0];
+        var book = BOOKS[inv.id];
+        box.innerHTML = '<div class="card win-card"><h3>' + t("file_closed") + esc(inv.title) + "</h3>" +
+          '<p class="big-xp">' + (got ? "+" + inv.xp + " XP" : "🏅") + "</p><p>" +
           fmt(t("answered"), correct, inv.stages.length) +
-          (got ? fmt(t("got_xp"), null, null, inv.xp) : t("already_done")) +
-          '</p><button class="btn" onclick="document.getElementById(\'invPlay\').innerHTML=\'\'">' + t("close") + "</button></div>";
-        save(); renderInvGrid(); box.scrollIntoView({ behavior: "smooth" }); return;
+          (got ? fmt(t("got_xp"), null, null, inv.xp) : t("already_done")) + "</p>" +
+          "<p>" + fmt(t("win_total"), null, null, state.xp) + " · " +
+          fmt(t("win_title"), null, null, null, level(state.xp).name) + "</p>" +
+          '<p><span class="badge">' + streakText() + "</span>" +
+          badges().filter(function (b) { return b.earned; }).map(function (b) {
+            return '<span class="badge">' + b.icon + " " + esc(b.label) + "</span>";
+          }).join("") + "</p>" +
+          '<div class="share-row">' +
+          '<a class="btn gold" target="_blank" rel="noopener" id="shareWa" href="https://wa.me/?text=' +
+            encodeURIComponent(shareText(inv)) + '">💬 ' + t("share_wa") + "</a>" +
+          '<button class="btn" id="shareCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
+          '<button class="btn" id="shareSys" type="button">↗ ' + t("share_sys") + "</button>" +
+          '<button class="btn" id="shareCard" type="button">' + t("download_card") + "</button></div>" +
+          (book ? '<div class="book-cta"><p>' + t("book_note") + '</p><a class="btn gold" target="_blank" ' +
+            'rel="noopener" href="' + book.url + '">' + t(book.label) + "</a></div>" : "") +
+          '<div class="win-actions">' +
+          (nextInv ? '<button class="btn gold" id="nextFile" type="button">' + t("next_file") + " " +
+            esc(nextInv.title) + "</button>" : "") +
+          (user ? "" : '<button class="btn" id="winSave" type="button">' + t("save_progress_btn") + "</button>") +
+          '<button class="btn ghost" id="winClose" type="button">' + t("close") + "</button></div></div>";
+        save(); renderInvGrid();
+        $("#shareWa").onclick = function () { track("share_click", "whatsapp:" + inv.id); };
+        $("#shareCopy").onclick = function () { copyShare(inv); };
+        $("#shareSys").onclick = function () { systemShare(inv); };
+        $("#shareCard").onclick = function () { downloadCard(inv, correct, inv.stages.length); };
+        var nf = $("#nextFile");
+        if (nf) nf.onclick = function () { playInvestigation(nextInv.id); };
+        var ws = $("#winSave");
+        if (ws) ws.onclick = function () { openAuth("win"); };
+        $("#winClose").onclick = function () { box.innerHTML = ""; };
+        box.scrollIntoView({ behavior: "smooth" }); return;
       }
       var s = inv.stages[stage];
       box.innerHTML = '<div class="card"><span class="badge">' + fmt(t("evidence"), stage + 1, inv.stages.length) +
@@ -379,13 +618,14 @@
 
   // ---------- Leaders & profile ----------
   function renderLeaders() {
-    var rows = D.demoLeaders.concat([{ name: t("you"), xp: state.xp, me: true }])
-      .sort(function (a, b) { return b.xp - a.xp; });
-    $("#leaderCard").innerHTML = "<table><tr><th>#</th><th>" + t("col_investigator") + "</th><th>XP</th><th>" + t("col_title") + "</th></tr>" +
-      rows.map(function (r, i) {
-        return '<tr class="' + (r.me ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + esc(r.name) +
-          "</td><td>" + r.xp + "</td><td>" + level(r.xp).name + "</td></tr>";
-      }).join("") + "</table>";
+    $("#leaderCard").innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div>' +
+      "<h3>" + t("leader_empty_h") + "</h3><p>" + t("leader_empty_p") + "</p>" +
+      '<p><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
+      '<span class="badge">' + streakText() + "</span></p>" +
+      (user ? "" : '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>") +
+      "</div>";
+    var lj = $("#leaderJoin");
+    if (lj) lj.onclick = function () { openAuth("leaders"); };
   }
   function renderProfile() {
     var lv = level(state.xp);
@@ -395,12 +635,22 @@
       "<h3>" + (user ? esc(user.email) : t("guest")) + "</h3>" +
       '<span class="badge">' + t("title_label") + lv.name + '</span><span class="badge">' + state.xp + ' XP</span>' +
       '<span class="badge">' + t("inv_done") + doneCount + "</span>" +
+      '<span class="badge">' + streakText() + "</span>" +
       '<div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
       "<p>" + (lv.next ? fmt(t("remaining"), null, null, lv.next[0] - state.xp, lv.next[1]) : t("top_title")) + "</p>" +
-      (user ? '<button class="btn" id="logoutBtn">' + t("logout") + "</button>"
-            : '<p class="muted">' + t("guest_note") + "</p>");
+      "<h3>" + t("badges_h") + '</h3><div class="badges">' +
+      badges().map(function (b) {
+        return '<div class="badge-item' + (b.earned ? "" : " locked") + '"><span class="ic">' +
+          b.icon + "</span>" + esc(b.label) + "</div>";
+      }).join("") + "</div>" +
+      '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>" +
+      (user ? '<p><button class="btn" id="logoutBtn">' + t("logout") + "</button></p>"
+            : '<p class="muted">' + t("guest_note") + '</p><button class="btn gold" id="profileSave" type="button">' +
+              t("save_progress_btn") + "</button>");
     var lo = $("#logoutBtn");
     if (lo) lo.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
+    var ps = $("#profileSave");
+    if (ps) ps.onclick = function () { openAuth("profile"); };
   }
 
   // ---------- Render all / language switch ----------
@@ -409,6 +659,7 @@
     applyStatic(); renderXp(); renderHomeStats(); renderDaily(); renderInvGrid();
     $("#invPlay").innerHTML = "";
     games[currentGame](); renderLibrary(); renderLeaders(); renderProfile();
+    if (!$("#saveBanner").classList.contains("hidden")) showSavePrompt();
   }
   $("#langBtn").onclick = function () {
     LANG = LANG === "en" ? "ar" : "en";
@@ -419,14 +670,27 @@
 
   // ---------- Auth ----------
   var modal = $("#authModal"), msg = $("#authMsg");
-  $("#authBtn").onclick = function () {
-    if (user) { document.getElementById("profile").scrollIntoView({ behavior: "smooth" }); return; }
+  function openAuth(source) {
+    track("auth_open", source || "nav");
     if (!sb) { msg.textContent = ""; $("#authNote").textContent = t("auth_not_enabled_note"); }
     modal.classList.remove("hidden");
+  }
+  $("#authBtn").onclick = function () {
+    if (user) { document.getElementById("profile").scrollIntoView({ behavior: "smooth" }); return; }
+    openAuth("nav");
+  };
+  $("#startBtn").onclick = function () {
+    track("cta_start", "salman");
+    playInvestigation("salman");
+  };
+  $("#saveBannerBtn").onclick = function () { track("save_prompt_click"); openAuth("banner"); };
+  $("#saveBannerClose").onclick = function () {
+    state.saveDismissed = true; save(); hideSavePrompt();
   };
   $("#authClose").onclick = function () { modal.classList.add("hidden"); };
   modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.add("hidden"); });
   $("#googleBtn").onclick = function () {
+    track("signup_click", "google");
     if (!sb) { msg.textContent = t("auth_not_enabled"); return; }
     sb.auth.signInWithOAuth({ provider: "google",
       options: { redirectTo: location.origin + location.pathname } })
@@ -439,6 +703,7 @@
       .then(function (r) { msg.textContent = r.error ? r.error.message : t("welcome_back"); if (!r.error) modal.classList.add("hidden"); });
   };
   $("#signupBtn").onclick = function () {
+    track("signup_click", "email");
     if (!sb) { msg.textContent = t("auth_not_enabled"); return; }
     msg.textContent = t("creating");
     sb.auth.signUp({ email: $("#authEmail").value, password: $("#authPassword").value,
@@ -446,26 +711,64 @@
       .then(function (r) { msg.textContent = r.error ? r.error.message : t("check_email"); });
   };
 
+  var mergingFor = null; // in-flight guard: onAuthStateChange can fire repeatedly
   function onUser(u) {
     user = u;
     $("#authBtn").textContent = u ? t("my_account") : t("sign_in");
-    renderProfile();
-    if (sb && u) { // pull saved progress/XP and merge with local
-      sb.from("xp_transactions").select("amount,source_key").eq("user_id", u.id).then(function (r) {
-        if (r.data) {
-          var total = r.data.reduce(function (s, x) { return s + x.amount; }, 0);
-          r.data.forEach(function (x) { if (x.source_key) state.awarded[x.source_key] = true; });
-          if (total > state.xp) state.xp = total;
-          save();
+    if (u) hideSavePrompt();
+    renderProfile(); renderLeaders();
+    if (!sb || !u || mergingFor === u.id) return;
+    mergingFor = u.id;
+    // Merge guest progress INTO the account, then pull the account down.
+    // Guest XP used to be lost on sign-in because only the server total
+    // was read; now every local award missing on the server is uploaded
+    // first (amounts recorded in awardAmounts), so nothing is lost and
+    // nothing is double-counted (server source_keys are the dedupe set).
+    Promise.all([
+      sb.from("xp_transactions").select("amount,source_key").eq("user_id", u.id),
+      sb.from("progress").select("item_key,status").eq("user_id", u.id)
+    ]).then(function (res) {
+      var xpRows = res[0].data || [], progRows = res[1].data || [];
+      var serverKeys = {}, serverTotal = 0;
+      xpRows.forEach(function (x) {
+        serverTotal += x.amount;
+        if (x.source_key) { serverKeys[x.source_key] = true; state.awarded[x.source_key] = true;
+          if (!state.awardAmounts[x.source_key]) state.awardAmounts[x.source_key] = x.amount; }
+      });
+      var serverProg = {};
+      progRows.forEach(function (p) {
+        serverProg[p.item_key] = true;
+        if (p.item_key.indexOf("inv-") === 0 && p.status === "completed") state.done[p.item_key.slice(4)] = true;
+      });
+      var uploads = [], progUploads = [], localOnlyXp = 0;
+      Object.keys(state.awarded).forEach(function (key) {
+        if (serverKeys[key]) return;
+        var amount = inferAmount(key);
+        if (amount > 0) {
+          localOnlyXp += amount;
+          uploads.push({ user_id: u.id, amount: amount, reason: "guest-merge", source_key: key });
+          if (!serverProg[key]) progUploads.push({ user_id: u.id, item_key: key, status: "completed",
+            score: amount, completed_at: new Date().toISOString() });
         }
-      }, function () {});
-      sb.from("progress").select("item_key,status").eq("user_id", u.id).then(function (r) {
-        if (r.data) r.data.forEach(function (p) {
-          if (p.item_key.indexOf("inv-") === 0 && p.status === "completed") state.done[p.item_key.slice(4)] = true;
-        });
-        save(); renderInvGrid();
-      }, function () {});
-    }
+      });
+      Object.keys(state.done).forEach(function (id) {
+        var key = "inv-" + id;
+        if (state.done[id] && !serverProg[key] && !progUploads.some(function (p) { return p.item_key === key; })) {
+          progUploads.push({ user_id: u.id, item_key: key, status: "completed", score: 50,
+            completed_at: new Date().toISOString() });
+        }
+      });
+      var jobs = [];
+      if (uploads.length) jobs.push(sb.from("xp_transactions").insert(uploads));
+      if (progUploads.length) jobs.push(sb.from("progress").upsert(progUploads,
+        { onConflict: "user_id,item_key" }));
+      return Promise.all(jobs).then(function () {
+        // XP = account total + guest-only XP just uploaded. Math.max keeps
+        // any legacy local XP whose amount could not be reconstructed.
+        state.xp = Math.max(state.xp, serverTotal + localOnlyXp);
+        save(); renderInvGrid(); renderDaily();
+      });
+    }).then(function () { mergingFor = null; }, function () { mergingFor = null; });
   }
   if (sb) {
     sb.auth.getSession().then(function (r) { onUser(r.data.session ? r.data.session.user : null); });

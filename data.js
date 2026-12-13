@@ -1,7 +1,7 @@
 window.ATHAR_DATA = {
   investigations: [
     {
-      id: "hijra", title: "رحلة الهجرة النبوية ﷺ", level: "متوسط", minutes: 8, xp: 50,
+      id: "hijra", title: "رحلة الهجرة النبوية ﷺ", level: "متوسط", minutes: 3, xp: 50,
       intro: "تتبّع الأدلة من مكة إلى المدينة: من رافق النبي ﷺ؟ وأين اختبأ؟ ومن دلّ على الطريق؟",
       stages: [
         { clue: "الدليل الأول: رجل نام في فراش النبي ﷺ ليلة الخروج من مكة ليردّ الأمانات إلى أهلها.", q: "من هو؟", options: ["علي بن أبي طالب رضي الله عنه", "عمر بن الخطاب رضي الله عنه", "حمزة بن عبد المطلب رضي الله عنه"], answer: 0, explain: "بات علي رضي الله عنه في فراش النبي ﷺ وتغطى ببرده، وردّ الأمانات.", source: "سيرة ابن هشام؛ مسند أحمد" },
@@ -11,7 +11,7 @@ window.ATHAR_DATA = {
       ]
     },
     {
-      id: "salman", title: "سلمان الفارسي: الباحث عن النور", level: "سهل", minutes: 7, xp: 50,
+      id: "salman", title: "سلمان الفارسي: الباحث عن النور", level: "سهل", minutes: 3, xp: 50,
       intro: "من نار فارس إلى نور المدينة: تتبّع علامات رحلة سلمان رضي الله عنه كما رواها بنفسه.",
       stages: [
         { clue: "بدأت الرحلة من مدينة في فارس حيث كان أبوه دهقانًا وكان يحرس النار.", q: "من أين بدأ؟", options: ["أصبهان", "بغداد", "دمشق"], answer: 0, explain: "من قرية جيّ بأصبهان.", source: "مسند أحمد 23737؛ ابن حبان 7124" },
@@ -21,7 +21,7 @@ window.ATHAR_DATA = {
       ]
     },
     {
-      id: "bilal", title: "بلال بن رباح: أحدٌ أحد", level: "سهل", minutes: 6, xp: 50,
+      id: "bilal", title: "بلال بن رباح: أحدٌ أحد", level: "سهل", minutes: 3, xp: 50,
       intro: "من صخرة مكة إلى أذان المدينة: حقق في قصة بلال رضي الله عنه بمصادرها.",
       stages: [
         { clue: "كان يُعذَّب في رمضاء مكة ويردد كلمة واحدة.", q: "ما هي؟", options: ["الله أكبر", "أحدٌ أحد", "لا إله إلا الله محمد رسول الله"], answer: 1, explain: "كان يقول: أحد أحد.", source: "سنن ابن ماجه 150؛ سيرة ابن هشام" },
@@ -62,16 +62,13 @@ window.ATHAR_DATA = {
     { cat: "أحداث كبرى", title: "غزوة بدر الكبرى", body: "وقعت في رمضان سنة 2 هـ، وانتصر فيها المسلمون رغم قلة العدد، وسماها الله يوم الفرقان.", source: "سورة الأنفال 41؛ سيرة ابن هشام" },
     { cat: "اكتشافات وإنجازات", title: "الخوارزمي والجبر", body: "وضع محمد بن موسى الخوارزمي أسس علم الجبر في كتابه «المختصر في حساب الجبر والمقابلة»، ومن اسمه جاءت كلمة Algorithm.", source: "كتاب الجبر والمقابلة" }
   ],
-  demoLeaders: [
-    { name: "محقق تجريبي ١", xp: 420 }, { name: "محقق تجريبي ٢", xp: 350 },
-    { name: "محقق تجريبي ٣", xp: 280 }, { name: "محقق تجريبي ٤", xp: 190 }
-  ]
+  demoLeaders: []
 };
 
 window.ATHAR_DATA_EN = {
   investigations: [
     {
-      id: "hijra", title: "The Prophet's Hijrah (peace be upon him)", level: "Medium", minutes: 8, xp: 50,
+      id: "hijra", title: "The Prophet's Hijrah (peace be upon him)", level: "Medium", minutes: 3, xp: 50,
       intro: "Follow the evidence from Makkah to Madinah: Who accompanied the Prophet ﷺ? Where did they hide? And who guided them on the road?",
       stages: [
         { clue: "First clue: A man slept in the Prophet's ﷺ bed on the night he left Makkah, so he could return people's trusts to their owners.", q: "Who was he?", options: ["Ali ibn Abi Talib (may Allah be pleased with him)", "Umar ibn al-Khattab (may Allah be pleased with him)", "Hamzah ibn Abd al-Muttalib (may Allah be pleased with him)"], answer: 0, explain: "Ali (may Allah be pleased with him) slept in the Prophet's ﷺ bed, covered himself with his cloak, and returned the trusts.", source: "Sirat Ibn Hisham; Musnad Ahmad" },
@@ -81,7 +78,7 @@ window.ATHAR_DATA_EN = {
       ]
     },
     {
-      id: "salman", title: "Salman al-Farsi: Seeker of the Light", level: "Easy", minutes: 7, xp: 50,
+      id: "salman", title: "Salman al-Farsi: Seeker of the Light", level: "Easy", minutes: 3, xp: 50,
       intro: "From the fire of Persia to the light of Madinah: follow the signs of Salman's journey (may Allah be pleased with him), as he narrated it himself.",
       stages: [
         { clue: "The journey began in a city in Persia, where his father was a village chief and Salman tended the sacred fire.", q: "Where did he start?", options: ["Isfahan", "Baghdad", "Damascus"], answer: 0, explain: "From the village of Jayy in Isfahan.", source: "Musnad Ahmad 23737; Sahih Ibn Hibban 7124" },
@@ -91,7 +88,7 @@ window.ATHAR_DATA_EN = {
       ]
     },
     {
-      id: "bilal", title: "Bilal ibn Rabah: Ahadun Ahad", level: "Easy", minutes: 6, xp: 50,
+      id: "bilal", title: "Bilal ibn Rabah: Ahadun Ahad", level: "Easy", minutes: 3, xp: 50,
       intro: "From the rock of Makkah to the adhan of Madinah: investigate the story of Bilal (may Allah be pleased with him) through its sources.",
       stages: [
         { clue: "He was tortured on the scorching ground of Makkah, repeating a single phrase.", q: "What was it?", options: ["Allahu Akbar", "Ahadun Ahad (One, One)", "La ilaha illa Allah, Muhammadun Rasulullah"], answer: 1, explain: "He kept saying: Ahadun Ahad — One, One.", source: "Sunan Ibn Majah 150; Sirat Ibn Hisham" },
@@ -132,8 +129,5 @@ window.ATHAR_DATA_EN = {
     { cat: "Major Events", title: "The Battle of Badr", body: "It took place in Ramadan of 2 AH. The Muslims prevailed despite their small number, and Allah called it the Day of the Criterion.", source: "Surah Al-Anfal 41; Sirat Ibn Hisham" },
     { cat: "Discoveries & Achievements", title: "Al-Khwarizmi and Algebra", body: "Muhammad ibn Musa al-Khwarizmi laid the foundations of algebra in his book 'Al-Kitab al-Mukhtasar fi Hisab al-Jabr wa'l-Muqabala', and the word 'algorithm' comes from his name.", source: "Kitab al-Jabr wa'l-Muqabala" }
   ],
-  demoLeaders: [
-    { name: "Demo Investigator 1", xp: 420 }, { name: "Demo Investigator 2", xp: 350 },
-    { name: "Demo Investigator 3", xp: 280 }, { name: "Demo Investigator 4", xp: 190 }
-  ]
+  demoLeaders: []
 };

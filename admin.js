@@ -45,7 +45,34 @@
       show("loginBox", false);
       show("statsBox", true);
       msg("");
+      loadEvents();
     });
+  }
+
+  var EVENT_LABELS = {
+    cta_start: "ضغط زر البدء", inv_start: "بدأ تحقيقًا", inv_complete: "أكمل تحقيقًا",
+    auth_open: "فتح التسجيل", signup_click: "ضغط إنشاء حساب/جوجل",
+    save_prompt_shown: "ظهر طلب حفظ التقدم", save_prompt_click: "ضغط حفظ التقدم",
+    share_click: "شارك النتيجة"
+  };
+  function loadEvents() {
+    sb.rpc("get_athar_event_stats").then(function (r) {
+      var box = $("eventsBox");
+      if (r.error) {
+        box.innerHTML = '<p class="muted">أحداث الاستخدام غير مفعّلة بعد: نفّذ ملف ' +
+          'supabase-events.sql مرة واحدة في Supabase SQL Editor.</p>';
+        return;
+      }
+      if (!r.data || !r.data.length) {
+        box.innerHTML = '<p class="muted">لا أحداث مسجلة بعد.</p>';
+        return;
+      }
+      box.innerHTML = "<table><tr><th>الحدث</th><th>اليوم</th><th>هذا الأسبوع</th><th>الإجمالي</th></tr>" +
+        r.data.map(function (e) {
+          return "<tr><td>" + (EVENT_LABELS[e.name] || e.name) + "</td><td>" + fmt(e.today) +
+            "</td><td>" + fmt(e.week) + "</td><td>" + fmt(e.total) + "</td></tr>";
+        }).join("") + "</table>";
+    }, function () {});
   }
 
   function handleSession(session) {
