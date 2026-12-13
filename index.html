@@ -30,10 +30,10 @@
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#home"><span class="star">✦</span> أَثَر <small>ATHAR</small></a>
+  <a class="brand" href="#/home"><span class="star">✦</span> أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
-    <a href="#home" data-i18n="nav_home">الرئيسية</a><a href="#investigations" data-i18n="nav_inv">التحقيقات</a><a href="#games" data-i18n="nav_games">الألعاب</a>
-    <a href="#library" data-i18n="nav_lib">المكتبة</a><a href="#leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#profile" data-i18n="nav_profile">ملفي</a>
+    <a href="#/home" data-page-link="home" data-i18n="nav_home">الرئيسية</a><a href="#/investigations" data-page-link="investigations" data-i18n="nav_inv">التحقيقات</a><a href="#/games" data-page-link="games" data-i18n="nav_games">الألعاب</a>
+    <a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
   </nav>
   <div class="nav-actions">
     <button class="btn ghost" id="langBtn" type="button">English</button>
@@ -49,13 +49,14 @@
 </div>
 
 <main>
-<section id="home" class="hero">
+<section id="home" class="page" data-page="home">
+<div class="hero">
   <p class="eyebrow" data-i18n="eyebrow">نور الأولين يقدّم</p>
   <h1 data-i18n="hero_h1">هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
   <p class="tagline" data-i18n="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
   <div class="hero-cta">
     <button class="btn gold big" id="startBtn" type="button" data-i18n="cta_start">ابدأ أول تحقيق</button>
-    <a class="btn ghost big" href="#games" data-i18n="cta_games">ساحة الألعاب</a>
+    <a class="btn ghost big" href="#/games" data-i18n="cta_games">ساحة الألعاب</a>
   </div>
   <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   <ol class="steps">
@@ -64,21 +65,22 @@
     <li><b>3</b><span data-i18n="step3">اجمع XP وارتقِ بلقبك</span></li>
   </ol>
   <div class="stats" id="homeStats"></div>
-</section>
-
-<section class="section" id="dailySection">
+</div>
+<div class="section daily-wrap" id="dailySection">
   <h2 data-i18n="daily_h">⚡ تحدي اليوم</h2>
   <div class="card" id="dailyCard"></div>
+</div>
 </section>
 
-<section class="section" id="investigations">
+<section class="section page" id="investigations" data-page="investigations">
   <h2 data-i18n="inv_h">🔍 غرفة التحقيقات</h2>
   <p class="sub" data-i18n="inv_sub">ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.</p>
+  <button class="btn ghost hidden" id="invBack" type="button" data-i18n="back_files">← كل الملفات</button>
   <div class="grid" id="invGrid"></div>
   <div id="invPlay"></div>
 </section>
 
-<section class="section" id="games">
+<section class="section page" id="games" data-page="games">
   <h2 data-i18n="games_h">🎮 ساحة الألعاب</h2>
   <div class="tabs">
     <button class="tab active" data-game="quiz" data-i18n="tab_quiz">اختيار من متعدد</button>
@@ -88,18 +90,18 @@
   <div class="card" id="gameArea"></div>
 </section>
 
-<section class="section" id="library">
+<section class="section page" id="library" data-page="library">
   <h2 data-i18n="lib_h">📚 المكتبة التاريخية</h2>
   <div class="grid" id="libGrid"></div>
 </section>
 
-<section class="section" id="leaders">
+<section class="section page" id="leaders" data-page="leaders">
   <h2 data-i18n="leaders_h">🏆 قاعة المتصدرين</h2>
   <p class="sub" data-i18n="leaders_sub">المنافسة الحقيقية تبدأ قريبًا بين المسجلين.</p>
   <div class="card" id="leaderCard"></div>
 </section>
 
-<section class="section" id="profile">
+<section class="section page" id="profile" data-page="profile">
   <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
   <div class="card" id="profileCard"></div>
 </section>
@@ -116,10 +118,12 @@
 </footer>
 
 <nav class="bottom-nav" aria-label="التنقل">
-  <a href="#home"><span>🏠</span><small data-i18n="bn_home">الرئيسية</small></a>
-  <a href="#investigations"><span>🔍</span><small data-i18n="bn_inv">التحقيقات</small></a>
-  <a href="#games"><span>🎮</span><small data-i18n="bn_games">الألعاب</small></a>
-  <a href="#profile"><span>👤</span><small data-i18n="bn_profile">ملفي</small></a>
+  <a href="#/home" data-page-link="home"><span>🏠</span><small data-i18n="bn_home">الرئيسية</small></a>
+  <a href="#/investigations" data-page-link="investigations"><span>🔍</span><small data-i18n="bn_inv">التحقيقات</small></a>
+  <a href="#/games" data-page-link="games"><span>🎮</span><small data-i18n="bn_games">الألعاب</small></a>
+  <a href="#/library" data-page-link="library"><span>📚</span><small data-i18n="bn_lib">المكتبة</small></a>
+  <a href="#/leaders" data-page-link="leaders"><span>🏆</span><small data-i18n="bn_leaders">المتصدرون</small></a>
+  <a href="#/profile" data-page-link="profile"><span>👤</span><small data-i18n="bn_profile">ملفي</small></a>
 </nav>
 <div class="toast hidden" id="toast" role="status"></div>
 

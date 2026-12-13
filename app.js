@@ -20,9 +20,10 @@
       cta_start: "ابدأ أول تحقيق", cta_games: "ساحة الألعاب",
       guest_play: "العب كضيف فورًا، بدون تسجيل",
       step1: "افتح الدليل", step2: "أجب عن السؤال", step3: "اجمع XP وارتقِ بلقبك",
-      bn_home: "الرئيسية", bn_inv: "التحقيقات", bn_games: "الألعاب", bn_profile: "ملفي",
+      bn_home: "الرئيسية", bn_inv: "التحقيقات", bn_games: "الألعاب", bn_lib: "المكتبة", bn_leaders: "المتصدرون", bn_profile: "ملفي",
+      back_files: "→ كل الملفات", read_more: "اقرأ", read_less: "إغلاق",
       daily_h: "⚡ تحدي اليوم", inv_h: "🔍 غرفة التحقيقات",
-      inv_sub: "ملفات تاريخية موثقة بالمصادر. افتح الأدلة مرحلة بعد مرحلة واكسب 50 XP عند الإكمال.",
+      inv_sub: "اختر ملفًا، افتح أدلته، واكسب 50 XP.",
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
       tab_guess: "تخمين الشخصية", lib_h: "📚 المكتبة التاريخية", leaders_h: "🏆 قاعة المتصدرين",
       leaders_sub: "المنافسة الحقيقية تبدأ قريبًا بين المسجلين.",
@@ -102,9 +103,10 @@
       cta_start: "Start your first investigation", cta_games: "Gaming Arena",
       guest_play: "Play as a guest right away — no sign-up needed",
       step1: "Open the clue", step2: "Answer the question", step3: "Earn XP and rise in title",
-      bn_home: "Home", bn_inv: "Investigations", bn_games: "Games", bn_profile: "My Profile",
+      bn_home: "Home", bn_inv: "Investigations", bn_games: "Games", bn_lib: "Library", bn_leaders: "Leaders", bn_profile: "My Profile",
+      back_files: "← All case files", read_more: "Read", read_less: "Close",
       daily_h: "⚡ Daily Challenge", inv_h: "🔍 Investigation Room",
-      inv_sub: "Historical case files backed by sources. Unlock the evidence stage by stage and earn 50 XP on completion.",
+      inv_sub: "Pick a case file, unlock its clues, earn 50 XP.",
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
       tab_guess: "Guess the Figure", lib_h: "📚 Historical Library", leaders_h: "🏆 Hall of Leaders",
       leaders_sub: "The real competition among registered investigators launches soon.",
@@ -284,17 +286,18 @@
   }
 
   // ---------- Share / challenge a friend ----------
-  function siteUrl() {
-    return (location.origin && location.origin.indexOf("http") === 0)
+  function siteUrl(invId) {
+    var base = (location.origin && location.origin.indexOf("http") === 0)
       ? location.origin + location.pathname
       : "https://athar-phi-lake.vercel.app/";
+    return base + "#/investigations" + (invId ? "/" + invId : "");
   }
   function toast(text) {
     var el = $("#toast"); el.textContent = text; el.classList.remove("hidden");
     setTimeout(function () { el.classList.add("hidden"); }, 2600);
   }
   function shareText(inv) {
-    return fmt(t("challenge_text"), null, null, inv.xp, inv.title) + " " + siteUrl();
+    return fmt(t("challenge_text"), null, null, inv.xp, inv.title) + " " + siteUrl(inv.id);
   }
   function copyShare(inv) {
     var text = shareText(inv);
@@ -306,7 +309,7 @@
   }
   function systemShare(inv) {
     if (navigator.share) {
-      navigator.share({ title: "أَثَر | ATHAR", text: shareText(inv), url: siteUrl() })
+      navigator.share({ title: "أَثَر | ATHAR", text: shareText(inv), url: siteUrl(inv.id) })
         .then(function () {}, function () {});
     } else { copyShare(inv); return; }
     track("share_click", "system:" + inv.id);
@@ -429,7 +432,7 @@
         "</h3><p>" + esc(inv.intro) + '</p><button class="btn gold" data-inv="' + inv.id + '">' + t("open_file") + done + "</button></div>";
     }).join("");
     $("#invGrid").querySelectorAll("[data-inv]").forEach(function (b) {
-      b.onclick = function () { playInvestigation(b.dataset.inv); };
+      b.onclick = function () { navigate("investigations/" + b.dataset.inv); };
     });
   }
 
@@ -437,11 +440,23 @@
     salman: { url: "https://ko-fi.com/s/d85278d41f", label: "book_salman" },
     bilal: { url: "https://ko-fi.com/s/113f4e5ae4", label: "book_bilal" }
   };
-  function playInvestigation(id) {
+  var playState = null; // {id, stage, correct} so language switch keeps your place
+  function showInvGrid() {
+    playState = null;
+    $("#invPlay").innerHTML = "";
+    $("#invGrid").classList.remove("hidden");
+    $("#invBack").classList.add("hidden");
+  }
+  function playInvestigation(id, keep) {
     var inv = D.investigations.filter(function (x) { return x.id === id; })[0];
-    if (!inv) return;
-    track("inv_start", inv.id);
-    var stage = 0, correct = 0, box = $("#invPlay");
+    if (!inv) { showInvGrid(); return; }
+    if (!keep) track("inv_start", inv.id);
+    var stage = keep && playState && playState.id === id ? playState.stage : 0;
+    var correct = keep && playState && playState.id === id ? playState.correct : 0;
+    playState = { id: id, stage: stage, correct: correct };
+    $("#invGrid").classList.add("hidden");
+    $("#invBack").classList.remove("hidden");
+    var box = $("#invPlay");
     function render() {
       if (stage >= inv.stages.length) {
         state.done[inv.id] = true;
@@ -474,17 +489,17 @@
             esc(nextInv.title) + "</button>" : "") +
           (user ? "" : '<button class="btn" id="winSave" type="button">' + t("save_progress_btn") + "</button>") +
           '<button class="btn ghost" id="winClose" type="button">' + t("close") + "</button></div></div>";
-        save(); renderInvGrid();
+        save(); renderInvGrid(); $("#invGrid").classList.add("hidden");
         $("#shareWa").onclick = function () { track("share_click", "whatsapp:" + inv.id); };
         $("#shareCopy").onclick = function () { copyShare(inv); };
         $("#shareSys").onclick = function () { systemShare(inv); };
         $("#shareCard").onclick = function () { downloadCard(inv, correct, inv.stages.length); };
         var nf = $("#nextFile");
-        if (nf) nf.onclick = function () { playInvestigation(nextInv.id); };
+        if (nf) nf.onclick = function () { navigate("investigations/" + nextInv.id); };
         var ws = $("#winSave");
         if (ws) ws.onclick = function () { openAuth("win"); };
-        $("#winClose").onclick = function () { box.innerHTML = ""; };
-        box.scrollIntoView({ behavior: "smooth" }); return;
+        $("#winClose").onclick = function () { navigate("investigations"); };
+        window.scrollTo(0, 0); return;
       }
       var s = inv.stages[stage];
       box.innerHTML = '<div class="card"><span class="badge">' + fmt(t("evidence"), stage + 1, inv.stages.length) +
@@ -492,7 +507,7 @@
         '<div class="options">' + s.options.map(function (o, i) {
           return '<button class="option" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
         '<div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(s.source) + "</p></div>";
-      box.scrollIntoView({ behavior: "smooth" });
+      playState.stage = stage; playState.correct = correct;
       box.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           var ok = +btn.dataset.i === s.answer;
@@ -503,7 +518,7 @@
           fb.innerHTML = (ok ? t("correct") : "❌ ") + esc(s.explain) +
             ' <button class="btn gold" id="nextStage">' + (stage + 1 === inv.stages.length ? t("finish_inv") : t("next_evidence")) + "</button>";
           box.querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
-          $("#nextStage").onclick = function () { stage++; render(); };
+          $("#nextStage").onclick = function () { stage++; playState.stage = stage; playState.correct = correct; render(); window.scrollTo(0, 0); };
         };
       });
     }
@@ -611,9 +626,16 @@
   // ---------- Library ----------
   function renderLibrary() {
     $("#libGrid").innerHTML = D.library.map(function (a) {
-      return '<div class="card"><span class="badge">' + esc(a.cat) + "</span><h3>" + esc(a.title) +
-        "</h3><p>" + esc(a.body) + '</p><p class="source">' + t("source") + ": " + esc(a.source) + "</p></div>";
+      return '<div class="card lib-card"><span class="badge">' + esc(a.cat) + "</span><h3>" + esc(a.title) +
+        '</h3><div class="lib-body"><p>' + esc(a.body) + '</p><p class="source">' + t("source") + ": " +
+        esc(a.source) + '</p></div><button class="btn ghost lib-toggle" type="button">' + t("read_more") + "</button></div>";
     }).join("");
+    $("#libGrid").querySelectorAll(".lib-toggle").forEach(function (b) {
+      b.onclick = function () {
+        var card = b.closest(".lib-card"), open = card.classList.toggle("open");
+        b.textContent = open ? t("read_less") : t("read_more");
+      };
+    });
   }
 
   // ---------- Leaders & profile ----------
@@ -657,8 +679,9 @@
   function renderAll() {
     D = data();
     applyStatic(); renderXp(); renderHomeStats(); renderDaily(); renderInvGrid();
-    $("#invPlay").innerHTML = "";
+    if (playState) playInvestigation(playState.id, true); else showInvGrid();
     games[currentGame](); renderLibrary(); renderLeaders(); renderProfile();
+    applyRoute(false);
     if (!$("#saveBanner").classList.contains("hidden")) showSavePrompt();
   }
   $("#langBtn").onclick = function () {
@@ -676,13 +699,14 @@
     modal.classList.remove("hidden");
   }
   $("#authBtn").onclick = function () {
-    if (user) { document.getElementById("profile").scrollIntoView({ behavior: "smooth" }); return; }
+    if (user) { navigate("profile"); return; }
     openAuth("nav");
   };
   $("#startBtn").onclick = function () {
     track("cta_start", "salman");
-    playInvestigation("salman");
+    navigate("investigations/salman");
   };
+  $("#invBack").onclick = function () { navigate("investigations"); };
   $("#saveBannerBtn").onclick = function () { track("save_prompt_click"); openAuth("banner"); };
   $("#saveBannerClose").onclick = function () {
     state.saveDismissed = true; save(); hideSavePrompt();
@@ -774,5 +798,59 @@
     sb.auth.getSession().then(function (r) { onUser(r.data.session ? r.data.session.user : null); });
     sb.auth.onAuthStateChange(function (_e, session) { onUser(session ? session.user : null); });
   }
+  // ---------- Pages: one simple page per section ----------
+  // Hash routes are shareable on static hosting: #/home, #/investigations,
+  // #/investigations/salman, #/games/quiz, #/library, #/leaders, #/profile.
+  // Legacy anchors (#investigations etc.) still work.
+  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile"];
+  var PAGE_TITLES = { home: "nav_home", investigations: "nav_inv", games: "nav_games",
+    library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile" };
+  var currentPage = "home";
+  function parseRoute() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var parts = h.split("/").filter(Boolean);
+    var page = PAGES.indexOf(parts[0]) >= 0 ? parts[0] : "home";
+    return { page: page, sub: parts[1] || null };
+  }
+  function navigate(route) {
+    var target = "#/" + route;
+    if (location.hash === target) applyRoute(true);
+    else location.hash = target; // hashchange applies the route
+  }
+  function applyRoute(scroll) {
+    var r = parseRoute();
+    var changed = r.page !== currentPage;
+    currentPage = r.page;
+    document.querySelectorAll("[data-page]").forEach(function (el) {
+      el.classList.toggle("active", el.getAttribute("data-page") === r.page);
+    });
+    document.querySelectorAll("[data-page-link]").forEach(function (a) {
+      var on = a.getAttribute("data-page-link") === r.page;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.title = (r.page === "home" ? "" : t(PAGE_TITLES[r.page]) + " · ") + t("doc_title");
+    if (r.page === "investigations") {
+      if (r.sub) { if (!playState || playState.id !== r.sub) playInvestigation(r.sub); }
+      else if (playState) showInvGrid();
+    }
+    if (r.page === "games" && r.sub && games[r.sub] && r.sub !== currentGame) {
+      currentGame = r.sub;
+      document.querySelectorAll(".tab").forEach(function (x) {
+        x.classList.toggle("active", x.dataset.game === r.sub);
+      });
+      games[currentGame]();
+    }
+    if (scroll && changed) window.scrollTo(0, 0);
+    if (scroll && r.page === "investigations" && r.sub) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", function () { applyRoute(true); });
+  // game tabs update the shareable hash too
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    var prev = tab.onclick;
+    tab.onclick = function () { prev(); history.replaceState(null, "", "#/games/" + tab.dataset.game); };
+  });
+
   renderAll();
+  applyRoute(true);
 })();
