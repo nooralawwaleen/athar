@@ -130,6 +130,7 @@
       loadEvents();
       loadUsers();
       loadCounts();
+      resetTools();
     });
   }
 
@@ -160,6 +161,211 @@
       }).join("");
     }, function () {});
   }
+
+
+  // ---- Admin tools (supabase-admin-tools.sql, owner-gated) ----
+  var toolsLoaded = {};
+  function resetTools() {
+    // Refresh re-fetches any tool section that is already open.
+    Object.keys(toolsLoaded).forEach(function (k) {
+      if (toolsLoaded[k]) { toolsLoaded[k] = false; LOADERS[k](); }
+    });
+  }
+  function toolsHint(box) {
+    box.innerHTML = '<p class="muted empty">غير مفعّل بعد: نفّذ ملف ' +
+      'supabase-admin-tools.sql مرة واحدة في Supabase SQL Editor.</p>';
+  }
+  function rpcTools(name, args, box, render) {
+    sb.rpc(name, args || {}).then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        toolsHint(box); return;
+      }
+      render(r.data);
+    }, function () { toolsHint(box); });
+  }
+
+  var DISTRICTS = { ansar: "حيّ الأنصار", nakhil: "بستان النخيل",
+    souq: "سوق المدينة", bir: "بئر أَثَر" };
+  var allHouses = [];
+  function flagEmoji(cc) {
+    if (!cc || !/^[A-Z]{2}$/.test(cc)) return "";
+    return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65,
+      0x1F1E6 + cc.charCodeAt(1) - 65) + " ";
+  }
+  function renderHouses() {
+    var box = $("housesBox");
+    var q = ($("housesSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+    var rows = allHouses.filter(function (h) {
+      return !q || h.username.indexOf(q) > -1;
+    });
+    if (!rows.length) {
+      box.innerHTML = '<p class="muted empty">' +
+        (allHouses.length ? "لا نتائج مطابقة." : "لا بيوت بعد.") + "</p>";
+      return;
+    }
+    box.innerHTML = rows.map(function (h) {
+      var meta = [DISTRICTS[h.district] || h.district,
+        h.founding ? "⭐ مؤسس" : "",
+        h.owner_bound ? "🔑 مربوط" : "غير مربوط"].filter(Boolean).join(" · ");
+      return '<div class="h-row"><div class="h-main">' +
+        '<div class="h-name">' + flagEmoji(h.country_code) + "@" + esc(h.username) + "</div>" +
+        '<div class="h-meta">' + esc(meta) + "</div></div>" +
+        (h.owner_bound
+          ? '<button class="tool-btn" data-unbind="' + esc(h.username) + '">فك الربط</button>' : "") +
+        (h.username === "nooralawwaleen" ? "" :
+          '<button class="tool-btn danger" data-del="' + esc(h.username) + '">حذف</button>') +
+        "</div>";
+    }).join("");
+  }
+  function loadHouses() {
+    rpcTools("admin_list_village_houses", {}, $("housesBox"), function (data) {
+      allHouses = data || [];
+      $("housesCount").textContent = fmt(allHouses.length);
+      $("villageHouses").textContent = fmt(allHouses.length);
+      renderHouses();
+    });
+  }
+  $("housesSearch").addEventListener("input", renderHouses);
+  $("housesBox").addEventListener("click", function (e) {
+    var del = e.target.getAttribute && e.target.getAttribute("data-del");
+    var unb = e.target.getAttribute && e.target.getAttribute("data-unbind");
+    var user = del || unb;
+    if (!user) return;
+    var ok = window.confirm(del
+      ? "حذف بيت @" + user + " نهائيًا من القرية؟"
+      : "فك ربط بيت @" + user + "؟ يقدر صاحبه يربطه من جديد بالكلمة.");
+    if (!ok) return;
+    e.target.disabled = true;
+    sb.rpc(del ? "admin_delete_village_house" : "admin_unbind_village_house",
+      { p_username: user }).then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("villageMsg").textContent = "تعذّر التنفيذ: " + r.error.message;
+        e.target.disabled = false; return;
+      }
+      $("villageMsg").textContent = del
+        ? "انحذف بيت @" + user + " ✅" : "انفك ربط بيت @" + user + " ✅";
+      loadHouses(); loadCounts();
+    }, function () { e.target.disabled = false; });
+  });
+  $("villageCodeForm").onsubmit = function (e) {
+    e.preventDefault();
+    var code = $("villageCodeInput").value.trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{4,32}$/.test(code)) {
+      $("villageMsg").textContent = "الكلمة 4–32 حرفًا/رقمًا إنجليزيًا فقط.";
+      return;
+    }
+    if (!window.confirm("تغيير كلمة سر القرية إلى «" + code +
+        "»؟ الكلمة القديمة تتوقف فورًا.")) return;
+    sb.rpc("admin_set_village_code", { p_code: code }).then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("villageMsg").textContent = /admin_set_village_code|function/i.test(r.error.message || "")
+          ? "غير مفعّل بعد: نفّذ supabase-admin-tools.sql في Supabase."
+          : "تعذّر التغيير: " + r.error.message;
+        return;
+      }
+      $("villageCodeInput").value = "";
+      $("villageMsg").textContent = "صارت كلمة سر القرية «" + code + "» ✅ حطّها بالمقطع الجاي.";
+    }, function () {});
+  };
+
+  function loadTitles() {
+    rpcTools("admin_top_assistant_titles", { p_limit: 10 }, $("titlesBox"),
+      function (data) {
+        if (!data || !data.length) {
+          $("titlesBox").innerHTML = '<p class="muted empty">لا محادثات محفوظة بعد.</p>';
+          return;
+        }
+        $("titlesBox").innerHTML = data.map(function (t, i) {
+          return '<div class="rank-row"><span class="rank-n">' + fmt(i + 1) +
+            '</span><span class="rank-t">' + esc(t.title) +
+            '</span><span class="chip">×' + fmt(t.chats) + "</span></div>";
+        }).join("");
+      });
+  }
+
+  function loadTop() {
+    sb.rpc("get_leaderboard").then(function (r) {
+      var box = $("topBox");
+      if (r.error || !r.data || !r.data.length) {
+        box.innerHTML = '<p class="muted empty">لا لاعبين بعد.</p>'; return;
+      }
+      var medals = ["🥇", "🥈", "🥉"];
+      box.innerHTML = r.data.slice(0, 10).map(function (u, i) {
+        return '<div class="rank-row"><span class="rank-n">' +
+          (medals[i] || fmt(i + 1)) + '</span><span class="rank-t">' +
+          esc(u.display_name) + '</span><span class="u-xp">⭐ ' +
+          fmt(u.total_xp) + "</span></div>";
+      }).join("");
+    }, function () {});
+  }
+
+  function statusRow(label, value, state) {
+    return '<div class="status-row"><span class="dot ' + (state || "") +
+      '"></span><span class="k">' + esc(label) + '</span><span class="v">' +
+      esc(value) + "</span></div>";
+  }
+  function loadStatus() {
+    var box = $("statusBox");
+    var host = window.location.hostname;
+    box.innerHTML =
+      statusRow("الدومين الحالي", host, "ok") +
+      statusRow("الدومين المجاني", "athar-noor.is-a.dev — قيد المراجعة", "") +
+      statusRow("مساعد راشد", "جارٍ الفحص…", "") +
+      statusRow("نسخة الموقع", "جارٍ الفحص…", "");
+    fetch(C.supabaseUrl + "/functions/v1/athar-assistant", {
+      method: "OPTIONS",
+      headers: { apikey: C.supabaseAnonKey,
+        Authorization: "Bearer " + C.supabaseAnonKey }
+    }).then(function (r) {
+      box.children[2].outerHTML = statusRow("مساعد راشد",
+        r.ok ? "شغال ✅" : "ردّ " + r.status, r.ok ? "ok" : "bad");
+    }, function () {
+      box.children[2].outerHTML = statusRow("مساعد راشد", "لا رد ❌", "bad");
+    });
+    fetch("sw.js", { cache: "no-store" }).then(function (r) {
+      return r.text();
+    }).then(function (t) {
+      var m = t.match(/CACHE\s*=\s*"([^"]+)"/);
+      box.children[3].outerHTML = statusRow("نسخة الموقع",
+        m ? m[1] : "—", m ? "ok" : "");
+    }, function () {
+      box.children[3].outerHTML = statusRow("نسخة الموقع", "تعذّر الفحص", "bad");
+    });
+  }
+
+  var LOADERS = { villageSec: loadHouses, titlesSec: loadTitles,
+    topSec: loadTop, statusSec: loadStatus };
+  Object.keys(LOADERS).forEach(function (id) {
+    $(id).addEventListener("toggle", function () {
+      if ($(id).open && !toolsLoaded[id]) {
+        toolsLoaded[id] = true; LOADERS[id]();
+      }
+    });
+  });
+
+  $("exportCsvBtn").onclick = function () {
+    if (!allUsers.length) { msg("لا مسجلين للتصدير بعد."); return; }
+    function cell(v) {
+      var s = String(v == null ? "" : v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s; // spreadsheet formula guard
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    var lines = [["display_name", "email", "total_xp", "provider", "signed_up_at"]
+      .join(",")].concat(allUsers.map(function (u) {
+        return [u.display_name, u.email, u.total_xp, u.provider, u.signed_up_at]
+          .map(cell).join(",");
+      }));
+    var blob = new Blob(["\uFEFF" + lines.join("\r\n")],
+      { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "athar-registered-users.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  };
 
   function handleSession(session) {
     var email = session && session.user && session.user.email;

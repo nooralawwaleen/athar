@@ -74,6 +74,42 @@
   #updatedAt{font-size:12px;text-align:center;margin:10px 0 0}
   #adminMsg{text-align:center;font-size:14px}
   .empty{font-size:13px;margin:4px 0}
+  /* Collapsible tidy sections */
+  details.admin-section{padding:0}
+  details.admin-section>summary{list-style:none;cursor:pointer;padding:13px 12px;
+    font-size:17px;font-weight:800;color:var(--teal);display:flex;align-items:center;gap:7px;min-height:48px}
+  details.admin-section>summary::-webkit-details-marker{display:none}
+  details.admin-section>summary .chev{margin-inline-start:auto;color:var(--gold);transition:transform .2s}
+  details.admin-section[open]>summary .chev{transform:rotate(180deg)}
+  details.admin-section>summary .count{background:var(--teal);color:var(--cream);
+    font-size:12px;font-weight:800;border-radius:999px;padding:0 10px}
+  .sec-body{padding:0 12px 13px}
+  .tool-btn{border:1px solid var(--gold2);background:#C79A3B1F;color:var(--gold);
+    border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;min-height:36px}
+  .tool-btn.danger{border-color:#C0392B66;background:#C0392B14;color:#A93226}
+  .tool-btn:disabled{opacity:.45;cursor:default}
+  .code-row{display:flex;gap:8px;margin-bottom:9px}
+  .code-row input{flex:1;min-width:0;padding:9px 12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--cream);font-family:inherit;font-size:14px;min-height:42px;text-transform:uppercase}
+  .scroll-list{max-height:420px;overflow:auto}
+  .h-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+  .h-row:last-child{border-bottom:0}
+  .h-main{flex:1;min-width:0}
+  .h-name{font-weight:800;font-size:14px;color:var(--teal);direction:ltr;text-align:right;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-meta{font-size:11px;color:var(--gold);font-weight:700}
+  .rank-row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line)}
+  .rank-row:last-child{border-bottom:0}
+  .rank-n{flex:0 0 30px;text-align:center;font-weight:800;color:var(--teal)}
+  .rank-t{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--teal);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .status-row:last-child{border-bottom:0}
+  .status-row .k{flex:1;font-weight:800;color:var(--teal)}
+  .status-row .v{color:var(--brown);font-size:13px;direction:ltr}
+  .dot{width:10px;height:10px;border-radius:50%;background:#B9A77F;flex:0 0 auto}
+  .dot.ok{background:#2E7D52}.dot.bad{background:#C0392B}
+  .sec-msg{font-size:13px;margin:6px 0 0;min-height:18px}
 </style>
 </head>
 <body>
@@ -115,16 +151,48 @@
       <div class="admin-stat"><div class="ic">⭐</div><b id="totalXp">—</b><span>مجموع XP</span></div>
     </div>
 
-    <section class="admin-section">
-      <h3>✉️ المسجلون <span class="count" id="usersCount">—</span></h3>
-      <input class="admin-search hidden" id="usersSearch" type="search" placeholder="ابحث بالاسم أو الإيميل…">
-      <div id="usersBox"><p class="muted empty">جارٍ جلب المسجلين…</p></div>
-    </section>
+    <details class="admin-section" open>
+      <summary>✉️ المسجلون <span class="count" id="usersCount">—</span><span class="chev">▾</span></summary>
+      <div class="sec-body">
+        <input class="admin-search hidden" id="usersSearch" type="search" placeholder="ابحث بالاسم أو الإيميل…">
+        <div id="usersBox"><p class="muted empty">جارٍ جلب المسجلين…</p></div>
+        <button class="tool-btn" id="exportCsvBtn" type="button">⬇️ تصدير CSV</button>
+      </div>
+    </details>
 
-    <section class="admin-section">
-      <h3>📈 أحداث الاستخدام</h3>
-      <div id="eventsBox"><p class="muted empty">جارٍ جلب الأحداث…</p></div>
-    </section>
+    <details class="admin-section" id="villageSec">
+      <summary>🏠 إدارة القرية <span class="count" id="housesCount">—</span><span class="chev">▾</span></summary>
+      <div class="sec-body">
+        <form class="code-row" id="villageCodeForm">
+          <input id="villageCodeInput" type="text" placeholder="كلمة سر قرية جديدة (مثال: BADR1447)"
+            minlength="4" maxlength="32" pattern="[A-Za-z0-9_-]{4,32}" autocomplete="off">
+          <button class="tool-btn" type="submit">تغيير الكلمة</button>
+        </form>
+        <input class="admin-search" id="housesSearch" type="search" placeholder="ابحث بيوزر البيت…">
+        <div class="scroll-list" id="housesBox"><p class="muted empty">افتح القسم لجلب البيوت…</p></div>
+        <p class="sec-msg" id="villageMsg"></p>
+      </div>
+    </details>
+
+    <details class="admin-section" id="titlesSec">
+      <summary>🤖 أكثر أسئلة راشد تكرارًا<span class="chev">▾</span></summary>
+      <div class="sec-body"><div id="titlesBox"><p class="muted empty">افتح القسم للجلب…</p></div></div>
+    </details>
+
+    <details class="admin-section" id="topSec">
+      <summary>🏆 أعلى 10 لاعبين XP<span class="chev">▾</span></summary>
+      <div class="sec-body"><div id="topBox"><p class="muted empty">افتح القسم للجلب…</p></div></div>
+    </details>
+
+    <details class="admin-section" id="statusSec">
+      <summary>🩺 حالة النظام<span class="chev">▾</span></summary>
+      <div class="sec-body" id="statusBox"><p class="muted empty">افتح القسم للفحص…</p></div>
+    </details>
+
+    <details class="admin-section">
+      <summary>📈 أحداث الاستخدام<span class="chev">▾</span></summary>
+      <div class="sec-body"><div id="eventsBox"><p class="muted empty">جارٍ جلب الأحداث…</p></div></div>
+    </details>
 
     <p class="muted" id="updatedAt"></p>
   </div>
