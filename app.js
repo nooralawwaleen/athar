@@ -256,6 +256,15 @@
         "مصعب بن عمير رضي الله عنه سفير النبي ﷺ إلى المدينة قبل الهجرة؛ أسلم على يديه سعد بن معاذ وأسيد بن حضير رضي الله عنهما، فأسلم بإسلام سعد بنو عبد الأشهل. (سيرة ابن هشام؛ سير أعلام النبلاء)",
         "أمر النبي ﷺ زيد بن ثابت رضي الله عنه أن يتعلم كتاب يهود ليقرأ له كتبهم ويكتب إليهم، فتعلمه في نصف شهر. (سنن أبي داود 3645؛ سنن الترمذي 2715)"],
       nav_village: "قرية أَثَر", bn_village: "قرية أَثَر", cta_village: "🏜️ قرية أَثَر",
+      nav_atlas: "الأطلس", bn_atlas: "الأطلس", tile_atlas_sub: "مدن صنعت التاريخ الإسلامي",
+      atlas_h: "🗺️ أطلس التاريخ", atlas_sub: "استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.",
+      atlas_today: "⭐ مدينة اليوم", atlas_open: "افتح المدينة", atlas_visited: "✅ زرتها",
+      atlas_new_p: "🎬 مدينة جديدة كل يوم + ريل عنها — الإضافات اليومية تبدأ بكرة 15 ديسمبر مع أول ريل مدينة، وبعدها مدينة جديدة كل يوم إن شاء الله.",
+      atlas_back: "→ كل المدن", atlas_about: "📜 نبذة تاريخية", atlas_timeline: "⏳ أهم الأحداث",
+      atlas_scholars: "🎓 علماؤها", atlas_achievements: "🏆 إنجازاتها",
+      atlas_xp: "🗺️ اكتشفت مدينة جديدة! +5 XP", atlas_xp_done: "✅ زرت هذه المدينة من قبل (+5 XP مأخوذة)",
+      atlas_share_text: "🗺️ اكتشفت مدينة {t} في أطلس التاريخ بأَثَر: قصتها وعلماؤها وإنجازاتها موثقة بالمصادر. اكتشفها أنت:",
+      r_atlas: "أطلس التاريخ: ",
       village_entry_h: "🏜️ قرية أَثَر",
       village_entry_p: "قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!",
       village_entry_btn: "ادخل القرية وابحث عن بيتك",
@@ -618,6 +627,15 @@
         "Mus'ab ibn Umayr (may Allah be pleased with him) was the Prophet's ﷺ envoy to Madinah before the Hijrah; Sa'd ibn Mu'adh and Usayd ibn Hudayr embraced Islam at his hands, and with Sa'd's Islam Banu Abd al-Ashhal followed. (Sirah of Ibn Hisham; Siyar A'lam al-Nubala)",
         "The Prophet ﷺ ordered Zayd ibn Thabit (may Allah be pleased with him) to learn the writing of the Jews so he could read their letters and write to them, and he learned it in half a month. (Sunan Abi Dawud 3645; Sunan al-Tirmidhi 2715)"],
       nav_village: "Athar Village", bn_village: "Village", cta_village: "🏜️ Athar Village",
+      nav_atlas: "Atlas", bn_atlas: "Atlas", tile_atlas_sub: "Cities that made Islamic history",
+      atlas_h: "🗺️ Atlas of History", atlas_sub: "Explore cities that made Islamic history: tap any city on the map to read its story, scholars and achievements, sourced.",
+      atlas_today: "⭐ City of the Day", atlas_open: "Open the city", atlas_visited: "✅ Visited",
+      atlas_new_p: "🎬 A new city every day + a reel about it — daily additions start tomorrow, 15 December, with the first city reel, then a new city every day, in shaa Allah.",
+      atlas_back: "← All cities", atlas_about: "📜 Historical overview", atlas_timeline: "⏳ Key events",
+      atlas_scholars: "🎓 Its scholars", atlas_achievements: "🏆 Its achievements",
+      atlas_xp: "🗺️ New city discovered! +5 XP", atlas_xp_done: "✅ You visited this city before (+5 XP taken)",
+      atlas_share_text: "🗺️ I discovered {t} in the Atlas of History on ATHAR: its story, scholars and achievements, sourced. Discover it:",
+      r_atlas: "Atlas of History: ",
       village_entry_h: "🏜️ Athar Village",
       village_entry_p: "A village in the Madinah desert that grows with our followers: comment on the village clip and your house gets built with your name. Type your username and the map flies straight to your house!",
       village_entry_btn: "Enter the village and find your house",
@@ -1114,6 +1132,7 @@
     if (key.indexOf("path-") === 0) return 10;
     if (key.indexOf("battle-") === 0) return 15;
     if (key.indexOf("chest-") === 0) return 25;
+    if (key.indexOf("atlas-") === 0) return 5;
     return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
   }
 
@@ -5159,14 +5178,125 @@
     sb.auth.getSession().then(function (r) { onUser(r.data.session ? r.data.session.user : null); });
     sb.auth.onAuthStateChange(function (_e, session) { onUser(session ? session.user : null); });
   }
+
+  // ---------- أطلس التاريخ | Atlas of History (#/atlas) ----------
+  // Cities live in atlas.js (window.ATLAS_CITIES). Launch cities only;
+  // daily additions start 15 Dec 2026 with the first city reel — append
+  // one object there and it appears on the map, list and daily rotation.
+  function atlasCities() { return window.ATLAS_CITIES || []; }
+  function atlasCity(slug) {
+    return atlasCities().filter(function (c) { return c.slug === slug; })[0] || null;
+  }
+  function atlasToday() {
+    var list = atlasCities(); if (!list.length) return null;
+    return list[Math.floor(Date.now() / 86400000) % list.length];
+  }
+  function atlasLoc(c) { return (LANG === "en" && c.en) ? c.en : c.ar; }
+  function atlasVisited(c) { return !!state.awarded["atlas-" + c.slug]; }
+  function atlasPinXY(c) { // lon -12..50, lat 12..46 -> 1000x560
+    return { x: Math.round((c.lon + 12) / 62 * 1000), y: Math.round((46 - c.lat) / 34 * 560) };
+  }
+  function atlasMapSvg(today) {
+    var pins = atlasCities().map(function (c, i) {
+      var p = atlasPinXY(c), isToday = today && c.slug === today.slug;
+      var labelY = p.y - (isToday ? 34 : 26);
+      var labelDx = { jerusalem: -52, damascus: 48, makkah: 34, madinah: -40 }[c.slug] || 0;
+      return '<a href="#/atlas/' + c.slug + '" class="atlas-pin' + (isToday ? " today" : "") +
+        '" aria-label="' + esc(atlasLoc(c).name) + '">' +
+        (isToday ? '<circle class="atlas-pulse" cx="' + p.x + '" cy="' + p.y + '" r="26"/>' : "") +
+        '<circle class="atlas-dot" cx="' + p.x + '" cy="' + p.y + '" r="' + (isToday ? 17 : 13) + '"/>' +
+        '<text class="atlas-pin-num" x="' + p.x + '" y="' + (p.y + 5) + '">' + (i + 1) + "</text>" +
+        '<text class="atlas-pin-label" x="' + (p.x + labelDx) + '" y="' + labelY + '">' +
+        esc(atlasLoc(c).name) + "</text></a>";
+    }).join("");
+    return '<svg class="atlas-map" viewBox="0 0 1000 560" role="img" aria-label="' + esc(t("atlas_h")) + '">' +
+      '<defs><pattern id="atlasDots" width="26" height="26" patternUnits="userSpaceOnUse">' +
+      '<circle cx="3" cy="3" r="2.2" fill="#174F4A" opacity="0.16"/></pattern></defs>' +
+      '<rect width="1000" height="560" fill="#BFDCD8"/>' +
+      '<rect width="1000" height="560" fill="url(#atlasDots)"/>' +
+      // Iberia
+      '<path class="atlas-land" d="M70 120 L210 95 L250 150 L225 215 L150 235 L80 205 Z"/>' +
+      // North Africa
+      '<path class="atlas-land" d="M60 265 L330 240 L470 255 L520 300 L470 430 L300 520 L120 500 L55 390 Z"/>' +
+      // Arabia
+      '<path class="atlas-land" d="M560 250 L700 235 L800 300 L790 430 L690 520 L600 450 L545 340 Z"/>' +
+      // Levant / Anatolia / Iraq / Persia edge
+      '<path class="atlas-land" d="M430 90 L640 55 L850 80 L1000 130 L1000 300 L830 285 L720 235 L560 250 L470 255 L430 180 Z"/>' +
+      '<text class="atlas-sea" x="300" y="205">البحر المتوسط</text>' +
+      '<text class="atlas-sea" x="855" y="470">بحر العرب</text>' +
+      '<text class="atlas-sea" x="120" y="330">المحيط الأطلسي</text>' +
+      pins + "</svg>";
+  }
+  function atlasCard(c, today) {
+    var L = atlasLoc(c), isToday = today && c.slug === today.slug;
+    return '<a class="card atlas-card' + (isToday ? " today" : "") + '" href="#/atlas/' + c.slug + '">' +
+      '<span class="atlas-card-ic">' + c.icon + "</span><span class=\"atlas-card-body\">" +
+      "<strong>" + esc(L.name) + (isToday ? ' <span class="badge">' + t("atlas_today") + "</span>" : "") +
+      (atlasVisited(c) ? ' <span class="badge">' + t("atlas_visited") + "</span>" : "") + "</strong>" +
+      "<small>" + esc(L.tag) + "</small></span>" +
+      '<span class="atlas-card-go">' + t("atlas_open") + " ←</span></a>";
+  }
+  function renderAtlas(slug) {
+    var box = $("#atlasBox"); if (!box) return;
+    var today = atlasToday();
+    var city = slug ? atlasCity(slug) : null;
+    if (!city) {
+      box.innerHTML =
+        (today ? '<div class="card atlas-today"><span class="atlas-card-ic">' + today.icon + "</span>" +
+          "<div><strong>" + t("atlas_today") + ": " + esc(atlasLoc(today).name) + "</strong>" +
+          "<p>" + esc(atlasLoc(today).tag) + '</p><a class="btn gold" href="#/atlas/' + today.slug + '">' +
+          t("atlas_open") + "</a></div></div>" : "") +
+        '<div class="atlas-map-wrap">' + atlasMapSvg(today) + "</div>" +
+        '<p class="atlas-new">' + t("atlas_new_p") + "</p>" +
+        '<div class="atlas-list">' + atlasCities().map(function (c) { return atlasCard(c, today); }).join("") + "</div>";
+      return;
+    }
+    var L = atlasLoc(city);
+    var gained = award("atlas-" + city.slug, 5, t("r_atlas") + L.name);
+    if (gained) { toast(t("atlas_xp")); track("atlas_city", city.slug); }
+    function section(h, body, src) {
+      return '<div class="card atlas-sec"><h3>' + h + "</h3>" + body +
+        '<p class="source">' + t("source") + ": " + esc(src) + "</p></div>";
+    }
+    box.innerHTML =
+      '<a class="btn ghost" href="#/atlas">' + t("atlas_back") + "</a>" +
+      '<div class="card atlas-hero"><span class="atlas-hero-ic">' + city.icon + "</span>" +
+      "<div><h3>" + esc(L.name) + (today && city.slug === today.slug ?
+        ' <span class="badge">' + t("atlas_today") + "</span>" : "") + "</h3>" +
+      "<p>" + esc(L.tag) + "</p>" +
+      '<p class="muted">' + (gained ? t("atlas_xp") : t("atlas_xp_done")) + "</p></div></div>" +
+      section(t("atlas_about"), "<p>" + esc(L.about) + "</p>", L.srcAbout) +
+      section(t("atlas_timeline"), '<ol class="atlas-timeline">' + L.timeline.map(function (e) {
+        return "<li><strong>" + esc(e[0]) + "</strong><span>" + esc(e[1]) + "</span></li>";
+      }).join("") + "</ol>", L.srcTimeline) +
+      section(t("atlas_scholars"), '<ul class="atlas-people">' + L.scholars.map(function (p) {
+        return "<li><strong>" + esc(p[0]) + "</strong> — " + esc(p[1]) + "</li>";
+      }).join("") + "</ul>", L.srcScholars) +
+      section(t("atlas_achievements"), '<ul class="atlas-people">' + L.achievements.map(function (a) {
+        return "<li>" + esc(a) + "</li>";
+      }).join("") + "</ul>", L.srcAchievements) +
+      '<div class="share-row"><button class="btn gold" id="atlasShare" type="button">' +
+      t("copy_link") + "</button></div>";
+    var shareBtn = $("#atlasShare");
+    if (shareBtn) shareBtn.onclick = function () {
+      var url = siteUrl(null).replace("#/investigations", "#/atlas/" + city.slug);
+      var text = fmt(t("atlas_share_text"), null, null, null, L.name) + " " + url;
+      if (navigator.share) navigator.share({ title: t("atlas_h"), text: text, url: url }).then(function () {}, function () {});
+      else if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(function () { toast(t("copied")); }, function () { window.prompt(t("copy_link"), text); });
+      else window.prompt(t("copy_link"), text);
+      track("share_click", "atlas:" + city.slug);
+    };
+  }
+
   // ---------- Pages: one simple page per section ----------
   // Hash routes are shareable on static hosting: #/home, #/investigations,
   // #/investigations/salman, #/games/quiz, #/library, #/leaders, #/profile.
   // Legacy anchors (#investigations etc.) still work.
-  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village"];
+  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village", "atlas"];
   var PAGE_TITLES = { home: "nav_home", investigations: "nav_inv", games: "nav_games",
     library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile",
-    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village" };
+    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas" };
   var currentPage = "home";
   function parseRoute() {
     var h = (location.hash || "").replace(/^#\/?/, "");
@@ -5217,6 +5347,7 @@
     if (r.page === "verify") renderVerify();
     if (r.page === "reel") renderReel(r.sub);
     if (r.page === "village") enterVillage(r.sub);
+    if (r.page === "atlas") renderAtlas(r.sub);
     if (r.page === "games" && r.sub && games[r.sub]) {
       if (r.sub !== "battle") stopBattle();
       if (r.sub !== currentGame || r.sub === "battle") {
@@ -5229,6 +5360,7 @@
     }
     if (scroll && changed) window.scrollTo(0, 0);
     if (scroll && r.page === "investigations" && r.sub) window.scrollTo(0, 0);
+    if (scroll && r.page === "atlas") window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", function () { applyRoute(true); });
   // game tabs update the shareable hash too
