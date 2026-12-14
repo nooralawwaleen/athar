@@ -271,6 +271,18 @@
         "أمر النبي ﷺ زيد بن ثابت رضي الله عنه أن يتعلم كتاب يهود ليقرأ له كتبهم ويكتب إليهم، فتعلمه في نصف شهر. (سنن أبي داود 3645؛ سنن الترمذي 2715)"],
       nav_village: "قرية أَثَر", bn_village: "قرية أَثَر", cta_village: "🏜️ قرية أَثَر",
       nav_atlas: "الأطلس", bn_atlas: "الأطلس", tile_atlas_sub: "مدن صنعت التاريخ الإسلامي",
+      nav_assistant: "مساعد أَثَر", bn_assistant: "المساعد", tile_assistant_sub: "اسأل عن دينك… بإجابة موثقة بالمصدر",
+      assistant_h: "🤖 مساعد أَثَر", assistant_sub: "مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.",
+      assistant_name: "مساعد أَثَر", assistant_status: "مصادر سنية موثوقة · مع ذكر المصدر",
+      assistant_welcome: "السلام عليكم 🌙 أنا مساعد أَثَر. اسألني عن القرآن والسنة والسيرة والفقه، وأجيبك من مصادر سنية موثوقة مع ذكر المصدر. جرّب أحد الأسئلة تحت أو اكتب سؤالك.",
+      assistant_ph: "اكتب سؤالك الديني… (500 حرف كحد أقصى)", assistant_send: "إرسال",
+      assistant_suggested: ["ما فضل صلاة الفجر؟", "من هو سلمان الفارسي رضي الله عنه؟", "ما أركان الإسلام؟", "حدّثني عن غزوة بدر"],
+      assistant_typing: "راشد يبحث في المصادر…",
+      assistant_preparing: "🛠️ المساعد قيد التجهيز — نفعّله قريبًا إن شاء الله. جرّب بعد قليل، وبانتظارك تحقيقات ومكتبة أَثَر.",
+      assistant_error: "تعذّرت الإجابة الآن، حاول مرة أخرى بعد قليل.",
+      assistant_rate: "⏳ أسئلة كثيرة بسرعة! انتظر دقيقة ثم اسأل من جديد.",
+      assistant_too_long: "سؤالك طويل — اختصره إلى 500 حرف كحد أقصى.",
+      assistant_disclaimer: "تنبيه: المساعد للتعليم العام من مصادر موثوقة، وليس بديلًا عن أهل العلم. للفتوى في حالتك الخاصة اسأل عالمًا تثق به.",
       atlas_h: "🗺️ أطلس التاريخ", atlas_sub: "استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.",
       atlas_today: "⭐ مدينة اليوم", atlas_open: "افتح المدينة", atlas_visited: "✅ زرتها",
       atlas_new_p: "🎬 مدينة جديدة كل يوم + ريل عنها — الإضافات اليومية تبدأ بكرة 15 ديسمبر مع أول ريل مدينة، وبعدها مدينة جديدة كل يوم إن شاء الله.",
@@ -673,6 +685,18 @@
         "The Prophet ﷺ ordered Zayd ibn Thabit (may Allah be pleased with him) to learn the writing of the Jews so he could read their letters and write to them, and he learned it in half a month. (Sunan Abi Dawud 3645; Sunan al-Tirmidhi 2715)"],
       nav_village: "Athar Village", bn_village: "Village", cta_village: "🏜️ Athar Village",
       nav_atlas: "Atlas", bn_atlas: "Atlas", tile_atlas_sub: "Cities that made Islamic history",
+      nav_assistant: "Athar Assistant", bn_assistant: "Assistant", tile_assistant_sub: "Ask about your faith… sourced answers",
+      assistant_h: "🤖 Athar Assistant", assistant_sub: "An assistant for religious questions only, answering from reliable Sunni sources with citations.",
+      assistant_name: "Athar Assistant", assistant_status: "Reliable Sunni sources · cited",
+      assistant_welcome: "Assalamu alaikum 🌙 I am the Athar Assistant. Ask me about the Qur'an, Sunnah, Seerah and fiqh, and I will answer from reliable Sunni sources with citations. Try a question below or write your own.",
+      assistant_ph: "Write your religious question… (500 characters max)", assistant_send: "Send",
+      assistant_suggested: ["What is the virtue of Fajr prayer?", "Who was Salman al-Farsi?", "What are the pillars of Islam?", "Tell me about the Battle of Badr"],
+      assistant_typing: "Rashed is checking the sources…",
+      assistant_preparing: "🛠️ The assistant is being set up — we will enable it soon, in shaa Allah. Try again shortly; meanwhile the investigations and library await you.",
+      assistant_error: "Could not answer right now, please try again shortly.",
+      assistant_rate: "⏳ Too many questions too fast! Wait a minute, then ask again.",
+      assistant_too_long: "Your question is too long — keep it to 500 characters max.",
+      assistant_disclaimer: "Note: this assistant is for general learning from reliable sources, not a substitute for scholars. For a fatwa on your personal case, ask a scholar you trust.",
       atlas_h: "🗺️ Atlas of History", atlas_sub: "Explore cities that made Islamic history: tap any city on the map to read its story, scholars and achievements, sourced.",
       atlas_today: "⭐ City of the Day", atlas_open: "Open the city", atlas_visited: "✅ Visited",
       atlas_new_p: "🎬 A new city every day + a reel about it — daily additions start tomorrow, 15 December, with the first city reel, then a new city every day, in shaa Allah.",
@@ -5658,7 +5682,7 @@
     D = data();
     applyStatic(); renderXp(); renderHomeStats(); renderRetention(); renderBenefit(); renderWird(); renderDaily(); renderInvGrid();
     if (playState) playInvestigation(playState.id, true); else showInvGrid();
-    games[currentGame](); renderLibrary(); renderPath(); renderVerify(); renderLeaders(); renderProfile();
+    games[currentGame](); renderLibrary(); renderPath(); renderVerify(); renderLeaders(); renderProfile(); renderAssistant();
     bindVillage(); renderVillage(); fetchVillageHouses();
     applyRoute(false);
     if (!$("#saveBanner").classList.contains("hidden")) showSavePrompt();
@@ -5923,14 +5947,152 @@
     };
   }
 
+
+  // ---------- مساعد أَثَر (AI assistant, religious questions only) ----------
+  // The browser never sees the Gemini key: it calls the Supabase Edge
+  // Function `athar-assistant`, which reads GEMINI_API_KEY from Supabase
+  // secrets (see supabase/functions/athar-assistant/index.ts + README).
+  // Until the function/key exist, the chat answers «المساعد قيد التجهيز».
+  var ASSISTANT_MAX = 500;
+  var assistantMsgs = []; // {role:"user"|"assistant", text}
+  var assistantBusy = false, assistantBound = false, assistantLastAt = 0;
+  function assistantSessionId() {
+    try {
+      var id = localStorage.getItem("athar-assistant-session");
+      if (!id) {
+        id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("athar-assistant-session", id);
+      }
+      return id;
+    } catch (e) { return "guest"; }
+  }
+  function assistantBubble(role, text, extraClass) {
+    var row = document.createElement("div");
+    row.className = "assistant-row " + role + (extraClass ? " " + extraClass : "");
+    if (role === "assistant") {
+      var img = document.createElement("img");
+      img.className = "assistant-avatar"; img.src = "rashed.jpg"; img.alt = "";
+      img.width = 38; img.height = 38;
+      row.appendChild(img);
+    }
+    var bubble = document.createElement("div");
+    bubble.className = "assistant-bubble";
+    // Escape first, then allow **bold** and line breaks only.
+    bubble.innerHTML = esc(text).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+    row.appendChild(bubble);
+    return row;
+  }
+  function assistantScroll() {
+    var box = $("#assistantMsgs");
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+  function renderAssistant() {
+    var box = $("#assistantMsgs");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!assistantMsgs.length)
+      box.appendChild(assistantBubble("assistant", t("assistant_welcome")));
+    assistantMsgs.forEach(function (m) {
+      box.appendChild(assistantBubble(m.role, m.text));
+    });
+    if (assistantBusy) {
+      var typing = assistantBubble("assistant", "", "assistant-typing-row");
+      typing.querySelector(".assistant-bubble").innerHTML =
+        '<span class="assistant-typing" role="status" aria-label="' + esc(t("assistant_typing")) +
+        '"><i></i><i></i><i></i></span> ' + esc(t("assistant_typing"));
+      box.appendChild(typing);
+    }
+    var sug = $("#assistantSuggested");
+    if (sug) {
+      sug.innerHTML = "";
+      (t("assistant_suggested") || []).forEach(function (q) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "assistant-chip"; b.textContent = q;
+        b.disabled = assistantBusy;
+        b.onclick = function () { sendAssistant(q); };
+        sug.appendChild(b);
+      });
+    }
+    var input = $("#assistantInput"), send = $("#assistantSend");
+    if (input) input.placeholder = t("assistant_ph");
+    if (send) { send.textContent = t("assistant_send"); send.disabled = assistantBusy; }
+    if (!assistantBound) {
+      assistantBound = true;
+      var form = $("#assistantForm");
+      if (form) form.onsubmit = function (e) {
+        e.preventDefault();
+        var v = ($("#assistantInput").value || "").trim();
+        if (v) { $("#assistantInput").value = ""; sendAssistant(v); }
+      };
+    }
+    assistantScroll();
+  }
+  function sendAssistant(question) {
+    question = String(question || "").trim();
+    if (!question || assistantBusy) return;
+    if (question.length > ASSISTANT_MAX) {
+      assistantMsgs.push({ role: "assistant", text: t("assistant_too_long") });
+      renderAssistant(); return;
+    }
+    var now = Date.now();
+    if (now - assistantLastAt < 2000) { // basic client pacing; server limits too
+      assistantMsgs.push({ role: "assistant", text: t("assistant_rate") });
+      renderAssistant(); return;
+    }
+    assistantLastAt = now;
+    var history = assistantMsgs.slice(-8).map(function (m) {
+      return { role: m.role, content: m.text.slice(0, 1000) };
+    });
+    assistantMsgs.push({ role: "user", text: question });
+    assistantBusy = true;
+    renderAssistant();
+    track("assistant_ask", LANG);
+    function done(text) {
+      assistantBusy = false;
+      assistantMsgs.push({ role: "assistant", text: text });
+      renderAssistant();
+    }
+    if (!C.supabaseUrl || !C.supabaseAnonKey) { done(t("assistant_preparing")); return; }
+    fetch(C.supabaseUrl + "/functions/v1/athar-assistant", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": C.supabaseAnonKey,
+        "Authorization": "Bearer " + C.supabaseAnonKey
+      },
+      body: JSON.stringify({
+        message: question, history: history, lang: LANG,
+        sessionId: assistantSessionId()
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        return { status: r.status, data: data || {} };
+      });
+    }).then(function (res) {
+      if (res.status === 200 && res.data.answer) { done(String(res.data.answer)); return; }
+      var code = res.data.code || res.data.error || "";
+      if (res.status === 404 || res.status === 503 ||
+          code === "not_configured" || code === "preparing")
+        done(t("assistant_preparing"));
+      else if (res.status === 429 || code === "rate_limited")
+        done(t("assistant_rate"));
+      else if (code === "too_long") done(t("assistant_too_long"));
+      else done(t("assistant_error"));
+    }).catch(function () {
+      // Function not deployed yet / offline: never show a raw error.
+      done(t("assistant_preparing"));
+    });
+  }
+
   // ---------- Pages: one simple page per section ----------
   // Hash routes are shareable on static hosting: #/home, #/investigations,
   // #/investigations/salman, #/games/quiz, #/library, #/leaders, #/profile.
   // Legacy anchors (#investigations etc.) still work.
-  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village", "atlas"];
+  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village", "atlas", "assistant"];
   var PAGE_TITLES = { home: "nav_home", investigations: "nav_inv", games: "nav_games",
     library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile",
-    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas" };
+    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas", assistant: "nav_assistant" };
   var currentPage = "home";
   // Detail routes render at the top of their page while the visitor may be
   // scrolled far down a list (e.g. tapping «تفاصيل الكتاب» in the library),
@@ -5999,6 +6161,7 @@
     if (r.page === "reel") renderReel(r.sub);
     if (r.page === "village") enterVillage(r.sub);
     if (r.page === "atlas") renderAtlas(r.sub);
+    if (r.page === "assistant") renderAssistant();
     if (r.page === "games" && r.sub && games[r.sub]) {
       if (r.sub !== "battle") stopBattle();
       if (r.sub !== currentGame || r.sub === "battle") {

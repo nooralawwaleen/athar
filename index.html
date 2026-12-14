@@ -33,7 +33,7 @@
   <a class="brand" href="#/home"><img class="brand-rashed" src="rashed.jpg" alt="" width="38" height="38">أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
     <a href="#/home" data-page-link="home" data-i18n="nav_home">الرئيسية</a><a href="#/investigations" data-page-link="investigations" data-i18n="nav_inv">التحقيقات</a><a href="#/games" data-page-link="games" data-i18n="nav_games">الألعاب</a>
-    <a href="#/village" data-page-link="village" data-i18n="nav_village">قرية أَثَر</a><a href="#/atlas" data-page-link="atlas" data-i18n="nav_atlas">الأطلس</a><a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
+    <a href="#/village" data-page-link="village" data-i18n="nav_village">قرية أَثَر</a><a href="#/atlas" data-page-link="atlas" data-i18n="nav_atlas">الأطلس</a><a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/assistant" data-page-link="assistant" data-i18n="nav_assistant">مساعد أَثَر</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
   </nav>
   <div class="nav-actions">
     <span class="xp-pill" id="streakPill" title="">🔥 0</span>
@@ -71,6 +71,7 @@
   <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small id="tileLibCount"></small></a>
   <a class="home-tile home-tile-wide home-tile-village" href="#/village"><span class="home-tile-ic">🏜️</span><span class="home-tile-text"><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="tile_village_sub">ابحث عن بيتك باليوزر</small></span><span class="badge" id="villageHomeCount"></span></a>
   <a class="home-tile home-tile-wide home-tile-atlas" href="#/atlas"><span class="home-tile-ic">🗺️</span><span class="home-tile-text"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="tile_atlas_sub">مدن صنعت التاريخ الإسلامي</small></span></a>
+  <a class="home-tile home-tile-wide home-tile-assistant" href="#/assistant"><span class="home-tile-ic">🤖</span><span class="home-tile-text"><strong data-i18n="nav_assistant">مساعد أَثَر</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></span></a>
 </nav>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
@@ -227,6 +228,30 @@
   <div id="atlasBox"></div>
 </section>
 
+
+<section class="section page assistant-page" id="assistant" data-page="assistant">
+  <h2 data-i18n="assistant_h">🤖 مساعد أَثَر</h2>
+  <p class="sub" data-i18n="assistant_sub">مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.</p>
+  <div class="card assistant-card">
+    <div class="assistant-head">
+      <img class="assistant-avatar assistant-avatar-lg" src="rashed.jpg" alt="راشد" width="48" height="48">
+      <div class="assistant-head-text">
+        <strong data-i18n="assistant_name">مساعد أَثَر</strong>
+        <small data-i18n="assistant_status">مصادر سنية موثوقة · مع ذكر المصدر</small>
+      </div>
+    </div>
+    <div class="assistant-msgs" id="assistantMsgs" aria-live="polite"></div>
+    <div class="assistant-suggested" id="assistantSuggested"></div>
+    <form class="assistant-form" id="assistantForm">
+      <input id="assistantInput" type="text" maxlength="500" autocomplete="off"
+        data-i18n-ph="assistant_ph" placeholder="اكتب سؤالك الديني… (500 حرف كحد أقصى)"
+        aria-label="سؤالك الديني">
+      <button class="btn gold" id="assistantSend" type="submit" data-i18n="assistant_send">إرسال</button>
+    </form>
+    <p class="muted assistant-disclaimer" data-i18n="assistant_disclaimer">تنبيه: المساعد للتعليم العام من مصادر موثوقة، وليس بديلًا عن أهل العلم. للفتوى في حالتك الخاصة اسأل عالمًا تثق به.</p>
+  </div>
+</section>
+
 <section class="section page" id="profile" data-page="profile">
   <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
   <div class="card profile-summary" id="profileCard"></div>
@@ -252,6 +277,7 @@
   <a href="#/village" data-page-link="village"><span>🏜️</span><small data-i18n="bn_village">قرية أَثَر</small></a>
   <a href="#/atlas" data-page-link="atlas"><span>🗺️</span><small data-i18n="bn_atlas">الأطلس</small></a>
   <a href="#/library" data-page-link="library"><span>📚</span><small data-i18n="bn_lib">المكتبة</small></a>
+  <a href="#/assistant" data-page-link="assistant"><span>🤖</span><small data-i18n="bn_assistant">المساعد</small></a>
   <a href="#/leaders" data-page-link="leaders"><span>🏆</span><small data-i18n="bn_leaders">المتصدرون</small></a>
   <a href="#/profile" data-page-link="profile"><span id="bnProfileIcon">👤</span><small data-i18n="bn_profile">ملفي</small></a>
 </nav>

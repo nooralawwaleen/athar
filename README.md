@@ -287,3 +287,38 @@ card removed. All features/XP/logic unchanged.
 Village/atlas wide home tiles fixed (2026-12-14): same column layout as
 the top three tiles (icon, one-line title, subtitle), house-count pill
 inside the village tile below the text (no overlap), equal heights.
+
+## مساعد أَثَر — AI assistant (2026-12-14)
+صفحة محادثة `#/assistant` (تنقل علوي + سفلي 9 عناصر + بلاطة عريضة
+بالرئيسية)، عربي/إنجليزي، أفاتار راشد، 4 أسئلة مقترحة، مؤشر كتابة
+«راشد يبحث في المصادر…»، حد 500 حرف، وتنبيه أن المساعد للتعليم العام
+وليس بديلًا عن أهل العلم. المتصفح لا يرى مفتاح Gemini أبدًا: ينادي
+Supabase Edge Function باسم `athar-assistant`
+(`supabase/functions/athar-assistant/index.ts`) وهي تقرأ
+`GEMINI_API_KEY` من أسرار Supabase. البرومبت صارم: أمور دينية فقط
+(يرفض غيرها بلطف)، مصادر سنية موثوقة فقط مع ذكر المصدر كل إجابة،
+لا أرقام أحاديث/صفحات مخترعة (اسم الكتاب فقط عند الشك)، لا فتوى
+شخصية بالمسائل الحساسة/الخلافية (توجيه لأهل العلم)، وإجابة بلغة
+السائل. حد معدّل أساسي بالدالة: 8/دقيقة و40/ساعة لكل IP وجلسة
+(ذاكرة مؤقتة لكل isolate — حماية كافية لحصة Gemini المجانية).
+النموذج الافتراضي `gemini-3.5-flash-lite` (مجاني) وقابل للتغيير
+بسرّ `GEMINI_MODEL`. ما دام المفتاح/الدالة غير موجودين، الصفحة
+تعرض «🛠️ المساعد قيد التجهيز» بدل أي خطأ خام.
+
+### تفعيل المساعد (مرة واحدة، بعد الحصول على مفتاح Gemini المجاني)
+1. أنشئ مفتاحًا مجانيًا من Google AI Studio:
+   https://aistudio.google.com/apikey (بدون بطاقة).
+2. من لوحة Supabase (مشروع athar-noor):
+   - **Edge Functions ← Deploy a new function**، الاسم بالضبط
+     `athar-assistant`، والصق محتوى
+     `supabase/functions/athar-assistant/index.ts` ثم Deploy.
+     (أو بالـCLI: `supabase functions deploy athar-assistant`)
+   - **Edge Functions ← Secrets** (أو Project Settings ← Edge
+     Functions): أضف سرًّا اسمه `GEMINI_API_KEY` وقيمته المفتاح.
+     (أو: `supabase secrets set GEMINI_API_KEY=...`)
+   - اختياري: سرّ `GEMINI_MODEL` لو تغيّر اسم النموذج المجاني.
+3. افتح https://athar-phi-lake.vercel.app/#/assistant واسأل سؤالًا
+   دينيًا للتأكد، وسؤالًا غير ديني للتأكد من الرفض اللطيف.
+لا تضع المفتاح في `config.js` أو أي ملف بالمتصفح أبدًا — مكانه
+الوحيد أسرار Supabase. ملاحظة خصوصية: خطة Gemini المجانية قد
+تستخدم الأسئلة لتحسين منتجات Google (خارج أوروبا/بريطانيا/سويسرا).
