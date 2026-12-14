@@ -29,6 +29,7 @@
   }
   function deny() {
     show("statsBox", false);
+    show("logoutBtn", false);
     show("loginBox", true);
     msg("هذا الحساب ليس حساب المالك، واللوحة مغلقة أمامه.");
   }
@@ -39,35 +40,65 @@
   }
 
   var PROVIDERS = { google: "Google", email: "إيميل" };
+  var allUsers = [];
+  function renderUsers() {
+    var box = $("usersBox");
+    var q = ($("usersSearch").value || "").trim().toLowerCase();
+    var rows = allUsers.filter(function (u) {
+      return !q || String(u.display_name || "").toLowerCase().indexOf(q) > -1 ||
+        String(u.email || "").toLowerCase().indexOf(q) > -1;
+    });
+    if (!rows.length) {
+      box.innerHTML = '<p class="muted empty">' +
+        (allUsers.length ? "لا نتائج مطابقة للبحث." : "لا مسجلين بعد.") + "</p>";
+      return;
+    }
+    box.innerHTML = rows.map(function (u) {
+      var when = u.signed_up_at ? new Date(u.signed_up_at).toLocaleDateString(
+        "ar-EG-u-nu-latn", { timeZone: "Asia/Dubai", day: "numeric", month: "short" }) : "—";
+      var name = u.display_name || "—";
+      var initial = esc(String(name === "—" ? (u.email || "?") : name).trim().charAt(0).toUpperCase() || "?");
+      return '<div class="u-row"><span class="u-ava">' + initial + '</span>' +
+        '<div class="u-main"><div class="u-name">' + esc(name) +
+        ' <span class="chip">' + esc(PROVIDERS[u.provider] || u.provider || "—") + "</span></div>" +
+        '<div class="u-email">' + esc(u.email) + "</div></div>" +
+        '<div class="u-side"><div class="u-xp">⭐ ' + fmt(u.total_xp) + "</div>" +
+        '<div class="u-when">' + esc(when) + "</div></div></div>";
+    }).join("");
+  }
   function loadUsers() {
     sb.rpc("get_registered_users").then(function (r) {
       var box = $("usersBox");
       if (r.error) {
         if (isDenied(r)) { deny(); return; }
         $("usersCount").textContent = "—";
-        box.innerHTML = '<p class="muted">قائمة المسجلين غير مفعّلة بعد: نفّذ ملف ' +
+        box.innerHTML = '<p class="muted empty">قائمة المسجلين غير مفعّلة بعد: نفّذ ملف ' +
           'supabase-admin-users.sql مرة واحدة في Supabase SQL Editor.</p>';
         return;
       }
-      var rows = r.data || [];
-      $("usersCount").textContent = fmt(rows.length);
-      if (!rows.length) {
-        box.innerHTML = '<p class="muted">لا مسجلين بعد.</p>';
+      allUsers = r.data || [];
+      $("usersCount").textContent = fmt(allUsers.length);
+      show("usersSearch", allUsers.length > 5);
+      renderUsers();
+    }, function () {});
+  }
+  $("usersSearch").addEventListener("input", renderUsers);
+
+  // Village houses + assistant chats: owner-gated RPC when available;
+  // village falls back to its public count, chats stays «—» until then.
+  function loadCounts() {
+    sb.rpc("get_admin_counts").then(function (r) {
+      var c = !r.error && (Array.isArray(r.data) ? r.data[0] : r.data);
+      if (c) {
+        $("villageHouses").textContent = fmt(c.village_houses);
+        $("assistantChats").textContent = fmt(c.assistant_chats);
         return;
       }
-      box.innerHTML = '<table class="admin-table"><thead><tr><th>المسجل</th><th>الإيميل</th><th>XP</th>' +
-        "<th>تاريخ التسجيل</th><th>طريقة الدخول</th></tr></thead><tbody>" +
-        rows.map(function (u) {
-          var when = u.signed_up_at ? new Date(u.signed_up_at).toLocaleString(
-            "ar-EG-u-nu-latn", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" }) : "—";
-          var name = u.display_name || "—";
-          var initial = esc(String(name === "—" ? (u.email || "?") : name).trim().charAt(0).toUpperCase() || "?");
-          return '<tr><td><span class="u-cell"><span class="u-ava">' + initial + "</span>" +
-            esc(name) + '</span></td><td class="email">' + esc(u.email) +
-            '</td><td class="num">⭐ ' + fmt(u.total_xp) +
-            "</td><td>" + esc(when) + '</td><td><span class="chip">' +
-            esc(PROVIDERS[u.provider] || u.provider || "—") + "</span></td></tr>";
-        }).join("") + "</tbody></table>";
+      if (isDenied(r)) { deny(); return; }
+      sb.from("village_houses").select("username", { count: "exact", head: true })
+        .then(function (v) {
+          if (!v.error && v.count != null) $("villageHouses").textContent = fmt(v.count);
+        }, function () {});
     }, function () {});
   }
 
@@ -95,8 +126,10 @@
       show("loginBox", false);
       show("statsBox", true);
       msg("");
+      show("logoutBtn", true);
       loadEvents();
       loadUsers();
+      loadCounts();
     });
   }
 
@@ -110,22 +143,21 @@
     sb.rpc("get_athar_event_stats").then(function (r) {
       var box = $("eventsBox");
       if (r.error) {
-        box.innerHTML = '<p class="muted">أحداث الاستخدام غير مفعّلة بعد: نفّذ ملف ' +
+        box.innerHTML = '<p class="muted empty">أحداث الاستخدام غير مفعّلة بعد: نفّذ ملف ' +
           'supabase-events.sql مرة واحدة في Supabase SQL Editor.</p>';
         return;
       }
       if (!r.data || !r.data.length) {
-        box.innerHTML = '<p class="muted">لا أحداث مسجلة بعد.</p>';
+        box.innerHTML = '<p class="muted empty">لا أحداث مسجلة بعد.</p>';
         return;
       }
       var maxTotal = Math.max.apply(null, r.data.map(function (e) { return Number(e.total || 0); }).concat([1]));
-      box.innerHTML = '<table class="admin-table"><thead><tr><th>الحدث</th><th>اليوم</th><th>هذا الأسبوع</th><th>الإجمالي</th><th></th></tr></thead><tbody>' +
-        r.data.map(function (e) {
-          var pct = Math.round(Number(e.total || 0) / maxTotal * 100);
-          return "<tr><td>" + esc(EVENT_LABELS[e.name] || e.name) + '</td><td class="num">' + fmt(e.today) +
-            '</td><td class="num">' + fmt(e.week) + '</td><td class="num">' + fmt(e.total) +
-            '</td><td><span class="ev-bar"><i style="width:' + pct + '%"></i></span></td></tr>';
-        }).join("") + "</tbody></table>";
+      box.innerHTML = r.data.map(function (e) {
+        var pct = Math.round(Number(e.total || 0) / maxTotal * 100);
+        return '<div class="ev-row"><span class="ev-name">' + esc(EVENT_LABELS[e.name] || e.name) +
+          '</span><span class="ev-nums">اليوم ' + fmt(e.today) + " · الأسبوع " + fmt(e.week) +
+          " · <b>" + fmt(e.total) + '</b></span><span class="ev-bar"><i style="width:' + pct + '%"></i></span></div>';
+      }).join("");
     }, function () {});
   }
 
@@ -133,6 +165,7 @@
     var email = session && session.user && session.user.email;
     if (!email) {
       show("statsBox", false);
+      show("logoutBtn", false);
       show("loginBox", true);
       return;
     }
