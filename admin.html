@@ -5,25 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة أرقام أَثَر | ATHAR Admin</title>
+<meta name="theme-color" content="#174F4A">
+<link rel="icon" type="image/png" href="favicon.png?v=rashed">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
   .admin-wrap{max-width:880px;margin:0 auto;padding:44px 20px}
   .admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:18px}
-  .admin-stat{background:linear-gradient(160deg,#1b2745,#141f3a);border:1px solid #ffffff1f;
+  .admin-stat{background:linear-gradient(160deg,#FFFDF4,#F3E5C3);border:1px solid var(--line);
     border-radius:18px;padding:24px;text-align:center}
   .admin-stat b{display:block;font-size:40px;color:var(--gold);font-family:Amiri,serif;line-height:1.2}
   .admin-stat span{opacity:.85}
   .admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .admin-login{max-width:400px;margin:24px auto}
-  .admin-login input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff33;
-    background:#101a32;color:var(--ivory);margin-top:10px;font-family:inherit;font-size:15px}
+  .admin-login input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);
+    background:#FFFDF4;color:var(--ivory);margin-top:10px;font-family:inherit;font-size:15px}
+  .admin-users{overflow-x:auto;margin-top:10px}
+  .admin-users table{width:100%;border-collapse:collapse;font-size:14px}
+  .admin-users th,.admin-users td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .admin-users .email{direction:ltr;text-align:left;font-family:monospace;font-size:13px}
 </style>
 </head>
 <body>
 <main class="admin-wrap">
-  <p class="eyebrow" style="text-align:center">✦ نور الأولين</p>
+  <p class="eyebrow" style="text-align:center">✦ نور الأولين — راشد يرويها | بلا موسيقى</p>
   <h1 style="text-align:center;margin:6px 0">لوحة أرقام أَثَر</h1>
   <p class="muted" style="text-align:center">ATHAR Admin — للمالك فقط</p>
 
@@ -49,6 +55,8 @@
       <div class="admin-stat"><b id="investigationsCompleted">—</b><span>🔍 تحقيقات مكتملة</span></div>
       <div class="admin-stat"><b id="totalXp">—</b><span>⭐ مجموع XP</span></div>
     </div>
+    <h3 style="margin-top:26px">✉️ المسجلون (<span id="usersCount">—</span>)</h3>
+    <div id="usersBox" class="admin-users"><p class="muted">جارٍ جلب المسجلين…</p></div>
     <h3 style="margin-top:26px">📈 أحداث الاستخدام</h3>
     <div id="eventsBox"><p class="muted">جارٍ جلب الأحداث…</p></div>
     <p class="muted" id="updatedAt"></p>

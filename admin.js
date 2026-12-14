@@ -1,10 +1,11 @@
 // ATHAR admin dashboard — owner only.
-// Statistics come from the get_athar_stats() RPC, which itself refuses
-// every account except the owner. The email check here is only UX;
-// real enforcement is in the database (see supabase-analytics.sql).
+// Statistics and the registered-users list come from RPCs
+// (get_athar_stats / get_registered_users) that refuse every caller
+// except the owner accounts, enforced in the database
+// (see supabase-admin-users.sql). No owner emails live in client
+// code: any signed-in account may ask, the server decides.
 (function () {
   "use strict";
-  var OWNER_EMAIL = "bidounrasmal@gmail.com";
   var $ = function (id) { return document.getElementById(id); };
   var C = window.ATHAR_CONFIG || {};
 
@@ -22,10 +23,56 @@
     return Number(n || 0).toLocaleString("ar-EG-u-nu-latn");
   }
 
+  function isDenied(r) {
+    return r.error && (r.error.code === "42501" ||
+      /not authorized/i.test(r.error.message || ""));
+  }
+  function deny() {
+    show("statsBox", false);
+    show("loginBox", true);
+    msg("هذا الحساب ليس حساب المالك، واللوحة مغلقة أمامه.");
+  }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var PROVIDERS = { google: "Google", email: "إيميل" };
+  function loadUsers() {
+    sb.rpc("get_registered_users").then(function (r) {
+      var box = $("usersBox");
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("usersCount").textContent = "—";
+        box.innerHTML = '<p class="muted">قائمة المسجلين غير مفعّلة بعد: نفّذ ملف ' +
+          'supabase-admin-users.sql مرة واحدة في Supabase SQL Editor.</p>';
+        return;
+      }
+      var rows = r.data || [];
+      $("usersCount").textContent = fmt(rows.length);
+      if (!rows.length) {
+        box.innerHTML = '<p class="muted">لا مسجلين بعد.</p>';
+        return;
+      }
+      box.innerHTML = "<table><tr><th>الإيميل</th><th>الاسم الظاهر</th><th>XP</th>" +
+        "<th>تاريخ التسجيل</th><th>طريقة الدخول</th></tr>" +
+        rows.map(function (u) {
+          var when = u.signed_up_at ? new Date(u.signed_up_at).toLocaleString(
+            "ar-EG-u-nu-latn", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" }) : "—";
+          return '<tr><td class="email">' + esc(u.email) + "</td><td>" +
+            esc(u.display_name || "—") + "</td><td>⭐ " + fmt(u.total_xp) +
+            "</td><td>" + esc(when) + "</td><td>" +
+            esc(PROVIDERS[u.provider] || u.provider || "—") + "</td></tr>";
+        }).join("") + "</table>";
+    }, function () {});
+  }
+
   function loadStats() {
     msg("جارٍ جلب الأرقام…");
     return sb.rpc("get_athar_stats").then(function (r) {
       if (r.error) {
+        if (isDenied(r)) { deny(); return; }
         show("statsBox", false);
         msg("تعذّر جلب الأرقام. تأكد أن ملف supabase-analytics.sql نُفّذ في Supabase، " +
             "وأنك مسجل ببريد المالك. (" + r.error.message + ")");
@@ -46,6 +93,7 @@
       show("statsBox", true);
       msg("");
       loadEvents();
+      loadUsers();
     });
   }
 
@@ -82,12 +130,7 @@
       show("loginBox", true);
       return;
     }
-    if (email.toLowerCase() !== OWNER_EMAIL) {
-      show("statsBox", false);
-      show("loginBox", true);
-      msg("هذا الحساب ليس حساب المالك، واللوحة مغلقة أمامه.");
-      return;
-    }
+    // Server decides ownership; non-owners get a denied message.
     loadStats();
   }
 
