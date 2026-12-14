@@ -320,7 +320,16 @@
       village_dn_manual: " (يدوي)",
       village_dn_btn_label: "وضع الليل والنهار: {t} — اضغط للتبديل",
       village_loading: "جارٍ تحميل بيوت القرية…",
-      village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك."
+      village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك.",
+      profile_village_h: "🏜️ بيتي في قرية أَثَر",
+      profile_village_go: "🏠 روح لبيتي",
+      profile_village_no_house: "ما عندك بيت بعد — علّق على مقطع القرية وابنِ بيتك باسمك، وبيظهر هنا.",
+      profile_village_founding_hint: "إذا أنت من المؤسسين، ابحث عن يوزرك في القرية واربط بيتك بجهازك.",
+      profile_village_search_btn: "🔎 ابحث عن بيتي واربطه",
+      profile_village_no_flag: "🚩 بلا علم بعد",
+      profile_village_district_stat: "منطقتك {t}: {n} بيت · ترتيبها {a} من {b} مناطق",
+      profile_village_next_milestone: "المرحلة الجاية: {t} عند {n} بيت — باقي {a} بيت",
+      profile_village_milestones_done: "🌟 كل مراحل نمو القرية انفتحت!"
     },
     en: {
       doc_title: "ATHAR | أَثَر — Noor al-Awwaleen",
@@ -633,7 +642,16 @@
       village_dn_manual: " (manual)",
       village_dn_btn_label: "Day/night mode: {t} — tap to switch",
       village_loading: "Loading the village houses…",
-      village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device."
+      village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device.",
+      profile_village_h: "🏜️ My house in Athar Village",
+      profile_village_go: "🏠 Go to my house",
+      profile_village_no_house: "You do not have a house yet — comment on the village clip and build your house with your name, and it will show up here.",
+      profile_village_founding_hint: "If you are a founding villager, search for your username in the village and link your house to your device.",
+      profile_village_search_btn: "🔎 Find and link my house",
+      profile_village_no_flag: "🚩 No flag yet",
+      profile_village_district_stat: "Your district {t}: {n} houses · ranked {a} of {b} districts",
+      profile_village_next_milestone: "Next stage: {t} at {n} houses — {a} to go",
+      profile_village_milestones_done: "🌟 Every village growth stage is unlocked!"
     }
   };
   function t(k) { return UI[LANG][k]; }
@@ -2992,7 +3010,7 @@
     }
     refreshVillageDayNight(true);
     renderVillageSearchMsg(); renderVillageClaimMsg();
-    renderVillageMilestones(); renderVillageEvents();
+    renderVillageMilestones(); renderVillageEvents(); renderProfileVillage();
     if (villageSelected) openVillageSheet(findHouse(villageSelected.username) || villageSelected);
     drawVillage(0);
   }
@@ -4003,6 +4021,122 @@
         esc(nameMsg) + "</p>" : "") +
       "</div>";
   }
+
+  // ---- Village section on the profile page ----
+  // Shares villageHouses / fetchVillageHouses with the village page;
+  // the bound house comes from the owner token on this device.
+  function profileVillageStatsHtml(house) {
+    if (!villageLoaded)
+      return '<p class="muted">' + esc(t("village_loading")) + "</p>";
+    var count = villageHouses.length;
+    var html = '<div class="profile-village-stats"><span class="badge">' +
+      esc(fmt(t("village_count"), null, null, count)) + "</span>";
+    if (house) {
+      var counts = VILLAGE.districts.map(function (d) {
+        return { id: d.id, n: villageHouses.filter(function (h) {
+          return h.district === d.id; }).length };
+      });
+      var mine = counts.filter(function (c) { return c.id === house.district; })[0];
+      if (mine) {
+        var rank = 1 + counts.filter(function (c) { return c.n > mine.n; }).length;
+        html += '<span class="badge">' + esc(fmt(
+          t("profile_village_district_stat"), rank, counts.length, mine.n,
+          districtLabel(house.district))) + "</span>";
+      }
+    }
+    html += "</div>";
+    var names = t("village_milestone_names"), nextAt = null, nextName = null;
+    VILLAGE.milestones.forEach(function (at, i) {
+      if (nextAt === null && count < at) { nextAt = at; nextName = names[i]; }
+    });
+    if (nextAt === null) {
+      html += "<p>" + esc(t("profile_village_milestones_done")) + "</p>";
+    } else {
+      var pct = Math.min(100, Math.round(count / nextAt * 100));
+      html += "<p>" + esc(fmt(t("profile_village_next_milestone"),
+        nextAt - count, null, nextAt, nextName)) + "</p>" +
+        '<div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<small class="muted">' + count + " / " + nextAt + "</small>";
+    }
+    return html;
+  }
+  function renderProfileVillage() {
+    var box = $("#profileVillage"); if (!box) return;
+    if (!villageLoaded) fetchVillageHouses();
+    var mine = myVillageHouse();
+    if (!mine) {
+      var owners = villageOwners(), keys = Object.keys(owners);
+      if (keys.length) mine = { username: keys[0], token: owners[keys[0]] };
+    }
+    var head = "<h3>" + esc(t("profile_village_h")) + "</h3>";
+    if (!mine) {
+      box.innerHTML = head +
+        "<p>" + esc(t("profile_village_no_house")) + "</p>" +
+        '<div class="share-row"><a class="btn gold" href="#/village">' +
+        esc(t("village_build_btn")) + '</a>' +
+        '<a class="btn" href="#/village">' +
+        esc(t("profile_village_search_btn")) + "</a></div>" +
+        '<p class="muted">' + esc(t("profile_village_founding_hint")) + "</p>" +
+        profileVillageStatsHtml(null);
+      return;
+    }
+    var house = findHouse(mine.username);
+    var joined = house && house.created_at
+      ? new Date(house.created_at).toLocaleDateString(
+          LANG === "en" ? "en-GB" : "ar-EG",
+          { year: "numeric", month: "long", day: "numeric" })
+      : null;
+    var share = t("village_share_text") + " " + villageUrl(mine.username);
+    box.innerHTML = head +
+      '<p class="profile-village-house">🏠 <a dir="ltr" target="_blank" ' +
+      'rel="noopener" href="https://www.instagram.com/' + esc(mine.username) +
+      '">@' + esc(mine.username) + "</a></p>" +
+      "<p>" +
+      (house ? '<span class="badge">' + esc(t("village_district")) + " " +
+        esc(districtLabel(house.district)) + "</span>" : "") +
+      (house && house.founding ? '<span class="badge village-founding">' +
+        esc(t("village_founding")) + "</span>" : "") +
+      '<span class="badge">' + esc(house && house.country_code
+        ? countryLabel(house.country_code)
+        : t("profile_village_no_flag")) + "</span></p>" +
+      (joined ? '<p class="muted">' + esc(t("village_joined")) + " " +
+        esc(joined) + "</p>" : "") +
+      '<div class="share-row"><a class="btn gold" href="#/village/' +
+      encodeURIComponent(mine.username) + '">' +
+      esc(t("profile_village_go")) + "</a>" +
+      '<a class="btn" id="profileVillageWa" target="_blank" rel="noopener" ' +
+      'href="https://wa.me/?text=' + encodeURIComponent(share) + '">💬 ' +
+      esc(t("share_wa")) + "</a>" +
+      '<button class="btn" id="profileVillageCopy" type="button">🔗 ' +
+      esc(t("copy_link")) + "</button></div>" +
+      '<div class="village-flag-row"><label for="profileVillageCountry">' +
+      esc(t("village_flag_h")) + "</label>" +
+      '<select id="profileVillageCountry" aria-label="Country flag">' +
+      countryOptionsHtml(house ? house.country_code : null) + "</select>" +
+      '<button class="btn gold" id="profileVillageFlagBtn" type="button">' +
+      esc(t("village_flag_btn")) + "</button></div>" +
+      '<p class="village-msg ok hidden" id="profileVillageFlagMsg" ' +
+      'role="status"></p>' +
+      profileVillageStatsHtml(house);
+    var wa = $("#profileVillageWa");
+    if (wa) wa.onclick = function () { track("share_click", "whatsapp:profile-village"); };
+    var cp = $("#profileVillageCopy");
+    if (cp) cp.onclick = function () { copyText(share, "copy:profile-village"); };
+    var flagBtn = $("#profileVillageFlagBtn");
+    if (flagBtn) flagBtn.onclick = function () {
+      var code = $("#profileVillageCountry").value || null;
+      setHouseFlag(mine.username, code).then(function (ok) {
+        var msg = $("#profileVillageFlagMsg");
+        if (!msg) return;
+        msg.textContent = ok
+          ? (code ? fmt(t("village_flag_set"), null, null, null,
+              countryLabel(code)) : "")
+          : t("village_flag_denied");
+        msg.classList.toggle("err", !ok);
+        msg.classList.toggle("hidden", !msg.textContent);
+      });
+    };
+  }
   function renderProfile() {
     var lv = level(state.xp);
     var pct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
@@ -4036,6 +4170,7 @@
     if (ni) ni.oninput = function () { nameDraft = ni.value; };
     var ns = $("#nameSaveBtn");
     if (ns) ns.onclick = saveDisplayName;
+    renderProfileVillage();
   }
 
   // ---------- Render all / language switch ----------

@@ -439,3 +439,18 @@ tr.me td{color:var(--teal)}
 .village-map-wrap:fullscreen[data-phase="night"]{background:#241f3d}
 @media(max-width:640px){.village-daynight-ind{top:54px;font-size:12px;padding:4px 10px}
  .village-ctl-wide{min-width:82px;font-size:14px}}
+
+/* Village section on profile (2026-12-14) */
+.profile-village{border:2px solid var(--gold2);
+ background:linear-gradient(160deg,#FFF6DE,#F1DFB4);text-align:center}
+.profile-village h3{color:var(--teal);margin-top:4px}
+.profile-village-house{font-size:22px;font-weight:800;margin:6px 0}
+.profile-village .share-row{justify-content:center}
+.profile-village .village-flag-row{display:flex;gap:8px;flex-wrap:wrap;
+ justify-content:center;align-items:center;margin-top:14px}
+.profile-village .village-flag-row select{flex:1;min-width:170px;max-width:320px;
+ padding:10px 12px;border-radius:12px;border:1px solid var(--gold2);
+ background:#FFFDF4;color:var(--ink);font-family:inherit;font-size:15px}
+.profile-village-stats{display:flex;gap:8px;flex-wrap:wrap;
+ justify-content:center;margin-top:16px}
+.profile-village .progress-bar{max-width:420px;margin-inline:auto}
