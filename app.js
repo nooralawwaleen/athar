@@ -890,43 +890,190 @@
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
-  // 8 flat faceless characters (inline SVG, identity colours). Choice
+  // 8 detailed flat faceless characters (inline SVG, identity colours). Choice
   // persists locally for guests; signed-in users also sync to
   // public.profiles.avatar (see supabase-avatar.sql).
   var AVATARS = [
-    { id: "rashed",      bg: "#F2D492", robe: "#174F4A", skin: "#C98A5A", wear: "hair",    beard: "#4A2E1B", sym: "🌙" },
-    { id: "explorer",    bg: "#E8C98A", robe: "#6B3F24", skin: "#A96F45", wear: "hat",     beard: "",        sym: "🧭" },
-    { id: "historian",   bg: "#DCE8D8", robe: "#5F6B3A", skin: "#E0B088", wear: "turban",  beard: "#E8E0D0", sym: "📜" },
-    { id: "calligrapher",bg: "#F7EED8", robe: "#7A5A12", skin: "#B97F52", wear: "cap",     beard: "#2E1F0E", sym: "🖋️" },
-    { id: "traveller",   bg: "#F0C078", robe: "#8A5A2B", skin: "#8A5A38", wear: "keffiyeh",beard: "#1E1408", sym: "🐪" },
-    { id: "astronomer",  bg: "#24304E", robe: "#3E4A7A", skin: "#D9A878", wear: "hijab",   beard: "",        sym: "⭐" },
-    { id: "librarian",   bg: "#EAD9C2", robe: "#7A3B4A", skin: "#C98A5A", wear: "hijab2",  beard: "",        sym: "📚" },
-    { id: "sailor",      bg: "#BFDCD8", robe: "#1F6B5E", skin: "#6E4526", wear: "sailor",  beard: "#140D06", sym: "⛵" }
+    { id: "rashed" }, { id: "explorer" }, { id: "historian" },
+    { id: "calligrapher" }, { id: "traveller" }, { id: "astronomer" },
+    { id: "librarian" }, { id: "sailor" }
   ];
   function avatarById(id) {
     return AVATARS.filter(function (a) { return a.id === id; })[0] || AVATARS[0];
   }
+  // Detailed flat faceless busts (2026-12-14 redesign): each character has
+  // its own scene, clothing and prop, drawn bold so it still reads at
+  // 26-36px in the header / leaderboard. No facial features anywhere.
   function avatarSvg(a) {
-    var wear = "";
-    if (a.wear === "hair") wear = '<path d="M28 38a22 22 0 0 1 44 0l0-6a22 16 0 0 0-44 0z" fill="#3A2415"/>';
-    else if (a.wear === "hat") wear = '<ellipse cx="50" cy="30" rx="30" ry="7" fill="#8A5A2B"/><path d="M32 30a18 14 0 0 1 36 0z" fill="#A96F35"/>';
-    else if (a.wear === "turban") wear = '<path d="M26 40a24 20 0 0 1 48 0l-4 6H30z" fill="#FFF6DE"/><path d="M26 40a24 20 0 0 1 48 0" fill="none" stroke="#C79A3B" stroke-width="3"/>';
-    else if (a.wear === "cap") wear = '<path d="M30 36a20 16 0 0 1 40 0z" fill="#174F4A"/><rect x="30" y="34" width="40" height="5" rx="2" fill="#C79A3B"/>';
-    else if (a.wear === "keffiyeh") wear = '<path d="M24 78V38a26 24 0 0 1 52 0v40l-10-8-6 6-10-8-10 8-6-6z" fill="#FFF6DE"/><path d="M28 34a22 18 0 0 1 44 0" fill="none" stroke="#26362F" stroke-width="5"/>';
-    else if (a.wear === "hijab" || a.wear === "hijab2") {
-      var hc = a.wear === "hijab" ? "#2E3A63" : "#9A5568";
-      wear = '<path d="M22 92V44a28 28 0 0 1 56 0v48l-14-10H36z" fill="' + hc + '"/>';
+    function head(skin, beard) {
+      return '<rect x="43" y="54" width="14" height="17" rx="5" fill="' + skin + '"/>' +
+        '<rect x="43" y="54" width="14" height="7" rx="3" fill="#000" opacity="0.14"/>' +
+        '<circle cx="32.5" cy="43" r="4.5" fill="' + skin + '"/>' +
+        '<circle cx="67.5" cy="43" r="4.5" fill="' + skin + '"/>' +
+        '<ellipse cx="50" cy="42" rx="17.5" ry="19.5" fill="' + skin + '"/>' +
+        (beard ? '<path d="M33 40c0 17 7 27 17 27s17-10 17-27c-2 10-8 15-17 15S35 50 33 40z" fill="' + beard + '"/>' : "");
     }
-    else if (a.wear === "sailor") wear = '<path d="M28 34a22 16 0 0 1 44 0z" fill="#FFFDF4"/><rect x="28" y="32" width="44" height="6" rx="3" fill="#174F4A"/>';
-    var beard = a.beard ? '<path d="M34 52a16 18 0 0 0 32 0l-3 14a14 10 0 0 1-26 0z" fill="' + a.beard + '"/>' : "";
-    return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' +
-      '<rect width="100" height="100" fill="' + a.bg + '"/>' +
-      '<circle cx="50" cy="46" r="34" fill="#FFFFFF" opacity="0.25"/>' +
-      '<path d="M14 100c4-20 18-28 36-28s32 8 36 28z" fill="' + a.robe + '"/>' +
-      '<path d="M42 74h16l-8 12z" fill="#F7EED8"/>' +
-      '<circle cx="50" cy="48" r="19" fill="' + a.skin + '"/>' + beard + wear +
-      '<circle cx="79" cy="79" r="14" fill="#FFF9EA" stroke="#C79A3B" stroke-width="2"/>' +
-      '<text x="79" y="85" font-size="15" text-anchor="middle">' + a.sym + "</text></svg>";
+    function bust(robe, inner) {
+      return '<path d="M6 100c3-21 20-32 44-32s41 11 44 32z" fill="' + robe + '"/>' +
+        '<path d="M6 100c3-21 20-32 44-32v32z" fill="#000" opacity="0.10"/>' +
+        (inner || "");
+    }
+    function halo(fill, ring) {
+      return '<path d="M17 100V42a33 33 0 0 1 66 0v58z" fill="' + fill + '"/>' +
+        '<path d="M17 100V42a33 33 0 0 1 66 0v58" fill="none" stroke="' + ring + '" stroke-width="2.5"/>';
+    }
+    var s = "";
+    if (a.id === "explorer") {
+      s = '<rect width="100" height="100" fill="#EBC98C"/>' +
+        '<circle cx="84" cy="16" r="10" fill="#F6D98B"/><circle cx="84" cy="16" r="14" fill="#F6D98B" opacity="0.35"/>' +
+        '<path d="M0 78q25-16 50-4t50 2v24H0z" fill="#D9A75A"/><path d="M0 90q30-13 58-3t42 1v12H0z" fill="#C98F3E"/>' +
+        halo("#F7E7BE", "#B9832F") +
+        bust("#6B3F24", '<path d="M38 70h24l-12 20z" fill="#F3E3BC"/>' +
+          '<path d="M38 70l12 20 12-20-6-3-6 9-6-9z" fill="#5F6B3A"/>' +
+          '<path d="M30 72l8 28h-9L21 78zM70 72l-8 28h9l8-22z" fill="#54301B"/>') +
+        head("#A96F45", "") +
+        '<path d="M31 34a19 15 0 0 1 38 0z" fill="#8A5A2B"/>' +
+        '<path d="M31 34a19 15 0 0 1 38 0l-3-7a19 12 0 0 0-32 0z" fill="#A96F35"/>' +
+        '<rect x="30" y="29" width="40" height="6" rx="3" fill="#54301B"/>' +
+        '<ellipse cx="50" cy="34.5" rx="31" ry="6" fill="#7A4A21"/>' +
+        '<ellipse cx="50" cy="33" rx="31" ry="5.5" fill="#9A6630"/>' +
+        // compass in hand, bottom corner
+        '<circle cx="76" cy="80" r="15" fill="#C79A3B"/><circle cx="76" cy="80" r="11.5" fill="#FFF6DE"/>' +
+        '<path d="M76 70l3.5 10L76 90l-3.5-10z" fill="#174F4A"/><path d="M66 80h20l-10 3.5zM66 80h20l-10-3.5z" fill="#B4552D"/>' +
+        '<circle cx="76" cy="80" r="2.4" fill="#6B3F24"/>';
+    } else if (a.id === "historian") {
+      s = '<rect width="100" height="100" fill="#DCE8D8"/>' +
+        '<path d="M4 100V26a10 10 0 0 1 20 0v74zM76 100V26a10 10 0 0 1 20 0v74z" fill="#B9CBA9"/>' +
+        halo("#F2EEDC", "#8A9A5B") +
+        bust("#5F6B3A", '<path d="M39 69h22l-11 17z" fill="#F7EED8"/>' +
+          '<path d="M39 69l11 17 11-17" fill="none" stroke="#C79A3B" stroke-width="3"/>' +
+          '<circle cx="50" cy="92" r="3.2" fill="#C79A3B"/>') +
+        head("#E0B088", "#F1E9D6") +
+        '<path d="M34 48c1 13 7 21 16 21s15-8 16-21c-3 8-8 11-16 11s-13-3-16-11z" fill="#E3D8BE"/>' +
+        // wrapped turban
+        '<path d="M27 38c-2-14 9-23 23-23s25 9 23 23c-7-6-14-8-23-8s-16 2-23 8z" fill="#FFF6DE"/>' +
+        '<path d="M28 34c7-7 14-10 22-10s15 3 22 10M33 25c5-5 11-7 17-7s12 2 17 7" fill="none" stroke="#D9C69A" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="20" r="4.5" fill="#C79A3B"/><circle cx="50" cy="20" r="2" fill="#174F4A"/>' +
+        // open scroll across the bottom
+        '<path d="M22 86h56v14H22z" fill="#FFF3D6"/><path d="M22 86h56" stroke="#C79A3B" stroke-width="2.5"/>' +
+        '<ellipse cx="22" cy="93" rx="5" ry="8" fill="#E8D3A8"/><ellipse cx="78" cy="93" rx="5" ry="8" fill="#E8D3A8"/>' +
+        '<path d="M33 91h34M33 96h24" stroke="#B9832F" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (a.id === "calligrapher") {
+      s = '<rect width="100" height="100" fill="#F7EED8"/>' +
+        '<circle cx="14" cy="16" r="9" fill="none" stroke="#C79A3B" stroke-width="2" opacity="0.55"/>' +
+        '<circle cx="88" cy="24" r="6" fill="none" stroke="#C79A3B" stroke-width="2" opacity="0.55"/>' +
+        '<path d="M8 52q8-6 14 0M80 58q8-6 14 0" fill="none" stroke="#7A5A12" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>' +
+        halo("#FFF9EA", "#C79A3B") +
+        bust("#7A4A1E", '<path d="M39 69h22l-11 18z" fill="#F7EED8"/>' +
+          '<path d="M24 76l20 24h-12L16 84zM76 76L56 100h12l16-16z" fill="#5F3812"/>' +
+          '<path d="M39 69l11 18 11-18" fill="none" stroke="#C79A3B" stroke-width="3"/>') +
+        head("#B97F52", "#2E1F0E") +
+        // embroidered taqiyah
+        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#174F4A"/>' +
+        '<path d="M34 30a17 13 0 0 1 32 0" fill="none" stroke="#C79A3B" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/>' +
+        '<rect x="30" y="34" width="40" height="6" rx="3" fill="#C79A3B"/>' +
+        // qalam pen + inkwell
+        '<path d="M87 54L63 95l-5.5-2.5L79 50z" fill="#E8D3A8"/><path d="M87 54l-8-4 1.5 9z" fill="#B9832F"/>' +
+        '<path d="M57.5 92.5L63 95l-5 4.5z" fill="#26362F"/>' +
+        '<path d="M82 58L61 92" stroke="#B9832F" stroke-width="1.8"/>' +
+        '<path d="M14 88h20l-3 12H17z" fill="#174F4A"/><ellipse cx="24" cy="88" rx="10" ry="3.4" fill="#26362F"/>' +
+        '<ellipse cx="24" cy="87.4" rx="6" ry="1.8" fill="#3E6B63"/>';
+    } else if (a.id === "traveller") {
+      s = '<rect width="100" height="100" fill="#F0C078"/>' +
+        '<circle cx="15" cy="15" r="9" fill="#F8DC9E"/>' +
+        '<path d="M0 72q28-18 55-6t45 0v34H0z" fill="#DE9E4A"/><path d="M0 88q32-14 62-4t38 0v16H0z" fill="#C97F30"/>' +
+        // camel silhouette on the dune
+        '<path d="M76 62q1-6 6-6l3-4 3 1-2 4q5 1 6 6l1 7h-3l-1-5h-8l-1 5h-3z" fill="#8A5A2B"/>' +
+        halo("#F9E3B4", "#B9832F") +
+        bust("#8A5A2B", '<path d="M40 70h20l-10 16z" fill="#F3E3BC"/>' +
+          '<path d="M18 80l26 20H30L12 88zM82 80L56 100h14l18-12z" fill="#6E4520"/>') +
+        head("#8A5A38", "#1E1408") +
+        // keffiyeh with check + agal
+        '<path d="M25 82V41a25 24 0 0 1 50 0v41l-9-6-8 5-8-5-8 5-8-5z" fill="#FFF6DE"/>' +
+        '<path d="M30 30v46M70 30v46M26 52h10M64 52h10M28 66h9M63 66h9" stroke="#C9B48A" stroke-width="2.2"/>' +
+        '<ellipse cx="50" cy="43" rx="16" ry="18" fill="#8A5A38"/>' +
+        '<path d="M34 46c1 12 7 20 16 20s15-8 16-20c-3 8-8 11-16 11s-13-3-16-11z" fill="#1E1408"/>' +
+        '<path d="M28 33a23 19 0 0 1 44 0" fill="none" stroke="#26362F" stroke-width="4.2" stroke-linecap="round"/>' +
+        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="#26362F" stroke-width="3" stroke-linecap="round"/>';
+    } else if (a.id === "astronomer") {
+      s = '<rect width="100" height="100" fill="#1E2A4A"/>' +
+        '<circle cx="13" cy="14" r="2" fill="#FFE9A8"/><circle cx="86" cy="12" r="2.4" fill="#FFE9A8"/>' +
+        '<circle cx="90" cy="36" r="1.7" fill="#FFF"/><circle cx="9" cy="40" r="1.7" fill="#FFF"/>' +
+        '<circle cx="22" cy="26" r="1.4" fill="#FFF"/><circle cx="76" cy="24" r="1.4" fill="#FFF"/>' +
+        '<path d="M88 52a11 11 0 1 1-9-15 13 13 0 1 0 9 15z" fill="#F6D98B"/>' +
+        halo("#2A3A66", "#C79A3B") +
+        bust("#2E3A63", '<path d="M40 71h20l-10 15z" fill="#F7EED8"/>' +
+          '<path d="M28 84l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM66 78l1.6 4 4 1.6-4 1.6L66 89l-1.6-3.8-4-1.6 4-1.6z" fill="#F6D98B"/>') +
+        // hijab framing a visible face
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#3E4A7A"/>' +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
+        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#2E3A63" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#D9A878"/>' +
+        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#2E3A63"/>' +
+        '<path d="M69 30l1.7 4.2L75 36l-4.3 1.8L69 42l-1.7-4.2L63 36l4.3-1.8z" fill="#F6D98B"/>' +
+        // astrolabe
+        '<circle cx="77" cy="82" r="14" fill="none" stroke="#C79A3B" stroke-width="3.4"/>' +
+        '<circle cx="77" cy="82" r="8.5" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
+        '<path d="M66 90L88 74" stroke="#F6D98B" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="77" cy="82" r="2.6" fill="#F6D98B"/>';
+    } else if (a.id === "librarian") {
+      s = '<rect width="100" height="100" fill="#EAD9C2"/>' +
+        '<path d="M2 100V18h13v82zM85 100V18h13v82z" fill="#C9A87A"/>' +
+        '<path d="M4 34h9M4 56h9M87 34h9M87 56h9" stroke="#8A5A2B" stroke-width="3"/>' +
+        '<path d="M5 22h3v10H5zM9 22h3v10H9zM88 22h3v10h-3zM92 22h3v10h-3z" fill="#174F4A"/>' +
+        halo("#FBF1DE", "#B9832F") +
+        bust("#7A3B4A", '<path d="M40 71h20l-10 15z" fill="#F7EED8"/>' +
+          '<circle cx="50" cy="90" r="3.4" fill="#C79A3B"/>') +
+        // hijab framing a visible face
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#9A5568"/>' +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
+        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#7A3B4A" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#C98A5A"/>' +
+        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#7A3B4A"/>' +
+        '<circle cx="69" cy="34" r="3.6" fill="#C79A3B"/><circle cx="69" cy="34" r="1.6" fill="#FFF6DE"/>' +
+        // stack of books
+        '<path d="M58 100v-9h34v9z" fill="#174F4A"/><path d="M61 91v-8h28v8z" fill="#B4552D"/>' +
+        '<path d="M64 83v-8h22v8z" fill="#C79A3B"/>' +
+        '<path d="M62 95h26M65 87h20M68 79h14" stroke="#FFF6DE" stroke-width="2.2" stroke-linecap="round"/>';
+    } else if (a.id === "sailor") {
+      s = '<rect width="100" height="100" fill="#BFDCD8"/>' +
+        '<path d="M78 6l16 34H78z" fill="#FFF9EA"/><path d="M74 14L62 40h12z" fill="#F3E3BC"/>' +
+        '<path d="M0 84q12-9 25 0t25 0 25 0 25 0v16H0z" fill="#2E7D74"/>' +
+        '<path d="M0 93q12-8 25 0t25 0 25 0 25 0v7H0z" fill="#174F4A"/>' +
+        halo("#E4F2EE", "#2E7D74") +
+        bust("#1F6B5E", '<path d="M38 69h24l-12 19z" fill="#FFF6DE"/>' +
+          '<path d="M14 84h72M11 93h78" stroke="#F7EED8" stroke-width="4"/>' +
+          '<path d="M38 69l12 19 12-19" fill="none" stroke="#C79A3B" stroke-width="3"/>') +
+        head("#6E4526", "#140D06") +
+        // sailor cap with anchor
+        '<path d="M29 35a21 16 0 0 1 42 0z" fill="#FFFDF4"/>' +
+        '<path d="M32 29a19 13 0 0 1 36 0" fill="none" stroke="#D9E4DE" stroke-width="3"/>' +
+        '<rect x="28" y="33" width="44" height="7" rx="3.5" fill="#174F4A"/>' +
+        '<circle cx="50" cy="25" r="5" fill="#C79A3B"/>' +
+        '<path d="M50 21.5v7M46.5 25.5q3.5 4 7 0M47 23h6" fill="none" stroke="#174F4A" stroke-width="1.7" stroke-linecap="round"/>' +
+        // rope coil
+        '<circle cx="18" cy="76" r="10" fill="none" stroke="#C79A3B" stroke-width="3.6"/>' +
+        '<circle cx="18" cy="76" r="5" fill="none" stroke="#B9832F" stroke-width="3"/>';
+    } else { // rashed — the channel character
+      s = '<rect width="100" height="100" fill="#F2D492"/>' +
+        '<circle cx="50" cy="44" r="40" fill="#F8E3AC"/>' +
+        '<path d="M86 14a10 10 0 1 1-8-13 12 12 0 1 0 8 13z" fill="#C79A3B"/>' +
+        '<path d="M10 30l1.6 4 4 1.6-4 1.6L10 41l-1.6-3.8L4 35.6l4-1.6z" fill="#FFF6DE"/>' +
+        halo("#FBF0D2", "#C79A3B") +
+        bust("#174F4A", '<path d="M38 69h24l-12 19z" fill="#F7EED8"/>' +
+          '<path d="M38 69l12 19 12-19" fill="none" stroke="#C79A3B" stroke-width="3.2"/>' +
+          '<path d="M16 82l34 18h-14L10 88z" fill="#C79A3B"/>') +
+        head("#C98A5A", "#4A2E1B") +
+        // swept hair
+        '<path d="M31 44c-3-15 6-25 19-25s22 10 19 25c-3-10-9-16-19-16s-16 6-19 16z" fill="#3A2415"/>' +
+        '<path d="M36 30c4-6 10-8 16-7" fill="none" stroke="#5C3A22" stroke-width="3" stroke-linecap="round"/>' +
+        // book held at the chest
+        '<path d="M30 100V86l20-6 20 6v14z" fill="#6B3F24"/>' +
+        '<path d="M33 100V88l17-5 17 5v12z" fill="#FFF6DE"/>' +
+        '<path d="M50 83v17" stroke="#C79A3B" stroke-width="2.4"/>' +
+        '<path d="M37 91l9-2.4M37 95.5l9-2.4M54 88.6l9 2.4M54 93.1l9 2.4" stroke="#B9832F" stroke-width="2" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
   }
   function validAvatar(v) {
     if (!v || typeof v !== "object") return null;
