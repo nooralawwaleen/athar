@@ -307,7 +307,22 @@
       village_joined: "انضم للقرية:",
       village_level_soon: "المستوى: قريبًا ⭐", village_founding: "⭐ من المؤسسين",
       village_share_text: "🏠 هذا بيتي في قرية أَثَر! علّق على مقطع القرية عند @nooralawwaleen وابنِ بيتك جنبي:",
-      village_story_btn: "📸 شارك بيتي ستوري",
+      village_story_btn: "📸 انشرها ستوري إنستغرام",
+      story_btn: "📸 انشرها ستوري إنستغرام",
+      story_hint: "اختر إنستغرام ثم «قصتك» 📸",
+      story_saved_hint: "نزّلت البوستر 📸 افتح ستوري إنستغرام واختره من الصور",
+      poster_cta: "جرّبها أنت… واترك أثرك",
+      poster_inv_sub: "أغلقت ملف التحقيق",
+      poster_missions: "مهام اليوم", poster_missions_sub: "أكملت مهام اليوم الأربع وفتحت الصندوق 🎁",
+      poster_level_sub: "فتحت مستوى جديدًا في أَثَر",
+      poster_quiz: "اختبار التاريخ", poster_order: "ترتيب الأحداث",
+      poster_guess: "تخمين الشخصية", poster_speed: "تحدي 60 ثانية",
+      poster_battle: "معركة الأصدقاء", poster_battle_win: "فزنا بالمعركة! 🏆",
+      poster_battle_tie: "تعادلنا بالمعركة ⚔️", poster_battle_lose: "معركة قوية… والجاية لنا ⚔️",
+      poster_atlas_sub: "اكتشفت مدينة في أطلس التاريخ",
+      poster_benefit: "فائدة اليوم", poster_benefit_sub: "طبّقت فائدة اليوم 🌿",
+      poster_rank: "قاعة المتصدرين", poster_rank_sub: "ترتيبي بين محققي أَثَر",
+      poster_rank_n: "المركز {n}", poster_my_xp: "مجموعي {n} XP",
       village_story_title: "هذا بيتي في قرية أَثَر 🏜️",
       village_story_cta: "ابنِ بيتك جنبي 🏠",
       village_story_code: "كلمة سر القرية",
@@ -680,7 +695,22 @@
       village_joined: "Joined the village:",
       village_level_soon: "Level: coming soon ⭐", village_founding: "⭐ Founding villager",
       village_share_text: "🏠 This is my house in Athar Village! Comment on the village clip at @nooralawwaleen and build yours beside me:",
-      village_story_btn: "📸 Share my house to Story",
+      village_story_btn: "📸 Post to Instagram Story",
+      story_btn: "📸 Post to Instagram Story",
+      story_hint: "Pick Instagram, then Your story 📸",
+      story_saved_hint: "Poster downloaded 📸 open Instagram Story and pick it from your photos",
+      poster_cta: "Try it yourself… leave your Athar",
+      poster_inv_sub: "I closed the investigation case",
+      poster_missions: "Today's Missions", poster_missions_sub: "I finished all four missions and opened the chest 🎁",
+      poster_level_sub: "I unlocked a new level on ATHAR",
+      poster_quiz: "History Quiz", poster_order: "Order the Events",
+      poster_guess: "Guess the Figure", poster_speed: "60-Second Challenge",
+      poster_battle: "Friend Battle", poster_battle_win: "We won the battle! 🏆",
+      poster_battle_tie: "We tied the battle ⚔️", poster_battle_lose: "A strong battle… the next one is ours ⚔️",
+      poster_atlas_sub: "I discovered a city in the Atlas of History",
+      poster_benefit: "Benefit of the Day", poster_benefit_sub: "I applied today's benefit 🌿",
+      poster_rank: "Hall of Leaders", poster_rank_sub: "My rank among ATHAR investigators",
+      poster_rank_n: "Rank #{n}", poster_my_xp: "My total {n} XP",
       village_story_title: "This is my house in Athar Village 🏜️",
       village_story_cta: "Build your house beside me 🏠",
       village_story_code: "Village secret code",
@@ -1169,63 +1199,19 @@
     } else { copyShare(inv); return; }
     track("share_click", "system:" + inv.id);
   }
-  // 1080x1920 achievement card for Instagram Stories, drawn on canvas.
+  // Investigation-complete poster on the shared luxury template,
+  // shared straight to the phone share sheet (Instagram -> Story).
   function downloadCard(inv, correct, total) {
-    track("share_click", "card:" + inv.id);
-    var draw = function () {
-      var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
-      var x = c.getContext("2d");
-      var g = x.createLinearGradient(0, 0, 0, 1920);
-      g.addColorStop(0, "#1D5A52"); g.addColorStop(0.55, "#174F4A"); g.addColorStop(1, "#123F3B");
-      x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-      var glow = x.createRadialGradient(540, 620, 40, 540, 620, 560);
-      glow.addColorStop(0, "rgba(217,180,92,0.38)"); glow.addColorStop(1, "rgba(217,180,92,0)");
-      x.fillStyle = glow; x.fillRect(0, 0, 1080, 1920);
-      x.strokeStyle = "#D9B45C"; x.lineWidth = 4; x.strokeRect(48, 48, 984, 1824);
-      x.strokeStyle = "rgba(217,180,92,0.5)"; x.lineWidth = 2; x.strokeRect(72, 72, 936, 1776);
-      // eight-pointed star
-      x.save(); x.translate(540, 400); x.fillStyle = "#D9B45C"; x.beginPath();
-      for (var i = 0; i < 16; i++) {
-        var r = i % 2 ? 62 : 150, a = Math.PI * i / 8 - Math.PI / 2;
-        var px = Math.cos(a) * r, py = Math.sin(a) * r;
-        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
-      }
-      x.closePath(); x.fill(); x.restore();
-      x.textAlign = "center"; x.fillStyle = "#F7EED8";
-      x.font = "700 64px Tajawal, sans-serif";
-      x.fillText(t("card_closed"), 540, 700);
-      // wrap investigation title
-      x.fillStyle = "#D9B45C"; x.font = "700 92px Amiri, serif";
-      var words = inv.title.split(" "), lines = [], line = "";
-      words.forEach(function (w) {
-        if (x.measureText(line + " " + w).width > 880 && line) { lines.push(line); line = w; }
-        else line = line ? line + " " + w : w;
-      });
-      if (line) lines.push(line);
-      lines.forEach(function (l, i) { x.fillText(l, 540, 830 + i * 120); });
-      var y = 830 + lines.length * 120 + 40;
-      x.fillStyle = "#F7EED8"; x.font = "800 84px Tajawal, sans-serif";
-      x.fillText("+" + inv.xp + " XP  ·  " + correct + "/" + total, 540, y);
-      x.font = "700 58px Tajawal, sans-serif"; x.fillStyle = "#D9B45C";
-      x.fillText(level(state.xp).name + "  ·  " + streakText(), 540, y + 110);
-      x.fillStyle = "#F7EED8"; x.font = "700 66px Amiri, serif";
-      x.fillText(t("card_challenge"), 540, 1560);
-      x.fillStyle = "#D9B45C"; x.font = "700 72px Amiri, serif";
-      x.fillText("أَثَر | ATHAR", 540, 1700);
-      x.font = "500 44px Tajawal, sans-serif"; x.fillStyle = "rgba(247,238,216,0.88)";
-      x.fillText("@nooralawwaleen", 540, 1780);
-      if (c.toBlob) {
-        c.toBlob(function (blob) {
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "athar-" + inv.id + ".png";
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        }, "image/png");
-      }
-    };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw, draw);
-    else draw();
+    shareLuxuryPoster({
+      icon: "🔍",
+      title: inv.title,
+      subtitle: t("poster_inv_sub"),
+      plaque: correct + " / " + total,
+      lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+      xp: inv.xp,
+      cta: t("card_challenge"),
+      link: "athar-phi-lake.vercel.app/#/investigations/" + inv.id
+    }, "athar-" + inv.id + ".png", shareText(inv), "investigation");
   }
 
   // ---------- Static texts ----------
@@ -1378,7 +1364,7 @@
             encodeURIComponent(shareText(inv)) + '">💬 ' + t("share_wa") + "</a>" +
           '<button class="btn" id="shareCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
           '<button class="btn" id="shareSys" type="button">↗ ' + t("share_sys") + "</button>" +
-          '<button class="btn" id="shareCard" type="button">' + t("download_card") + "</button></div>" +
+          storyBtnHtml("shareCard") + "</div>" +
           (book ? '<div class="book-cta"><p>' + t("book_note") + '</p><a class="btn gold" target="_blank" ' +
             'rel="noopener" href="' + book.url + '">' + t(book.label) + "</a></div>" : "") +
           '<div class="win-actions">' +
@@ -1435,9 +1421,20 @@
         var got = award("quiz-" + new Date().toDateString(), score * 10, t("r_quiz"));
         gameArea.innerHTML = "<h3>" + t("quiz_end") + "</h3><p>" + fmt(t("your_score"), score, queue.length) +
           (got ? " · +" + score * 10 + " XP" : t("daily_award_taken")) + "</p>" +
-          (dailyExhausted() ? waitingHtml()
-            : '<button class="btn gold" id="again">' + t("play_again") + "</button>");
-        var ag = $("#again"); if (ag) ag.onclick = quizGame; return;
+          '<div class="share-row">' + storyBtnHtml("quizStory") +
+          (dailyExhausted() ? "" : '<button class="btn gold" id="again">' + t("play_again") + "</button>") +
+          "</div>" + (dailyExhausted() ? waitingHtml() : "");
+        var ag = $("#again"); if (ag) ag.onclick = quizGame;
+        $("#quizStory").onclick = function () {
+          shareLuxuryPoster({ icon: "🎯", title: t("poster_quiz"),
+            subtitle: fmt(t("your_score"), score, queue.length),
+            plaque: score + " / " + queue.length,
+            lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+            xp: got ? score * 10 : 0, cta: t("poster_cta"),
+            link: "athar-phi-lake.vercel.app/#/games/quiz" },
+            "athar-quiz.png", t("poster_quiz") + " " + score + "/" + queue.length, "quiz");
+        };
+        return;
       }
       var item = D.quiz[queue[i]];
       gameArea.innerHTML = '<span class="badge">' + fmt(t("question_of"), i + 1, queue.length) + "</span>" +
@@ -1483,7 +1480,17 @@
         var ok = items.every(function (it, i) { return i === 0 || items[i - 1].year < it.year; });
         if (ok) {
           var got = award("order-" + new Date().toDateString(), 30, t("r_order"));
-          render('<div class="feedback">' + t("order_ok") + (got ? " +30 XP" : "") + "</div>");
+          render('<div class="feedback">' + t("order_ok") + (got ? " +30 XP" : "") + "</div>" +
+            '<div class="share-row">' + storyBtnHtml("orderStory") + "</div>");
+          var os = $("#orderStory");
+          if (os) os.onclick = function () {
+            shareLuxuryPoster({ icon: "🧭", title: t("poster_order"),
+              subtitle: D.ordering.title, plaque: items.length + " / " + items.length,
+              lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+              xp: got ? 30 : 0, cta: t("poster_cta"),
+              link: "athar-phi-lake.vercel.app/#/games/order" },
+              "athar-order.png", t("poster_order"), "order");
+          };
         } else render('<div class="feedback">' + t("order_wrong") + "</div>");
       };
     }
@@ -1499,9 +1506,21 @@
         var got = award("guess-" + new Date().toDateString(), score * 10, t("r_guess"));
         gameArea.innerHTML = "<h3>" + t("guess_end") + "</h3><p>" + fmt(t("you_knew"), score, queue.length) +
           (got ? " · +" + score * 10 + " XP" : "") + "</p>" +
-          (freshCount("guess", D.guess.length) === 0 ? waitingHtml()
-            : '<button class="btn gold" id="again">' + t("play_again") + "</button>");
-        var ag2 = $("#again"); if (ag2) ag2.onclick = guessGame; return;
+          '<div class="share-row">' + storyBtnHtml("guessStory") +
+          (freshCount("guess", D.guess.length) === 0 ? ""
+            : '<button class="btn gold" id="again">' + t("play_again") + "</button>") +
+          "</div>" + (freshCount("guess", D.guess.length) === 0 ? waitingHtml() : "");
+        var ag2 = $("#again"); if (ag2) ag2.onclick = guessGame;
+        $("#guessStory").onclick = function () {
+          shareLuxuryPoster({ icon: "🕵️", title: t("poster_guess"),
+            subtitle: fmt(t("you_knew"), score, queue.length),
+            plaque: score + " / " + queue.length,
+            lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+            xp: got ? score * 10 : 0, cta: t("poster_cta"),
+            link: "athar-phi-lake.vercel.app/#/games/guess" },
+            "athar-guess.png", t("poster_guess") + " " + score + "/" + queue.length, "guess");
+        };
+        return;
       }
       var item = D.guess[queue[i]];
       gameArea.innerHTML = '<span class="badge">' + fmt(t("person_of"), i + 1, queue.length) + "</span>" +
@@ -1590,7 +1609,8 @@
         (got ? fmt(t("speed_xp"), null, null, xp) : (xp > 0 ? t("speed_xp_taken") : "")) + "</p>" +
         "<p>" + fmt(t("speed_best_streak"), null, null, bestStreak) + " · " + fmt(t("speed_best"), null, null, state.speedBest) +
         (isBest && score > 0 ? " " + t("speed_new_best") : "") + "</p>" +
-        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
+        '<div class="share-row">' + storyBtnHtml("speedStory") +
+        '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
         '<button class="btn ghost" id="speedCopy">' + t("copy_link") + "</button>" +
         (exhausted ? "" : '<button class="btn gold" id="again">' + t("play_again") + "</button>") + "</div>" +
         (exhausted ? waitingHtml() : "") +
@@ -1600,6 +1620,15 @@
             esc(m.options[m.answer]) + '</p><p class="source">' + t("source") + ": " + esc(m.source) + "</p></div>";
         }).join("") : "<p>" + t("speed_review_none") + "</p>");
       var agS = $("#again"); if (agS) agS.onclick = speedGame;
+      $("#speedStory").onclick = function () {
+        shareLuxuryPoster({ icon: "⏱️", title: t("poster_speed"),
+          subtitle: fmt(t("speed_result"), total - missed.length, total, score),
+          plaque: String(score),
+          lines: [fmt(t("speed_best_streak"), null, null, bestStreak) + "  ·  " + streakText()],
+          xp: got ? xp : 0, cta: t("poster_cta"),
+          link: "athar-phi-lake.vercel.app/#/games/speed" },
+          "athar-speed.png", share, "speed");
+      };
       $("#speedCopy").onclick = function () {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(share).then(function () { toast(t("copied")); }, function () { window.prompt(t("copy_link"), share); });
         else window.prompt(t("copy_link"), share);
@@ -2160,7 +2189,8 @@
         }).join("") +
         (B.xpGot ? '<p><span class="badge">+' + B.xpGot + " XP</span></p>"
           : B.xpGot === 0 ? '<p class="muted">' + t("battle_xp_taken") + "</p>" : "") +
-        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        '<div class="share-row">' + (B.spectator ? "" : storyBtnHtml("battleStory")) +
+        '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
           encodeURIComponent(resultText) + '">💬 ' + t("share_wa") + "</a>" +
         '<button class="btn" id="battleCopyResult" type="button">🔗 ' + t("copy_link") + "</button></div>" +
         (B.isHost && !B.hostLeft
@@ -2170,6 +2200,19 @@
           : '<p class="muted">' + t("battle_wait_host") + "</p>") +
         '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
       $("#battleCopyResult").onclick = function () { copyText(resultText, "copy:battle-result"); };
+      var bs = $("#battleStory");
+      if (bs) bs.onclick = function () {
+        var mine = ranking.filter(function (p) { return p.id === B.me.id; })[0];
+        shareLuxuryPoster({ icon: "⚔️", title: t("poster_battle"),
+          subtitle: winner === -1 ? t("poster_battle_tie")
+            : winner === B.myTeam ? t("poster_battle_win") : t("poster_battle_lose"),
+          plaque: totals2[0] + " — " + totals2[1],
+          lines: [(mine ? B.me.name + " · " + mine.score : battleTeamName(B.myTeam)) +
+            "  ·  " + streakText()],
+          xp: B.xpGot || 0, cta: t("poster_cta"),
+          link: "athar-phi-lake.vercel.app/#/games/battle" },
+          "athar-battle.png", resultText, "battle");
+      };
       var rm = $("#battleRematch");
       if (rm) rm.onclick = function () { battleSend("reset", {}); };
       $("#battleLeave").onclick = function () {
@@ -2303,7 +2346,7 @@
       "<p><strong>" + t("benefit_meaning") + ":</strong> " + esc(b.meaning) + "</p>" +
       '<div class="feedback"><strong>' + t("benefit_action") + ":</strong> " + esc(b.action) + "</div>" +
       '<div class="share-row">' +
-      (done ? '<span class="badge">' + t("benefit_done_already") + "</span>"
+      (done ? '<span class="badge">' + t("benefit_done_already") + "</span>" + storyBtnHtml("benefitStory")
             : '<button class="btn gold" id="benefitDone" type="button">' + t("benefit_done_btn") + "</button>") +
       '<a class="btn" target="_blank" rel="noopener" id="benefitWa" href="https://wa.me/?text=' +
         encodeURIComponent(benefitShareText(b)) + '">💬 ' + t("share_wa") + "</a>" +
@@ -2312,6 +2355,14 @@
     if (bd) bd.onclick = function () {
       if (award(key, 5, t("r_benefit"))) toast(t("benefit_done"));
       track("benefit_done"); renderBenefit(); renderWird();
+    };
+    var bst = $("#benefitStory");
+    if (bst) bst.onclick = function () {
+      shareLuxuryPoster({ icon: "🌿", title: t("poster_benefit"),
+        subtitle: t("poster_benefit_sub"), plaque: b.text,
+        lines: [b.source, streakText()], xp: 5, cta: t("poster_cta"),
+        link: "athar-phi-lake.vercel.app/#/home" },
+        "athar-benefit.png", benefitShareText(b), "benefit");
     };
     $("#benefitWa").onclick = function () { track("share_click", "whatsapp:benefit"); };
     $("#benefitCopy").onclick = function () { copyText(benefitShareText(b), "copy:benefit"); };
@@ -2520,7 +2571,8 @@
         (chestJustOpened ? '<div class="confetti" aria-hidden="true">' +
           "✨⭐🌙✨⭐🌙✨⭐".split("").map(function (c, i) {
             return '<span style="--i:' + i + '">' + c + "</span>"; }).join("") + "</div>" : "") +
-        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" id="chestWa" href="https://wa.me/?text=' +
+        '<div class="share-row">' + storyBtnHtml("chestStory") +
+        '<a class="btn" target="_blank" rel="noopener" id="chestWa" href="https://wa.me/?text=' +
         encodeURIComponent(chestShareText()) + '">💬 ' + t("share_wa") + "</a>" +
         '<button class="btn" id="chestCopy" type="button">🔗 ' + t("copy_link") + "</button></div></div>";
     } else if (doneCount === 4) {
@@ -2542,7 +2594,8 @@
         '<div class="confetti" aria-hidden="true">' +
         "✨⭐🌙✨⭐🌙✨⭐".split("").map(function (c, i) {
           return '<span style="--i:' + i + '">' + c + "</span>"; }).join("") + "</div>" +
-        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" id="levelWa" href="https://wa.me/?text=' +
+        '<div class="share-row">' + storyBtnHtml("levelStory") +
+        '<a class="btn" target="_blank" rel="noopener" id="levelWa" href="https://wa.me/?text=' +
         encodeURIComponent(upText) + '">💬 ' + t("share_wa") + "</a>" +
         '<button class="btn" id="levelCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
         '<button class="btn ghost" id="levelDismiss" type="button">' + t("close") + "</button></div></div>";
@@ -2589,9 +2642,27 @@
       if (award(chestKey, chestAmount(), t("r_chest"))) { toast(fmt(t("chest_opened"), null, null, chestAmount())); track("chest_open"); }
       renderRetention();
     };
+    var cst = $("#chestStory");
+    if (cst) cst.onclick = function () {
+      shareLuxuryPoster({ icon: "🎁", title: t("poster_missions"),
+        subtitle: t("poster_missions_sub"), plaque: "4 / 4",
+        lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+        xp: state.awardAmounts[chestKey] || chestAmount(), cta: t("poster_cta"),
+        link: "athar-phi-lake.vercel.app/#/home" },
+        "athar-missions.png", chestShareText(), "missions");
+    };
     var cw = $("#chestWa"); if (cw) cw.onclick = function () { track("share_click", "whatsapp:chest"); };
     var cc = $("#chestCopy");
     if (cc) cc.onclick = function () { copyText(chestShareText(), "copy:chest"); };
+    var lst = $("#levelStory");
+    if (lst) lst.onclick = function () {
+      shareLuxuryPoster({ icon: LEVEL_ICONS[levelJustUp - 1],
+        title: upName, subtitle: t("poster_level_sub"),
+        plaque: fmt(t("poster_my_xp"), null, null, state.xp),
+        lines: [t("level_rewards")[levelJustUp - 1], streakText()],
+        cta: t("poster_cta"), link: "athar-phi-lake.vercel.app/#/home" },
+        "athar-level.png", upText, "level");
+    };
     var lw = $("#levelWa"); if (lw) lw.onclick = function () { track("share_click", "whatsapp:level"); };
     var lc = $("#levelCopy");
     if (lc) lc.onclick = function () {
@@ -3081,137 +3152,387 @@
       esc(t("village_bind_btn")) + "</button></div>";
   }
 
-  // Story poster: 1080x1920 canvas in Athar identity for Instagram
-  // Stories — house/village scene, big @username, district, flag,
-  // founding badge, village code, ATHAR link and "build beside me".
-  function drawStoryPoster(house) {
+  // ---------- Luxury story posters (1080x1920) ----------
+  // One shared template for every activity: night-teal/gold gradient,
+  // Islamic geometric ornament, arched village scene (dome, minaret,
+  // palms, dunes, stars, lanterns), gold plaque, elegant hierarchy.
+  // Share flow: Web Share API with the PNG file first — on phones the
+  // share sheet offers Instagram -> Your story. Browsers cannot post
+  // straight into an Instagram story (no such web API), so the honest
+  // fallback is download + a hint to pick it from the story camera.
+  function storyBtnHtml(id) {
+    return '<button class="btn gold" id="' + id + '" type="button">' +
+      esc(t("story_btn")) + "</button>";
+  }
+  function posterWrap(c, text, maxW, font) {
+    c.font = font;
+    var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], line = "";
+    words.forEach(function (w) {
+      if (line && c.measureText(line + " " + w).width > maxW) { lines.push(line); line = w; }
+      else line = line ? line + " " + w : w;
+    });
+    if (line) lines.push(line);
+    return lines.slice(0, 2);
+  }
+  function posterFit(c, text, maxW, size, weight, family) {
+    var s = size;
+    c.font = weight + " " + s + "px " + family;
+    while (s > 30 && c.measureText(text).width > maxW) {
+      s -= 4; c.font = weight + " " + s + "px " + family;
+    }
+    return s;
+  }
+  function posterStar8(c, cx, cy, r, fill) {
+    c.save(); c.translate(cx, cy); c.fillStyle = fill; c.beginPath();
+    for (var i = 0; i < 16; i++) {
+      var rr = i % 2 ? r * 0.42 : r, a = Math.PI * i / 8 - Math.PI / 2;
+      if (i === 0) c.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    c.closePath(); c.fill(); c.restore();
+  }
+  function posterDiamond(c, cx, cy, r, fill) {
+    c.save(); c.translate(cx, cy); c.rotate(Math.PI / 4);
+    c.fillStyle = fill; c.fillRect(-r / 1.4, -r / 1.4, r * 1.42, r * 1.42);
+    c.restore();
+  }
+  function posterRR(c, x, y, w, h, r) {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x, y, w, h, r);
+    else c.rect(x, y, w, h);
+  }
+  function drawLuxuryPoster(o) {
+    o = o || {};
     var W = 1080, H = 1920;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var c = cv.getContext("2d");
     var ar = LANG !== "en";
-    c.fillStyle = "#F7EED8"; c.fillRect(0, 0, W, H);
-    // sandy village ground + dunes
-    var g = c.createLinearGradient(0, 620, 0, 1500);
-    g.addColorStop(0, "#E8B96A"); g.addColorStop(1, "#CF7F2A");
-    c.fillStyle = g; c.fillRect(0, 620, W, 880);
-    c.fillStyle = "rgba(166,111,53,0.5)";
-    [[180, 760, 340], [880, 720, 380], [540, 1420, 520]].forEach(function (d) {
-      c.beginPath(); c.ellipse(d[0], d[1], d[2], 60, 0, 0, Math.PI * 2); c.fill();
+    var GOLD = "#D9B45C", GOLD2 = "#C79A3B", CREAM = "#F7EED8";
+    // night-teal gradient + gold glow + vignette
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0D3531"); g.addColorStop(0.45, "#174F4A");
+    g.addColorStop(0.8, "#0F3B37"); g.addColorStop(1, "#082622");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var glow = c.createRadialGradient(540, 760, 60, 540, 760, 780);
+    glow.addColorStop(0, "rgba(217,180,92,0.34)");
+    glow.addColorStop(0.6, "rgba(217,180,92,0.10)");
+    glow.addColorStop(1, "rgba(217,180,92,0)");
+    c.fillStyle = glow; c.fillRect(0, 0, W, H);
+    // faint geometric lattice of eight-point stars
+    c.save(); c.globalAlpha = 0.055;
+    for (var gy = 90; gy < H; gy += 150)
+      for (var gx = 90 + ((gy / 150) % 2) * 75; gx < W; gx += 150)
+        posterStar8(c, gx, gy, 44, GOLD);
+    c.restore();
+    // seeded stars
+    var seed = 987654321;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var si = 0; si < 170; si++) {
+      var sx = rnd() * W, sy = rnd() * H * 0.72, sr = 1 + rnd() * 2.6;
+      c.save(); c.globalAlpha = 0.25 + rnd() * 0.7; c.fillStyle = "#FFF3D6";
+      c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    // crescent moon with halo, top corner
+    var mx = ar ? 150 : 930, my = 168;
+    var halo = c.createRadialGradient(mx, my, 8, mx, my, 130);
+    halo.addColorStop(0, "rgba(255,233,168,0.55)"); halo.addColorStop(1, "rgba(255,233,168,0)");
+    c.fillStyle = halo; c.fillRect(mx - 140, my - 140, 280, 280);
+    c.fillStyle = "#FFE9A8"; c.beginPath(); c.arc(mx, my, 46, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#0E3833"; c.beginPath(); c.arc(mx + 26, my - 14, 40, 0, Math.PI * 2); c.fill();
+    posterStar8(c, mx + 78, my - 52, 17, GOLD);
+    // ornamental double border + corner medallions
+    var bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#E9CE8A"); bg.addColorStop(0.5, GOLD2); bg.addColorStop(1, "#8A6A1F");
+    c.strokeStyle = bg; c.lineWidth = 9; c.strokeRect(34, 34, W - 68, H - 68);
+    c.strokeStyle = "rgba(217,180,92,0.65)"; c.lineWidth = 2.5;
+    c.strokeRect(58, 58, W - 116, H - 116);
+    [[58, 58], [W - 58, 58], [58, H - 58], [W - 58, H - 58]].forEach(function (p) {
+      posterStar8(c, p[0], p[1], 30, GOLD);
+      posterDiamond(c, p[0], p[1], 11, "#174F4A");
     });
-    // header band
-    c.fillStyle = "#174F4A"; c.fillRect(0, 0, W, 470);
-    c.fillStyle = "#C79A3B"; c.fillRect(0, 470, W, 14);
+    posterDiamond(c, 540, 34, 17, GOLD); posterDiamond(c, 540, H - 34, 17, GOLD);
     c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillStyle = "#F7EED8";
-    c.font = "800 92px Tajawal, sans-serif";
-    c.fillText(ar ? "قرية أَثَر" : "Athar Village", W / 2, 150);
-    c.font = "700 52px Tajawal, sans-serif"; c.fillStyle = "#E9D9AE";
-    c.fillText(t("village_story_title"), W / 2, 290);
-    c.font = "600 44px Tajawal, sans-serif";
-    c.fillText("@nooralawwaleen", W / 2, 390);
-    // mosque silhouette behind
-    c.fillStyle = "#14524B";
-    c.fillRect(760, 760, 220, 260);
-    c.beginPath(); c.arc(870, 760, 110, Math.PI, 0); c.closePath(); c.fill();
-    c.fillRect(985, 620, 42, 400);
-    c.beginPath(); c.moveTo(965, 620); c.lineTo(1006, 520); c.lineTo(1047, 620);
-    c.closePath(); c.fill();
-    c.fillStyle = "#C79A3B"; c.beginPath(); c.arc(870, 630, 16, 0, Math.PI * 2); c.fill();
+    // eyebrow + title + subtitle
+    c.fillStyle = GOLD; c.font = "700 40px Tajawal, sans-serif";
+    c.fillText(o.eyebrow || (ar ? "نور الأولين يقدّم · أَثَر" : "NOOR AL-AWWALEEN · ATHAR"), 540, 138);
+    c.save();
+    c.shadowColor = "rgba(0,0,0,0.45)"; c.shadowBlur = 18; c.shadowOffsetY = 5;
+    c.fillStyle = CREAM;
+    var titleLines = posterWrap(c, o.title || "", 850, "700 88px Amiri, serif");
+    c.font = "700 88px Amiri, serif";
+    titleLines.forEach(function (l, i) { c.fillText(l, 540, 238 + i * 102); });
+    c.restore();
+    var subY = 238 + titleLines.length * 102 + 6;
+    if (o.subtitle) {
+      c.fillStyle = "#E9D9AE"; c.font = "600 46px Tajawal, sans-serif";
+      posterWrap(c, o.subtitle, 860, c.font).forEach(function (l, i) {
+        c.fillText(l, 540, subY + i * 58);
+      });
+    }
+    // divider ornament
+    var divY = 452;
+    c.strokeStyle = "rgba(217,180,92,0.8)"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(300, divY); c.lineTo(492, divY);
+    c.moveTo(588, divY); c.lineTo(780, divY); c.stroke();
+    posterStar8(c, 540, divY, 24, GOLD);
+    // ---- arched scene window ----
+    var ax = 140, aw = 800, atop = 500, abot = 1196;
+    function archPath() {
+      c.beginPath();
+      c.moveTo(ax, abot); c.lineTo(ax, atop + 300);
+      c.quadraticCurveTo(ax, atop, 540, atop);
+      c.quadraticCurveTo(ax + aw, atop, ax + aw, atop + 300);
+      c.lineTo(ax + aw, abot); c.closePath();
+    }
+    c.save(); archPath(); c.clip();
+    var sky = c.createLinearGradient(0, atop, 0, abot);
+    sky.addColorStop(0, "#123F4D"); sky.addColorStop(0.55, "#1D5A52");
+    sky.addColorStop(0.82, "#8A6A35"); sky.addColorStop(1, "#CF7F2A");
+    c.fillStyle = sky; c.fillRect(ax, atop, aw, abot - atop);
+    for (var s2 = 0; s2 < 90; s2++) {
+      c.save(); c.globalAlpha = 0.3 + rnd() * 0.7; c.fillStyle = "#FFF3D6";
+      c.beginPath(); c.arc(ax + rnd() * aw, atop + rnd() * 380, 1 + rnd() * 2.2, 0, Math.PI * 2);
+      c.fill(); c.restore();
+    }
+    // dunes layers
+    [["rgba(138,90,40,0.55)", 1010, 90], ["rgba(190,125,55,0.8)", 1080, 80],
+     ["#E0A34E", 1150, 70]].forEach(function (d) {
+      c.fillStyle = d[0]; c.beginPath();
+      c.moveTo(ax, abot); c.lineTo(ax, d[1]);
+      c.bezierCurveTo(ax + 220, d[1] - d[2], ax + 430, d[1] + d[2] * 0.5, ax + 600, d[1] - 20);
+      c.bezierCurveTo(ax + 720, d[1] - 60, ax + aw - 40, d[1] + 30, ax + aw, d[1] - 10);
+      c.lineTo(ax + aw, abot); c.closePath(); c.fill();
+    });
+    // mosque silhouette with minaret, right back
+    c.fillStyle = "#0E3A36";
+    c.fillRect(690, 900, 210, 250);
+    c.beginPath(); c.arc(795, 900, 105, Math.PI, 0); c.closePath(); c.fill();
+    c.fillRect(878, 700, 40, 450);
+    c.fillRect(862, 820, 72, 26);
+    c.beginPath(); c.moveTo(862, 700); c.lineTo(898, 596); c.lineTo(934, 700); c.closePath(); c.fill();
+    c.fillStyle = GOLD; c.beginPath(); c.arc(795, 782, 13, 0, Math.PI * 2); c.fill();
+    c.fillRect(792, 760, 6, 24);
+    c.fillStyle = "rgba(255,233,168,0.92)";
+    [[730, 960], [782, 960], [834, 960], [756, 1040], [808, 1040]].forEach(function (wn) {
+      c.beginPath(); c.moveTo(wn[0], wn[1] + 52); c.lineTo(wn[0], wn[1] + 14);
+      c.arc(wn[0] + 13, wn[1] + 14, 13, Math.PI, 0); c.lineTo(wn[0] + 26, wn[1] + 52);
+      c.closePath(); c.fill();
+    });
+    c.fillRect(886, 740, 24, 40);
     // neighbour houses
-    [[150, 1080, 170, "#BE6E33"], [880, 1120, 150, "#A85424"]].forEach(function (hh) {
-      c.fillStyle = hh[3]; c.fillRect(hh[0] - hh[2] / 2, hh[1] - hh[2] * 0.8, hh[2], hh[2] * 0.8);
-      c.fillStyle = "#8A4A1E"; c.fillRect(hh[0] - hh[2] / 2 - 10, hh[1] - hh[2] * 0.8 - 22, hh[2] + 20, 24);
-      c.fillStyle = "#174F4A"; c.fillRect(hh[0] - 26, hh[1] - 92, 52, 92);
+    [[235, 1130, 150, "#A85424"], [905, 1150, 120, "#8A4A1E"]].forEach(function (hh) {
+      c.fillStyle = hh[3];
+      c.fillRect(hh[0] - hh[2] / 2, hh[1] - hh[2] * 0.78, hh[2], hh[2] * 0.78);
+      c.fillStyle = "#6E3A16";
+      c.fillRect(hh[0] - hh[2] / 2 - 10, hh[1] - hh[2] * 0.78 - 20, hh[2] + 20, 22);
+      c.fillStyle = "#FFE9A8"; c.fillRect(hh[0] - 17, hh[1] - 72, 34, 44);
     });
-    // garden + courtyard around the hero house
-    c.fillStyle = "rgba(95,107,58,0.85)";
-    c.beginPath(); c.ellipse(540, 1330, 400, 105, 0, 0, Math.PI * 2); c.fill();
+    // courtyard + garden
+    c.fillStyle = "rgba(74,92,44,0.95)";
+    c.beginPath(); c.ellipse(500, 1168, 330, 62, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = "#E9D9AE";
-    c.beginPath(); c.ellipse(540, 1352, 300, 72, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(500, 1180, 240, 44, 0, 0, Math.PI * 2); c.fill();
     // hero house
-    var hx = 540, hy = 1320, hw = 430, hh2 = 360;
-    c.fillStyle = "#C97B3D"; c.fillRect(hx - hw / 2, hy - hh2, hw, hh2);
-    c.strokeStyle = "#8A5A12"; c.lineWidth = 8;
+    var hx = 500, hy = 1176, hw = 380, hh2 = 330;
+    var wall = c.createLinearGradient(hx - hw / 2, 0, hx + hw / 2, 0);
+    wall.addColorStop(0, "#B96A30"); wall.addColorStop(0.5, "#D98E4A"); wall.addColorStop(1, "#A85424");
+    c.fillStyle = wall; c.fillRect(hx - hw / 2, hy - hh2, hw, hh2);
+    c.strokeStyle = "rgba(122,74,28,0.9)"; c.lineWidth = 5;
     c.strokeRect(hx - hw / 2, hy - hh2, hw, hh2);
-    c.fillStyle = "#8A4A1E"; c.fillRect(hx - hw / 2 - 24, hy - hh2 - 34, hw + 48, 38);
-    c.fillStyle = "#14524B";
-    c.beginPath(); c.arc(hx, hy - hh2 - 30, 150, Math.PI, 0); c.closePath(); c.fill();
-    c.fillStyle = "#C79A3B"; c.beginPath(); c.arc(hx, hy - hh2 - 196, 20, 0, Math.PI * 2); c.fill();
-    // flag pole + flag
-    c.strokeStyle = "#6B3F24"; c.lineWidth = 10;
-    c.beginPath(); c.moveTo(hx + 150, hy - hh2 - 30); c.lineTo(hx + 150, hy - hh2 - 260); c.stroke();
-    var flag = house.country_code ? flagEmoji(house.country_code) : null;
-    c.font = "110px sans-serif"; c.textAlign = "left";
-    c.fillText(flag || "🏠", hx + 162, hy - hh2 - 215);
-    c.textAlign = "center";
-    // arched door + windows
-    c.fillStyle = "#174F4A";
-    c.beginPath(); c.moveTo(hx - 62, hy); c.lineTo(hx - 62, hy - 150);
-    c.arc(hx, hy - 150, 62, Math.PI, 0); c.lineTo(hx + 62, hy); c.closePath(); c.fill();
-    c.fillStyle = "#FFE9A8";
-    [[-150, -260], [96, -260]].forEach(function (o) { c.fillRect(hx + o[0], hy + o[1], 56, 72); });
-    // palms
-    [[205, 1300], [885, 1280]].forEach(function (pp) {
-      c.strokeStyle = "#6B3F24"; c.lineWidth = 16;
-      c.beginPath(); c.moveTo(pp[0], pp[1]); c.quadraticCurveTo(pp[0] + 18, pp[1] - 150, pp[0] + 34, pp[1] - 240); c.stroke();
-      c.strokeStyle = "#5F6B3A"; c.lineWidth = 15; c.lineCap = "round";
-      for (var i = 0; i < 6; i++) {
-        var a = Math.PI * (0.08 + i * 0.17);
-        c.beginPath(); c.moveTo(pp[0] + 34, pp[1] - 240);
-        c.quadraticCurveTo(pp[0] + 34 + Math.cos(a) * 95, pp[1] - 240 - Math.sin(a) * 80,
-          pp[0] + 34 + Math.cos(a) * 150, pp[1] - 205 - Math.sin(a) * 55); c.stroke();
-      }
+    c.fillStyle = "#7A4A1E"; c.fillRect(hx - hw / 2, hy - 46, hw, 46);
+    c.fillStyle = "#8A4A1E"; c.fillRect(hx - hw / 2 - 22, hy - hh2 - 30, hw + 44, 34);
+    c.fillStyle = GOLD2; c.fillRect(hx - hw / 2 - 22, hy - hh2 + 4, hw + 44, 7);
+    // dome + finial crescent
+    var dome = c.createLinearGradient(hx - 150, 0, hx + 150, 0);
+    dome.addColorStop(0, "#14524B"); dome.addColorStop(0.5, "#1F7264"); dome.addColorStop(1, "#0F4038");
+    c.fillStyle = dome;
+    c.beginPath(); c.arc(hx, hy - hh2 - 26, 148, Math.PI, 0); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(217,180,92,0.75)"; c.lineWidth = 4;
+    c.beginPath(); c.arc(hx, hy - hh2 - 26, 148, Math.PI, 0); c.stroke();
+    c.strokeStyle = GOLD; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(hx, hy - hh2 - 174); c.lineTo(hx, hy - hh2 - 216); c.stroke();
+    c.fillStyle = GOLD; c.beginPath(); c.arc(hx, hy - hh2 - 232, 21, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#174F4A"; c.beginPath(); c.arc(hx + 11, hy - hh2 - 240, 17, 0, Math.PI * 2); c.fill();
+    // flag on the roof
+    if (o.flag) {
+      c.strokeStyle = "#5A3A1E"; c.lineWidth = 9;
+      c.beginPath(); c.moveTo(hx + 138, hy - hh2 - 26); c.lineTo(hx + 138, hy - hh2 - 240); c.stroke();
+      c.font = "104px sans-serif"; c.textAlign = "left";
+      c.fillText(o.flag, hx + 150, hy - hh2 - 192);
+      c.textAlign = "center";
+    }
+    // arched glowing door + latticed windows
+    var doorG = c.createLinearGradient(0, hy - 220, 0, hy);
+    doorG.addColorStop(0, "#FFE9A8"); doorG.addColorStop(1, "#C98A3B");
+    c.fillStyle = doorG;
+    c.beginPath(); c.moveTo(hx - 58, hy); c.lineTo(hx - 58, hy - 150);
+    c.arc(hx, hy - 150, 58, Math.PI, 0); c.lineTo(hx + 58, hy); c.closePath(); c.fill();
+    c.strokeStyle = "#6E3A16"; c.lineWidth = 6; c.stroke();
+    c.beginPath(); c.moveTo(hx, hy - 208); c.lineTo(hx, hy); c.stroke();
+    [[-148, -268], [92, -268]].forEach(function (wn) {
+      c.fillStyle = "#FFE9A8"; c.fillRect(hx + wn[0], hy + wn[1], 56, 76);
+      c.strokeStyle = "#6E3A16"; c.lineWidth = 5;
+      c.strokeRect(hx + wn[0], hy + wn[1], 56, 76);
+      c.beginPath();
+      c.moveTo(hx + wn[0] + 28, hy + wn[1]); c.lineTo(hx + wn[0] + 28, hy + wn[1] + 76);
+      c.moveTo(hx + wn[0], hy + wn[1] + 38); c.lineTo(hx + wn[0] + 56, hy + wn[1] + 38);
+      c.stroke();
     });
-    // username plate
-    c.fillStyle = "#174F4A";
-    if (c.roundRect) { c.beginPath(); c.roundRect(90, 1450, 900, 150, 36); c.fill(); }
-    else c.fillRect(90, 1450, 900, 150);
-    c.strokeStyle = "#C79A3B"; c.lineWidth = 6; c.stroke();
-    c.fillStyle = "#F7EED8";
-    var uname = "@" + house.username;
-    var fs = uname.length > 18 ? 62 : 82;
-    c.font = "800 " + fs + "px Tajawal, sans-serif";
-    c.fillText(uname, W / 2, 1528);
-    // district / flag / founding line
-    var bits = [districtLabel(house.district)];
-    if (house.country_code) bits.push(countryLabel(house.country_code));
-    if (house.founding) bits.push(t("village_founding"));
-    c.fillStyle = "#26362F"; c.font = "700 50px Tajawal, sans-serif";
-    c.fillText(bits.join("  ·  "), W / 2, 1668);
-    // code + CTA + link
-    c.fillStyle = "#7A5A12"; c.font = "800 58px Tajawal, sans-serif";
-    c.fillText(t("village_story_cta"), W / 2, 1762);
-    c.fillStyle = "#26362F"; c.font = "700 46px Tajawal, sans-serif";
-    c.fillText(t("village_story_code") + ": ATHAR2026 🔑", W / 2, 1832);
-    c.fillStyle = "#174F4A"; c.font = "600 40px Tajawal, sans-serif";
-    c.fillText("athar-phi-lake.vercel.app/#/village/" + house.username, W / 2, 1890);
-    // gold frame
-    c.strokeStyle = "#C79A3B"; c.lineWidth = 18; c.strokeRect(9, 9, W - 18, H - 18);
+    // palms
+    [[215, 1170, 1], [800, 1160, -1]].forEach(function (pp) {
+      c.strokeStyle = "#5A3A1E"; c.lineWidth = 15; c.lineCap = "round";
+      c.beginPath(); c.moveTo(pp[0], pp[1]);
+      c.quadraticCurveTo(pp[0] + 14 * pp[2], pp[1] - 140, pp[0] + 34 * pp[2], pp[1] - 228);
+      c.stroke();
+      c.strokeStyle = "#4E6338"; c.lineWidth = 13;
+      for (var fi = 0; fi < 7; fi++) {
+        var fa = Math.PI * (0.05 + fi * 0.15);
+        c.beginPath(); c.moveTo(pp[0] + 34 * pp[2], pp[1] - 228);
+        c.quadraticCurveTo(
+          pp[0] + 34 * pp[2] + Math.cos(fa) * 92 * pp[2], pp[1] - 228 - Math.sin(fa) * 82,
+          pp[0] + 34 * pp[2] + Math.cos(fa) * 148 * pp[2], pp[1] - 188 - Math.sin(fa) * 52);
+        c.stroke();
+      }
+      c.fillStyle = "#C98A3B";
+      c.beginPath(); c.arc(pp[0] + 26 * pp[2], pp[1] - 216, 11, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(pp[0] + 44 * pp[2], pp[1] - 210, 10, 0, Math.PI * 2); c.fill();
+    });
+    // hanging lanterns with glow
+    [[268, 640], [812, 640]].forEach(function (ln) {
+      var lg = c.createRadialGradient(ln[0], ln[1] + 44, 4, ln[0], ln[1] + 44, 92);
+      lg.addColorStop(0, "rgba(255,214,120,0.75)"); lg.addColorStop(1, "rgba(255,214,120,0)");
+      c.fillStyle = lg; c.fillRect(ln[0] - 96, ln[1] - 52, 192, 192);
+      c.strokeStyle = GOLD2; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(ln[0], ln[1] - 70); c.lineTo(ln[0], ln[1]); c.stroke();
+      c.fillStyle = "#8A6A1F";
+      c.beginPath(); c.moveTo(ln[0] - 26, ln[1] + 8); c.lineTo(ln[0] + 26, ln[1] + 8);
+      c.lineTo(ln[0] + 18, ln[1] + 74); c.lineTo(ln[0] - 18, ln[1] + 74); c.closePath(); c.fill();
+      c.fillStyle = "#FFE9A8";
+      c.beginPath(); c.moveTo(ln[0] - 17, ln[1] + 16); c.lineTo(ln[0] + 17, ln[1] + 16);
+      c.lineTo(ln[0] + 12, ln[1] + 66); c.lineTo(ln[0] - 12, ln[1] + 66); c.closePath(); c.fill();
+      posterDiamond(c, ln[0], ln[1] + 92, 10, GOLD);
+    });
+    c.restore();
+    // arch gold frame (double)
+    c.strokeStyle = bg; c.lineWidth = 8; archPath(); c.stroke();
+    c.save(); c.translate(540, 0); c.scale(0.972, 1); c.translate(-540, 0);
+    c.strokeStyle = "rgba(217,180,92,0.55)"; c.lineWidth = 2.5; archPath(); c.stroke();
+    c.restore();
+    // icon medallion overlapping arch base
+    if (o.icon) {
+      var mg = c.createRadialGradient(540, abot - 8, 10, 540, abot, 86);
+      mg.addColorStop(0, "#F0D894"); mg.addColorStop(1, GOLD2);
+      c.fillStyle = mg; c.beginPath(); c.arc(540, abot, 80, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#123F3B"; c.beginPath(); c.arc(540, abot, 66, 0, Math.PI * 2); c.fill();
+      c.font = "72px sans-serif"; c.fillText(o.icon, 540, abot + 4);
+    }
+    // gold plaque
+    var py = 1326;
+    var pg = c.createLinearGradient(110, py, 970, py + 138);
+    pg.addColorStop(0, "#E9CE8A"); pg.addColorStop(0.5, "#D9B45C"); pg.addColorStop(1, "#B98A2E");
+    c.save(); c.shadowColor = "rgba(0,0,0,0.4)"; c.shadowBlur = 24; c.shadowOffsetY = 8;
+    c.fillStyle = pg; posterRR(c, 110, py, 860, 138, 40); c.fill(); c.restore();
+    c.strokeStyle = "rgba(122,90,18,0.85)"; c.lineWidth = 3;
+    posterRR(c, 126, py + 14, 828, 110, 30); c.stroke();
+    posterDiamond(c, 168, py + 69, 15, "#7A5A12");
+    posterDiamond(c, 912, py + 69, 15, "#7A5A12");
+    c.fillStyle = "#123F3B";
+    posterFit(c, o.plaque || "", 700, 80, "800", "Tajawal, sans-serif");
+    c.fillText(o.plaque || "", 540, py + 72);
+    // detail lines
+    var ly = py + 196;
+    (o.lines || []).slice(0, 2).forEach(function (l) {
+      if (!l) return;
+      c.fillStyle = CREAM;
+      posterFit(c, l, 880, 50, "700", "Tajawal, sans-serif");
+      c.fillText(l, 540, ly); ly += 64;
+    });
+    // XP chip
+    if (o.xp) {
+      var chip = "⭐ +" + o.xp + " XP";
+      c.font = "800 48px Tajawal, sans-serif";
+      var cw = c.measureText(chip).width + 84;
+      c.fillStyle = "rgba(247,238,216,0.12)";
+      posterRR(c, 540 - cw / 2, ly - 34, cw, 76, 38); c.fill();
+      c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke();
+      c.fillStyle = "#FFE9A8"; c.fillText(chip, 540, ly + 6);
+      ly += 96;
+    }
+    // CTA + code/link/footer
+    if (o.cta) {
+      c.fillStyle = GOLD; c.font = "700 58px Amiri, serif";
+      c.fillText(o.cta, 540, Math.max(ly + 26, 1696));
+    }
+    var fy = 1788;
+    if (o.code) {
+      c.fillStyle = CREAM; c.font = "700 46px Tajawal, sans-serif";
+      c.fillText(o.code, 540, fy); fy += 58;
+    }
+    if (o.link) {
+      c.fillStyle = "#E9D9AE";
+      posterFit(c, o.link, 880, 40, "600", "Tajawal, sans-serif");
+      c.fillText(o.link, 540, fy); fy += 54;
+    }
+    c.fillStyle = GOLD; c.font = "700 44px Tajawal, sans-serif";
+    c.fillText("@nooralawwaleen", 540, Math.min(fy, 1862));
     return cv;
   }
-  function shareStoryPoster(house) {
-    if (!house || !house.username) return;
-    track("share_click", "story:village");
-    var cv = drawStoryPoster(house);
-    cv.toBlob(function (blob) {
-      if (!blob) return;
-      var name = "athar-village-" + house.username + ".png";
-      var file = null;
-      try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
-      if (file && navigator.canShare && navigator.canShare({ files: [file] }) &&
-          navigator.share) {
-        navigator.share({ files: [file], title: t("village_story_title"),
-          text: t("village_share_text") + " " + villageUrl(house.username) })
-          .catch(function () { downloadStoryPoster(blob, name); });
-      } else downloadStoryPoster(blob, name);
-    }, "image/png");
-  }
-  function downloadStoryPoster(blob, name) {
+  function downloadPosterBlob(blob, name) {
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
+  function shareLuxuryPoster(opts, name, text, meta) {
+    track("share_click", "story:" + (meta || "poster"));
+    var go = function () {
+      var cv = drawLuxuryPoster(opts);
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var file = null;
+        try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          navigator.share({ files: [file], title: opts.title || "أَثَر | ATHAR", text: text || "" })
+            .then(function () { toast(t("story_hint")); },
+                  function (err) {
+                    if (err && err.name === "AbortError") return; // user closed the sheet
+                    downloadPosterBlob(blob, name); toast(t("story_saved_hint"));
+                  });
+        } else {
+          downloadPosterBlob(blob, name); toast(t("story_saved_hint"));
+        }
+      }, "image/png");
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go);
+    else go();
+  }
+  // Village house poster on the shared luxury template.
+  function drawStoryPoster(house) {
+    return drawLuxuryPoster(villagePosterOpts(house));
+  }
+  function villagePosterOpts(house) {
+    var bits = [districtLabel(house.district)];
+    if (house.country_code) bits.push(countryLabel(house.country_code));
+    if (house.founding) bits.push(t("village_founding"));
+    return {
+      icon: "🏠",
+      title: LANG !== "en" ? "قرية أَثَر" : "Athar Village",
+      subtitle: t("village_story_title"),
+      plaque: "@" + house.username,
+      lines: [bits.join("  ·  ")],
+      cta: t("village_story_cta"),
+      code: t("village_story_code") + ": ATHAR2026 🔑",
+      link: "athar-phi-lake.vercel.app/#/village/" + house.username,
+      flag: house.country_code ? flagEmoji(house.country_code) : null
+    };
+  }
+  function shareStoryPoster(house) {
+    if (!house || !house.username) return;
+    shareLuxuryPoster(villagePosterOpts(house),
+      "athar-village-" + house.username + ".png",
+      t("village_share_text") + " " + villageUrl(house.username), "village");
+  }
+  function downloadStoryPoster(blob, name) { downloadPosterBlob(blob, name); }
   function openVillageSheet(house) {
     villageSelected = house; villageSelectedPremium = null;
     var sheet = $("#villageSheet"); if (!sheet) return;
@@ -4964,7 +5285,8 @@
       '<nav class="profile-actions">' +
       '<a class="btn gold" href="' + houseHref + '">' + t("profile_act_house") + "</a>" +
       '<a class="btn" href="#/home">' + t("profile_act_missions") + "</a>" +
-      '<a class="btn" href="#/leaders">' + t("profile_act_leaders") + "</a></nav>";
+      '<a class="btn" href="#/leaders">' + t("profile_act_leaders") + "</a>" +
+      storyBtnHtml("profileRankStory") + "</nav>";
 
     // --- Collapsible sections (village card above stays open) ---
     var accountBody = nameFormHtml() +
@@ -5024,6 +5346,28 @@
     if (ics) ics.onclick = function () {
       if (rt && /^\d{2}:\d{2}$/.test(rt.value)) state.reminderTime = rt.value;
       downloadIcs();
+    };
+    var prs = $("#profileRankStory");
+    if (prs) prs.onclick = function () {
+      var make = function (rank) {
+        shareLuxuryPoster({ icon: "🏆", title: t("poster_rank"),
+          subtitle: t("poster_rank_sub"),
+          plaque: rank ? fmt(t("poster_rank_n"), null, null, rank)
+                       : fmt(t("poster_my_xp"), null, null, state.xp),
+          lines: [(displayName || t("guest")) + "  ·  " + lv.icon + " " + lv.name,
+                  state.xp + " XP  ·  " + streakText()],
+          cta: t("poster_cta"), link: "athar-phi-lake.vercel.app/#/leaders" },
+          "athar-rank.png", t("poster_rank"), "rank");
+      };
+      var cached = (leadersCache && leadersCache.length)
+        ? leadersCache.map(function (r, i) { return r.is_me ? i + 1 : 0; })
+            .filter(Boolean)[0] : 0;
+      if (cached || !sb || !user) { make(cached || 0); return; }
+      sb.rpc("get_leaderboard").then(function (r) {
+        var rows = (!r.error && Array.isArray(r.data)) ? r.data : [];
+        leadersCache = rows.length ? rows : leadersCache; leadersAt = Date.now();
+        make(rows.map(function (x, i) { return x.is_me ? i + 1 : 0; }).filter(Boolean)[0] || 0);
+      }, function () { make(0); });
     };
     renderProfileVillage();
     renderHeaderAvatar();
@@ -5285,8 +5629,19 @@
       section(t("atlas_achievements"), '<ul class="atlas-people">' + L.achievements.map(function (a) {
         return "<li>" + esc(a) + "</li>";
       }).join("") + "</ul>", L.srcAchievements) +
-      '<div class="share-row"><button class="btn gold" id="atlasShare" type="button">' +
+      '<div class="share-row">' + storyBtnHtml("atlasStory") +
+      '<button class="btn" id="atlasShare" type="button">' +
       t("copy_link") + "</button></div>";
+    var ast = $("#atlasStory");
+    if (ast) ast.onclick = function () {
+      shareLuxuryPoster({ icon: city.icon || "🗺️", title: L.name,
+        subtitle: t("poster_atlas_sub"), plaque: L.tag,
+        lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
+        xp: 5, cta: t("poster_cta"),
+        link: "athar-phi-lake.vercel.app/#/atlas/" + city.slug },
+        "athar-atlas-" + city.slug + ".png",
+        fmt(t("atlas_share_text"), null, null, null, L.name), "atlas");
+    };
     var shareBtn = $("#atlasShare");
     if (shareBtn) shareBtn.onclick = function () {
       var url = siteUrl(null).replace("#/investigations", "#/atlas/" + city.slug);
