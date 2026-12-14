@@ -67,6 +67,15 @@
   </ol>
   <div class="stats" id="homeStats"></div>
 </div>
+<div class="section daily-wrap" id="benefitSection">
+  <h2 data-i18n="benefit_h">🌿 فائدة اليوم</h2>
+  <div class="card" id="benefitCard"></div>
+  <div class="card" id="wirdCard"></div>
+  <div class="home-links">
+    <a class="btn gold big" href="#/path" data-i18n="path_cta">🗓️ مسار 7 أيام للمبتدئ</a>
+    <a class="btn ghost big" href="#/verify" data-i18n="verify_cta">🔎 تحقق من معلومة</a>
+  </div>
+</div>
 <div class="section daily-wrap" id="dailySection">
   <h2 data-i18n="daily_h">⚡ تحدي اليوم</h2>
   <div class="card" id="dailyCard"></div>
@@ -95,6 +104,7 @@
   <h2 data-i18n="lib_h">📚 مكتبة الكتب الحقيقية</h2>
   <p class="sub" data-i18n="lib_sub">12 كتابًا حقيقيًا منتقى بعناية: لماذا تقرأه، وخطة قراءة، وزر يوديك للنص الكامل عند المصدر.</p>
   <p class="lib-notice" data-i18n="lib_notice">النص الكامل عند المصدر (المكتبة الشاملة)، وكتب نور الأولين مدفوعة على Ko-fi. ملخصاتنا أصلية، ولا نرفع أي PDF.</p>
+  <p class="lib-notice"><a href="#/verify" data-i18n="verify_lib_link">🔎 سمعت معلومة عن الصحابة؟ تحقق منها قبل أن تنشرها</a></p>
   <input id="libSearch" class="lib-search" type="search" placeholder="ابحث بالعنوان أو المؤلف…" aria-label="بحث في المكتبة">
   <div class="tabs lib-shelves" id="libShelves"></div>
   <div id="bookDetail" class="hidden"></div>
@@ -105,8 +115,24 @@
 
 <section class="section page" id="leaders" data-page="leaders">
   <h2 data-i18n="leaders_h">🏆 قاعة المتصدرين</h2>
-  <p class="sub" data-i18n="leaders_sub">المنافسة الحقيقية تبدأ قريبًا بين المسجلين.</p>
+  <p class="sub" data-i18n="leaders_sub">أعلى المحققين المسجلين نقاطًا — اجمع XP واصعد في القائمة.</p>
   <div class="card" id="leaderCard"></div>
+</section>
+
+<section class="section page" id="path" data-page="path">
+  <h2 data-i18n="path_h">🗓️ مسار 7 أيام للمبتدئ</h2>
+  <p class="sub" data-i18n="path_sub">سبعة أيام، كل يوم: قصة وفائدة وسؤال وورد قراءة. أكمل اليوم واكسب 10 XP.</p>
+  <div id="pathBox"></div>
+</section>
+
+<section class="section page" id="verify" data-page="verify">
+  <h2 data-i18n="verify_h">🔎 تحقق من معلومة</h2>
+  <p class="sub" data-i18n="verify_sub">ابحث في قاعدة معلومات موثقة عن الصحابة والتاريخ، مع الحكم والمصدر.</p>
+  <div class="card" id="verifyCard"></div>
+</section>
+
+<section class="section page" id="reel" data-page="reel">
+  <div id="reelBox"></div>
 </section>
 
 <section class="section page" id="profile" data-page="profile">

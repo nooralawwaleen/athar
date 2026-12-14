@@ -26,7 +26,7 @@
       inv_sub: "اختر ملفًا، افتح أدلته، واكسب 50 XP.",
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
       tab_guess: "تخمين الشخصية", lib_h: "📚 مكتبة الكتب الحقيقية", leaders_h: "🏆 قاعة المتصدرين",
-      leaders_sub: "المنافسة الحقيقية تبدأ قريبًا بين المسجلين.",
+      leaders_sub: "أعلى المحققين المسجلين نقاطًا — اجمع XP واصعد في القائمة.",
       profile_h: "👤 ملف المحقق", footer_tag: "راشد يرويها | بلا موسيقى 🌙",
       f_instagram: "إنستغرام", f_tiktok: "تيك توك", f_youtube: "يوتيوب", f_support: "ادعمنا",
       f_privacy: "سياسة الخصوصية",
@@ -71,7 +71,7 @@
       save_now: "احفظ تقدمي",
       save_banner: "🎉 جمعت {n} XP! احفظ تقدمك بحساب جوجل حتى لا يضيع عند تغيير الجهاز.",
       leader_empty_h: "كن أول من يتصدر هذا الأسبوع 🏆",
-      leader_empty_p: "قاعة المتصدرين الحقيقية تُفتح قريبًا للمسجلين. اجمع XP الآن وسجّل حسابك لتكون في الصدارة من أول يوم.",
+      leader_empty_p: "لا مسجلين في القائمة بعد. اجمع XP وسجّل حسابك لتكون أول من يتصدر.",
       leader_you: "نقاطك الحالية: {n} XP · لقبك: {t}",
       streak_label: "🔥 سلسلة {n} يوم",
       streak_start: "🔥 العب اليوم لتبدأ سلسلتك",
@@ -99,6 +99,41 @@
       fav_add: "☆ أضف للمفضلة", fav_remove: "⭐ في المفضلة", fav_saved: "حُفظ في مفضلتك ⭐", fav_removed: "أُزيل من المفضلة",
       prog_label: "تقدمي:", prog_none: "لم أبدأ", prog_reading: "أقرأ الآن", prog_done: "أنهيته ✅", prog_saved: "حُفظ تقدمك 📚",
       lib_empty: "لا كتب مطابقة. جرّب كلمة أخرى أو رفًا آخر.", articles_h: "📝 مقالات قصيرة",
+      benefit_h: "🌿 فائدة اليوم", benefit_meaning: "المعنى", benefit_action: "طبّق اليوم",
+      benefit_done_btn: "✅ طبّقتها اليوم (+5 XP)", benefit_done: "أحسنت! طبّقت فائدة اليوم +5 XP 🌿",
+      benefit_done_already: "✅ طبّقت فائدة اليوم، عد غدًا لفائدة جديدة",
+      benefit_share_text: "🌿 فائدة اليوم من أَثَر: «{t}» — {s}. طبّق اليوم: {a}",
+      wird_h: "📖 ورد القراءة اليومي", wird_pick: "اختر كتابك:", wird_today: "ورد اليوم من",
+      wird_focus: "ركّز اليوم على:", wird_plan: "خطة الكتاب:", wird_read_btn: "✅ قرأت ورد اليوم (+5 XP)",
+      wird_done: "أحسنت! قرأت ورد اليوم +5 XP 📖", wird_done_already: "✅ قرأت ورد اليوم، عد غدًا",
+      wird_open: "افتح الكتاب في المكتبة", wird_streak: "🔥 سلسلة الورد: {n} يوم",
+      wird_streak_start: "🔥 اقرأ اليوم لتبدأ سلسلة الورد",
+      path_cta: "🗓️ مسار 7 أيام للمبتدئ", verify_cta: "🔎 تحقق من معلومة",
+      path_h: "🗓️ مسار 7 أيام للمبتدئ", nav_path: "المسار",
+      path_sub: "سبعة أيام، كل يوم: قصة وفائدة وسؤال وورد قراءة. أكمل اليوم واكسب 10 XP.",
+      path_day: "اليوم {n}", path_story: "قصة اليوم", path_question: "سؤال اليوم",
+      path_reading: "ورد القراءة", path_open_story: "افتح قصة اليوم", path_open_book: "افتح الكتاب",
+      path_done_btn: "✅ أكملت هذا اليوم (+10 XP)", path_done: "✅ مكتمل",
+      path_progress: "أكملت {a} من {b} أيام",
+      path_complete_h: "🏅 أكملت مسار 7 أيام!",
+      path_complete_p: "بارك الله فيك. صارت عندك عادة يومية: قصة وفائدة وورد. تابع مع فائدة اليوم وورد القراءة في الرئيسية.",
+      verify_h: "🔎 تحقق من معلومة", nav_verify: "تحقق",
+      verify_sub: "ابحث في قاعدة معلومات موثقة عن الصحابة والتاريخ، مع الحكم والمصدر.",
+      verify_ph: "اكتب المعلومة أو كلمات منها… مثال: بلال أول مؤذن",
+      verify_btn: "تحقق", verify_popular: "معلومات شائعة:",
+      verify_nomatch_h: "ليست في قاعدة معلوماتنا الموثقة بعد",
+      verify_nomatch_p: "لا نعطي حكمًا على ما لم نتحقق منه. جرّب كلمات أبسط، أو راجع المصدر الأصلي قبل نشر المعلومة.",
+      verdict_true: "✅ صحيح", verdict_disputed: "⚖️ مختلف فيه", verdict_unproven: "⚠️ غير ثابت",
+      verify_lib_link: "🔎 سمعت معلومة عن الصحابة؟ تحقق منها قبل أن تنشرها",
+      reel_h: "من الريل إلى التحقيق 🎬", nav_reel: "أَثَر",
+      reel_sub: "أكمل القصة موثقة بالمصادر، والعب واكسب XP كضيف فورًا.",
+      reel_inv_btn: "🔍 افتح التحقيق", reel_book_btn: "📖 الكتاب في المكتبة",
+      reel_benefit_btn: "🌿 فائدة اليوم", reel_generic_hook: "قصص الصحابة موثقة بالمصادر، بلا موسيقى… هل تستطيع إغلاق أول ملف؟",
+      leader_loading: "جارٍ تحميل المتصدرين…",
+      leader_unavailable_h: "قائمة المتصدرين غير متاحة الآن",
+      leader_unavailable_p: "تعذّر تحميل القائمة الحقيقية الآن. نقاطك محفوظة، وحاول مرة أخرى بعد قليل.",
+      col_rank: "#", col_xp: "النقاط",
+      r_benefit: "فائدة اليوم", r_wird: "ورد القراءة", r_path: "مسار 7 أيام: اليوم ",
       r_daily: "تحدي اليوم", r_inv: "إكمال تحقيق ", r_quiz: "اختبار تاريخي",
       r_order: "ترتيب الأحداث", r_guess: "تخمين الشخصية"
     },
@@ -119,7 +154,7 @@
       inv_sub: "Pick a case file, unlock its clues, earn 50 XP.",
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
       tab_guess: "Guess the Figure", lib_h: "📚 Library of Real Books", leaders_h: "🏆 Hall of Leaders",
-      leaders_sub: "The real competition among registered investigators launches soon.",
+      leaders_sub: "The highest-scoring registered investigators — earn XP and climb the board.",
       profile_h: "👤 Investigator Profile", footer_tag: "Narrated by Rashed | No music 🌙",
       f_instagram: "Instagram", f_tiktok: "TikTok", f_youtube: "YouTube", f_support: "Support us",
       f_privacy: "Privacy Policy",
@@ -164,7 +199,7 @@
       save_now: "Save my progress",
       save_banner: "🎉 You earned {n} XP! Save your progress with a Google account so it is not lost when you switch devices.",
       leader_empty_h: "Be the first to top the board this week 🏆",
-      leader_empty_p: "The real leaderboard opens soon for registered investigators. Earn XP now and create your account to lead from day one.",
+      leader_empty_p: "No registered investigators on the board yet. Earn XP and create your account to be the first to lead.",
       leader_you: "Your current score: {n} XP · Your title: {t}",
       streak_label: "🔥 {n}-day streak",
       streak_start: "🔥 Play today to start your streak",
@@ -192,6 +227,41 @@
       fav_add: "☆ Add to favourites", fav_remove: "⭐ Favourited", fav_saved: "Saved to your favourites ⭐", fav_removed: "Removed from favourites",
       prog_label: "My progress:", prog_none: "Not started", prog_reading: "Reading now", prog_done: "Finished ✅", prog_saved: "Progress saved 📚",
       lib_empty: "No matching books. Try another word or shelf.", articles_h: "📝 Short articles",
+      benefit_h: "🌿 Benefit of the Day", benefit_meaning: "Meaning", benefit_action: "Apply it today",
+      benefit_done_btn: "✅ I applied it today (+5 XP)", benefit_done: "Well done! You applied today's benefit +5 XP 🌿",
+      benefit_done_already: "✅ Today's benefit applied — come back tomorrow for a new one",
+      benefit_share_text: "🌿 Benefit of the Day from ATHAR: \u201c{t}\u201d — {s}. Apply today: {a}",
+      wird_h: "📖 Daily Reading Portion", wird_pick: "Choose your book:", wird_today: "Today's portion from",
+      wird_focus: "Focus today on:", wird_plan: "The book's plan:", wird_read_btn: "✅ I read today's portion (+5 XP)",
+      wird_done: "Well done! You read today's portion +5 XP 📖", wird_done_already: "✅ Today's portion read — come back tomorrow",
+      wird_open: "Open the book in the library", wird_streak: "🔥 Reading streak: {n} days",
+      wird_streak_start: "🔥 Read today to start your reading streak",
+      path_cta: "🗓️ 7-Day Beginner Path", verify_cta: "🔎 Verify a Claim",
+      path_h: "🗓️ 7-Day Beginner Path", nav_path: "Path",
+      path_sub: "Seven days, each with a story, a benefit, a question and a reading portion. Finish a day and earn 10 XP.",
+      path_day: "Day {n}", path_story: "Today's story", path_question: "Today's question",
+      path_reading: "Reading portion", path_open_story: "Open today's story", path_open_book: "Open the book",
+      path_done_btn: "✅ I completed this day (+10 XP)", path_done: "✅ Completed",
+      path_progress: "You completed {a} of {b} days",
+      path_complete_h: "🏅 You completed the 7-day path!",
+      path_complete_p: "May Allah bless you. You now have a daily habit: a story, a benefit and a reading portion. Keep going with the Benefit of the Day and daily reading on the homepage.",
+      verify_h: "🔎 Verify a Claim", nav_verify: "Verify",
+      verify_sub: "Search a verified database of claims about the Companions and history, with the verdict and its source.",
+      verify_ph: "Type the claim or keywords… e.g. Bilal first muezzin",
+      verify_btn: "Verify", verify_popular: "Common claims:",
+      verify_nomatch_h: "Not in our verified database yet",
+      verify_nomatch_p: "We do not give a verdict on what we have not verified. Try simpler words, or check the original source before sharing the claim.",
+      verdict_true: "✅ True", verdict_disputed: "⚖️ Disputed", verdict_unproven: "⚠️ Not established",
+      verify_lib_link: "🔎 Heard a claim about the Companions? Verify it before you share it",
+      reel_h: "From the reel to the investigation 🎬", nav_reel: "ATHAR",
+      reel_sub: "Continue the story backed by sources — play and earn XP as a guest right away.",
+      reel_inv_btn: "🔍 Open the investigation", reel_book_btn: "📖 The book in the library",
+      reel_benefit_btn: "🌿 Benefit of the Day", reel_generic_hook: "Stories of the Companions backed by sources, with no music… can you close the first case file?",
+      leader_loading: "Loading the leaderboard…",
+      leader_unavailable_h: "The leaderboard is unavailable right now",
+      leader_unavailable_p: "The real leaderboard could not be loaded right now. Your XP is saved — please try again shortly.",
+      col_rank: "#", col_xp: "XP",
+      r_benefit: "Benefit of the day", r_wird: "Daily reading portion", r_path: "7-day path: day ",
       r_daily: "Daily challenge", r_inv: "Completed investigation: ", r_quiz: "History quiz",
       r_order: "Ordering the events", r_guess: "Guess the figure"
     }
@@ -223,6 +293,7 @@
   state.days = state.days || {}; // "YYYY-MM-DD" -> true, for streaks/badges
   state.saveDismissed = !!state.saveDismissed;
   state.bookFavs = state.bookFavs || {}; state.bookProgress = state.bookProgress || {};
+  state.wirdBook = state.wirdBook || "arbain"; state.wirdDays = state.wirdDays || {}; state.pathDays = state.pathDays || {};
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); }
   function level(xp) {
     var names = t("levels");
@@ -303,6 +374,8 @@
     if (key.indexOf("inv-") === 0) return 50;
     if (key.indexOf("daily-") === 0) return 20;
     if (key.indexOf("order-") === 0) return 30;
+    if (key.indexOf("benefit-") === 0 || key.indexOf("wird-") === 0) return 5;
+    if (key.indexOf("path-") === 0) return 10;
     return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
   }
 
@@ -737,16 +810,239 @@
   var libSearchEl = $("#libSearch");
   if (libSearchEl) libSearchEl.addEventListener("input", function () { libQuery = libSearchEl.value; renderLibrary(); });
 
+  // ---------- Benefit of the day + daily reading portion (wird) ----------
+  function dayIndex() { return Math.floor(Date.now() / 86400000); }
+  function todayBenefit() { return D.benefits[dayIndex() % D.benefits.length]; }
+  function benefitShareText(b) {
+    return t("benefit_share_text").replace("{t}", b.text).replace("{s}", b.source).replace("{a}", b.action) +
+      " " + siteUrl(null).replace("#/investigations", "#/home");
+  }
+  function copyText(text, meta) {
+    function done() { toast(t("copied")); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt(t("copy_link"), text); });
+    } else { window.prompt(t("copy_link"), text); }
+    if (meta) track("share_click", meta);
+  }
+  function renderBenefit() {
+    var box = $("#benefitCard"); if (!box || !D.benefits) return;
+    var b = todayBenefit(), key = "benefit-" + dayKey(0), done = !!state.awarded[key];
+    box.innerHTML = '<p class="benefit-text">«' + esc(b.text) + '»</p>' +
+      '<p class="source">' + t("source") + ": " + esc(b.source) + "</p>" +
+      "<p><strong>" + t("benefit_meaning") + ":</strong> " + esc(b.meaning) + "</p>" +
+      '<div class="feedback"><strong>' + t("benefit_action") + ":</strong> " + esc(b.action) + "</div>" +
+      '<div class="share-row">' +
+      (done ? '<span class="badge">' + t("benefit_done_already") + "</span>"
+            : '<button class="btn gold" id="benefitDone" type="button">' + t("benefit_done_btn") + "</button>") +
+      '<a class="btn" target="_blank" rel="noopener" id="benefitWa" href="https://wa.me/?text=' +
+        encodeURIComponent(benefitShareText(b)) + '">💬 ' + t("share_wa") + "</a>" +
+      '<button class="btn" id="benefitCopy" type="button">🔗 ' + t("copy_link") + "</button></div>";
+    var bd = $("#benefitDone");
+    if (bd) bd.onclick = function () {
+      if (award(key, 5, t("r_benefit"))) toast(t("benefit_done"));
+      track("benefit_done"); renderBenefit(); renderWird();
+    };
+    $("#benefitWa").onclick = function () { track("share_click", "whatsapp:benefit"); };
+    $("#benefitCopy").onclick = function () { copyText(benefitShareText(b), "copy:benefit"); };
+  }
+  function wirdStreak() {
+    var n = 0, i = state.wirdDays[dayKey(0)] ? 0 : -1;
+    while (state.wirdDays[dayKey(i)]) { n++; i--; }
+    return n;
+  }
+  function renderWird() {
+    var box = $("#wirdCard"); if (!box || !D.books) return;
+    var book = bookById(state.wirdBook) || D.books[0];
+    var picks = book.picks.split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var focus = picks.length ? picks[dayIndex() % picks.length] : book.picks;
+    var key = "wird-" + dayKey(0), done = !!state.awarded[key], st = wirdStreak();
+    box.innerHTML = "<h3>" + t("wird_h") + "</h3>" +
+      '<label class="prog-label">' + t("wird_pick") + ' <select class="prog-select" id="wirdSelect">' +
+      D.books.map(function (b) {
+        return '<option value="' + b.id + '"' + (b.id === book.id ? " selected" : "") + ">" + esc(b.title) + "</option>";
+      }).join("") + "</select></label>" +
+      "<p><strong>" + t("wird_today") + " «" + esc(book.title) + "»</strong> — " + esc(book.author) + "</p>" +
+      '<div class="feedback"><strong>' + t("wird_focus") + "</strong> " + esc(focus) +
+      "<br><strong>" + t("wird_plan") + "</strong> " + esc(book.plan) + "</div>" +
+      '<p><span class="badge">' + (st > 0 ? fmt(t("wird_streak"), null, null, st) : t("wird_streak_start")) + "</span></p>" +
+      '<div class="share-row">' +
+      (done ? '<span class="badge">' + t("wird_done_already") + "</span>"
+            : '<button class="btn gold" id="wirdDone" type="button">' + t("wird_read_btn") + "</button>") +
+      '<button class="btn" id="wirdOpen" type="button">' + t("wird_open") + "</button></div>";
+    $("#wirdSelect").onchange = function () {
+      state.wirdBook = this.value; save(); renderWird();
+    };
+    var wd = $("#wirdDone");
+    if (wd) wd.onclick = function () {
+      state.wirdDays[dayKey(0)] = true;
+      if (state.bookProgress[book.id] !== "done") state.bookProgress[book.id] = "reading";
+      if (award(key, 5, t("r_wird"))) toast(t("wird_done"));
+      track("wird_done", book.id); renderWird(); renderLibrary();
+    };
+    $("#wirdOpen").onclick = function () { navigate("library/" + book.id); };
+  }
+
+  // ---------- Reel landing pages (#/reel/salman etc.) ----------
+  function renderReel(sub) {
+    var box = $("#reelBox"); if (!box) return;
+    var reel = (D.reels && D.reels[sub]) || null;
+    var inv = reel ? D.investigations.filter(function (x) { return x.id === reel.inv; })[0] : null;
+    var book = reel ? bookById(reel.book) : null;
+    var hook = reel ? reel.hook : t("reel_generic_hook");
+    var url = siteUrl(null).replace("#/investigations", "#/reel/" + (reel ? sub : "salman"));
+    box.innerHTML = '<div class="hero reel-hero">' +
+      '<figure class="hero-rashed"><img src="rashed.jpg" alt="" width="178" height="254">' +
+      '<figcaption><span class="rashed-badge">' + t("rashed_badge") + "</span></figcaption></figure>" +
+      '<p class="eyebrow">' + t("reel_h") + "</p><h1>" + esc(hook) + "</h1>" +
+      '<p class="tagline">' + t("reel_sub") + '</p><div class="hero-cta">' +
+      (inv ? '<a class="btn gold big" href="#/investigations/' + inv.id + '">' + t("reel_inv_btn") + ": " + esc(inv.title) + "</a>" : "") +
+      (book ? '<a class="btn big" href="#/library/' + book.id + '">' + t("reel_book_btn") + ": " + esc(book.title) + "</a>" : "") +
+      '<a class="btn ghost big" href="#/home">' + t("reel_benefit_btn") + "</a></div>" +
+      '<div class="share-row"><a class="btn" target="_blank" rel="noopener" id="reelWa" href="https://wa.me/?text=' +
+        encodeURIComponent(hook + " " + url) + '">💬 ' + t("share_wa") + "</a>" +
+      '<button class="btn" id="reelCopy" type="button">🔗 ' + t("copy_link") + "</button></div></div>";
+    $("#reelWa").onclick = function () { track("share_click", "whatsapp:reel-" + (sub || "generic")); };
+    $("#reelCopy").onclick = function () { copyText(hook + " " + url, "copy:reel-" + (sub || "generic")); };
+    track("reel_view", reel ? sub : "generic");
+  }
+
+  // ---------- 7-day beginner path ----------
+  function renderPath() {
+    var box = $("#pathBox"); if (!box || !D.path) return;
+    var doneCount = D.path.filter(function (_d, i) { return state.pathDays[i + 1]; }).length;
+    var pct = Math.round(doneCount / D.path.length * 100);
+    box.innerHTML = '<div class="card"><p><strong>' + fmt(t("path_progress"), doneCount, D.path.length) +
+      '</strong></p><div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
+      (doneCount === D.path.length
+        ? "<h3>" + t("path_complete_h") + "</h3><p>" + t("path_complete_p") + "</p>" : "") + "</div>" +
+      D.path.map(function (d, i) {
+        var n = i + 1, done = !!state.pathDays[n], b = D.benefits[d.benefit % D.benefits.length];
+        var book = bookById(d.book);
+        return '<div class="card path-day' + (done ? " done" : "") + '"><span class="badge">' +
+          fmt(t("path_day"), null, null, n) + "</span>" +
+          (done ? '<span class="badge">' + t("path_done") + "</span>" : "") +
+          "<h3>" + esc(d.title) + "</h3>" +
+          "<p><strong>" + t("path_story") + ":</strong> " + esc(d.story) + "</p>" +
+          '<p class="benefit-text">«' + esc(b.text) + '»</p><p class="source">' + t("source") + ": " + esc(b.source) + "</p>" +
+          "<p><strong>" + t("benefit_action") + ":</strong> " + esc(b.action) + "</p>" +
+          "<p><strong>" + t("path_question") + ":</strong> " + esc(d.question) + "</p>" +
+          "<p><strong>" + t("path_reading") + ":</strong> " + esc(d.reading) + "</p>" +
+          '<div class="share-row"><a class="btn" href="#/' + d.route + '">' + t("path_open_story") + "</a>" +
+          (book ? '<a class="btn ghost" href="#/library/' + book.id + '">' + t("path_open_book") + ": " + esc(book.title) + "</a>" : "") +
+          (done ? "" : '<button class="btn gold" type="button" data-path-day="' + n + '">' + t("path_done_btn") + "</button>") +
+          "</div></div>";
+      }).join("");
+    box.querySelectorAll("[data-path-day]").forEach(function (btn) {
+      btn.onclick = function () {
+        var n = +btn.dataset.pathDay;
+        state.pathDays[n] = true;
+        award("path-" + n, 10, t("r_path") + n);
+        track("path_day_done", String(n));
+        renderPath();
+      };
+    });
+  }
+
+  // ---------- Verify a claim ----------
+  var verifyQuery = "";
+  function normText(s) {
+    return String(s).toLowerCase()
+      .replace(/[ً-ٰٟ]/g, "")
+      .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/[^a-z0-9\u0600-\u06FF ]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function claimMatches(q) {
+    var tokens = normText(q).split(" ").filter(function (w) { return w.length > 1; });
+    if (!tokens.length) return [];
+    return (D.claims || []).map(function (c) {
+      var hay = normText(c.claim + " " + c.keys);
+      var score = tokens.filter(function (w) { return hay.indexOf(w) >= 0; }).length;
+      return { c: c, score: score };
+    }).filter(function (x) { return x.score >= Math.min(2, tokens.length); })
+      .sort(function (a, b) { return b.score - a.score; })
+      .map(function (x) { return x.c; });
+  }
+  function claimCard(c) {
+    return '<div class="card claim-card"><span class="badge verdict-' + c.verdict + '">' + t("verdict_" + c.verdict) +
+      "</span><h3>" + esc(c.claim) + "</h3><p>" + esc(c.explain) + '</p><p class="source">' +
+      t("source") + ": " + esc(c.source) + "</p></div>";
+  }
+  function renderVerify() {
+    var box = $("#verifyCard"); if (!box || !D.claims) return;
+    var results = verifyQuery ? claimMatches(verifyQuery) : [];
+    box.innerHTML = '<form id="verifyForm" class="verify-form">' +
+      '<input id="verifyInput" class="lib-search" type="search" placeholder="' + esc(t("verify_ph")) +
+      '" aria-label="' + esc(t("verify_h")) + '" value="' + esc(verifyQuery) + '">' +
+      '<button class="btn gold" type="submit">' + t("verify_btn") + "</button></form>" +
+      '<p class="muted">' + t("verify_popular") + '</p><div class="tabs">' +
+      D.claims.slice(0, 6).map(function (c) {
+        return '<button class="tab" type="button" data-claim="' + c.id + '">' + esc(c.claim.split(" ").slice(0, 5).join(" ")) + "…</button>";
+      }).join("") + "</div>" +
+      '<div id="verifyResults">' +
+      (verifyQuery
+        ? (results.length ? results.map(claimCard).join("")
+           : '<div class="card"><h3>' + t("verify_nomatch_h") + "</h3><p>" + t("verify_nomatch_p") + "</p></div>")
+        : "") + "</div>";
+    $("#verifyForm").onsubmit = function (e) {
+      e.preventDefault();
+      verifyQuery = $("#verifyInput").value;
+      track("verify_search"); renderVerify();
+      var inp = $("#verifyInput"); if (inp) inp.focus();
+    };
+    box.querySelectorAll("[data-claim]").forEach(function (btn) {
+      btn.onclick = function () {
+        var c = D.claims.filter(function (x) { return x.id === btn.dataset.claim; })[0];
+        if (c) { verifyQuery = c.claim; renderVerify(); }
+      };
+    });
+  }
+
   // ---------- Leaders & profile ----------
-  function renderLeaders() {
-    $("#leaderCard").innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div>' +
-      "<h3>" + t("leader_empty_h") + "</h3><p>" + t("leader_empty_p") + "</p>" +
-      '<p><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
+  var leadersCache = null, leadersAt = 0, leadersLoading = false;
+  function leadersFooter() {
+    return '<p><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
       '<span class="badge">' + streakText() + "</span></p>" +
-      (user ? "" : '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>") +
-      "</div>";
+      (user ? "" : '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>");
+  }
+  function bindLeaderJoin() {
     var lj = $("#leaderJoin");
     if (lj) lj.onclick = function () { openAuth("leaders"); };
+  }
+  function renderLeaders() {
+    var box = $("#leaderCard"); if (!box) return;
+    if (leadersCache && leadersCache.length) {
+      box.innerHTML = "<table><thead><tr><th>" + t("col_rank") + "</th><th>" + t("col_investigator") +
+        "</th><th>" + t("col_title") + "</th><th>" + t("col_xp") + "</th></tr></thead><tbody>" +
+        leadersCache.map(function (r, i) {
+          var xp = Number(r.total_xp) || 0;
+          return '<tr' + (r.is_me ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" +
+            esc(r.display_name || t("guest")) + (r.is_me ? " (" + t("you") + ")" : "") + "</td><td>" +
+            esc(level(xp).name) + "</td><td>" + xp + " XP</td></tr>";
+        }).join("") + "</tbody></table>" + leadersFooter();
+    } else if (leadersCache) {
+      box.innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div><h3>' + t("leader_empty_h") +
+        "</h3><p>" + t("leader_empty_p") + "</p>" + leadersFooter() + "</div>";
+    } else if (leadersCache === false) {
+      box.innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div><h3>' + t("leader_unavailable_h") +
+        "</h3><p>" + t("leader_unavailable_p") + "</p>" + leadersFooter() + "</div>";
+    } else {
+      box.innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div><p>' + t("leader_loading") +
+        "</p>" + leadersFooter() + "</div>";
+    }
+    bindLeaderJoin();
+  }
+  function fetchLeaders() {
+    if (leadersLoading) return;
+    if (leadersCache !== null && Date.now() - leadersAt < 60000) { renderLeaders(); return; }
+    if (!sb) { leadersCache = false; leadersAt = Date.now(); renderLeaders(); return; }
+    leadersLoading = true; renderLeaders();
+    sb.rpc("get_leaderboard").then(function (r) {
+      leadersLoading = false; leadersAt = Date.now();
+      leadersCache = (!r.error && Array.isArray(r.data)) ? r.data : false;
+      renderLeaders();
+    }, function () {
+      leadersLoading = false; leadersAt = Date.now(); leadersCache = false; renderLeaders();
+    });
   }
   function renderProfile() {
     var lv = level(state.xp);
@@ -764,6 +1060,8 @@
         return '<div class="badge-item' + (b.earned ? "" : " locked") + '"><span class="ic">' +
           b.icon + "</span>" + esc(b.label) + "</div>";
       }).join("") + "</div>" +
+      '<div class="share-row"><a class="btn gold" href="#/path">' + t("path_cta") + '</a>' +
+      '<a class="btn" href="#/verify">' + t("verify_cta") + "</a></div>" +
       '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>" +
       (user ? '<p><button class="btn" id="logoutBtn">' + t("logout") + "</button></p>"
             : '<p class="muted">' + t("guest_note") + '</p><button class="btn gold" id="profileSave" type="button">' +
@@ -777,9 +1075,9 @@
   // ---------- Render all / language switch ----------
   function renderAll() {
     D = data();
-    applyStatic(); renderXp(); renderHomeStats(); renderDaily(); renderInvGrid();
+    applyStatic(); renderXp(); renderHomeStats(); renderBenefit(); renderWird(); renderDaily(); renderInvGrid();
     if (playState) playInvestigation(playState.id, true); else showInvGrid();
-    games[currentGame](); renderLibrary(); renderLeaders(); renderProfile();
+    games[currentGame](); renderLibrary(); renderPath(); renderVerify(); renderLeaders(); renderProfile();
     applyRoute(false);
     if (!$("#saveBanner").classList.contains("hidden")) showSavePrompt();
   }
@@ -901,9 +1199,10 @@
   // Hash routes are shareable on static hosting: #/home, #/investigations,
   // #/investigations/salman, #/games/quiz, #/library, #/leaders, #/profile.
   // Legacy anchors (#investigations etc.) still work.
-  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile"];
+  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel"];
   var PAGE_TITLES = { home: "nav_home", investigations: "nav_inv", games: "nav_games",
-    library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile" };
+    library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile",
+    path: "nav_path", verify: "nav_verify", reel: "nav_reel" };
   var currentPage = "home";
   function parseRoute() {
     var h = (location.hash || "").replace(/^#\/?/, "");
@@ -934,6 +1233,10 @@
       else if (playState) showInvGrid();
     }
     if (r.page === "library") { libOpenId = r.sub; renderLibrary(); }
+    if (r.page === "leaders") fetchLeaders();
+    if (r.page === "path") renderPath();
+    if (r.page === "verify") renderVerify();
+    if (r.page === "reel") renderReel(r.sub);
     if (r.page === "games" && r.sub && games[r.sub] && r.sub !== currentGame) {
       currentGame = r.sub;
       document.querySelectorAll(".tab").forEach(function (x) {
