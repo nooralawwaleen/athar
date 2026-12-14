@@ -271,7 +271,7 @@
       village_build_btn: "🏠 ابنِ بيتي الآن",
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
       village_claim_h: "🏠 ابنِ بيتي",
-      village_claim_p: "علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.",
+      village_claim_p: "علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. عند بناء بيتك يرتبط بجهازك، وأنت وحدك تقدر تعدّل عليه وترفع علمك. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.",
       village_claim_btn: "ابنِ بيتي 🏠",
       village_claiming: "جارٍ بناء بيتك… 🧱",
       village_built: "🎉 انبنى بيتك يا @{t}! هذا هو، شاركه مع أصحابك ليبنوا بيوتهم جنبك.",
@@ -305,6 +305,13 @@
       village_flag_h: "🚩 علم بلدك فوق بيتك:",
       village_flag_btn: "ارفع العلم",
       village_flag_set: "🚩 صار علم {t} فوق بيتك!",
+      village_my_house: "🔑 هذا بيتك — أنت وحدك تقدر تعدّل عليه من هذا الجهاز.",
+      village_not_mine: "🔒 هذا بيت @{t} — صاحبه فقط يقدر يعدّل عليه ويرفع علمه.",
+      village_bind_btn: "🔑 هذا بيتي — اربطه بجهازي",
+      village_bind_note: "البيت غير مرتبط بجهاز بعد. أول من يربطه يصير صاحبه بالموقع ويقدر يعدّل عليه وحده — فاربط بيتك أنت قبل غيرك، ولا تربط بيت غيرك.",
+      village_bound_ok: "🔑 صار البيت مرتبطًا بجهازك، أنت وحدك تقدر تعدّل عليه.",
+      village_bind_taken: "🔒 هذا البيت مرتبط بجهاز صاحبه، ما تقدر تعدّل عليه.",
+      village_flag_denied: "🔒 ما انحفظ: هذا البيت مو مرتبط بجهازك.",
       village_loading: "جارٍ تحميل بيوت القرية…",
       village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك."
     },
@@ -570,7 +577,7 @@
       village_build_btn: "🏠 Build my house now",
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
       village_claim_h: "🏠 Build my house",
-      village_claim_p: "Comment on the village clip on @nooralawwaleen, then type your username here to build your house in the village. Honest note: we cannot verify your comment automatically, so your house rests on your honesty.",
+      village_claim_p: "Comment on the village clip on @nooralawwaleen, then type your username here to build your house in the village. Your house is linked to your device when built, and only you can edit it and raise your flag. Honest note: we cannot verify your comment automatically, so your house rests on your honesty.",
       village_claim_btn: "Build my house 🏠",
       village_claiming: "Building your house… 🧱",
       village_built: "🎉 Your house is built, @{t}! Here it is — share it so your friends build theirs beside you.",
@@ -604,6 +611,13 @@
       village_flag_h: "🚩 Your country flag over your house:",
       village_flag_btn: "Raise the flag",
       village_flag_set: "🚩 The {t} flag now flies over your house!",
+      village_my_house: "🔑 This is your house — only you can edit it, from this device.",
+      village_not_mine: "🔒 This is @{t}'s house — only its owner can edit it and raise their flag.",
+      village_bind_btn: "🔑 This is my house — link it to my device",
+      village_bind_note: "This house is not linked to a device yet. The first person to link it becomes its owner on the site and the only one who can edit it — link your own house before someone else does, and never link another person's house.",
+      village_bound_ok: "🔑 The house is now linked to your device; only you can edit it.",
+      village_bind_taken: "🔒 This house is linked to its owner's device; you cannot edit it.",
+      village_flag_denied: "🔒 Not saved: this house is not linked to your device.",
       village_loading: "Loading the village houses…",
       village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device."
     }
@@ -2221,10 +2235,10 @@
   var VILLAGE = {
     center: { x: 1200, y: 860 },
     districts: [
-      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(198,139,69,0.16)", tint3d: 0xc68b45 },
-      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(62,95,46,0.14)", tint3d: 0x3e5f2e },
-      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(180,101,63,0.15)", tint3d: 0xb4653f },
-      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(169,111,53,0.15)", tint3d: 0xa96f35 }
+      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
+      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
+      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
+      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen"
@@ -2289,6 +2303,82 @@
       if (code) flags[username] = code; else delete flags[username];
       localStorage.setItem("athar-village-flags", JSON.stringify(flags));
     } catch (e) {}
+  }
+
+  // ---- House ownership: secret token on the owner's device ----
+  // The token never leaves the device; only its SHA-256 hash is sent
+  // to claim_house2 / set_house_flag2 (supabase-village-owner.sql).
+  // myVillageHouse = {username, token} (primary); a map keeps tokens
+  // if the same device legitimately bound more than one house.
+  function villageOwners() {
+    try {
+      var v = JSON.parse(localStorage.getItem("athar-village-owners") || "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch (e) { return {}; }
+  }
+  function myVillageHouse() {
+    try {
+      var v = JSON.parse(localStorage.getItem("myVillageHouse") || "null");
+      return v && v.username && v.token ? v : null;
+    } catch (e) { return null; }
+  }
+  function ownerTokenFor(username) {
+    var u = normUsername(username);
+    var mine = myVillageHouse();
+    if (mine && mine.username === u) return mine.token;
+    return villageOwners()[u] || null;
+  }
+  function isMyHouse(username) { return !!ownerTokenFor(username); }
+  function saveOwnerToken(username, token) {
+    var u = normUsername(username);
+    try {
+      var owners = villageOwners(); owners[u] = token;
+      localStorage.setItem("athar-village-owners", JSON.stringify(owners));
+      localStorage.setItem("myVillageHouse",
+        JSON.stringify({ username: u, token: token }));
+    } catch (e) {}
+  }
+  function newOwnerToken() {
+    var bytes = new Uint8Array(32);
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.prototype.map.call(bytes, function (b) {
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }
+  function sha256Hex(text) {
+    if (typeof crypto !== "undefined" && crypto.subtle && crypto.subtle.digest &&
+        typeof TextEncoder !== "undefined") {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+        .then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+        });
+    }
+    // Fallback only where WebCrypto is unavailable (non-secure context):
+    // a stretched FNV hash in the same 64-hex shape the RPC expects.
+    var out = "";
+    for (var round = 0; round < 8; round++) {
+      var h = 2166136261 ^ round;
+      var str = text + "#" + round;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i); h = Math.imul(h, 16777619);
+      }
+      out += ("0000000" + (h >>> 0).toString(16)).slice(-8);
+    }
+    return Promise.resolve(out);
+  }
+  function ownerHashFor(username, createToken) {
+    var token = ownerTokenFor(username);
+    if (!token && createToken) token = newOwnerToken();
+    if (!token) return Promise.resolve(null);
+    return sha256Hex(token).then(function (hash) {
+      return { token: token, hash: hash };
+    });
   }
   var villageHouses = [], villageLoaded = false, villageLoading = null;
   var villageOffline = false, villageSelected = null, villageBound = false;
@@ -2361,7 +2451,9 @@
         created_at: h.created_at || (prev && prev.created_at) || null,
         founding: !!((prev && prev.founding) || h.founding),
         country_code: h.country_code || (prev && prev.country_code) ||
-          localVillageFlags()[key] || null
+          (isMyHouse(key) ? localVillageFlags()[key] : null) || null,
+        owner_bound: !!(h.owner_bound || (prev && prev.owner_bound) ||
+          isMyHouse(key))
       };
     });
     villageHouses = Object.keys(byName).map(function (k) { return byName[k]; })
@@ -2385,21 +2477,28 @@
   function fetchVillageHouses() {
     if (villageLoaded) return Promise.resolve(villageHouses);
     if (villageLoading) return villageLoading;
+    var cols = "username,display_name,district,plot_index,created_at,founding";
     villageLoading = villageRest(
-      "village_houses?select=username,display_name,district,plot_index,created_at,founding,country_code&order=plot_index.asc&limit=5000")
+      "village_houses?select=" + cols + ",country_code,owner_bound&order=plot_index.asc&limit=5000")
       .then(function (r) {
         if (r.ok) return r.json();
-        // country_code column not added yet: retry without it.
+        // owner SQL not run yet: retry with fewer columns.
         return villageRest(
-          "village_houses?select=username,display_name,district,plot_index,created_at,founding&order=plot_index.asc&limit=5000")
+          "village_houses?select=" + cols + ",country_code&order=plot_index.asc&limit=5000")
           .then(function (r2) {
-            if (!r2.ok) throw new Error("http " + r2.status);
-            return r2.json();
+            if (r2.ok) return r2.json();
+            return villageRest(
+              "village_houses?select=" + cols + "&order=plot_index.asc&limit=5000")
+              .then(function (r3) {
+                if (!r3.ok) throw new Error("http " + r3.status);
+                return r3.json();
+              });
           });
       })
       .then(function (rows) {
         villageOffline = false; villageLoaded = true; villageLoading = null;
         mergeVillageHouses(Array.isArray(rows) ? rows : [], true);
+        autoBindLocalClaim();
         renderVillage();
         return villageHouses;
       }, function () {
@@ -2447,6 +2546,31 @@
     }
     villageAnim = requestAnimationFrame(step);
   }
+
+  // Edit controls ONLY for the owner device. Bound to someone else:
+  // read-only. Unbound: bind flow (first binder owns it, said plainly).
+  function villageOwnerHtml(house) {
+    if (isMyHouse(house.username)) {
+      return '<p class="village-msg ok">' + esc(t("village_my_house")) + "</p>" +
+        '<div class="village-flag-row"><label for="villageSheetCountry">' +
+        esc(t("village_flag_h")) + '</label>' +
+        '<select id="villageSheetCountry" aria-label="Country flag">' +
+        countryOptionsHtml(house.country_code) + "</select>" +
+        '<button class="btn gold" id="villageFlagBtn" type="button">' +
+        esc(t("village_flag_btn")) + "</button></div>";
+    }
+    if (house.owner_bound) {
+      return '<p class="village-msg">' +
+        esc(fmt(t("village_not_mine"), null, null, null, house.username)) + "</p>";
+    }
+    return '<p class="muted">' + esc(t("village_bind_note")) + "</p>" +
+      '<div class="village-flag-row"><label for="villageSheetCountry">' +
+      esc(t("village_flag_h")) + '</label>' +
+      '<select id="villageSheetCountry" aria-label="Country flag">' +
+      countryOptionsHtml(house.country_code) + "</select>" +
+      '<button class="btn gold" id="villageBindBtn" type="button">' +
+      esc(t("village_bind_btn")) + "</button></div>";
+  }
   function openVillageSheet(house) {
     villageSelected = house;
     var sheet = $("#villageSheet"); if (!sheet) return;
@@ -2477,12 +2601,7 @@
       '<div class="share-row"><a class="btn gold" id="villageWa" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(share) + '">💬 ' + t("share_wa") + "</a>" +
       '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button></div>" +
-      '<div class="village-flag-row"><label for="villageSheetCountry">' +
-        esc(t("village_flag_h")) + '</label>' +
-        '<select id="villageSheetCountry" aria-label="Country flag">' +
-        countryOptionsHtml(house.country_code) + "</select>" +
-        '<button class="btn gold" id="villageFlagBtn" type="button">' +
-        esc(t("village_flag_btn")) + "</button></div>" +
+      villageOwnerHtml(house) +
       '<p class="village-msg ok hidden" id="villageFlagMsg" role="status"></p>';
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
@@ -2490,15 +2609,42 @@
       history.replaceState(null, "", "#/village");
       drawVillage(0);
     };
-    $("#villageFlagBtn").onclick = function () {
+    var flagBtn = $("#villageFlagBtn");
+    if (flagBtn) flagBtn.onclick = function () {
       var code = $("#villageSheetCountry").value || null;
-      setHouseFlag(house.username, code).then(function () {
+      setHouseFlag(house.username, code).then(function (ok) {
         var msg = $("#villageFlagMsg");
-        if (msg && code) {
-          msg.textContent = fmt(t("village_flag_set"), null, null, null, countryLabel(code));
-          msg.classList.remove("hidden");
-        }
+        if (!msg) return;
+        msg.textContent = ok
+          ? (code ? fmt(t("village_flag_set"), null, null, null, countryLabel(code)) : "")
+          : t("village_flag_denied");
+        msg.classList.toggle("err", !ok);
+        msg.classList.toggle("hidden", !msg.textContent);
       });
+    };
+    var bindBtn = $("#villageBindBtn");
+    if (bindBtn) bindBtn.onclick = function () {
+      bindBtn.disabled = true;
+      var sel = $("#villageSheetCountry");
+      bindVillageHouse(house.username, sel ? sel.value || null : null)
+        .then(function (res) {
+          var msg = $("#villageFlagMsg");
+          if (res && res.owner_ok) {
+            openVillageSheet(findHouse(house.username) || house);
+            msg = $("#villageFlagMsg");
+            if (msg) {
+              msg.textContent = t("village_bound_ok");
+              msg.classList.remove("hidden");
+            }
+          } else if (msg) {
+            bindBtn.disabled = false;
+            msg.textContent = t("village_bind_taken");
+            msg.classList.add("err"); msg.classList.remove("hidden");
+            if (findHouse(house.username)) {
+              findHouse(house.username).owner_bound = true;
+            }
+          }
+        });
     };
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
@@ -2565,22 +2711,94 @@
             return '<span style="--i:' + i + '">' + e + "</span>";
           }).join("") + "</div>" : "");
   }
-  // Raise/change a house's country flag: local immediately, Supabase
-  // via set_house_flag RPC when supabase-village-flag.sql is executed.
+  // Raise/change YOUR house's flag: owner token required, sent as
+  // SHA-256 hash to set_house_flag2. Other people's houses: refused
+  // here and on the server. Resolves true only when accepted.
   function setHouseFlag(username, code) {
     var u = normUsername(username);
     if (code && !countryByCode(code)) code = null;
-    saveLocalVillageFlag(u, code);
+    if (!isMyHouse(u)) return Promise.resolve(false);
     var house = findHouse(u);
+    var prev = house ? house.country_code : null;
+    saveLocalVillageFlag(u, code);
     if (house) {
       house.country_code = code;
       if (villageSelected && villageSelected.username === u) villageSelected = house;
     }
     renderVillage();
     track("village_flag", code || "none");
-    return villageRest("rpc/set_house_flag", { method: "POST",
-      body: JSON.stringify({ p_username: u, p_country: code }) })
-      .then(function () {}, function () {});
+    return ownerHashFor(u, false).then(function (own) {
+      return villageRest("rpc/set_house_flag2", { method: "POST",
+        body: JSON.stringify({ p_username: u, p_country: code,
+          p_token_hash: own.hash }) });
+    }).then(function (r) {
+      if (r.status === 404) return true; // owner SQL not run yet: local only
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (ok) {
+      if (ok === false) { // bound to another device: revert
+        saveLocalVillageFlag(u, prev);
+        if (house) { house.country_code = prev; house.owner_bound = true; }
+        renderVillage();
+        return false;
+      }
+      return true;
+    }, function () { return true; }); // offline: kept on device
+  }
+  // Bind an existing unbound house to this device (first binder wins),
+  // or build+bind a new one. Returns the RPC row or null.
+  function bindVillageHouse(username, country) {
+    var u = normUsername(username);
+    if (!validUsername(u)) return Promise.resolve(null);
+    return ownerHashFor(u, true).then(function (own) {
+      return villageRest("rpc/claim_house2", { method: "POST",
+        body: JSON.stringify({ p_username: u, p_country: country || null,
+          p_token_hash: own.hash }) })
+        .then(function (r) {
+          if (r.status === 404) return { local: true, own: own };
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.json().then(function (rows) {
+            return { row: Array.isArray(rows) ? rows[0] : rows, own: own };
+          });
+        }, function () { return { local: true, own: own }; });
+    }).then(function (res) {
+      if (res.local) {
+        // Owner SQL not live / offline: bind on this device only.
+        saveOwnerToken(u, res.own.token);
+        var h = findHouse(u);
+        if (h) { h.owner_bound = true; if (country) h.country_code = country; }
+        if (country) saveLocalVillageFlag(u, country);
+        renderVillage();
+        return { username: u, owner_ok: true, bound_now: true, local: true };
+      }
+      var row = res.row;
+      if (!row || !row.username) return null;
+      if (row.owner_ok) {
+        saveOwnerToken(u, res.own.token);
+        saveLocalVillageHouse(row);
+        if (country) saveLocalVillageFlag(u, country);
+      }
+      mergeVillageHouses(villageHouses.concat([row]), true);
+      renderVillage();
+      track("village_bind", row.owner_ok ? "ok" : "taken");
+      return row;
+    });
+  }
+  // Houses claimed from this device before ownership existed: bind
+  // the most recent local claim automatically on the next visit.
+  var villageAutoBindDone = false;
+  function autoBindLocalClaim() {
+    if (villageAutoBindDone) return;
+    villageAutoBindDone = true;
+    var local = localVillageHouses().filter(function (h) {
+      return h && validUsername(normUsername(h.username)) &&
+        !isMyHouse(h.username);
+    });
+    if (!local.length) return;
+    var last = local[local.length - 1];
+    var house = findHouse(last.username);
+    if (!house || house.owner_bound) return;
+    bindVillageHouse(last.username, localVillageFlags()[normUsername(last.username)] || null);
   }
   function claimVillageHouse(raw) {
     var u = normUsername(raw);
@@ -2590,53 +2808,49 @@
       return Promise.resolve(null);
     }
     return fetchVillageHouses().then(function () {
+      var countrySel = $("#villageCountrySelect");
+      var country = countrySel && countrySel.value ? countrySel.value : null;
       var existing = findHouse(u);
-      if (existing) {
+      villageClaimState = { kind: "busy", u: u }; renderVillageClaimMsg();
+      var btn = $("#villageClaimBtn"); if (btn) btn.disabled = true;
+      function done() { if (btn) btn.disabled = false; }
+      if (existing && existing.owner_bound && !isMyHouse(u)) {
+        done();
         villageClaimState = { kind: "exists", u: u }; renderVillageClaimMsg();
         gotoHouse(existing);
         return existing;
       }
-      villageClaimState = { kind: "busy", u: u }; renderVillageClaimMsg();
-      var btn = $("#villageClaimBtn"); if (btn) btn.disabled = true;
-      function finish(house, kind) {
-        if (btn) btn.disabled = false;
-        saveLocalVillageHouse(house);
-        mergeVillageHouses(villageHouses.concat([house]), true);
-        villageClaimState = { kind: kind, u: u }; villageCelebrate = true;
-        var countrySel = $("#villageCountrySelect");
-        if (countrySel && countrySel.value) setHouseFlag(u, countrySel.value);
+      return bindVillageHouse(u, country).then(function (row) {
+        done();
+        if (!row) {
+          villageClaimState = { kind: "err", u: u }; renderVillageClaimMsg();
+          return null;
+        }
+        if (row.owner_ok === false) {
+          villageClaimState = { kind: "exists", u: u }; renderVillageClaimMsg();
+          gotoHouse(findHouse(u));
+          return findHouse(u);
+        }
+        if (row.local && !existing) {
+          // Server unreachable / SQL pending: build on this device.
+          var plot = nextPlot();
+          var house = { username: u, display_name: null, plot_index: plot,
+            district: VILLAGE.districts[plot % 4].id,
+            created_at: new Date().toISOString(),
+            country_code: country, owner_bound: true };
+          saveLocalVillageHouse(house);
+          mergeVillageHouses(villageHouses.concat([house]), true);
+          villageClaimState = { kind: "local", u: u };
+        } else {
+          villageClaimState = {
+            kind: row.is_new ? "built" : "exists", u: u };
+        }
+        villageCelebrate = true;
         renderVillage(); renderVillageClaimMsg();
         gotoHouse(findHouse(u));
-        track("village_claim", kind);
+        track("village_claim", villageClaimState.kind);
         return findHouse(u);
-      }
-      function localClaim() {
-        var plot = nextPlot();
-        return finish({ username: u, display_name: null, plot_index: plot,
-          district: VILLAGE.districts[plot % 4].id,
-          created_at: new Date().toISOString() }, "local");
-      }
-      return villageRest("rpc/claim_house", { method: "POST",
-          body: JSON.stringify({ p_username: u }) })
-        .then(function (r) {
-          if (r.status === 404) return localClaim(); // SQL not run yet
-          if (!r.ok) throw new Error("http " + r.status);
-          return r.json();
-        })
-        .then(function (rows) {
-          if (!rows || rows.username) return rows; // localClaim already finished
-          var row = Array.isArray(rows) ? rows[0] : rows;
-          if (!row || !row.username) throw new Error("empty");
-          return finish(row, row.is_new === false ? "exists" : "built");
-        }, function (e) {
-          if (btn) btn.disabled = false;
-          // Network failure / offline: keep the promise on this device.
-          if (e && /http/.test(e.message)) {
-            villageClaimState = { kind: "err", u: u }; renderVillageClaimMsg();
-            return null;
-          }
-          return localClaim();
-        });
+      });
     });
   }
   function searchVillage(raw) {
@@ -3019,8 +3233,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // sky glow behind the desert (screen space)
     var sky = ctx.createLinearGradient(0, 0, 0, ch);
-    sky.addColorStop(0, "#8FC3D4"); sky.addColorStop(0.4, "#E3D9AC");
-    sky.addColorStop(0.75, "#F2D492"); sky.addColorStop(1, "#E8C98A");
+    sky.addColorStop(0, "#c9a86a"); sky.addColorStop(0.4, "#e8b96a");
+    sky.addColorStop(0.75, "#f0b35e"); sky.addColorStop(1, "#e09a3e");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch);
     ctx.save();
     ctx.translate(cw / 2, ch / 2);
@@ -3056,7 +3270,7 @@
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.quadraticCurveTo(x + 6 * s, y - 44 * s, x + 16 * s, y - 78 * s); ctx.stroke();
     var tx = x + 16 * s, ty = y - 78 * s;
-    ctx.strokeStyle = "#3E5F2E"; ctx.lineWidth = 5 * s;
+    ctx.strokeStyle = "#556b2f"; ctx.lineWidth = 5 * s;
     for (var i = 0; i < 7; i++) {
       var a = -Math.PI * 0.95 + i * (Math.PI * 0.95 / 6) + sway;
       ctx.beginPath(); ctx.moveTo(tx, ty);
@@ -3074,7 +3288,7 @@
     var big = house.username === "nooralawwaleen";
     var w = big ? 96 : 62 + hashStr(house.username + "#w") * 14;
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
-    var walls = ["#E0B878", "#D9A85C", "#C98F52", "#CD9257"];
+    var walls = ["#c97b3d", "#cf7f2a", "#a85424", "#be6e33"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
     var dome = hashStr(house.username + "#d") > 0.55 || big;
     var selected = villageSelected && villageSelected.username === house.username;
@@ -3089,19 +3303,19 @@
       ellipse(ctx, x, y + 6, w * 0.95 * pulse, w * 0.36 * pulse); ctx.stroke();
     }
     // side wall (oblique depth)
-    ctx.fillStyle = "#B98A5E";
+    ctx.fillStyle = "#a8662e";
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y - h); ctx.lineTo(x + w / 2 + skew, y - h - lift);
     ctx.lineTo(x + w / 2 + skew, y - lift); ctx.lineTo(x + w / 2, y);
     ctx.closePath(); ctx.fill();
     // front wall with soft gradient
     var g = ctx.createLinearGradient(x, y - h, x, y);
-    g.addColorStop(0, wall); g.addColorStop(1, "#C98F52");
+    g.addColorStop(0, wall); g.addColorStop(1, "#a85424");
     ctx.fillStyle = g;
     rr(ctx, x - w / 2, y - h, w, h, 5); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.6; ctx.stroke();
     // roof slab / parapet
-    ctx.fillStyle = "#A96F35";
+    ctx.fillStyle = "#8a4a1e";
     ctx.beginPath();
     ctx.moveTo(x - w / 2 - 4, y - h); ctx.lineTo(x - w / 2 + skew - 4, y - h - lift);
     ctx.lineTo(x + w / 2 + skew + 4, y - h - lift); ctx.lineTo(x + w / 2 + 4, y - h);
@@ -3126,7 +3340,7 @@
     }
     // arched door
     var dw = w * 0.26, dh = h * 0.58;
-    ctx.fillStyle = big ? "#174F4A" : ["#174F4A", "#5F3A20", "#44582C"][Math.floor(hashStr(house.username + "#door") * 3)];
+    ctx.fillStyle = big ? "#174F4A" : ["#174F4A", "#5F3A20", "#4c5e28"][Math.floor(hashStr(house.username + "#door") * 3)];
     ctx.beginPath();
     ctx.moveTo(x - dw / 2, y); ctx.lineTo(x - dw / 2, y - dh + dw / 2);
     ctx.arc(x, y - dh + dw / 2, dw / 2, Math.PI, 0);
@@ -3152,15 +3366,15 @@
     else {
       var label = (house.founding ? "⭐ @" : "@") + (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username);
       pill(ctx, x, y - h - lift - 34, label, "700 21px Tajawal, sans-serif",
-        selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#F2D492");
+        selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#f0b35e");
     }
   }
   function drawMosque(ctx) {
     var x = 1200, y = 690;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 16, y + 14, 190, 42); ctx.fill();
-    ctx.fillStyle = "#DFB877"; ellipse(ctx, x, y + 8, 205, 48); ctx.fill();
+    ctx.fillStyle = "#d98e3f"; ellipse(ctx, x, y + 8, 205, 48); ctx.fill();
     // minaret
-    ctx.fillStyle = "#E3BC7E"; rr(ctx, x + 128, y - 215, 34, 215, 6); ctx.fill();
+    ctx.fillStyle = "#cc8438"; rr(ctx, x + 128, y - 215, 34, 215, 6); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.4)"; ctx.stroke();
     ctx.fillStyle = "#174F4A";
     ctx.beginPath(); ctx.moveTo(x + 120, y - 215); ctx.lineTo(x + 145, y - 268);
@@ -3168,7 +3382,7 @@
     ctx.fillStyle = "#FFE9A8"; rr(ctx, x + 138, y - 190, 14, 26, 7); ctx.fill();
     // prayer hall
     var g = ctx.createLinearGradient(x, y - 120, x, y);
-    g.addColorStop(0, "#EBCB96"); g.addColorStop(1, "#D9A85C");
+    g.addColorStop(0, "#d99a4e"); g.addColorStop(1, "#cf7f2a");
     ctx.fillStyle = g; rr(ctx, x - 125, y - 118, 250, 118, 8); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 2; ctx.stroke();
     // great dome
@@ -3193,17 +3407,17 @@
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.6; ctx.stroke();
     }
     pill(ctx, x, y - 282, "🕌 " + t("village_mosque_name"),
-      "800 26px Tajawal, sans-serif", "rgba(46,31,14,0.94)", "#F2D492");
+      "800 26px Tajawal, sans-serif", "rgba(46,31,14,0.94)", "#f0b35e");
   }
   function drawWell(ctx, x, y, s, ghost) {
     ctx.save(); if (ghost) ctx.globalAlpha = 0.45;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 8 * s, y + 8 * s, 58 * s, 17 * s); ctx.fill();
-    ctx.fillStyle = "#A98A5F"; ellipse(ctx, x, y, 52 * s, 22 * s); ctx.fill();
-    ctx.fillStyle = ghost ? "#B98A5E" : "#1F6B5E"; ellipse(ctx, x, y - 4 * s, 38 * s, 15 * s); ctx.fill();
+    ctx.fillStyle = "#9a6228"; ellipse(ctx, x, y, 52 * s, 22 * s); ctx.fill();
+    ctx.fillStyle = ghost ? "#a8662e" : "#1F6B5E"; ellipse(ctx, x, y - 4 * s, 38 * s, 15 * s); ctx.fill();
     ctx.strokeStyle = "#7A4A26"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(x - 46 * s, y); ctx.lineTo(x - 46 * s, y - 86 * s);
     ctx.moveTo(x + 46 * s, y); ctx.lineTo(x + 46 * s, y - 86 * s); ctx.stroke();
-    ctx.fillStyle = ghost ? "#A98A5F" : "#B4653F";
+    ctx.fillStyle = ghost ? "#9a6228" : "#8f4520";
     ctx.beginPath(); ctx.moveTo(x - 62 * s, y - 82 * s); ctx.lineTo(x, y - 122 * s);
     ctx.lineTo(x + 62 * s, y - 82 * s); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.7)"; ctx.lineWidth = 2.4 * s;
@@ -3214,16 +3428,16 @@
   function drawStall(ctx, x, y, s, colorA, colorB, ghost) {
     ctx.save(); if (ghost) ctx.globalAlpha = 0.45;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 8 * s, y + 6 * s, 62 * s, 16 * s); ctx.fill();
-    ctx.fillStyle = "#D9A85C"; rr(ctx, x - 48 * s, y - 46 * s, 96 * s, 46 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = "#cf7f2a"; rr(ctx, x - 48 * s, y - 46 * s, 96 * s, 46 * s, 5 * s); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 1.8 * s; ctx.stroke();
     // goods
-    ["#C79A3B", "#7A4A26", "#B4653F", "#D9A85C"].forEach(function (c, i) {
-      ctx.fillStyle = ghost ? "#B98A5E" : c;
+    ["#C79A3B", "#7A4A26", "#8f4520", "#cf7f2a"].forEach(function (c, i) {
+      ctx.fillStyle = ghost ? "#a8662e" : c;
       ctx.beginPath(); ctx.arc(x - 32 * s + i * 21 * s, y - 30 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
     });
     // striped awning
     for (var i = 0; i < 6; i++) {
-      ctx.fillStyle = ghost ? (i % 2 ? "#C9A878" : "#A98A5F") : (i % 2 ? colorA : colorB);
+      ctx.fillStyle = ghost ? (i % 2 ? "#C9A878" : "#9a6228") : (i % 2 ? colorA : colorB);
       ctx.beginPath();
       var ax = x - 58 * s + i * 19.4 * s;
       ctx.moveTo(ax, y - 52 * s); ctx.lineTo(ax + 12 * s, y - 84 * s);
@@ -3236,8 +3450,8 @@
     var sway = Math.sin(time / 1400) * 0.03;
     // sand base
     var sand = ctx.createLinearGradient(0, -200, 0, 1800);
-    sand.addColorStop(0, "#E8C98A"); sand.addColorStop(0.5, "#DFAF66");
-    sand.addColorStop(1, "#D9A85C");
+    sand.addColorStop(0, "#e09a3e"); sand.addColorStop(0.5, "#d98e35");
+    sand.addColorStop(1, "#cf7f2a");
     ctx.fillStyle = sand; ctx.fillRect(-500, -300, 3400, 2200);
     // dunes
     ctx.strokeStyle = "rgba(166,111,53,0.45)"; ctx.lineWidth = 5; ctx.lineCap = "round";
@@ -3248,7 +3462,7 @@
       ctx.quadraticCurveTo(dx + dw / 2, dy - 34 - rand() * 30, dx + dw, dy); ctx.stroke();
     }
     // mountains of Madinah on the horizon
-    [[-500, 300, "#C98A52", 0.55], [-500, 240, "#B4653F", 0.78], [-500, 185, "#8F4F30", 0.95]]
+    [[-500, 300, "#b0622f", 0.55], [-500, 240, "#8f4520", 0.78], [-500, 185, "#6e3318", 0.95]]
       .forEach(function (layer, li) {
         var r2 = seededRand(7 + li * 13);
         ctx.fillStyle = layer[2]; ctx.globalAlpha = layer[3];
@@ -3277,15 +3491,15 @@
     // village wall milestone (ghost until 1000 houses)
     var count = villageHouses.length;
     ctx.save();
-    ctx.strokeStyle = count >= 1000 ? "#B98A5E" : "rgba(143,79,48,0.45)";
+    ctx.strokeStyle = count >= 1000 ? "#a8662e" : "rgba(143,79,48,0.45)";
     ctx.lineWidth = count >= 1000 ? 20 : 5;
     if (count < 1000) ctx.setLineDash([22, 18]);
     ellipse(ctx, 1200, 880, 1080, 700); ctx.stroke(); ctx.restore();
     if (count < 1000) pill(ctx, 1200, 1605, "🔒 " + t("village_milestone_names")[2] +
       " · " + VILLAGE.milestones[2], "700 23px Tajawal, sans-serif",
-      "rgba(46,31,14,0.9)", "#F2D492");
+      "rgba(46,31,14,0.9)", "#f0b35e");
     // plaza
-    ctx.fillStyle = "#DFB877"; ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
+    ctx.fillStyle = "#d98e3f"; ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
     ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
     ellipse(ctx, 1200, 860, 205, 118); ctx.stroke();
     ellipse(ctx, 1200, 860, 130, 74); ctx.stroke();
@@ -3322,19 +3536,19 @@
       palm(ctx, pt[0], pt[1], 0.9, sway + i * 0.02);
     });
     // market stalls (souq district) + grand market milestone ghost
-    drawStall(ctx, 1630, 1090, 1, "#174F4A", "#F2D492", false);
-    drawStall(ctx, 1830, 1120, 1.05, "#B4653F", "#F2D492", false);
-    drawStall(ctx, 1730, 1230, 0.95, "#C79A3B", "#F2D492", false);
-    drawStall(ctx, 2100, 920, 1.5, "#174F4A", "#C79A3B", count < 100);
+    drawStall(ctx, 1630, 1090, 1, "#174F4A", "#f0b35e", false);
+    drawStall(ctx, 1830, 1120, 1.05, "#8f4520", "#f0b35e", false);
+    drawStall(ctx, 1730, 1230, 0.95, "#C79A3B", "#f0b35e", false);
+    drawStall(ctx, 2100, 920, 1.5, "#8F4520", "#E09A3E", count < 100);
     if (count < 100) pill(ctx, 2100, 790, "🔒 " + t("village_milestone_names")[0] +
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
-      "rgba(46,31,14,0.9)", "#F2D492");
+      "rgba(46,31,14,0.9)", "#f0b35e");
     // wells: district well + great well milestone ghost
     drawWell(ctx, 620, 1170, 1, false);
     drawWell(ctx, 330, 1480, 1.6, count < 500);
     if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
-      "rgba(46,31,14,0.9)", "#F2D492");
+      "rgba(46,31,14,0.9)", "#f0b35e");
     // oasis milestone ghost
     ctx.save(); if (count < 5000) ctx.globalAlpha = 0.45;
     ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 2130, 1440, 190, 82); ctx.fill();
@@ -3343,7 +3557,7 @@
     palm(ctx, 1980, 1400, 1.1, sway); palm(ctx, 2280, 1410, 1, sway + 0.02);
     if (count < 5000) pill(ctx, 2130, 1300, "🔒 " + t("village_milestone_names")[3] +
       " · " + VILLAGE.milestones[3], "700 23px Tajawal, sans-serif",
-      "rgba(46,31,14,0.9)", "#F2D492");
+      "rgba(46,31,14,0.9)", "#f0b35e");
     drawMosque(ctx);
     // empty plots awaiting new neighbours
     var start = nextPlot();
