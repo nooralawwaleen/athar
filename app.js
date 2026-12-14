@@ -321,6 +321,10 @@
       village_dn_btn_label: "وضع الليل والنهار: {t} — اضغط للتبديل",
       village_loading: "جارٍ تحميل بيوت القرية…",
       village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك.",
+      profile_act_house: "🏠 بيتي في القرية", profile_act_missions: "🎯 مهام اليوم",
+      profile_act_leaders: "🏆 المتصدرون", profile_account_h: "👤 حسابي",
+      profile_settings_h: "⚙️ الإعدادات", profile_explore_h: "🧭 أكمل رحلتك",
+      profile_lang_btn: "🌐 English", profile_house_mini_none: "🏜️ ما عندك بيت في القرية بعد",
       profile_village_h: "🏜️ بيتي في قرية أَثَر",
       profile_village_go: "🏠 روح لبيتي",
       profile_village_no_house: "ما عندك بيت بعد — علّق على مقطع القرية وابنِ بيتك باسمك، وبيظهر هنا.",
@@ -643,6 +647,10 @@
       village_dn_btn_label: "Day/night mode: {t} — tap to switch",
       village_loading: "Loading the village houses…",
       village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device.",
+      profile_act_house: "🏠 My village house", profile_act_missions: "🎯 Today's missions",
+      profile_act_leaders: "🏆 Leaderboard", profile_account_h: "👤 My account",
+      profile_settings_h: "⚙️ Settings", profile_explore_h: "🧭 Continue your journey",
+      profile_lang_btn: "🌐 العربية", profile_house_mini_none: "🏜️ No village house yet",
       profile_village_h: "🏜️ My house in Athar Village",
       profile_village_go: "🏠 Go to my house",
       profile_village_no_house: "You do not have a house yet — comment on the village clip and build your house with your name, and it will show up here.",
@@ -735,10 +743,10 @@
           fmt(t("level_reward_next"), null, null, null, t("level_rewards")[lv.next[2] - 1]) + "</p>"
         : "<p>" + t("level_max") + "</p>") + "</div>";
   }
-  function levelsMapHtml() {
+  function levelsMapHtml(withHead) {
     var lv = level(state.xp), names = t("levels"), rewards = t("level_rewards");
     var secretAt = { 2: 0, 5: 1, 9: 2 };
-    return "<h3>" + t("level_h") + "</h3>" + levelSummaryHtml() +
+    return (withHead === false ? "" : "<h3>" + t("level_h") + "</h3>" + levelSummaryHtml()) +
       '<div class="levels-map">' + LEVEL_XP.map(function (xp, i) {
         var num = i + 1, st = num < lv.num ? "done" : num === lv.num ? "current" : "locked";
         var secret = (secretAt[num] != null && num <= lv.num)
@@ -4060,14 +4068,28 @@
     }
     return html;
   }
-  function renderProfileVillage() {
-    var box = $("#profileVillage"); if (!box) return;
-    if (!villageLoaded) fetchVillageHouses();
+  function boundHouse() {
     var mine = myVillageHouse();
     if (!mine) {
       var owners = villageOwners(), keys = Object.keys(owners);
       if (keys.length) mine = { username: keys[0], token: owners[keys[0]] };
     }
+    return mine;
+  }
+  function profileVillageMiniHtml() {
+    var mine = boundHouse();
+    if (!mine) return esc(t("profile_house_mini_none"));
+    var house = findHouse(mine.username);
+    return "🏠 <span dir=\"ltr\">@" + esc(mine.username) + "</span>" +
+      (house ? " · " + esc(districtLabel(house.district)) +
+        (house.country_code ? " · " + esc(countryLabel(house.country_code)) : "") : "");
+  }
+  function renderProfileVillage() {
+    var box = $("#profileVillage"); if (!box) return;
+    if (!villageLoaded) fetchVillageHouses();
+    var mine = boundHouse();
+    var mini = $("#profileVillageMini");
+    if (mini) mini.innerHTML = profileVillageMiniHtml();
     var head = "<h3>" + esc(t("profile_village_h")) + "</h3>";
     if (!mine) {
       box.innerHTML = head +
@@ -4137,31 +4159,84 @@
       });
     };
   }
+  var profileOpen = {}; // accordion id -> bool, survives re-renders
+  function profileAccHtml(id, title, body, openByDefault) {
+    var open = id in profileOpen ? profileOpen[id] : !!openByDefault;
+    return '<details class="card profile-acc" data-acc="' + id + '"' +
+      (open ? " open" : "") + "><summary>" + title +
+      '<span class="profile-acc-chev" aria-hidden="true">▾</span></summary>' +
+      '<div class="profile-acc-body">' + body + "</div></details>";
+  }
   function renderProfile() {
     var lv = level(state.xp);
     var pct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
     var doneCount = Object.keys(state.done).length;
+    var mine = boundHouse();
+    var houseHref = mine ? "#/village/" + encodeURIComponent(mine.username) : "#/village";
+    var allBadges = badges();
+    var earned = allBadges.filter(function (b) { return b.earned; }).length;
+
+    // --- Clean summary card ---
     $("#profileCard").innerHTML =
-      "<h3>" + (user ? esc(displayName || user.email) : t("guest")) + "</h3>" +
-      (user && displayName ? '<p class="muted">' + esc(user.email) + "</p>" : "") +
-      nameFormHtml() +
-      '<span class="badge">' + t("title_label") + lv.name + '</span><span class="badge">' + state.xp + ' XP</span>' +
-      '<span class="badge">' + t("inv_done") + doneCount + "</span>" +
-      '<span class="badge">' + streakText() + "</span>" +
+      '<div class="profile-head"><img class="profile-avatar" src="rashed.jpg" alt="" width="64" height="64">' +
+      '<div class="profile-head-meta"><h3>' +
+      (user ? esc(displayName || user.email) : t("guest")) + "</h3>" +
+      (user && displayName ? '<p class="muted profile-email">' + esc(user.email) + "</p>" : "") +
+      '<p class="profile-level">' + lv.icon + " " + esc(lv.name) +
+      ' <span class="badge">' + state.xp + " XP</span></p></div></div>" +
       '<div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
-      "<p>" + (lv.next ? fmt(t("remaining"), null, null, lv.next[0] - state.xp, lv.next[1]) : t("top_title")) + "</p>" +
-      "<h3>" + t("badges_h") + '</h3><div class="badges">' +
-      badges().map(function (b) {
-        return '<div class="badge-item' + (b.earned ? "" : " locked") + '"><span class="ic">' +
-          b.icon + "</span>" + esc(b.label) + "</div>";
-      }).join("") + "</div>" +
-      levelsMapHtml() +
-      '<div class="share-row"><a class="btn gold" href="#/path">' + t("path_cta") + '</a>' +
-      '<a class="btn" href="#/verify">' + t("verify_cta") + "</a></div>" +
-      '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>" +
+      '<p class="profile-remaining">' + (lv.next
+        ? fmt(t("remaining"), null, null, lv.next[0] - state.xp, lv.next[1])
+        : t("top_title")) + "</p>" +
+      '<div class="profile-chips"><span class="badge">' + streakText() + "</span>" +
+      '<span class="badge">' + t("inv_done") + doneCount + "</span></div>" +
+      '<p class="profile-village-mini" id="profileVillageMini">' +
+      profileVillageMiniHtml() + "</p>" +
+      '<nav class="profile-actions">' +
+      '<a class="btn gold" href="' + houseHref + '">' + t("profile_act_house") + "</a>" +
+      '<a class="btn" href="#/home">' + t("profile_act_missions") + "</a>" +
+      '<a class="btn" href="#/leaders">' + t("profile_act_leaders") + "</a></nav>";
+
+    // --- Collapsible sections (village card above stays open) ---
+    var accountBody = nameFormHtml() +
       (user ? '<p><button class="btn" id="logoutBtn">' + t("logout") + "</button></p>"
             : '<p class="muted">' + t("guest_note") + '</p><button class="btn gold" id="profileSave" type="button">' +
               t("save_progress_btn") + "</button>");
+    var settingsBody =
+      '<div class="share-row"><button class="btn" id="profileLangBtn" type="button">' +
+      t("profile_lang_btn") + "</button></div>" +
+      "<h3>" + t("reminder_h") + "</h3><p>" + t("reminder_p") + "</p>" +
+      '<label class="prog-label">' + t("reminder_time") +
+      ' <input type="time" id="profileReminderTime" class="reminder-time" value="' +
+      esc(state.reminderTime) + '"></label>' +
+      '<div class="share-row"><button class="btn gold" id="profileIcsBtn" type="button">' +
+      t("reminder_ics_btn") + "</button></div>" +
+      (isStandalone() ? '<p><span class="badge">' + t("install_done") + "</span></p>"
+        : "<p>" + (/iPhone|iPad|iPod/.test(navigator.userAgent || "")
+            ? t("install_ios") : t("install_generic")) + "</p>");
+    var exploreBody =
+      '<div class="share-row"><a class="btn gold" href="#/path">' + t("path_cta") + "</a>" +
+      '<a class="btn" href="#/verify">' + t("verify_cta") + "</a></div>" +
+      '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" +
+      t("tomorrow_p") + "</p></div>";
+    $("#profileSections").innerHTML =
+      profileAccHtml("levels", t("level_h") + " · " + esc(lv.name),
+        levelsMapHtml(false)) +
+      profileAccHtml("badges", t("badges_h") + " (" + earned + "/" + allBadges.length + ")",
+        '<div class="badges">' + allBadges.map(function (b) {
+          return '<div class="badge-item' + (b.earned ? "" : " locked") +
+            '"><span class="ic">' + b.icon + "</span>" + esc(b.label) + "</div>";
+        }).join("") + "</div>") +
+      profileAccHtml("explore", t("profile_explore_h"), exploreBody) +
+      profileAccHtml("account", t("profile_account_h"), accountBody,
+        !!(user && nameLoaded && !displayName)) +
+      profileAccHtml("settings", t("profile_settings_h"), settingsBody);
+    $("#profileSections").querySelectorAll("details.profile-acc").forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        profileOpen[d.dataset.acc] = d.open;
+      });
+    });
+
     var lo = $("#logoutBtn");
     if (lo) lo.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
     var ps = $("#profileSave");
@@ -4170,6 +4245,17 @@
     if (ni) ni.oninput = function () { nameDraft = ni.value; };
     var ns = $("#nameSaveBtn");
     if (ns) ns.onclick = saveDisplayName;
+    var pl = $("#profileLangBtn");
+    if (pl) pl.onclick = function () { $("#langBtn").click(); };
+    var rt = $("#profileReminderTime");
+    if (rt) rt.onchange = function () {
+      if (/^\d{2}:\d{2}$/.test(rt.value)) { state.reminderTime = rt.value; store.set(state); }
+    };
+    var ics = $("#profileIcsBtn");
+    if (ics) ics.onclick = function () {
+      if (rt && /^\d{2}:\d{2}$/.test(rt.value)) state.reminderTime = rt.value;
+      downloadIcs();
+    };
     renderProfileVillage();
   }
 
