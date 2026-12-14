@@ -286,6 +286,36 @@ window.ATHAR_DATA = {
       "plan": "اقرأه في جلستين، وناقش أسئلة العائلة في نهاية كل فصل.",
       "picks": "أحدٌ أحد، الحرية، أول أذان",
       "question": "ما معنى الثبات الذي تعلمته من بلال؟"
+    },
+    {
+      "id": "suhayb-book",
+      "shelf": "noor",
+      "url": "https://ko-fi.com/s/2bb379bc76",
+      "paid": true,
+      "search": "كتاب صهيب الرومي نور الأولين the suhayb ar-rumi book noor al-awwaleen",
+      "title": "كتاب صهيب الرومي",
+      "author": "نور الأولين",
+      "level": "مبتدئ",
+      "why": "قصة صهيب رضي الله عنه كاملة بفصول موثقة ودروس عملية وأسئلة عائلية، من إنتاج نور الأولين (18 صفحة، $5).",
+      "who": "من تابع سلسلة صهيب ويريد القصة كاملة بين يديه.",
+      "plan": "اقرأه في جلستين، وناقش أسئلة العائلة في نهاية كل فصل.",
+      "picks": "الطفل الذي سُرق من بيته، ربح البيع يا أبا يحيى، إمامته المسلمين بعد عمر",
+      "question": "ما أغلى شيء تركه صهيب في سبيل الله؟"
+    },
+    {
+      "id": "three-sahaba-bundle",
+      "shelf": "noor",
+      "url": "https://ko-fi.com/s/f36e79aca2",
+      "paid": true,
+      "search": "حزمة كتب الصحابة الثلاثة سلمان بلال صهيب نور الأولين three sahaba books bundle salman bilal suhayb noor al-awwaleen",
+      "title": "حزمة كتب الصحابة الثلاثة",
+      "author": "نور الأولين",
+      "level": "مبتدئ",
+      "why": "كتب سلمان وبلال وصهيب كاملة معًا بسعر الحزمة $12 بدل $15، بفصول موثقة ودروس عملية وأسئلة عائلية، من إنتاج نور الأولين.",
+      "who": "من يريد قصص الصحابة الثلاثة كاملة له أو هدية لعائلته.",
+      "plan": "كتاب كل أسبوع، وناقش أسئلة العائلة في نهاية كل فصل.",
+      "picks": "رحلة سلمان، ثبات بلال، بيع صهيب",
+      "question": "أي قصة من الثلاث أثّرت فيك أكثر؟ ولماذا؟"
     }
   ],
   demoLeaders: []
@@ -579,6 +609,36 @@ window.ATHAR_DATA_EN = {
       "plan": "Read it in two sittings; discuss the family questions at each chapter's end.",
       "picks": "Ahadun Ahad, freedom, the first adhan",
       "question": "What did Bilal teach you about steadfastness?"
+    },
+    {
+      "id": "suhayb-book",
+      "shelf": "noor",
+      "url": "https://ko-fi.com/s/2bb379bc76",
+      "paid": true,
+      "search": "كتاب صهيب الرومي نور الأولين the suhayb ar-rumi book noor al-awwaleen",
+      "title": "The Suhayb ar-Rumi Book",
+      "author": "Noor al-Awwaleen",
+      "level": "Beginner",
+      "why": "Suhayb's full story (may Allah be pleased with him) in sourced chapters with practical lessons and family questions, by Noor al-Awwaleen (18 pages, $5).",
+      "who": "Followers of the Suhayb series who want the full story in hand.",
+      "plan": "Read it in two sittings; discuss the family questions at each chapter's end.",
+      "picks": "The child taken from his home, \"The sale has profited, Abu Yahya\", leading the Muslims in prayer after Umar",
+      "question": "What was the most precious thing Suhayb gave up for Allah?"
+    },
+    {
+      "id": "three-sahaba-bundle",
+      "shelf": "noor",
+      "url": "https://ko-fi.com/s/f36e79aca2",
+      "paid": true,
+      "search": "حزمة كتب الصحابة الثلاثة سلمان بلال صهيب نور الأولين three sahaba books bundle salman bilal suhayb noor al-awwaleen",
+      "title": "Three Sahaba Books Bundle",
+      "author": "Noor al-Awwaleen",
+      "level": "Beginner",
+      "why": "The complete Salman, Bilal and Suhayb books together for the bundle price of $12 instead of $15, in sourced chapters with practical lessons and family questions, by Noor al-Awwaleen.",
+      "who": "Anyone who wants all three Sahaba stories, for themselves or as a family gift.",
+      "plan": "One book a week; discuss the family questions at each chapter's end.",
+      "picks": "Salman's journey, Bilal's steadfastness, Suhayb's sale",
+      "question": "Which of the three stories moved you most, and why?"
     }
   ],
   demoLeaders: []
