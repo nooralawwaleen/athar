@@ -25,7 +25,7 @@
       daily_h: "⚡ تحدي اليوم", inv_h: "🔍 غرفة التحقيقات",
       inv_sub: "اختر ملفًا، افتح أدلته، واكسب 50 XP.",
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
-      tab_guess: "تخمين الشخصية", lib_h: "📚 مكتبة الكتب الحقيقية", leaders_h: "🏆 قاعة المتصدرين",
+      tab_guess: "تخمين الشخصية", tab_speed: "⏱️ تحدي 60 ثانية", lib_h: "📚 مكتبة الكتب الحقيقية", leaders_h: "🏆 قاعة المتصدرين",
       leaders_sub: "أعلى المحققين المسجلين نقاطًا — اجمع XP واصعد في القائمة.",
       profile_h: "👤 ملف المحقق", footer_tag: "راشد يرويها | بلا موسيقى 🌙",
       f_instagram: "إنستغرام", f_tiktok: "تيك توك", f_youtube: "يوتيوب", f_support: "ادعمنا",
@@ -146,7 +146,23 @@
       col_rank: "#", col_xp: "النقاط",
       r_benefit: "فائدة اليوم", r_wird: "ورد القراءة", r_path: "مسار 7 أيام: اليوم ",
       r_daily: "تحدي اليوم", r_inv: "إكمال تحقيق ", r_quiz: "اختبار تاريخي",
-      r_order: "ترتيب الأحداث", r_guess: "تخمين الشخصية"
+      r_order: "ترتيب الأحداث", r_guess: "تخمين الشخصية", r_speed: "تحدي 60 ثانية",
+      speed_h: "⏱️ تحدي 60 ثانية",
+      speed_rules: "أجب عن أكبر عدد من الأسئلة في 60 ثانية. الصح: +3 ثوانٍ ونقطة، وكل 5 صحيحة متتالية: +2 ثانية إضافية. الخطأ: −2 ثانية. الأسئلة تصعب كلما ارتفعت نتيجتك!",
+      speed_best: "أفضل نتيجة لك: {n}",
+      speed_no_best: "لا نتيجة بعد — كن أول من يضع رقمًا!",
+      speed_start: "▶ ابدأ التحدي",
+      speed_time: "الوقت: {n} ثانية", speed_score: "النقاط: {n}", speed_streak: "🔥 سلسلة: {n}",
+      speed_end: "انتهى الوقت! ⏱️",
+      speed_result: "نتيجتك: {n} نقطة · أجبت صحيحًا عن {a} من {b}",
+      speed_best_streak: "أفضل سلسلة: {n}",
+      speed_new_best: "🏆 رقم قياسي جديد لك!",
+      speed_xp: " · +{n} XP جائزة اليوم",
+      speed_xp_taken: " · جائزة XP اليوم مأخوذة، هذه الجولة للنتيجة فقط",
+      speed_review_h: "راجع ما فاتك:",
+      speed_review_none: "ما فاتك شيء — جولة نظيفة! 🌟",
+      speed_correct_answer: "الإجابة الصحيحة:",
+      speed_share_text: "⏱️ جبت {n} نقطة في تحدي 60 ثانية في أَثَر! تقدر تتغلب عليّ؟ العب كضيف فورًا:"
     },
     en: {
       doc_title: "ATHAR | أَثَر — Noor al-Awwaleen",
@@ -164,7 +180,7 @@
       daily_h: "⚡ Daily Challenge", inv_h: "🔍 Investigation Room",
       inv_sub: "Pick a case file, unlock its clues, earn 50 XP.",
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
-      tab_guess: "Guess the Figure", lib_h: "📚 Library of Real Books", leaders_h: "🏆 Hall of Leaders",
+      tab_guess: "Guess the Figure", tab_speed: "⏱️ 60-Second Challenge", lib_h: "📚 Library of Real Books", leaders_h: "🏆 Hall of Leaders",
       leaders_sub: "The highest-scoring registered investigators — earn XP and climb the board.",
       profile_h: "👤 Investigator Profile", footer_tag: "Narrated by Rashed | No music 🌙",
       f_instagram: "Instagram", f_tiktok: "TikTok", f_youtube: "YouTube", f_support: "Support us",
@@ -285,7 +301,23 @@
       col_rank: "#", col_xp: "XP",
       r_benefit: "Benefit of the day", r_wird: "Daily reading portion", r_path: "7-day path: day ",
       r_daily: "Daily challenge", r_inv: "Completed investigation: ", r_quiz: "History quiz",
-      r_order: "Ordering the events", r_guess: "Guess the figure"
+      r_order: "Ordering the events", r_guess: "Guess the figure", r_speed: "60-second challenge",
+      speed_h: "⏱️ 60-Second Challenge",
+      speed_rules: "Answer as many questions as you can in 60 seconds. Correct: +3 seconds and 1 point; every 5-correct streak: +2 extra seconds. Wrong: −2 seconds. Questions get harder as your score rises!",
+      speed_best: "Your best score: {n}",
+      speed_no_best: "No score yet — be the first to set a record!",
+      speed_start: "▶ Start the challenge",
+      speed_time: "Time: {n}s", speed_score: "Score: {n}", speed_streak: "🔥 Streak: {n}",
+      speed_end: "Time's up! ⏱️",
+      speed_result: "Your score: {n} points · {a} of {b} correct",
+      speed_best_streak: "Best streak: {n}",
+      speed_new_best: "🏆 New personal best!",
+      speed_xp: " · +{n} XP for today",
+      speed_xp_taken: " · today's XP already claimed — this run is for score only",
+      speed_review_h: "Review what you missed:",
+      speed_review_none: "You missed nothing — a clean run! 🌟",
+      speed_correct_answer: "Correct answer:",
+      speed_share_text: "⏱️ I scored {n} points in the 60-Second Challenge on ATHAR! Can you beat me? Play as a guest right away:"
     }
   };
   function t(k) { return UI[LANG][k]; }
@@ -315,6 +347,7 @@
   state.days = state.days || {}; // "YYYY-MM-DD" -> true, for streaks/badges
   state.saveDismissed = !!state.saveDismissed;
   state.bookFavs = state.bookFavs || {}; state.bookProgress = state.bookProgress || {};
+  state.speedBest = state.speedBest || 0;
   state.wirdBook = state.wirdBook || "arbain"; state.wirdDays = state.wirdDays || {}; state.pathDays = state.pathDays || {};
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); }
   function level(xp) {
@@ -512,7 +545,7 @@
   function renderHomeStats() {
     $("#homeStats").innerHTML =
       '<div class="stat"><b>' + D.investigations.length + "</b>" + t("stat_inv") + "</div>" +
-      '<div class="stat"><b>3</b>' + t("stat_games") + "</div>" +
+      '<div class="stat"><b>4</b>' + t("stat_games") + "</div>" +
       '<div class="stat"><b>' + (D.books ? D.books.length : D.library.length) + "</b>" + t("stat_lib") + "</div>" +
       '<div class="stat"><b>6</b>' + t("stat_titles") + "</div>";
   }
@@ -644,6 +677,7 @@
   // ---------- Games ----------
   var gameArea = $("#gameArea"), currentGame = "quiz";
   function quizGame() {
+    stopSpeed();
     var i = 0, score = 0;
     function render() {
       if (i >= D.quiz.length) {
@@ -674,6 +708,7 @@
     render();
   }
   function orderGame() {
+    stopSpeed();
     var items = D.ordering.items.slice().sort(function () { return Math.random() - 0.5; });
     function render(msg) {
       gameArea.innerHTML = "<h3>" + esc(D.ordering.title) + "</h3>" + items.map(function (it, i) {
@@ -701,6 +736,7 @@
     render();
   }
   function guessGame() {
+    stopSpeed();
     var i = 0, shown = 1, score = 0;
     function render() {
       if (i >= D.guess.length) {
@@ -731,7 +767,103 @@
     }
     render();
   }
-  var games = { quiz: quizGame, order: orderGame, guess: guessGame };
+
+  // ---------- 60-second challenge ----------
+  var speedTimer = null;
+  function stopSpeed() { if (speedTimer) { clearInterval(speedTimer); speedTimer = null; } }
+  function speedGame() {
+    stopSpeed();
+    gameArea.innerHTML = "<h3>" + t("speed_h") + "</h3><p>" + t("speed_rules") + "</p>" +
+      '<p><span class="badge">' + (state.speedBest > 0 ? fmt(t("speed_best"), null, null, state.speedBest) : t("speed_no_best")) + "</span></p>" +
+      '<button class="btn gold big" id="speedStart">' + t("speed_start") + "</button>";
+    $("#speedStart").onclick = function () { track("speed_start"); runSpeed(); };
+  }
+  function runSpeed() {
+    stopSpeed();
+    var bank = (D.speed || []).slice();
+    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
+    var queues = { 1: shuffle(bank.filter(function (x) { return x.d === 1; })),
+                   2: shuffle(bank.filter(function (x) { return x.d === 2; })),
+                   3: shuffle(bank.filter(function (x) { return x.d === 3; })) };
+    var score = 0, total = 0, streak = 0, bestStreak = 0, missed = [], locked = false, ended = false;
+    var endsAt = Date.now() + 60000;
+    function nextItem() {
+      var want = score < 5 ? 1 : (score < 12 ? 2 : 3);
+      var order = [want, 1, 2, 3];
+      for (var i = 0; i < order.length; i++) if (queues[order[i]].length) return queues[order[i]].shift();
+      return null;
+    }
+    function timeLeft() { return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)); }
+    function hud() {
+      var tl = timeLeft(), bar = $("#speedBar"), tm = $("#speedTime");
+      if (bar) { bar.style.width = Math.min(100, tl / 60 * 100) + "%"; bar.classList.toggle("low", tl <= 10); }
+      if (tm) tm.textContent = fmt(t("speed_time"), null, null, tl);
+      var sc = $("#speedScore"); if (sc) sc.textContent = fmt(t("speed_score"), null, null, score);
+      var st = $("#speedStreak"); if (st) st.textContent = fmt(t("speed_streak"), null, null, streak);
+    }
+    function end() {
+      if (ended) return; ended = true; stopSpeed();
+      var isBest = score > state.speedBest;
+      if (isBest) { state.speedBest = score; }
+      var xp = Math.min(score, 20), got = xp > 0 && award("speed-" + dayKey(0), xp, t("r_speed"));
+      if (!got) save(); // persist best even when XP already claimed / zero score
+      track("speed_end", String(score));
+      var share = fmt(t("speed_share_text"), null, null, score) + " " +
+        ((location.origin && location.origin.indexOf("http") === 0) ? location.origin + location.pathname : "https://athar-phi-lake.vercel.app/") + "#/games/speed";
+      gameArea.innerHTML = "<h3>" + t("speed_end") + "</h3>" +
+        '<p class="big-xp">' + score + "</p><p>" + fmt(t("speed_result"), total - missed.length, total, score) +
+        (got ? fmt(t("speed_xp"), null, null, xp) : (xp > 0 ? t("speed_xp_taken") : "")) + "</p>" +
+        "<p>" + fmt(t("speed_best_streak"), null, null, bestStreak) + " · " + fmt(t("speed_best"), null, null, state.speedBest) +
+        (isBest && score > 0 ? " " + t("speed_new_best") : "") + "</p>" +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
+        '<button class="btn ghost" id="speedCopy">' + t("copy_link") + "</button>" +
+        '<button class="btn gold" id="again">' + t("play_again") + "</button></div>" +
+        "<h4>" + t("speed_review_h") + "</h4>" +
+        (missed.length ? missed.map(function (m) {
+          return '<div class="speed-review"><p><b>' + esc(m.q) + "</b></p><p>" + t("speed_correct_answer") + " " +
+            esc(m.options[m.answer]) + '</p><p class="source">' + t("source") + ": " + esc(m.source) + "</p></div>";
+        }).join("") : "<p>" + t("speed_review_none") + "</p>");
+      $("#again").onclick = speedGame;
+      $("#speedCopy").onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(share).then(function () { toast(t("copied")); }, function () { window.prompt(t("copy_link"), share); });
+        else window.prompt(t("copy_link"), share);
+      };
+    }
+    function renderQ() {
+      if (ended) return;
+      if (timeLeft() <= 0) { end(); return; }
+      var item = nextItem();
+      if (!item) { end(); return; }
+      locked = false;
+      gameArea.innerHTML =
+        '<div class="speed-hud"><span class="badge" id="speedTime" role="timer" aria-live="polite"></span>' +
+        '<span class="badge" id="speedScore"></span><span class="badge" id="speedStreak"></span></div>' +
+        '<div class="speed-bar-wrap" aria-hidden="true"><div class="speed-bar" id="speedBar"></div></div>' +
+        "<h3>" + esc(item.q) + '</h3><div class="options">' + item.options.map(function (o, j) {
+          return '<button class="option speed-option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") + "</div>";
+      hud();
+      gameArea.querySelectorAll(".option").forEach(function (btn) {
+        btn.onclick = function () {
+          if (locked || ended) return; locked = true; total++;
+          var ok = +btn.dataset.i === item.answer;
+          btn.classList.add(ok ? "correct" : "wrong");
+          if (ok) {
+            score++; streak++; if (streak > bestStreak) bestStreak = streak;
+            endsAt += 3000 + (streak % 5 === 0 ? 2000 : 0);
+          } else {
+            streak = 0; missed.push(item); endsAt -= 2000;
+            gameArea.classList.add("speed-flash");
+            setTimeout(function () { gameArea.classList.remove("speed-flash"); }, 300);
+          }
+          hud();
+          setTimeout(function () { if (!ended) renderQ(); }, ok ? 220 : 420);
+        };
+      });
+    }
+    renderQ();
+    speedTimer = setInterval(function () { if (timeLeft() <= 0) end(); else hud(); }, 200);
+  }
+  var games = { quiz: quizGame, order: orderGame, guess: guessGame, speed: speedGame };
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.onclick = function () {
       document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
@@ -1334,6 +1466,7 @@
   }
   function applyRoute(scroll) {
     var r = parseRoute();
+    if (r.page !== "games") stopSpeed();
     var changed = r.page !== currentPage;
     currentPage = r.page;
     document.querySelectorAll("[data-page]").forEach(function (el) {
