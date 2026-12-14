@@ -820,8 +820,8 @@
     return null;
   }
   function myAvatar() { return validAvatar(state.avatar) || { type: "char", id: "rashed" }; }
-  function avatarHtml(cls) {
-    var av = myAvatar();
+  function avatarHtml(cls, value) {
+    var av = validAvatar(value) || myAvatar();
     if (av.type === "photo")
       return '<img class="' + cls + '" src="' + esc(av.src) + '" alt="">';
     return '<span class="' + cls + ' avatar-char">' + avatarSvg(avatarById(av.id)) + "</span>";
@@ -4611,7 +4611,7 @@
       prompt = '<p class="muted">' + t("name_guest_p") + "</p>" +
         '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>";
     }
-    return '<p><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
+    return '<p class="lb-footer"><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
       '<span class="badge">' + streakText() + "</span></p>" + prompt;
   }
   function bindLeaderJoin() {
@@ -4621,16 +4621,25 @@
   function renderLeaders() {
     var box = $("#leaderCard"); if (!box) return;
     if (leadersCache && leadersCache.length) {
-      box.innerHTML = "<table><thead><tr><th>" + t("col_rank") + "</th><th>" + t("col_investigator") +
-        "</th><th>" + t("col_title") + "</th><th>" + t("col_xp") + "</th></tr></thead><tbody>" +
+      var medals = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"];
+      box.innerHTML = '<ol class="lb-list">' +
         leadersCache.map(function (r, i) {
           var xp = Number(r.total_xp) || 0;
           var lv = level(xp);
-          return '<tr' + (r.is_me ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" +
-            '<span class="name-frame' + (lv.frame ? " frame-" + lv.frame : "") + '">' +
-            esc(r.display_name || t("guest")) + "</span>" + (r.is_me ? " (" + t("you") + ")" : "") + "</td><td>" +
-            lv.icon + " " + esc(lv.name) + "</td><td>" + xp + " XP</td></tr>";
-        }).join("") + "</tbody></table>" + leadersFooter();
+          var name = String(r.display_name || t("guest"));
+          var initial = esc(name.trim().charAt(0) || "?");
+          var rowAv = null;
+          try { rowAv = validAvatar(typeof r.avatar === "string" ? JSON.parse(r.avatar) : r.avatar); } catch (e) { rowAv = null; }
+          var av = rowAv ? avatarHtml("lb-avatar-img", rowAv)
+            : (r.is_me ? avatarHtml("lb-avatar-img")
+            : '<span class="lb-avatar" aria-hidden="true">' + initial + "</span>");
+          return '<li class="lb-row' + (i < 3 ? " lb-top" + (i + 1) : "") + (r.is_me ? " me" : "") + '">' +
+            '<span class="lb-rank">' + (medals[i] || (i + 1)) + "</span>" + av +
+            '<span class="lb-main"><span class="lb-name name-frame' + (lv.frame ? " frame-" + lv.frame : "") + '">' +
+            esc(name) + "</span>" + (r.is_me ? ' <span class="lb-you">(' + t("you") + ")</span>" : "") +
+            '<small class="lb-level">' + lv.icon + " " + esc(lv.name) + "</small></span>" +
+            '<span class="lb-xp">\u2B50 ' + xp + "</span></li>";
+        }).join("") + "</ol>" + leadersFooter();
     } else if (leadersCache) {
       box.innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div><h3>' + t("leader_empty_h") +
         "</h3><p>" + t("leader_empty_p") + "</p>" + leadersFooter() + "</div>";

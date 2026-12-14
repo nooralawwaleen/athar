@@ -28,6 +28,7 @@
 - `admin.html` + `admin.js` — لوحة أرقام للمالك فقط (زوار/مسجلون/XP)
 - `supabase-analytics.sql` — يُنفَّذ مرة واحدة في Supabase SQL Editor
 - `supabase-leaderboard.sql` — دالة `get_leaderboard()` لقاعة المتصدرين الحقيقية (أعلى 50 بالـXP، الاسم الظاهر فقط بلا إيميل)؛ يُنفَّذ مرة واحدة، وقبل تنفيذه تظهر رسالة «غير متاحة الآن» دون كسر الموقع
+- `supabase-leaderboard-avatar.sql` — يعيد إنشاء `get_leaderboard()` مع صورة/شخصية كل متصدر (قيم موثقة فقط) لتظهر جنب اسمه؛ يُنفَّذ مرة واحدة بعد `supabase-avatar.sql`، ولا تُعد تنفيذ ملفي المتصدرين/الاسم الظاهر بعده
 - `supabase-display-name.sql` — عمود `profiles.display_name` + RLS للصف الخاص فقط + تعبئة من اسم جوجل + إعادة إنشاء `get_leaderboard()` بالاسم الظاهر؛ يُنفَّذ مرة واحدة بعد ملف المتصدرين، وقبل تنفيذه تبقى الأسماء «محقق أثر #…» ويظهر خطأ حفظ لطيف دون كسر الموقع
 - `supabase-events.sql` — أحداث استخدام مجهولة (بدء/إكمال تحقيق، تسجيل، مشاركة)؛ يُنفَّذ مرة واحدة
 - `og.jpg` / `favicon.png` / `favicon.ico` / `apple-touch-icon.png` / `site.webmanifest` — صورة مشاركة الرابط والأيقونات
