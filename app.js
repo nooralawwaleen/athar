@@ -14,7 +14,7 @@
       doc_desc: "اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين.",
       nav_home: "الرئيسية", nav_inv: "التحقيقات", nav_games: "الألعاب", nav_lib: "المكتبة",
       nav_leaders: "المتصدرون", nav_profile: "ملفي", lang_btn: "English",
-      eyebrow: "نور الأولين يقدّم",
+      eyebrow: "نور الأولين يقدّم", rashed_badge: "راشد يرويها | بلا موسيقى",
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "ابدأ أول تحقيق", cta_games: "ساحة الألعاب",
@@ -25,9 +25,9 @@
       daily_h: "⚡ تحدي اليوم", inv_h: "🔍 غرفة التحقيقات",
       inv_sub: "اختر ملفًا، افتح أدلته، واكسب 50 XP.",
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
-      tab_guess: "تخمين الشخصية", lib_h: "📚 المكتبة التاريخية", leaders_h: "🏆 قاعة المتصدرين",
+      tab_guess: "تخمين الشخصية", lib_h: "📚 مكتبة الكتب الحقيقية", leaders_h: "🏆 قاعة المتصدرين",
       leaders_sub: "المنافسة الحقيقية تبدأ قريبًا بين المسجلين.",
-      profile_h: "👤 ملف المحقق", footer_tag: "سِيَرٌ تُروى بالنُّور 🌙",
+      profile_h: "👤 ملف المحقق", footer_tag: "راشد يرويها | بلا موسيقى 🌙",
       f_instagram: "إنستغرام", f_tiktok: "تيك توك", f_youtube: "يوتيوب", f_support: "ادعمنا",
       f_privacy: "سياسة الخصوصية",
       footer_note: "كل المحتوى التاريخي موثق بمصادره، ولا يُصوَّر الأنبياء عليهم السلام.",
@@ -38,7 +38,7 @@
       login_btn: "دخول", signup_btn: "إنشاء حساب جديد", close_label: "إغلاق",
       sign_in: "تسجيل الدخول", my_account: "حسابي",
       levels: ["مبتدئ", "مستكشف", "باحث", "محقق", "مؤرخ", "حارس الأثر"],
-      stat_inv: "تحقيقات موثقة", stat_games: "أنماط ألعاب", stat_lib: "مقالات بالمصادر",
+      stat_inv: "تحقيقات موثقة", stat_games: "أنماط ألعاب", stat_lib: "كتابًا حقيقيًا",
       stat_titles: "ألقاب للمحققين", source: "المصدر",
       daily_prize: "الجائزة 20 XP", daily_ok_award: "أحسنت! +20 XP ⚡",
       daily_ok_done: "أحسنت! أخذت جائزة اليوم من قبل.",
@@ -89,6 +89,16 @@
       book_note: "📖 أعجبك الملف؟ اقرأ القصة كاملة في كتاب نور الأولين:",
       book_salman: "كتاب سلمان الفارسي — $5", book_bilal: "كتاب بلال بن رباح — $5",
       save_progress_btn: "💾 احفظ تقدمي بحساب جوجل",
+      lib_sub: "12 كتابًا حقيقيًا منتقى بعناية: لماذا تقرأه، وخطة قراءة، وزر يوديك للنص الكامل عند المصدر.",
+      lib_notice: "النص الكامل عند المصدر (المكتبة الشاملة)، وكتب نور الأولين مدفوعة على Ko-fi. ملخصاتنا أصلية، ولا نرفع أي PDF.",
+      lib_search_ph: "ابحث بالعنوان أو المؤلف…", shelf_all: "كل الرفوف", shelf_favs: "⭐ مفضلتي",
+      shelf_hadith: "الحديث والأخلاق", shelf_seerah: "السيرة", shelf_history: "الصحابة والتاريخ", shelf_noor: "كتب نور الأولين",
+      book_why: "لماذا تقرأه؟", book_who: "لمن يناسب؟", book_plan: "خطة قراءة", book_picks: "مواضع مختارة",
+      book_question: "سؤال نقاش", book_read_source: "📖 اقرأ في المصدر", book_details: "تفاصيل الكتاب",
+      book_back: "→ كل الكتب", book_paid: "مدفوع $5 على Ko-fi", book_free_source: "النص عند المصدر",
+      fav_add: "☆ أضف للمفضلة", fav_remove: "⭐ في المفضلة", fav_saved: "حُفظ في مفضلتك ⭐", fav_removed: "أُزيل من المفضلة",
+      prog_label: "تقدمي:", prog_none: "لم أبدأ", prog_reading: "أقرأ الآن", prog_done: "أنهيته ✅", prog_saved: "حُفظ تقدمك 📚",
+      lib_empty: "لا كتب مطابقة. جرّب كلمة أخرى أو رفًا آخر.", articles_h: "📝 مقالات قصيرة",
       r_daily: "تحدي اليوم", r_inv: "إكمال تحقيق ", r_quiz: "اختبار تاريخي",
       r_order: "ترتيب الأحداث", r_guess: "تخمين الشخصية"
     },
@@ -97,7 +107,7 @@
       doc_desc: "Discover history, solve the mystery, and leave your Athar. Source-backed investigations and games in Islamic history from Noor al-Awwaleen.",
       nav_home: "Home", nav_inv: "Investigations", nav_games: "Games", nav_lib: "Library",
       nav_leaders: "Leaderboard", nav_profile: "My Profile", lang_btn: "العربية",
-      eyebrow: "Noor al-Awwaleen presents",
+      eyebrow: "Noor al-Awwaleen presents", rashed_badge: "Narrated by Rashed | No music",
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "Start your first investigation", cta_games: "Gaming Arena",
@@ -108,9 +118,9 @@
       daily_h: "⚡ Daily Challenge", inv_h: "🔍 Investigation Room",
       inv_sub: "Pick a case file, unlock its clues, earn 50 XP.",
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
-      tab_guess: "Guess the Figure", lib_h: "📚 Historical Library", leaders_h: "🏆 Hall of Leaders",
+      tab_guess: "Guess the Figure", lib_h: "📚 Library of Real Books", leaders_h: "🏆 Hall of Leaders",
       leaders_sub: "The real competition among registered investigators launches soon.",
-      profile_h: "👤 Investigator Profile", footer_tag: "Stories told in light 🌙",
+      profile_h: "👤 Investigator Profile", footer_tag: "Narrated by Rashed | No music 🌙",
       f_instagram: "Instagram", f_tiktok: "TikTok", f_youtube: "YouTube", f_support: "Support us",
       f_privacy: "Privacy Policy",
       footer_note: "All historical content is backed by its sources, and the prophets (peace be upon them) are never depicted.",
@@ -121,7 +131,7 @@
       login_btn: "Sign in", signup_btn: "Create a new account", close_label: "Close",
       sign_in: "Sign in", my_account: "My Account",
       levels: ["Beginner", "Explorer", "Researcher", "Investigator", "Historian", "Guardian of Athar"],
-      stat_inv: "Sourced investigations", stat_games: "Game modes", stat_lib: "Articles with sources",
+      stat_inv: "Sourced investigations", stat_games: "Game modes", stat_lib: "real books",
       stat_titles: "Investigator titles", source: "Source",
       daily_prize: "Reward: 20 XP", daily_ok_award: "Well done! +20 XP ⚡",
       daily_ok_done: "Well done! You already claimed today's reward.",
@@ -172,6 +182,16 @@
       book_note: "📖 Enjoyed the case? Read the full story in the Noor al-Awwaleen book:",
       book_salman: "Salman al-Farsi book — $5", book_bilal: "Bilal ibn Rabah book — $5",
       save_progress_btn: "💾 Save my progress with Google",
+      lib_sub: "12 carefully chosen real books: why to read each one, a reading plan, and a button to the full text at its source.",
+      lib_notice: "The full text lives at its source (al-Maktaba al-Shamela, in Arabic); Noor al-Awwaleen books are paid on Ko-fi. Our summaries are original and we host no PDFs.",
+      lib_search_ph: "Search by title or author…", shelf_all: "All shelves", shelf_favs: "⭐ My favourites",
+      shelf_hadith: "Hadith & Character", shelf_seerah: "Seerah", shelf_history: "Companions & History", shelf_noor: "Noor al-Awwaleen Books",
+      book_why: "Why read it?", book_who: "Who is it for?", book_plan: "Reading plan", book_picks: "Selected passages",
+      book_question: "Discussion question", book_read_source: "📖 Read at the source (Arabic)", book_details: "Book details",
+      book_back: "← All books", book_paid: "Paid $5 on Ko-fi", book_free_source: "Full text at source (Arabic)",
+      fav_add: "☆ Add to favourites", fav_remove: "⭐ Favourited", fav_saved: "Saved to your favourites ⭐", fav_removed: "Removed from favourites",
+      prog_label: "My progress:", prog_none: "Not started", prog_reading: "Reading now", prog_done: "Finished ✅", prog_saved: "Progress saved 📚",
+      lib_empty: "No matching books. Try another word or shelf.", articles_h: "📝 Short articles",
       r_daily: "Daily challenge", r_inv: "Completed investigation: ", r_quiz: "History quiz",
       r_order: "Ordering the events", r_guess: "Guess the figure"
     }
@@ -202,6 +222,7 @@
   state.awardAmounts = state.awardAmounts || {}; // key -> XP, so guest progress can merge into an account
   state.days = state.days || {}; // "YYYY-MM-DD" -> true, for streaks/badges
   state.saveDismissed = !!state.saveDismissed;
+  state.bookFavs = state.bookFavs || {}; state.bookProgress = state.bookProgress || {};
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); }
   function level(xp) {
     var names = t("levels");
@@ -321,26 +342,26 @@
       var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
       var x = c.getContext("2d");
       var g = x.createLinearGradient(0, 0, 0, 1920);
-      g.addColorStop(0, "#26334C"); g.addColorStop(0.55, "#101A32"); g.addColorStop(1, "#0D1330");
+      g.addColorStop(0, "#1D5A52"); g.addColorStop(0.55, "#174F4A"); g.addColorStop(1, "#123F3B");
       x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
       var glow = x.createRadialGradient(540, 620, 40, 540, 620, 560);
-      glow.addColorStop(0, "rgba(214,181,110,0.35)"); glow.addColorStop(1, "rgba(214,181,110,0)");
+      glow.addColorStop(0, "rgba(217,180,92,0.38)"); glow.addColorStop(1, "rgba(217,180,92,0)");
       x.fillStyle = glow; x.fillRect(0, 0, 1080, 1920);
-      x.strokeStyle = "#D6B56E"; x.lineWidth = 4; x.strokeRect(48, 48, 984, 1824);
-      x.strokeStyle = "rgba(214,181,110,0.45)"; x.lineWidth = 2; x.strokeRect(72, 72, 936, 1776);
+      x.strokeStyle = "#D9B45C"; x.lineWidth = 4; x.strokeRect(48, 48, 984, 1824);
+      x.strokeStyle = "rgba(217,180,92,0.5)"; x.lineWidth = 2; x.strokeRect(72, 72, 936, 1776);
       // eight-pointed star
-      x.save(); x.translate(540, 400); x.fillStyle = "#D6B56E"; x.beginPath();
+      x.save(); x.translate(540, 400); x.fillStyle = "#D9B45C"; x.beginPath();
       for (var i = 0; i < 16; i++) {
         var r = i % 2 ? 62 : 150, a = Math.PI * i / 8 - Math.PI / 2;
         var px = Math.cos(a) * r, py = Math.sin(a) * r;
         if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
       }
       x.closePath(); x.fill(); x.restore();
-      x.textAlign = "center"; x.fillStyle = "#F2EBDD";
+      x.textAlign = "center"; x.fillStyle = "#F7EED8";
       x.font = "700 64px Tajawal, sans-serif";
       x.fillText(t("card_closed"), 540, 700);
       // wrap investigation title
-      x.fillStyle = "#D6B56E"; x.font = "700 92px Amiri, serif";
+      x.fillStyle = "#D9B45C"; x.font = "700 92px Amiri, serif";
       var words = inv.title.split(" "), lines = [], line = "";
       words.forEach(function (w) {
         if (x.measureText(line + " " + w).width > 880 && line) { lines.push(line); line = w; }
@@ -349,15 +370,15 @@
       if (line) lines.push(line);
       lines.forEach(function (l, i) { x.fillText(l, 540, 830 + i * 120); });
       var y = 830 + lines.length * 120 + 40;
-      x.fillStyle = "#F2EBDD"; x.font = "800 84px Tajawal, sans-serif";
+      x.fillStyle = "#F7EED8"; x.font = "800 84px Tajawal, sans-serif";
       x.fillText("+" + inv.xp + " XP  ·  " + correct + "/" + total, 540, y);
-      x.font = "700 58px Tajawal, sans-serif"; x.fillStyle = "#D6B56E";
+      x.font = "700 58px Tajawal, sans-serif"; x.fillStyle = "#D9B45C";
       x.fillText(level(state.xp).name + "  ·  " + streakText(), 540, y + 110);
-      x.fillStyle = "#F2EBDD"; x.font = "700 66px Amiri, serif";
+      x.fillStyle = "#F7EED8"; x.font = "700 66px Amiri, serif";
       x.fillText(t("card_challenge"), 540, 1560);
-      x.fillStyle = "#D6B56E"; x.font = "700 72px Amiri, serif";
+      x.fillStyle = "#D9B45C"; x.font = "700 72px Amiri, serif";
       x.fillText("أَثَر | ATHAR", 540, 1700);
-      x.font = "500 44px Tajawal, sans-serif"; x.fillStyle = "rgba(242,235,221,0.85)";
+      x.font = "500 44px Tajawal, sans-serif"; x.fillStyle = "rgba(247,238,216,0.88)";
       x.fillText("@nooralawwaleen", 540, 1780);
       if (c.toBlob) {
         c.toBlob(function (blob) {
@@ -397,7 +418,7 @@
     $("#homeStats").innerHTML =
       '<div class="stat"><b>' + D.investigations.length + "</b>" + t("stat_inv") + "</div>" +
       '<div class="stat"><b>3</b>' + t("stat_games") + "</div>" +
-      '<div class="stat"><b>' + D.library.length + "</b>" + t("stat_lib") + "</div>" +
+      '<div class="stat"><b>' + (D.books ? D.books.length : D.library.length) + "</b>" + t("stat_lib") + "</div>" +
       '<div class="stat"><b>6</b>' + t("stat_titles") + "</div>";
   }
 
@@ -623,20 +644,98 @@
     };
   });
 
-  // ---------- Library ----------
+  // ---------- Library: real books ----------
+  var libQuery = "", libShelf = "all", libOpenId = null;
+  var SHELVES = ["all", "hadith", "seerah", "history", "noor", "favs"];
+  function shelfLabel(s) { return t("shelf_" + s); }
+  function bookById(id) { return (D.books || []).filter(function (b) { return b.id === id; })[0]; }
+  function favBtn(b) {
+    var fav = !!state.bookFavs[b.id];
+    return '<button class="btn ghost fav-btn" type="button" data-fav="' + b.id + '" aria-pressed="' + fav + '">' +
+      (fav ? t("fav_remove") : t("fav_add")) + "</button>";
+  }
+  function progressSelect(b) {
+    var cur = state.bookProgress[b.id] || "none";
+    return '<label class="prog-label">' + t("prog_label") + ' <select class="prog-select" data-prog="' + b.id + '">' +
+      ["none", "reading", "done"].map(function (v) {
+        return '<option value="' + v + '"' + (cur === v ? " selected" : "") + ">" + t("prog_" + v) + "</option>";
+      }).join("") + "</select></label>";
+  }
+  function bindBookActions(scope) {
+    scope.querySelectorAll("[data-fav]").forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.fav;
+        if (state.bookFavs[id]) { delete state.bookFavs[id]; toast(t("fav_removed")); }
+        else { state.bookFavs[id] = true; toast(t("fav_saved")); }
+        save(); renderLibrary();
+      };
+    });
+    scope.querySelectorAll("[data-prog]").forEach(function (sel) {
+      sel.onchange = function () {
+        state.bookProgress[sel.dataset.prog] = sel.value; save(); toast(t("prog_saved")); renderLibrary();
+      };
+    });
+    scope.querySelectorAll("[data-book]").forEach(function (btn) {
+      btn.onclick = function () { navigate("library/" + btn.dataset.book); };
+    });
+  }
+  function renderBookDetail() {
+    var box = $("#bookDetail"), b = libOpenId ? bookById(libOpenId) : null;
+    if (!b) { box.innerHTML = ""; box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    box.innerHTML = '<div class="card book-detail"><button class="btn ghost" id="bookBack" type="button">' + t("book_back") + "</button>" +
+      '<div class="book-head"><div class="book-cover shelf-' + b.shelf + '"><span>' + esc(b.title) + "</span><small>" + esc(b.author) + "</small></div>" +
+      "<div><span class=\"badge\">" + esc(shelfLabel(b.shelf)) + '</span><span class="badge">' + esc(b.level) + '</span><span class="badge">' +
+      (b.paid ? t("book_paid") : t("book_free_source")) + "</span><h3>" + esc(b.title) + "</h3><p class=\"muted\">" + esc(b.author) + "</p>" +
+      progressSelect(b) + "</div></div>" +
+      "<h4>" + t("book_why") + "</h4><p>" + esc(b.why) + "</p>" +
+      "<h4>" + t("book_who") + "</h4><p>" + esc(b.who) + "</p>" +
+      "<h4>" + t("book_plan") + "</h4><p>" + esc(b.plan) + "</p>" +
+      "<h4>" + t("book_picks") + "</h4><p>" + esc(b.picks) + "</p>" +
+      "<h4>" + t("book_question") + "</h4><p>" + esc(b.question) + "</p>" +
+      '<div class="book-actions"><a class="btn gold" target="_blank" rel="noopener" href="' + esc(b.url) + '">' + t("book_read_source") + "</a>" +
+      favBtn(b) + "</div></div>";
+    $("#bookBack").onclick = function () { navigate("library"); };
+    bindBookActions(box);
+  }
   function renderLibrary() {
-    $("#libGrid").innerHTML = D.library.map(function (a) {
+    var search = $("#libSearch");
+    if (search) { search.placeholder = t("lib_search_ph"); if (search.value !== libQuery) search.value = libQuery; }
+    $("#libShelves").innerHTML = SHELVES.map(function (s) {
+      return '<button class="tab' + (libShelf === s ? " active" : "") + '" type="button" data-shelf="' + s + '">' + esc(shelfLabel(s)) + "</button>";
+    }).join("");
+    $("#libShelves").querySelectorAll("[data-shelf]").forEach(function (btn) {
+      btn.onclick = function () { libShelf = btn.dataset.shelf; renderLibrary(); };
+    });
+    var q = libQuery.trim().toLowerCase();
+    var list = (D.books || []).filter(function (b) {
+      var shelfOk = libShelf === "all" || (libShelf === "favs" ? !!state.bookFavs[b.id] : b.shelf === libShelf);
+      return shelfOk && (!q || b.search.indexOf(q) >= 0);
+    });
+    $("#libGrid").innerHTML = list.length ? list.map(function (b) {
+      var prog = state.bookProgress[b.id];
+      return '<div class="card book-card"><div class="book-cover shelf-' + b.shelf + '"><span>' + esc(b.title) + "</span><small>" + esc(b.author) + "</small></div>" +
+        '<div class="book-meta"><span class="badge">' + esc(shelfLabel(b.shelf)) + '</span><span class="badge">' + esc(b.level) + "</span>" +
+        (prog && prog !== "none" ? '<span class="badge">' + esc(t("prog_" + prog)) + "</span>" : "") +
+        "<h3>" + esc(b.title) + '</h3><p class="muted">' + esc(b.author) + "</p><p>" + esc(b.why) + "</p>" +
+        '<div class="book-actions"><button class="btn gold" type="button" data-book="' + b.id + '">' + t("book_details") + "</button>" + favBtn(b) + "</div></div></div>";
+    }).join("") : '<div class="card"><p>' + t("lib_empty") + "</p></div>";
+    bindBookActions($("#libGrid"));
+    renderBookDetail();
+    $("#articleGrid").innerHTML = D.library.map(function (a) {
       return '<div class="card lib-card"><span class="badge">' + esc(a.cat) + "</span><h3>" + esc(a.title) +
         '</h3><div class="lib-body"><p>' + esc(a.body) + '</p><p class="source">' + t("source") + ": " +
         esc(a.source) + '</p></div><button class="btn ghost lib-toggle" type="button">' + t("read_more") + "</button></div>";
     }).join("");
-    $("#libGrid").querySelectorAll(".lib-toggle").forEach(function (b) {
+    $("#articleGrid").querySelectorAll(".lib-toggle").forEach(function (b) {
       b.onclick = function () {
         var card = b.closest(".lib-card"), open = card.classList.toggle("open");
         b.textContent = open ? t("read_less") : t("read_more");
       };
     });
   }
+  var libSearchEl = $("#libSearch");
+  if (libSearchEl) libSearchEl.addEventListener("input", function () { libQuery = libSearchEl.value; renderLibrary(); });
 
   // ---------- Leaders & profile ----------
   function renderLeaders() {
@@ -834,6 +933,7 @@
       if (r.sub) { if (!playState || playState.id !== r.sub) playInvestigation(r.sub); }
       else if (playState) showInvGrid();
     }
+    if (r.page === "library") { libOpenId = r.sub; renderLibrary(); }
     if (r.page === "games" && r.sub && games[r.sub] && r.sub !== currentGame) {
       currentGame = r.sub;
       document.querySelectorAll(".tab").forEach(function (x) {
