@@ -116,6 +116,27 @@
       wird_done: "أحسنت! قرأت ورد اليوم +5 XP 📖", wird_done_already: "✅ قرأت ورد اليوم، عد غدًا",
       wird_open: "افتح الكتاب في المكتبة", wird_streak: "🔥 سلسلة الورد: {n} يوم",
       wird_streak_start: "🔥 اقرأ اليوم لتبدأ سلسلة الورد",
+      nav_learn: "تعلّم", nav_play: "العب", nav_worship: "عبادة", bn_learn: "تعلّم", bn_play: "العب",
+      hub_learn_h: "📚 تعلّم", hub_learn_sub: "تحقيقات ومكتبة وأطلس ومسار… كل التعلم في مكان واحد.",
+      hub_play_h: "🎮 العب", hub_play_sub: "ألعاب وقرية ومتصدرون… العب واكسب XP.",
+      hub_worship_h: "🌙 عبادة", hub_worship_sub: "أذكار وورد وفائدة اليوم… القليل الدائم.",
+      tile_learn_sub: "تحقيقات · مكتبة · أطلس", tile_play_sub: "ألعاب · قرية · متصدرون", tile_worship_sub: "أذكار · ورد · فائدة",
+      hub_inv_sub: "ملفات موثقة بالمصادر", hub_lib_sub: "كتب حقيقية وخطط قراءة", hub_atlas_sub: "مدن صنعت التاريخ",
+      hub_path_sub: "قصة وفائدة وسؤال كل يوم", hub_verify_sub: "تحقق قبل أن تنشر",
+      hub_games_sub: "5 أنماط لعب", hub_village_sub: "بيتك في قرية أَثَر", hub_leaders_sub: "أعلى المحققين نقاطًا",
+      hub_speed_sub: "أسئلة سريعة في دقيقة", hub_battle_sub: "واحد ضد واحد حتى 4 ضد 4",
+      hub_adhkar_sub: "صباحًا ومساءً بعدّاد", hub_wird_sub: "وردك اليومي في الرئيسية", hub_benefit_sub: "فائدة صغيرة تطبقها اليوم",
+      nav_adhkar: "الأذكار", adhkar_h: "🌅 أذكار الصباح والمساء",
+      adhkar_sub: "أذكار موثقة من حصن المسلم، بعدّاد لكل ذكر. أكمل أذكارك واكسب +5 XP صباحًا و+5 مساءً.",
+      adhkar_morning: "🌅 أذكار الصباح", adhkar_evening: "🌙 أذكار المساء",
+      adhkar_now: "وقتها الآن", adhkar_progress: "أنجزت {a} من {b}",
+      adhkar_tap: "اضغط للعدّ", adhkar_done_card: "✅ تم", adhkar_repeat: "× {n}",
+      adhkar_reset: "↺ إعادة العدّ", adhkar_complete: "🎉 أكملت أذكارك! +5 XP",
+      adhkar_complete_already: "✅ أكملت هذه الأذكار اليوم، تقبل الله منك",
+      adhkar_home_morning: "🌅 أذكار الصباح", adhkar_home_evening: "🌙 أذكار المساء",
+      adhkar_home_sub: "بعدّاد · +5 XP عند الإكمال", adhkar_home_done: "✅ تمت اليوم · +5 XP",
+      r_adhkar_morning: "أذكار الصباح", r_adhkar_evening: "أذكار المساء",
+      adhkar_lib_link: "🌅 أذكار الصباح والمساء بعدّاد — من حصن المسلم",
       path_cta: "🗓️ مسار 7 أيام للمبتدئ", verify_cta: "🔎 تحقق من معلومة",
       path_h: "🗓️ مسار 7 أيام للمبتدئ", nav_path: "المسار",
       path_sub: "سبعة أيام، كل يوم: قصة وفائدة وسؤال وورد قراءة. أكمل اليوم واكسب 10 XP.",
@@ -537,6 +558,27 @@
       wird_done: "Well done! You read today's portion +5 XP 📖", wird_done_already: "✅ Today's portion read — come back tomorrow",
       wird_open: "Open the book in the library", wird_streak: "🔥 Reading streak: {n} days",
       wird_streak_start: "🔥 Read today to start your reading streak",
+      nav_learn: "Learn", nav_play: "Play", nav_worship: "Worship", bn_learn: "Learn", bn_play: "Play",
+      hub_learn_h: "📚 Learn", hub_learn_sub: "Investigations, library, atlas and path — all learning in one place.",
+      hub_play_h: "🎮 Play", hub_play_sub: "Games, village and leaderboard — play and earn XP.",
+      hub_worship_h: "🌙 Worship", hub_worship_sub: "Adhkar, daily reading and benefit — small and constant.",
+      tile_learn_sub: "Cases · Library · Atlas", tile_play_sub: "Games · Village · Leaders", tile_worship_sub: "Adhkar · Reading · Benefit",
+      hub_inv_sub: "Case files backed by sources", hub_lib_sub: "Real books and reading plans", hub_atlas_sub: "Cities that made history",
+      hub_path_sub: "A story, benefit and question daily", hub_verify_sub: "Verify before you share",
+      hub_games_sub: "5 game modes", hub_village_sub: "Your house in Athar Village", hub_leaders_sub: "Top investigators by XP",
+      hub_speed_sub: "Fast questions in one minute", hub_battle_sub: "1v1 up to 4v4",
+      hub_adhkar_sub: "Morning and evening, with counter", hub_wird_sub: "Your daily reading on the homepage", hub_benefit_sub: "A small benefit to apply today",
+      nav_adhkar: "Adhkar", adhkar_h: "🌅 Morning & Evening Adhkar",
+      adhkar_sub: "Sourced remembrances from Hisn al-Muslim, with a counter for each. Finish and earn +5 XP in the morning and +5 in the evening.",
+      adhkar_morning: "🌅 Morning Adhkar", adhkar_evening: "🌙 Evening Adhkar",
+      adhkar_now: "Its time now", adhkar_progress: "You finished {a} of {b}",
+      adhkar_tap: "Tap to count", adhkar_done_card: "✅ Done", adhkar_repeat: "× {n}",
+      adhkar_reset: "↺ Reset counters", adhkar_complete: "🎉 You finished your adhkar! +5 XP",
+      adhkar_complete_already: "✅ Done for today — may Allah accept it from you",
+      adhkar_home_morning: "🌅 Morning Adhkar", adhkar_home_evening: "🌙 Evening Adhkar",
+      adhkar_home_sub: "With counter · +5 XP on completion", adhkar_home_done: "✅ Done today · +5 XP",
+      r_adhkar_morning: "Morning adhkar", r_adhkar_evening: "Evening adhkar",
+      adhkar_lib_link: "🌅 Morning & evening adhkar with counter — from Hisn al-Muslim",
       path_cta: "🗓️ 7-Day Beginner Path", verify_cta: "🔎 Verify a Claim",
       path_h: "🗓️ 7-Day Beginner Path", nav_path: "Path",
       path_sub: "Seven days, each with a story, a benefit, a question and a reading portion. Finish a day and earn 10 XP.",
@@ -886,7 +928,8 @@
   state.levelRewards = state.levelRewards || {}; // one-time level gifts already claimed
   state.avatar = state.avatar || null; // {type:"char",id} | {type:"photo",src:dataURL}
   state.answeredQ = state.answeredQ || {}; // question id -> answered-at ms (never repeat)
-  state.dailyQ = state.dailyQ || null; // {day, idx} locks today's daily question
+  state.dailyQ = state.dailyQ || null;
+  state.adhkar = state.adhkar || null; // {day, morning:{id:n}, evening:{id:n}} // {day, idx} locks today's daily question
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
@@ -1375,7 +1418,7 @@
     if (key.indexOf("inv-") === 0) return 50;
     if (key.indexOf("daily-") === 0) return 20;
     if (key.indexOf("order-") === 0) return 30;
-    if (key.indexOf("benefit-") === 0 || key.indexOf("wird-") === 0) return 5;
+    if (key.indexOf("benefit-") === 0 || key.indexOf("wird-") === 0 || key.indexOf("adhkar-") === 0) return 5;
     if (key.indexOf("path-") === 0) return 10;
     if (key.indexOf("battle-") === 0) return 15;
     if (key.indexOf("chest-") === 0) return 25;
@@ -2853,6 +2896,183 @@
       track("wird_done", book.id); renderWird(); renderLibrary();
     };
     $("#wirdOpen").onclick = function () { navigate("library/" + book.id); };
+  }
+
+  // ---------- أذكار الصباح والمساء (Hisn al-Muslim, sourced) ----------
+  // Well-known morning/evening remembrances. Arabic text as in Hisn
+  // al-Muslim; English is a meaning translation. Source = book name only.
+  var ADHKAR = [
+    { id:"kursi", when:"both", count:1,
+      ar:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+      en:"Allah — there is no god but He, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him. To Him belongs all in the heavens and earth. His Kursi extends over the heavens and earth, and preserving them does not tire Him. He is the Most High, the Most Great. (Ayat al-Kursi)",
+      srcAr:"سورة البقرة 255 · حصن المسلم", srcEn:"Al-Baqarah 255 · Hisn al-Muslim" },
+    { id:"muawwidhat", when:"both", count:3,
+      ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+      en:"Surah al-Ikhlas, al-Falaq and an-Nas — recite all three; they suffice you against everything.",
+      srcAr:"سنن أبي داود والترمذي · حصن المسلم", srcEn:"Abu Dawud & at-Tirmidhi · Hisn al-Muslim" },
+    { id:"asbahna-mulk", when:"morning", count:1,
+      ar:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      en:"We have entered the morning and the whole kingdom belongs to Allah. I ask You for the good of this day and what follows it, and seek refuge from its evil, from laziness, and from punishment in the Fire and the grave.",
+      srcAr:"صحيح مسلم · حصن المسلم", srcEn:"Sahih Muslim · Hisn al-Muslim" },
+    { id:"amsayna-mulk", when:"evening", count:1,
+      ar:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      en:"We have entered the evening and the whole kingdom belongs to Allah. I ask You for the good of this night and what follows it, and seek refuge from its evil, from laziness, and from punishment in the Fire and the grave.",
+      srcAr:"صحيح مسلم · حصن المسلم", srcEn:"Sahih Muslim · Hisn al-Muslim" },
+    { id:"bika-asbahna", when:"morning", count:1,
+      ar:"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+      en:"O Allah, by You we enter the morning, by You we enter the evening, by You we live and by You we die, and to You is the resurrection.",
+      srcAr:"سنن الترمذي · حصن المسلم", srcEn:"At-Tirmidhi · Hisn al-Muslim" },
+    { id:"bika-amsayna", when:"evening", count:1,
+      ar:"اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+      en:"O Allah, by You we enter the evening, by You we enter the morning, by You we live and by You we die, and to You is the final return.",
+      srcAr:"سنن الترمذي · حصن المسلم", srcEn:"At-Tirmidhi · Hisn al-Muslim" },
+    { id:"fitra-morning", when:"morning", count:1,
+      ar:"أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      en:"We have entered the morning upon the fitrah of Islam, the word of sincerity, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright and Muslim, not among the polytheists.",
+      srcAr:"مسند أحمد · حصن المسلم", srcEn:"Musnad Ahmad · Hisn al-Muslim" },
+    { id:"fitra-evening", when:"evening", count:1,
+      ar:"أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      en:"We have entered the evening upon the fitrah of Islam, the word of sincerity, the religion of our Prophet Muhammad ﷺ, and the way of our father Ibrahim, who was upright and Muslim, not among the polytheists.",
+      srcAr:"مسند أحمد · حصن المسلم", srcEn:"Musnad Ahmad · Hisn al-Muslim" },
+    { id:"sayyid", when:"both", count:1,
+      ar:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      en:"O Allah, You are my Lord, none has the right to be worshipped but You. You created me and I am Your servant, holding to Your covenant as much as I can. I seek refuge from the evil of what I have done, I acknowledge Your favour upon me and my sin — so forgive me, for none forgives sins but You. (Sayyid al-Istighfar)",
+      srcAr:"صحيح البخاري · حصن المسلم", srcEn:"Sahih al-Bukhari · Hisn al-Muslim" },
+    { id:"ushhidu-morning", when:"morning", count:4,
+      ar:"اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      en:"O Allah, this morning I call You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah, none worthy of worship but You alone, and that Muhammad is Your servant and Messenger.",
+      srcAr:"سنن أبي داود والترمذي · حصن المسلم", srcEn:"Abu Dawud & at-Tirmidhi · Hisn al-Muslim" },
+    { id:"ushhidu-evening", when:"evening", count:4,
+      ar:"اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      en:"O Allah, this evening I call You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah, none worthy of worship but You alone, and that Muhammad is Your servant and Messenger.",
+      srcAr:"سنن أبي داود والترمذي · حصن المسلم", srcEn:"Abu Dawud & at-Tirmidhi · Hisn al-Muslim" },
+    { id:"raditu", when:"both", count:3,
+      ar:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا",
+      en:"I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.",
+      srcAr:"سنن أبي داود والترمذي · حصن المسلم", srcEn:"Abu Dawud & at-Tirmidhi · Hisn al-Muslim" },
+    { id:"bismillah", when:"both", count:3,
+      ar:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
+      en:"In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, All-Knowing.",
+      srcAr:"سنن أبي داود والترمذي وابن ماجه · حصن المسلم", srcEn:"Abu Dawud, at-Tirmidhi & Ibn Majah · Hisn al-Muslim" },
+    { id:"afini", when:"both", count:3,
+      ar:"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ",
+      en:"O Allah, grant health to my body, my hearing and my sight — none worthy of worship but You. I seek refuge from disbelief, poverty and the punishment of the grave.",
+      srcAr:"سنن أبي داود · حصن المسلم", srcEn:"Abu Dawud · Hisn al-Muslim" },
+    { id:"hasbi", when:"both", count:7,
+      ar:"حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+      en:"Allah is sufficient for me; none worthy of worship but He. In Him I put my trust, and He is Lord of the Mighty Throne.",
+      srcAr:"سنن أبي داود · حصن المسلم", srcEn:"Abu Dawud · Hisn al-Muslim" },
+    { id:"hammi", when:"both", count:1,
+      ar:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+      en:"O Allah, I seek refuge in You from anxiety and sorrow, incapacity and laziness, miserliness and cowardice, the burden of debt and being overpowered by men.",
+      srcAr:"صحيح البخاري · حصن المسلم", srcEn:"Sahih al-Bukhari · Hisn al-Muslim" },
+    { id:"hayyu", when:"both", count:1,
+      ar:"يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+      en:"O Ever-Living, O Sustainer, by Your mercy I seek help: set right all my affairs and do not leave me to myself for the blink of an eye.",
+      srcAr:"المستدرك للحاكم · حصن المسلم", srcEn:"Al-Hakim, al-Mustadrak · Hisn al-Muslim" },
+    { id:"ilman", when:"morning", count:1,
+      ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+      en:"O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.",
+      srcAr:"سنن ابن ماجه · حصن المسلم", srcEn:"Ibn Majah · Hisn al-Muslim" },
+    { id:"kalimat", when:"evening", count:3,
+      ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      en:"I seek refuge in the perfect words of Allah from the evil of what He has created.",
+      srcAr:"صحيح مسلم · حصن المسلم", srcEn:"Sahih Muslim · Hisn al-Muslim" },
+    { id:"tahlil", when:"both", count:10,
+      ar:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      en:"None worthy of worship but Allah alone, with no partner. To Him belongs the kingdom and all praise, and He is able to do all things.",
+      srcAr:"متفق عليه · حصن المسلم", srcEn:"Agreed upon (Bukhari & Muslim) · Hisn al-Muslim" },
+    { id:"subhan", when:"both", count:100,
+      ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      en:"Glory be to Allah and praise Him.",
+      srcAr:"صحيح مسلم · حصن المسلم", srcEn:"Sahih Muslim · Hisn al-Muslim" }
+  ];
+  function adhkarSuggested() { var h = new Date().getHours(); return (h >= 3 && h < 15) ? "morning" : "evening"; }
+  var adhkarPeriod = adhkarSuggested();
+  function adhkarList(period) {
+    return ADHKAR.filter(function (d) { return d.when === "both" || d.when === period; });
+  }
+  function adhkarState() {
+    if (!state.adhkar || state.adhkar.day !== dayKey(0))
+      state.adhkar = { day: dayKey(0), morning: {}, evening: {} };
+    if (!state.adhkar.morning) state.adhkar.morning = {};
+    if (!state.adhkar.evening) state.adhkar.evening = {};
+    return state.adhkar;
+  }
+  function adhkarProgress(period) {
+    var st = adhkarState()[period], done = 0, total = 0;
+    adhkarList(period).forEach(function (d) {
+      total += d.count; done += Math.min(st[d.id] || 0, d.count);
+    });
+    return { done: done, total: total, complete: total > 0 && done >= total };
+  }
+  function renderAdhkarHome() {
+    var el = $("#adhkarHomeTile"); if (!el) return;
+    var p = adhkarSuggested(), pr = adhkarProgress(p);
+    var done = !!state.awarded["adhkar-" + p + "-" + dayKey(0)];
+    el.innerHTML = '<span class="home-tile-ic">' + (p === "morning" ? "🌅" : "🌙") + "</span>" +
+      '<span class="home-tile-text"><strong>' + t(p === "morning" ? "adhkar_home_morning" : "adhkar_home_evening") + "</strong>" +
+      "<small>" + (done ? t("adhkar_home_done")
+        : t("adhkar_home_sub") + " · " + fmt(t("adhkar_progress"), pr.done, pr.total)) + "</small></span>" +
+      '<span class="badge">+5 XP</span>';
+    el.href = "#/adhkar/" + p;
+  }
+  function renderAdhkar(period) {
+    if (period === "morning" || period === "evening") adhkarPeriod = period;
+    var box = $("#adhkarBox"); if (!box) return;
+    var p = adhkarPeriod, st = adhkarState()[p], pr = adhkarProgress(p);
+    var awarded = !!state.awarded["adhkar-" + p + "-" + dayKey(0)];
+    var suggested = adhkarSuggested();
+    function tab(per, icon) {
+      return '<button class="tab' + (p === per ? " active" : "") + '" type="button" data-adhkar-tab="' + per + '">' +
+        t(per === "morning" ? "adhkar_morning" : "adhkar_evening") +
+        (suggested === per ? ' <span class="badge">' + t("adhkar_now") + "</span>" : "") + "</button>";
+    }
+    box.innerHTML =
+      '<div class="tabs adhkar-tabs">' + tab("morning") + tab("evening") + "</div>" +
+      '<div class="adhkar-progress"><div class="adhkar-bar"><i style="width:' +
+        (pr.total ? Math.round(pr.done * 100 / pr.total) : 0) + '%"></i></div>' +
+      "<span>" + fmt(t("adhkar_progress"), pr.done, pr.total) + "</span>" +
+      '<button class="btn ghost adhkar-reset" type="button" id="adhkarReset">' + t("adhkar_reset") + "</button></div>" +
+      (pr.complete ? '<div class="feedback adhkar-complete">' +
+        t(awarded ? "adhkar_complete_already" : "adhkar_complete") + "</div>" : "") +
+      adhkarList(p).map(function (d) {
+        var n = Math.min(st[d.id] || 0, d.count), fin = n >= d.count;
+        return '<div class="card adhkar-card' + (fin ? " done" : "") + '">' +
+          '<p class="adhkar-text" dir="rtl" lang="ar">' + esc(d.ar) + "</p>" +
+          (LANG === "en" ? '<p class="adhkar-en">' + esc(d.en) + "</p>" : "") +
+          '<p class="source">' + t("source") + ": " + esc(LANG === "en" ? d.srcEn : d.srcAr) + "</p>" +
+          '<div class="adhkar-count-row"><button class="adhkar-count" type="button" data-adhkar-id="' + d.id + '"' +
+          (fin ? " disabled" : "") + ' aria-label="' + t("adhkar_tap") + '">' +
+          (fin ? "✅" : n + " / " + d.count) + "</button>" +
+          "<span>" + (fin ? t("adhkar_done_card")
+            : t("adhkar_tap") + " · " + fmt(t("adhkar_repeat"), null, null, d.count)) + "</span></div></div>";
+      }).join("");
+    box.querySelectorAll("[data-adhkar-tab]").forEach(function (b) {
+      b.onclick = function () { navigate("adhkar/" + b.getAttribute("data-adhkar-tab")); };
+    });
+    var rs = $("#adhkarReset");
+    if (rs) rs.onclick = function () {
+      adhkarState()[p] = {}; save(); renderAdhkar(p); renderAdhkarHome();
+    };
+    box.querySelectorAll("[data-adhkar-id]").forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-adhkar-id");
+        var d = ADHKAR.filter(function (x) { return x.id === id; })[0];
+        if (!d) return;
+        var cur = adhkarState()[p];
+        cur[id] = Math.min((cur[id] || 0) + 1, d.count);
+        save();
+        if (adhkarProgress(p).complete) {
+          if (award("adhkar-" + p + "-" + dayKey(0), 5,
+              t(p === "morning" ? "r_adhkar_morning" : "r_adhkar_evening"))) {
+            toast(t("adhkar_complete")); track("adhkar_done", p);
+          }
+        }
+        renderAdhkar(p); renderAdhkarHome();
+      };
+    });
+    renderAdhkarHome();
   }
 
 
@@ -5841,7 +6061,7 @@
   // ---------- Render all / language switch ----------
   function renderAll() {
     D = data();
-    applyStatic(); renderXp(); renderHomeStats(); renderRetention(); renderBenefit(); renderWird(); renderDaily(); renderInvGrid();
+    applyStatic(); renderXp(); renderHomeStats(); renderRetention(); renderBenefit(); renderWird(); renderDaily(); renderAdhkar(); renderInvGrid();
     if (playState) playInvestigation(playState.id, true); else showInvGrid();
     games[currentGame](); renderLibrary(); renderPath(); renderVerify(); renderLeaders(); renderProfile(); renderAssistant();
     bindVillage(); renderVillage(); fetchVillageHouses();
@@ -6651,10 +6871,14 @@
   // Hash routes are shareable on static hosting: #/home, #/investigations,
   // #/investigations/salman, #/games/quiz, #/library, #/leaders, #/profile.
   // Legacy anchors (#investigations etc.) still work.
-  var PAGES = ["home", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village", "atlas", "assistant"];
+  var PAGES = ["home", "learn", "play", "worship", "adhkar", "investigations", "games", "library", "leaders", "profile", "path", "verify", "reel", "village", "atlas", "assistant"];
   var PAGE_TITLES = { home: "nav_home", investigations: "nav_inv", games: "nav_games",
     library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile",
-    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas", assistant: "nav_assistant" };
+    path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas", assistant: "nav_assistant",
+    learn: "nav_learn", play: "nav_play", worship: "nav_worship", adhkar: "nav_adhkar" };
+  // Sub-pages light up their hub in the nav (bottom nav stays 5 items).
+  var NAV_PARENT = { investigations: "learn", library: "learn", atlas: "learn",
+    path: "learn", verify: "learn", games: "play", leaders: "play", adhkar: "worship" };
   var currentPage = "home";
   // Detail routes render at the top of their page while the visitor may be
   // scrolled far down a list (e.g. tapping «تفاصيل الكتاب» in the library),
@@ -6709,7 +6933,8 @@
       el.classList.toggle("active", el.getAttribute("data-page") === displayPage);
     });
     document.querySelectorAll("[data-page-link]").forEach(function (a) {
-      var on = a.getAttribute("data-page-link") === r.page;
+      var linkPage = a.getAttribute("data-page-link");
+      var on = linkPage === r.page || linkPage === NAV_PARENT[r.page];
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -6725,6 +6950,8 @@
     if (r.page === "reel") renderReel(r.sub);
     if (r.page === "village") enterVillage(r.sub);
     if (r.page === "atlas") renderAtlas(r.sub);
+    if (r.page === "adhkar") renderAdhkar(r.sub);
+    if (r.page === "home") renderAdhkarHome();
     bindAssistantPanel();
     if (r.page === "assistant") setAssistantPanel(true);
     else if (assistantPanelOpen) setAssistantPanel(false);

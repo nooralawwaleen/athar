@@ -32,8 +32,7 @@
 <header class="nav">
   <a class="brand" href="#/home"><img class="brand-rashed" src="rashed.jpg" alt="" width="38" height="38">أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
-    <a href="#/home" data-page-link="home" data-i18n="nav_home">الرئيسية</a><a href="#/investigations" data-page-link="investigations" data-i18n="nav_inv">التحقيقات</a><a href="#/games" data-page-link="games" data-i18n="nav_games">الألعاب</a>
-    <a href="#/village" data-page-link="village" data-i18n="nav_village">قرية أَثَر</a><a href="#/atlas" data-page-link="atlas" data-i18n="nav_atlas">الأطلس</a><a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
+    <a href="#/home" data-page-link="home" data-i18n="nav_home">الرئيسية</a><a href="#/learn" data-page-link="learn" data-i18n="nav_learn">تعلّم</a><a href="#/play" data-page-link="play" data-i18n="nav_play">العب</a><a href="#/worship" data-page-link="worship" data-i18n="nav_worship">عبادة</a><a href="#/village" data-page-link="village" data-i18n="nav_village">قرية أَثَر</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
   </nav>
   <div class="nav-actions">
     <span class="xp-pill" id="streakPill" title="">🔥 0</span>
@@ -65,14 +64,12 @@
     <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
 </div>
-<nav class="home-tiles" aria-label="أقسام أَثَر">
-  <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small id="tileInvCount"></small></a>
-  <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small id="tileGamesCount"></small></a>
-  <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small id="tileLibCount"></small></a>
-  <a class="home-tile home-tile-wide home-tile-village" href="#/village"><span class="home-tile-ic">🏜️</span><span class="home-tile-text"><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="tile_village_sub">ابحث عن بيتك باليوزر</small></span><span class="badge" id="villageHomeCount"></span></a>
-  <a class="home-tile home-tile-wide home-tile-atlas" href="#/atlas"><span class="home-tile-ic">🗺️</span><span class="home-tile-text"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="tile_atlas_sub">مدن صنعت التاريخ الإسلامي</small></span></a>
-  <a class="home-tile home-tile-wide home-tile-assistant" href="#/assistant"><span class="home-tile-ic">🤖</span><span class="home-tile-text"><strong data-i18n="tile_assistant">اسأل راشد</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></span></a>
+<nav class="home-tiles home-hubs" aria-label="أقسام أَثَر">
+  <a class="home-tile" href="#/learn"><span class="home-tile-ic">📚</span><strong data-i18n="nav_learn">تعلّم</strong><small data-i18n="tile_learn_sub">تحقيقات · مكتبة · أطلس</small></a>
+  <a class="home-tile" href="#/play"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_play">العب</strong><small data-i18n="tile_play_sub">ألعاب · قرية · متصدرون</small></a>
+  <a class="home-tile" href="#/worship"><span class="home-tile-ic">🌙</span><strong data-i18n="nav_worship">عبادة</strong><small data-i18n="tile_worship_sub">أذكار · ورد · فائدة</small></a>
 </nav>
+<a class="home-tile home-adhkar-tile" id="adhkarHomeTile" href="#/adhkar"></a>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
 </div>
@@ -82,15 +79,54 @@
   <details class="card home-acc wird-acc" id="wirdDetails">
     <summary><span data-i18n="wird_h">📖 ورد القراءة اليومي</span><span class="badge">+5 XP</span><span class="home-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="home-acc-body" id="wirdCard"></div>
+    <p class="wird-adhkar-link"><a class="btn ghost" href="#/adhkar" data-i18n="adhkar_lib_link">🌅 أذكار الصباح والمساء بعدّاد — من حصن المسلم</a></p>
   </details>
-  <div class="home-links">
-    <a class="btn gold" href="#/path" data-i18n="path_cta">🗓️ مسار 7 أيام للمبتدئ</a>
-    <a class="btn ghost" href="#/verify" data-i18n="verify_cta">🔎 تحقق من معلومة</a>
-  </div>
 </div>
 <div class="section daily-wrap" id="dailySection">
   <div class="card" id="dailyCard"></div>
 </div>
+</section>
+
+<section class="section page hub-page" id="learn" data-page="learn">
+  <h2 data-i18n="hub_learn_h">📚 تعلّم</h2>
+  <p class="sub" data-i18n="hub_learn_sub">تحقيقات ومكتبة وأطلس ومسار… كل التعلم في مكان واحد.</p>
+  <nav class="hub-tiles">
+    <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small id="tileInvCount"></small></a>
+    <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small id="tileLibCount"></small></a>
+    <a class="home-tile" href="#/atlas"><span class="home-tile-ic">🗺️</span><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="hub_atlas_sub">مدن صنعت التاريخ</small></a>
+    <a class="home-tile" href="#/path"><strong data-i18n="path_cta">مسار 7 أيام</strong><small data-i18n="hub_path_sub">قصة وفائدة وسؤال كل يوم</small></a>
+    <a class="home-tile" href="#/verify"><span class="home-tile-ic">🔎</span><strong data-i18n="nav_verify">تحقق</strong><small data-i18n="hub_verify_sub">تحقق قبل أن تنشر</small></a>
+    <a class="home-tile" href="#/assistant"><span class="home-tile-ic">🤖</span><strong data-i18n="tile_assistant">اسأل راشد</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></a>
+  </nav>
+</section>
+
+<section class="section page hub-page" id="play" data-page="play">
+  <h2 data-i18n="hub_play_h">🎮 العب</h2>
+  <p class="sub" data-i18n="hub_play_sub">ألعاب وقرية ومتصدرون… العب واكسب XP.</p>
+  <nav class="hub-tiles">
+    <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small id="tileGamesCount"></small></a>
+    <a class="home-tile" href="#/village"><span class="home-tile-ic">🏜️</span><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="hub_village_sub">بيتك في قرية أَثَر</small><span class="badge" id="villageHomeCount"></span></a>
+    <a class="home-tile" href="#/leaders"><span class="home-tile-ic">🏆</span><strong data-i18n="nav_leaders">المتصدرون</strong><small data-i18n="hub_leaders_sub">أعلى المحققين نقاطًا</small></a>
+    <a class="home-tile" href="#/games/speed"><strong data-i18n="tab_speed">تحدي 60 ثانية</strong><small data-i18n="hub_speed_sub">أسئلة سريعة في دقيقة</small></a>
+    <a class="home-tile" href="#/games/battle"><strong data-i18n="tab_battle">معركة الأصدقاء</strong><small data-i18n="hub_battle_sub">واحد ضد واحد حتى 4 ضد 4</small></a>
+  </nav>
+</section>
+
+<section class="section page hub-page" id="worship" data-page="worship">
+  <h2 data-i18n="hub_worship_h">🌙 عبادة</h2>
+  <p class="sub" data-i18n="hub_worship_sub">أذكار وورد وفائدة اليوم… القليل الدائم.</p>
+  <nav class="hub-tiles">
+    <a class="home-tile" href="#/adhkar"><span class="home-tile-ic">🌅</span><strong data-i18n="nav_adhkar">الأذكار</strong><small data-i18n="hub_adhkar_sub">صباحًا ومساءً بعدّاد</small></a>
+    <a class="home-tile" href="#/home"><strong data-i18n="wird_h">ورد القراءة اليومي</strong><small data-i18n="hub_wird_sub">وردك اليومي في الرئيسية</small></a>
+    <a class="home-tile" href="#/home"><strong data-i18n="benefit_h">فائدة اليوم</strong><small data-i18n="hub_benefit_sub">فائدة صغيرة تطبقها اليوم</small></a>
+    <a class="home-tile" href="#/assistant"><span class="home-tile-ic">🤖</span><strong data-i18n="tile_assistant">اسأل راشد</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></a>
+  </nav>
+</section>
+
+<section class="section page adhkar-page" id="adhkar" data-page="adhkar">
+  <h2 data-i18n="adhkar_h">🌅 أذكار الصباح والمساء</h2>
+  <p class="sub" data-i18n="adhkar_sub">أذكار موثقة من حصن المسلم، بعدّاد لكل ذكر. أكمل أذكارك واكسب +5 XP صباحًا و+5 مساءً.</p>
+  <div id="adhkarBox"></div>
 </section>
 
 <section class="section page" id="investigations" data-page="investigations">
@@ -122,6 +158,7 @@
   <h2 data-i18n="lib_h">📚 مكتبة الكتب الحقيقية</h2>
   <p class="sub" data-i18n="lib_sub">14 كتابًا حقيقيًا منتقى بعناية: لماذا تقرأه، وخطة قراءة، وزر يوديك للنص الكامل عند المصدر.</p>
   <p class="lib-notice" data-i18n="lib_notice">النص الكامل عند المصدر (المكتبة الشاملة)، وكتب نور الأولين مدفوعة على Ko-fi. ملخصاتنا أصلية، ولا نرفع أي PDF.</p>
+  <p class="lib-notice"><a href="#/adhkar" data-i18n="adhkar_lib_link">🌅 أذكار الصباح والمساء بعدّاد — من حصن المسلم</a></p>
   <p class="lib-notice"><a href="#/verify" data-i18n="verify_lib_link">🔎 سمعت معلومة عن الصحابة؟ تحقق منها قبل أن تنشرها</a></p>
   <input id="libSearch" class="lib-search" type="search" placeholder="ابحث بالعنوان أو المؤلف…" aria-label="بحث في المكتبة">
   <div class="tabs lib-shelves" id="libShelves"></div>
@@ -277,12 +314,9 @@
 
 <nav class="bottom-nav" aria-label="التنقل">
   <a href="#/home" data-page-link="home"><span>🏠</span><small data-i18n="bn_home">الرئيسية</small></a>
-  <a href="#/investigations" data-page-link="investigations"><span>🔍</span><small data-i18n="bn_inv">التحقيقات</small></a>
-  <a href="#/games" data-page-link="games"><span>🎮</span><small data-i18n="bn_games">الألعاب</small></a>
+  <a href="#/learn" data-page-link="learn"><span>📚</span><small data-i18n="bn_learn">تعلّم</small></a>
+  <a href="#/play" data-page-link="play"><span>🎮</span><small data-i18n="bn_play">العب</small></a>
   <a href="#/village" data-page-link="village"><span>🏜️</span><small data-i18n="bn_village">قرية أَثَر</small></a>
-  <a href="#/atlas" data-page-link="atlas"><span>🗺️</span><small data-i18n="bn_atlas">الأطلس</small></a>
-  <a href="#/library" data-page-link="library"><span>📚</span><small data-i18n="bn_lib">المكتبة</small></a>
-  <a href="#/leaders" data-page-link="leaders"><span>🏆</span><small data-i18n="bn_leaders">المتصدرون</small></a>
   <a href="#/profile" data-page-link="profile"><span id="bnProfileIcon">👤</span><small data-i18n="bn_profile">ملفي</small></a>
 </nav>
 <aside class="assistant-panel hidden" id="assistantPanel" role="dialog" aria-modal="false" aria-labelledby="assistantPanelTitle">
