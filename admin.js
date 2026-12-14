@@ -55,16 +55,19 @@
         box.innerHTML = '<p class="muted">لا مسجلين بعد.</p>';
         return;
       }
-      box.innerHTML = "<table><tr><th>الإيميل</th><th>الاسم الظاهر</th><th>XP</th>" +
-        "<th>تاريخ التسجيل</th><th>طريقة الدخول</th></tr>" +
+      box.innerHTML = '<table class="admin-table"><thead><tr><th>المسجل</th><th>الإيميل</th><th>XP</th>' +
+        "<th>تاريخ التسجيل</th><th>طريقة الدخول</th></tr></thead><tbody>" +
         rows.map(function (u) {
           var when = u.signed_up_at ? new Date(u.signed_up_at).toLocaleString(
             "ar-EG-u-nu-latn", { timeZone: "Asia/Dubai", dateStyle: "medium", timeStyle: "short" }) : "—";
-          return '<tr><td class="email">' + esc(u.email) + "</td><td>" +
-            esc(u.display_name || "—") + "</td><td>⭐ " + fmt(u.total_xp) +
-            "</td><td>" + esc(when) + "</td><td>" +
-            esc(PROVIDERS[u.provider] || u.provider || "—") + "</td></tr>";
-        }).join("") + "</table>";
+          var name = u.display_name || "—";
+          var initial = esc(String(name === "—" ? (u.email || "?") : name).trim().charAt(0).toUpperCase() || "?");
+          return '<tr><td><span class="u-cell"><span class="u-ava">' + initial + "</span>" +
+            esc(name) + '</span></td><td class="email">' + esc(u.email) +
+            '</td><td class="num">⭐ ' + fmt(u.total_xp) +
+            "</td><td>" + esc(when) + '</td><td><span class="chip">' +
+            esc(PROVIDERS[u.provider] || u.provider || "—") + "</span></td></tr>";
+        }).join("") + "</tbody></table>";
     }, function () {});
   }
 
@@ -115,11 +118,14 @@
         box.innerHTML = '<p class="muted">لا أحداث مسجلة بعد.</p>';
         return;
       }
-      box.innerHTML = "<table><tr><th>الحدث</th><th>اليوم</th><th>هذا الأسبوع</th><th>الإجمالي</th></tr>" +
+      var maxTotal = Math.max.apply(null, r.data.map(function (e) { return Number(e.total || 0); }).concat([1]));
+      box.innerHTML = '<table class="admin-table"><thead><tr><th>الحدث</th><th>اليوم</th><th>هذا الأسبوع</th><th>الإجمالي</th><th></th></tr></thead><tbody>' +
         r.data.map(function (e) {
-          return "<tr><td>" + (EVENT_LABELS[e.name] || e.name) + "</td><td>" + fmt(e.today) +
-            "</td><td>" + fmt(e.week) + "</td><td>" + fmt(e.total) + "</td></tr>";
-        }).join("") + "</table>";
+          var pct = Math.round(Number(e.total || 0) / maxTotal * 100);
+          return "<tr><td>" + esc(EVENT_LABELS[e.name] || e.name) + '</td><td class="num">' + fmt(e.today) +
+            '</td><td class="num">' + fmt(e.week) + '</td><td class="num">' + fmt(e.total) +
+            '</td><td><span class="ev-bar"><i style="width:' + pct + '%"></i></span></td></tr>';
+        }).join("") + "</tbody></table>";
     }, function () {});
   }
 
