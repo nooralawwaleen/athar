@@ -65,30 +65,29 @@
     <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
 </div>
-<div class="stats" id="homeStats"></div>
 <nav class="home-tiles" aria-label="أقسام أَثَر">
-  <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small data-i18n="tile_inv_sub">ملفات موثقة بالمصادر</small></a>
-  <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small data-i18n="tile_games_sub">تحديات ومعركة أصدقاء</small></a>
-  <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small data-i18n="tile_lib_sub">كتب حقيقية وخطة قراءة</small></a>
-  <a class="home-tile home-tile-village" href="#/village"><span class="home-tile-ic">🏜️</span><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="tile_village_sub">ابحث عن بيتك باليوزر</small><span class="badge" id="villageHomeCount"></span></a>
-  <a class="home-tile home-tile-atlas" href="#/atlas"><span class="home-tile-ic">🗺️</span><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="tile_atlas_sub">مدن صنعت التاريخ الإسلامي</small></a>
+  <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small id="tileInvCount"></small></a>
+  <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small id="tileGamesCount"></small></a>
+  <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small id="tileLibCount"></small></a>
+  <a class="home-tile home-tile-wide home-tile-village" href="#/village"><span class="home-tile-ic">🏜️</span><span class="home-tile-text"><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="tile_village_sub">ابحث عن بيتك باليوزر</small></span><span class="badge" id="villageHomeCount"></span></a>
+  <a class="home-tile home-tile-wide home-tile-atlas" href="#/atlas"><span class="home-tile-ic">🗺️</span><span class="home-tile-text"><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="tile_atlas_sub">مدن صنعت التاريخ الإسلامي</small></span></a>
 </nav>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
 </div>
 <div class="section daily-wrap" id="benefitSection">
   <h2 data-i18n="benefit_h">🌿 فائدة اليوم</h2>
-  <div class="home-duo">
-    <div class="card" id="benefitCard"></div>
-    <div class="card" id="wirdCard"></div>
-  </div>
+  <div class="card" id="benefitCard"></div>
+  <details class="card home-acc wird-acc" id="wirdDetails">
+    <summary><span data-i18n="wird_h">📖 ورد القراءة اليومي</span><span class="badge">+5 XP</span><span class="home-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="home-acc-body" id="wirdCard"></div>
+  </details>
   <div class="home-links">
     <a class="btn gold" href="#/path" data-i18n="path_cta">🗓️ مسار 7 أيام للمبتدئ</a>
     <a class="btn ghost" href="#/verify" data-i18n="verify_cta">🔎 تحقق من معلومة</a>
   </div>
 </div>
 <div class="section daily-wrap" id="dailySection">
-  <h2 data-i18n="daily_h">⚡ تحدي اليوم</h2>
   <div class="card" id="dailyCard"></div>
 </div>
 </section>

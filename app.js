@@ -206,6 +206,7 @@
       battle_wrong_pick: "ليست هذه… الإجابة الصحيحة مظلّلة بالأخضر",
       battle_invite_hint: "شارك الرمز أو الرابط وخلّ أصحابك يدخلون الغرفة",
       battle_slots: "{a} من {b}", battle_points: "نقطة",
+      home_more_h: "🔥 سلسلتك · 🌙 غدًا · ⏰ التذكير",
       missions_h: "🎯 مهام اليوم", missions_sub: "أربع مهام صغيرة كل يوم… أكملها وافتح صندوق اليوم!",
       missions_progress: "أنجزت {a} من {b} مهام",
       mission_benefit: "🌿 فائدة اليوم", mission_wird: "📖 ورد القراءة",
@@ -607,6 +608,7 @@
       battle_wrong_pick: "Not that one… the correct answer is highlighted in green",
       battle_invite_hint: "Share the code or link and let your friends into the room",
       battle_slots: "{a} of {b}", battle_points: "pts",
+      home_more_h: "🔥 Your streak · 🌙 Tomorrow · ⏰ Reminder",
       missions_h: "🎯 Today's Missions", missions_sub: "Four small missions every day… finish them and open today's chest!",
       missions_progress: "You finished {a} of {b} missions",
       mission_benefit: "🌿 Benefit of the Day", mission_wird: "📖 Reading portion",
@@ -1261,11 +1263,11 @@
 
   // ---------- Home stats ----------
   function renderHomeStats() {
-    $("#homeStats").innerHTML =
-      '<div class="stat"><b>' + D.investigations.length + "</b>" + t("stat_inv") + "</div>" +
-      '<div class="stat"><b>5</b>' + t("stat_games") + "</div>" +
-      '<div class="stat"><b>' + (D.books ? D.books.length : D.library.length) + "</b>" + t("stat_lib") + "</div>" +
-      '<div class="stat"><b>6</b>' + t("stat_titles") + "</div>";
+    // Counts live inside the section tiles (no separate stats row).
+    var set = function (id, txt) { var el = $(id); if (el) el.textContent = txt; };
+    set("#tileInvCount", D.investigations.length + " " + t("stat_inv"));
+    set("#tileGamesCount", "5 " + t("stat_games"));
+    set("#tileLibCount", (D.books ? D.books.length : D.library.length) + " " + t("stat_lib"));
   }
 
   // ---------- Daily challenge (deterministic by date) ----------
@@ -1312,8 +1314,7 @@
       '<div class="arena-question"><span class="arena-qmark">؟</span><h3>' + esc(item.q) + "</h3>" +
       arenaOptions(item.options) +
       '<div class="feedback arena-feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) +
-      '</p></div>' +
-      '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>";
+      "</p></div>";
     $("#dailyCard").querySelectorAll(".option").forEach(function (btn) {
       btn.onclick = function () {
         var ok = +btn.dataset.i === item.answer;
@@ -2608,7 +2609,7 @@
     var b = todayBenefit(), key = "benefit-" + dayKey(0), done = !!state.awarded[key];
     box.innerHTML = '<p class="benefit-text">«' + esc(b.text) + '»</p>' +
       '<p class="source">' + t("source") + ": " + esc(b.source) + "</p>" +
-      "<p><strong>" + t("benefit_meaning") + ":</strong> " + esc(b.meaning) + "</p>" +
+      '<details class="benefit-meaning"><summary>' + t("benefit_meaning") + "</summary><p>" + esc(b.meaning) + "</p></details>" +
       '<div class="feedback"><strong>' + t("benefit_action") + ":</strong> " + esc(b.action) + "</div>" +
       '<div class="share-row">' +
       (done ? '<span class="badge">' + t("benefit_done_already") + "</span>" + storyBtnHtml("benefitStory")
@@ -2643,7 +2644,7 @@
     var picks = book.picks.split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean);
     var focus = picks.length ? picks[dayIndex() % picks.length] : book.picks;
     var key = "wird-" + dayKey(0), done = !!state.awarded[key], st = wirdStreak();
-    box.innerHTML = "<h3>" + t("wird_h") + "</h3>" +
+    box.innerHTML = "" +
       '<label class="prog-label">' + t("wird_pick") + ' <select class="prog-select" id="wirdSelect">' +
       D.books.map(function (b) {
         return '<option value="' + b.id + '"' + (b.id === book.id ? " selected" : "") + ">" + esc(b.title) + "</option>";
@@ -2745,7 +2746,7 @@
     var qRaw = dailyIndex(Math.floor(Date.now() / 86400000) + 1);
     var qTheme = qRaw >= 0
       ? (CHALLENGE_THEMES[LANG][qRaw % CHALLENGE_THEMES[LANG].length] || "") : "";
-    return '<div class="card tomorrow-card"><h3>' + t("tomorrow_teaser_h") + "</h3>" +
+    return '<div class="tomorrow-card"><h3>' + t("tomorrow_teaser_h") + "</h3>" +
       "<p>" + t("tomorrow_benefit") + ' <strong class="teaser-theme">«' + esc(theme) + "»</strong></p>" +
       (qTheme ? "<p>" + t("tomorrow_challenge") + ' <strong class="teaser-theme">«' + esc(qTheme) + "»</strong></p>" : "") +
       '<p><span class="badge">' + t("tomorrow_locked") + '</span> <span class="badge" id="tomorrowCountdown"></span></p></div>';
@@ -2809,13 +2810,12 @@
     else if (deferredInstall) install = '<button class="btn gold" id="installBtn" type="button">' + t("install_btn") + "</button>";
     else if (/iPhone|iPad|iPod/.test(navigator.userAgent || "")) install = "<p>" + t("install_ios") + "</p>";
     else install = "<p>" + t("install_generic") + "</p>";
-    return '<details class="card reminder-card home-acc"><summary><span>' + t("reminder_h") +
-      '</span><span class="home-acc-chev" aria-hidden="true">▾</span></summary>' +
-      '<div class="home-acc-body"><p>' + t("reminder_p") + "</p>" +
+    return '<div class="reminder-block"><h3>' + t("reminder_h") + "</h3>" +
+      "<p>" + t("reminder_p") + "</p>" +
       '<label class="prog-label">' + t("reminder_time") +
       ' <input type="time" id="reminderTime" class="reminder-time" value="' + esc(state.reminderTime) + '"></label>' +
       '<div class="share-row"><button class="btn gold" id="icsBtn" type="button">' + t("reminder_ics_btn") +
-      "</button></div>" + install + "</div></details>";
+      "</button></div>" + install + "</div>";
   }
   function renderRetention() {
     var box = $("#retentionCard"); if (!box || !D.benefits) return;
@@ -2865,24 +2865,26 @@
         '<button class="btn" id="levelCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
         '<button class="btn ghost" id="levelDismiss" type="button">' + t("close") + "</button></div></div>";
     }
+    var lv = level(state.xp);
+    var lvPct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
     box.innerHTML =
       '<div class="card missions-card">' + levelUpHtml +
-      '<div class="greet-row"><img class="greet-rashed" src="rashed.jpg" alt="" width="54" height="54">' +
-      '<div><p class="greet-text">' + esc(greet) + '</p>' +
-      '<p class="rashed-bubble">' + esc(rashedLine(doneCount, chestOpened)) + "</p></div></div>" +
-      '<div class="missions-head"><div class="missions-head-text"><h3>' + t("missions_h") + "</h3><p>" +
-      t("missions_sub") + '</p><p class="missions-count"><strong>' +
-      fmt(t("missions_progress"), doneCount, 4) + "</strong></p></div>" +
+      '<div class="missions-head"><div class="missions-head-text"><h3>' + t("missions_h") +
+      ' <span class="missions-count">' + doneCount + "/4</span></h3>" +
+      '<p class="missions-greet">' + esc(greet) + " · " + esc(rashedLine(doneCount, chestOpened)) + "</p>" +
+      '<p class="missions-level"><strong>' + lv.icon + " " + esc(lv.name) + "</strong> · " + state.xp + " XP" +
+      (lv.next ? " · " + fmt(t("level_next"), null, null, lv.next[0] - state.xp, lv.next[1]) : "") + "</p>" +
+      '<div class="progress-bar missions-bar"><i style="width:' + lvPct + '%"></i></div></div>' +
       '<div class="progress-ring" role="img" aria-label="' + fmt(t("missions_progress"), doneCount, 4) +
       '" style="--pct:' + (doneCount * 25) + '"><span>' + doneCount + "/4</span></div></div>" +
-      levelSummaryHtml() +
       '<div class="missions">' + missions.map(function (m) {
         return '<button type="button" class="mission' + (m.done ? " done" : "") + '" data-mission="' + m.id + '">' +
           "<span>" + esc(m.label) + '</span><span class="mission-state">' +
           (m.done ? t("mission_done") : t("mission_todo")) + "</span></button>";
       }).join("") + "</div>" + chestHtml + "</div>" +
-      '<div class="retention-grid">' +
-      '<div class="card streak-card"><h3>' + t("streak_h") + " " +
+      '<details class="card home-acc home-more"><summary><span>' + t("home_more_h") +
+      '</span><span class="home-acc-chev" aria-hidden="true">▾</span></summary>' +
+      '<div class="home-acc-body"><div class="streak-card"><h3>' + t("streak_h") + " " +
       fmt(t("streak_days"), null, null, st) + "</h3>" + weekDotsHtml() +
       "<p>" + (activeDay(dayKey(0)) ? t("streak_safe") : (st > 0 ? t("streak_risk") : t("greet_streak_none"))) + "</p>" +
       '<p><span class="badge">' + fmt(t("freeze_label"), null, null, state.freezes) + "</span></p>" +
@@ -2891,13 +2893,15 @@
       fmt(t("week_goal_progress"), Math.min(week, 5), 5) + "</strong></p>" +
       '<div class="progress-bar"><i style="width:' + Math.min(100, week * 20) + '%"></i></div>' +
       (week >= 5 ? "<p><strong>" + t("week_goal_done") + "</strong></p>" : "") + "</div>" +
-      tomorrowTeaserHtml() + reminderHtml() + "</div>";
+      tomorrowTeaserHtml() + reminderHtml() + "</div></details>";
     box.querySelectorAll("[data-mission]").forEach(function (btn) {
       btn.onclick = function () {
         var m = missions.filter(function (x) { return x.id === btn.dataset.mission; })[0];
         track("mission_tap", m.id);
         if (!m.target) { navigate("games/speed"); return; }
         var el = document.getElementById(m.target);
+        var det = el && el.closest ? el.closest("details") : null;
+        if (det) { det.open = true; el = det; }
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       };
     });

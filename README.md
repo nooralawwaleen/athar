@@ -271,3 +271,15 @@ clearing the sticky header) and to the top on other detail routes
 (`#/atlas/<slug>`, `#/reel/<slug>`, `#/investigations/<id>`) as well as page
 changes; `prefers-reduced-motion` gets an instant jump (JS `behavior:"instant"`
 plus `html{scroll-behavior:auto}` under the media query).
+
+## Homepage below hero simplified (2026-12-14)
+His verdict: hero good, below too much. Stats row merged into the five
+section tiles (counts inside tiles; 3 small + village/atlas wide on
+mobile, one row on desktop). Missions card compacted: greeting+Rashed
+line merged into the head, slim level line + thin bar (full level map
+stays on profile), 2×2 mission chips, chest as a slim row. Streak +
+week goal + tomorrow teaser + reminder collapsed into one accordion
+(«🔥 سلسلتك · 🌙 غدًا · ⏰ التذكير»). Benefit card shortened (meaning
+behind a tap), wird is a collapsed accordion (mission tap opens it),
+duplicate daily heading and duplicate tomorrow box inside the daily
+card removed. All features/XP/logic unchanged.
