@@ -60,6 +60,12 @@
       guess_end: "انتهت الجولة 🕵️", you_knew: "عرفت {a} من {b}",
       person_of: "شخصية {a} من {b}", who_am_i: "من أنا؟", more_clue: "دليل إضافي",
       knew_it: "✅ عرفته!",
+      arena_score: "⭐ النقاط: {n}", arena_streak: "سلسلة صحيحة: {n}",
+      arena_attempts: "المحاولات: {n}", arena_clue: "الدليل {n}",
+      arena_daily_sub: "سؤال واحد اليوم… إجابة واحدة تصنع سلسلتك",
+      arena_quiz_sub: "أسئلة موثقة بالمصادر، بلا تكرار",
+      arena_order_sub: "رتّب الأحداث من الأقدم إلى الأحدث",
+      arena_guess_sub: "أدلة تتكشف… خمّن قبل أن تكتمل الصورة",
       col_investigator: "المحقق", col_title: "اللقب", you: "أنت", guest: "ضيف",
       title_label: "اللقب: ", inv_done: "تحقيقات مكتملة: ",
       remaining: "باقي {n} XP للقب «{t}»", top_title: "وصلت أعلى لقب: حارس الأثر 🏆",
@@ -97,7 +103,7 @@
       shelf_hadith: "الحديث والأخلاق", shelf_seerah: "السيرة", shelf_history: "الصحابة والتاريخ", shelf_noor: "كتب نور الأولين",
       book_why: "لماذا تقرأه؟", book_who: "لمن يناسب؟", book_plan: "خطة قراءة", book_picks: "مواضع مختارة",
       book_question: "سؤال نقاش", book_read_source: "📖 اقرأ في المصدر", book_details: "تفاصيل الكتاب",
-      book_back: "→ كل الكتب", book_paid: "مدفوع $5 على Ko-fi", book_free_source: "النص عند المصدر",
+      book_back: "→ كل الكتب", book_paid: "مدفوع ${n} على Ko-fi", book_free_source: "النص عند المصدر",
       fav_add: "☆ أضف للمفضلة", fav_remove: "⭐ في المفضلة", fav_saved: "حُفظ في مفضلتك ⭐", fav_removed: "أُزيل من المفضلة",
       prog_label: "تقدمي:", prog_none: "لم أبدأ", prog_reading: "أقرأ الآن", prog_done: "أنهيته ✅", prog_saved: "حُفظ تقدمك 📚",
       lib_empty: "لا كتب مطابقة. جرّب كلمة أخرى أو رفًا آخر.", articles_h: "📝 مقالات قصيرة",
@@ -455,6 +461,12 @@
       guess_end: "Round complete 🕵️", you_knew: "You identified {a} of {b}",
       person_of: "Figure {a} of {b}", who_am_i: "Who am I?", more_clue: "Extra clue",
       knew_it: "✅ You got it!",
+      arena_score: "⭐ Score: {n}", arena_streak: "Correct streak: {n}",
+      arena_attempts: "Attempts: {n}", arena_clue: "Clue {n}",
+      arena_daily_sub: "One question today… one answer builds your streak",
+      arena_quiz_sub: "Sourced questions, never repeated",
+      arena_order_sub: "Arrange the events from oldest to newest",
+      arena_guess_sub: "Clues unfold… guess before the picture completes",
       col_investigator: "Investigator", col_title: "Title", you: "You", guest: "Guest",
       title_label: "Title: ", inv_done: "Investigations completed: ",
       remaining: "{n} XP to the title “{t}”", top_title: "You reached the highest title: Guardian of Athar 🏆",
@@ -492,7 +504,7 @@
       shelf_hadith: "Hadith & Character", shelf_seerah: "Seerah", shelf_history: "Companions & History", shelf_noor: "Noor al-Awwaleen Books",
       book_why: "Why read it?", book_who: "Who is it for?", book_plan: "Reading plan", book_picks: "Selected passages",
       book_question: "Discussion question", book_read_source: "📖 Read at the source (Arabic)", book_details: "Book details",
-      book_back: "← All books", book_paid: "Paid $5 on Ko-fi", book_free_source: "Full text at source (Arabic)",
+      book_back: "← All books", book_paid: "Paid ${n} on Ko-fi", book_free_source: "Full text at source (Arabic)",
       fav_add: "☆ Add to favourites", fav_remove: "⭐ Favourited", fav_saved: "Saved to your favourites ⭐", fav_removed: "Removed from favourites",
       prog_label: "My progress:", prog_none: "Not started", prog_reading: "Reading now", prog_done: "Finished ✅", prog_saved: "Progress saved 📚",
       lib_empty: "No matching books. Try another word or shelf.", articles_h: "📝 Short articles",
@@ -1283,30 +1295,35 @@
       // No new question: waiting state. The mission counts and the
       // streak is not penalised (today marked active, no XP farming).
       if (!state.days[dayKey(0)]) { state.days[dayKey(0)] = true; save(); }
-      $("#dailyCard").innerHTML = waitingHtml() +
+      $("#dailyCard").innerHTML =
+        arenaHero("⚡", t("daily_h"), t("arena_daily_sub"), arenaFlameChip(streak())) +
+        waitingHtml() +
         (idx === -2 && !dailyExhausted()
           ? "<p>" + esc(t("q_daily_done")) + "</p>"
-          : "<p>" + esc(t("q_waiting_daily")) + "</p>") +
-        '<p><span class="badge">' + streakText() + "</span></p>";
+          : "<p>" + esc(t("q_waiting_daily")) + "</p>");
       if (typeof renderRetention === "function") renderRetention();
       return;
     }
     var item = D.quiz[idx];
     var key = "daily-" + day;
-    $("#dailyCard").innerHTML = "<h3>" + esc(item.q) + "</h3>" +
-      '<div class="options">' + item.options.map(function (o, i) {
-        return '<button class="option" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
-      '<div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) +
-      " · " + t("daily_prize") + '</p><p><span class="badge">' + streakText() + "</span></p>" +
+    $("#dailyCard").innerHTML =
+      arenaHero("⚡", t("daily_h"), t("arena_daily_sub"),
+        arenaChip("⭐ " + t("daily_prize")) + arenaFlameChip(streak())) +
+      '<div class="arena-question"><span class="arena-qmark">؟</span><h3>' + esc(item.q) + "</h3>" +
+      arenaOptions(item.options) +
+      '<div class="feedback arena-feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) +
+      '</p></div>' +
       '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>";
     $("#dailyCard").querySelectorAll(".option").forEach(function (btn) {
       btn.onclick = function () {
         var ok = +btn.dataset.i === item.answer;
         markAnswered(qId("quiz", idx));
-        btn.classList.add(ok ? "correct" : "wrong");
+        arenaReveal($("#dailyCard"), btn, item.answer, ok);
         var fb = $("#dailyCard .feedback"); fb.classList.remove("hidden");
+        fb.classList.add(ok ? "good" : "bad");
         fb.textContent = ok ? (award(key, 20, t("r_daily")) ? t("daily_ok_award") : t("daily_ok_done"))
                             : t("daily_wrong");
+        $("#dailyCard").querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
         if (typeof renderRetention === "function") renderRetention();
       };
     });
@@ -1425,19 +1442,84 @@
 
   // ---------- Games ----------
   var gameArea = $("#gameArea"), currentGame = "quiz";
+  // Shared arena UI (quiz/order/guess/speed/daily): identity hero,
+  // progress dots + bar, score/streak chips, lettered options and
+  // animated answer reveal. Presentation only — logic/XP unchanged.
+  function arenaChip(txt, cls) {
+    return '<span class="arena-chip' + (cls ? " " + cls : "") + '">' + txt + "</span>";
+  }
+  function arenaFlameChip(n) {
+    var hot = n >= 5 ? " blaze" : n >= 3 ? " hot" : n >= 1 ? " warm" : "";
+    return '<span class="arena-chip arena-flame' + hot + '" title="' + esc(streakText()) + '">' +
+      '<span class="arena-flame-ic" aria-hidden="true">🔥</span> ' +
+      esc(fmt(t("arena_streak"), null, null, n)) + "</span>";
+  }
+  function arenaHero(icon, title, sub, chips) {
+    return '<div class="arena-hero"><div class="arena-emblem" aria-hidden="true">' + icon + "</div>" +
+      "<h3>" + esc(title) + "</h3>" + (sub ? "<p>" + esc(sub) + "</p>" : "") +
+      (chips ? '<div class="arena-chips">' + chips + "</div>" : "") + "</div>";
+  }
+  function arenaHud(label, i, total, chips) {
+    var dots = "";
+    if (total <= 12) {
+      dots = '<span class="arena-dots" aria-hidden="true">';
+      for (var d = 0; d < total; d++) {
+        dots += '<i class="' + (d < i ? "done" : d === i ? "now" : "") + '"></i>';
+      }
+      dots += "</span>";
+    }
+    var pct = total ? Math.round(i / total * 100) : 0;
+    return '<div class="arena-hud">' + arenaChip(esc(label), "arena-progress-label") + dots +
+      (chips || "") + '</div><div class="arena-progress" role="progressbar" aria-valuemin="0" ' +
+      'aria-valuemax="' + total + '" aria-valuenow="' + i + '"><i style="width:' + pct + '%"></i></div>';
+  }
+  function arenaOptions(options, extraCls) {
+    var letters = LANG === "ar" ? ["أ", "ب", "ج", "د", "هـ", "و"] : ["A", "B", "C", "D", "E", "F"];
+    return '<div class="options arena-options">' + options.map(function (o, j) {
+      return '<button class="option arena-option' + (extraCls ? " " + extraCls : "") + '" data-i="' + j + '">' +
+        '<span class="arena-letter" aria-hidden="true">' + (letters[j] || (j + 1)) + "</span>" +
+        '<span class="arena-opt-text">' + esc(o) + '</span><span class="arena-mark" aria-hidden="true"></span></button>';
+    }).join("") + "</div>";
+  }
+  function arenaReveal(root, pickedBtn, answerIdx, ok) {
+    var opts = root.querySelectorAll(".option");
+    opts.forEach(function (o, j) {
+      var mark = o.querySelector(".arena-mark");
+      if (j === answerIdx) {
+        o.classList.add("correct", "reveal-pop");
+        if (mark) mark.textContent = "✓";
+      } else if (o === pickedBtn) {
+        o.classList.add("wrong", "reveal-shake");
+        if (mark) mark.textContent = "✕";
+      } else o.classList.add("dim");
+    });
+    if (pickedBtn) pickedBtn.classList.add("picked");
+  }
+  function arenaResult(icon, title, big, lines, actionsHtml) {
+    var confetti = '<span class="arena-confetti" aria-hidden="true">';
+    for (var c = 0; c < 18; c++) confetti += "<i></i>";
+    confetti += "</span>";
+    return '<div class="arena-victory">' + confetti +
+      '<div class="arena-trophy" aria-hidden="true">' + icon + "</div><h3>" + esc(title) + "</h3>" +
+      '<p class="arena-big">' + esc(big) + "</p>" +
+      (lines || []).map(function (l) { return '<p class="arena-result-line">' + l + "</p>"; }).join("") +
+      '<div class="arena-chips">' + arenaFlameChip(streak()) + "</div></div>" +
+      (actionsHtml || "");
+  }
   function quizGame() {
     stopSpeed();
     var queue = questionOrder("quiz", D.quiz.length).fresh;
     if (!queue.length) { gameArea.innerHTML = waitingHtml(); return; }
-    var i = 0, score = 0;
+    var i = 0, score = 0, streakRun = 0;
     function render() {
       if (i >= queue.length) {
         var got = award("quiz-" + new Date().toDateString(), score * 10, t("r_quiz"));
-        gameArea.innerHTML = "<h3>" + t("quiz_end") + "</h3><p>" + fmt(t("your_score"), score, queue.length) +
-          (got ? " · +" + score * 10 + " XP" : t("daily_award_taken")) + "</p>" +
+        gameArea.innerHTML = arenaResult("🎯", t("quiz_end"), score + " / " + queue.length,
+          [esc(fmt(t("your_score"), score, queue.length)) +
+            (got ? " · +" + score * 10 + " XP" : esc(t("daily_award_taken")))],
           '<div class="share-row">' + storyBtnHtml("quizStory") +
           (dailyExhausted() ? "" : '<button class="btn gold" id="again">' + t("play_again") + "</button>") +
-          "</div>" + (dailyExhausted() ? waitingHtml() : "");
+          "</div>" + (dailyExhausted() ? waitingHtml() : ""));
         var ag = $("#again"); if (ag) ag.onclick = quizGame;
         $("#quizStory").onclick = function () {
           shareLuxuryPoster({ icon: "🎯", title: t("poster_quiz"),
@@ -1451,18 +1533,21 @@
         return;
       }
       var item = D.quiz[queue[i]];
-      gameArea.innerHTML = '<span class="badge">' + fmt(t("question_of"), i + 1, queue.length) + "</span>" +
-        "<h3>" + esc(item.q) +
-        '</h3><div class="options">' + item.options.map(function (o, j) {
-          return '<button class="option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") +
-        '</div><div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) + "</p>";
+      gameArea.innerHTML =
+        arenaHero("🎯", t("tab_quiz"), t("arena_quiz_sub"), "") +
+        arenaHud(fmt(t("question_of"), i + 1, queue.length), i, queue.length,
+          arenaChip(esc(fmt(t("arena_score"), null, null, score))) + arenaFlameChip(streakRun)) +
+        '<div class="arena-question"><span class="arena-qmark">؟</span><h3>' + esc(item.q) + "</h3>" +
+        arenaOptions(item.options) +
+        '<div class="feedback arena-feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) + "</p></div>";
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
-          var ok = +btn.dataset.i === item.answer; if (ok) score++;
+          var ok = +btn.dataset.i === item.answer;
+          if (ok) { score++; streakRun++; } else streakRun = 0;
           markAnswered(qId("quiz", queue[i]));
-          btn.classList.add(ok ? "correct" : "wrong");
-          gameArea.querySelectorAll(".option")[item.answer].classList.add("correct");
+          arenaReveal(gameArea, btn, item.answer, ok);
           var fb = gameArea.querySelector(".feedback"); fb.classList.remove("hidden");
+          fb.classList.add(ok ? "good" : "bad");
           fb.innerHTML = (ok ? t("quiz_correct") : t("quiz_wrong")) +
             ' <button class="btn gold" id="nextQ">' + t("next") + "</button>";
           gameArea.querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
@@ -1475,26 +1560,42 @@
   function orderGame() {
     stopSpeed();
     var items = D.ordering.items.slice().sort(function () { return Math.random() - 0.5; });
+    var attempts = 0, checked = null; // checked: array of booleans per slot after a check
     function render(msg) {
-      gameArea.innerHTML = "<h3>" + esc(D.ordering.title) + "</h3>" + items.map(function (it, i) {
-        return '<div class="order-item"><span>' + esc(it.label) + '</span><span class="moves">' +
-          '<button data-m="-1" data-i="' + i + '" aria-label="' + t("move_up") + '">↑</button>' +
-          '<button data-m="1" data-i="' + i + '" aria-label="' + t("move_down") + '">↓</button></span></div>';
-      }).join("") + (msg || "") +
-        '<button class="btn gold" id="checkOrder">' + t("check_order") + "</button>" +
-        '<p class="source">' + t("source") + ": " + esc(D.ordering.source) + "</p>";
+      var sortedYears = items.map(function (it) { return it.year; }).sort(function (a, b) { return a - b; });
+      gameArea.innerHTML =
+        arenaHero("🧭", t("tab_order"), t("arena_order_sub"),
+          arenaChip(esc(fmt(t("arena_attempts"), null, null, attempts)))) +
+        '<div class="arena-question"><h3>' + esc(D.ordering.title) + '</h3><div class="arena-timeline">' +
+        items.map(function (it, i) {
+          var slotCls = checked ? (checked[i] ? " order-right" : " order-wrong") : "";
+          return '<div class="order-item arena-order-item' + slotCls + '">' +
+            '<span class="arena-order-num" aria-hidden="true">' + (i + 1) + "</span>" +
+            '<span class="arena-order-label">' + esc(it.label) + "</span>" +
+            (checked ? '<span class="arena-mark" aria-hidden="true">' + (checked[i] ? "✓" : "✕") + "</span>" : "") +
+            '<span class="moves">' +
+            '<button data-m="-1" data-i="' + i + '" aria-label="' + t("move_up") + '"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+            '<button data-m="1" data-i="' + i + '" aria-label="' + t("move_down") + '"' + (i === items.length - 1 ? " disabled" : "") + '>↓</button></span></div>';
+        }).join("") + "</div>" + (msg || "") +
+        '<button class="btn gold big arena-check" id="checkOrder">' + t("check_order") + "</button>" +
+        '<p class="source">' + t("source") + ": " + esc(D.ordering.source) + "</p></div>";
       gameArea.querySelectorAll("[data-m]").forEach(function (b) {
         b.onclick = function () {
           var i = +b.dataset.i, j = i + (+b.dataset.m);
           if (j < 0 || j >= items.length) return;
-          var tmp = items[i]; items[i] = items[j]; items[j] = tmp; render();
+          var tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+          checked = null; render();
         };
       });
       $("#checkOrder").onclick = function () {
+        attempts++;
         var ok = items.every(function (it, i) { return i === 0 || items[i - 1].year < it.year; });
+        checked = items.map(function (it, i) { return it.year === sortedYears[i]; });
         if (ok) {
           var got = award("order-" + new Date().toDateString(), 30, t("r_order"));
-          render('<div class="feedback">' + t("order_ok") + (got ? " +30 XP" : "") + "</div>" +
+          gameArea.innerHTML = arenaResult("🧭", t("order_ok"), items.length + " / " + items.length,
+            [esc(D.ordering.title) + (got ? " · +30 XP" : "") + " · " +
+              esc(fmt(t("arena_attempts"), null, null, attempts))],
             '<div class="share-row">' + storyBtnHtml("orderStory") + "</div>");
           var os = $("#orderStory");
           if (os) os.onclick = function () {
@@ -1505,7 +1606,7 @@
               link: "athar-phi-lake.vercel.app/#/games/order" },
               "athar-order.png", t("poster_order"), "order");
           };
-        } else render('<div class="feedback">' + t("order_wrong") + "</div>");
+        } else render('<div class="feedback arena-feedback bad">' + t("order_wrong") + "</div>");
       };
     }
     render();
@@ -1514,16 +1615,16 @@
     stopSpeed();
     var queue = questionOrder("guess", D.guess.length).fresh;
     if (!queue.length) { gameArea.innerHTML = waitingHtml(); return; }
-    var i = 0, shown = 1, score = 0;
+    var i = 0, shown = 1, score = 0, streakRun = 0;
     function render() {
       if (i >= queue.length) {
         var got = award("guess-" + new Date().toDateString(), score * 10, t("r_guess"));
-        gameArea.innerHTML = "<h3>" + t("guess_end") + "</h3><p>" + fmt(t("you_knew"), score, queue.length) +
-          (got ? " · +" + score * 10 + " XP" : "") + "</p>" +
+        gameArea.innerHTML = arenaResult("🕵️", t("guess_end"), score + " / " + queue.length,
+          [esc(fmt(t("you_knew"), score, queue.length)) + (got ? " · +" + score * 10 + " XP" : "")],
           '<div class="share-row">' + storyBtnHtml("guessStory") +
           (freshCount("guess", D.guess.length) === 0 ? ""
             : '<button class="btn gold" id="again">' + t("play_again") + "</button>") +
-          "</div>" + (freshCount("guess", D.guess.length) === 0 ? waitingHtml() : "");
+          "</div>" + (freshCount("guess", D.guess.length) === 0 ? waitingHtml() : ""));
         var ag2 = $("#again"); if (ag2) ag2.onclick = guessGame;
         $("#guessStory").onclick = function () {
           shareLuxuryPoster({ icon: "🕵️", title: t("poster_guess"),
@@ -1537,23 +1638,35 @@
         return;
       }
       var item = D.guess[queue[i]];
-      gameArea.innerHTML = '<span class="badge">' + fmt(t("person_of"), i + 1, queue.length) + "</span>" +
-        "<h3>" + t("who_am_i") + "</h3><ul>" +
-        item.clues.slice(0, shown).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
-        (shown < item.clues.length ? '<button class="btn ghost" id="moreClue">' + t("more_clue") + "</button>" : "") +
-        '<div class="options">' + item.options.map(function (o, j) {
-          return '<button class="option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") +
-        '</div><div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) + "</p>";
+      var clueCards = item.clues.map(function (c, ci) {
+        if (ci < shown) {
+          return '<div class="arena-clue"><span class="arena-clue-num">' +
+            esc(fmt(t("arena_clue"), null, null, ci + 1)) + "</span><p>" + esc(c) + "</p></div>";
+        }
+        return '<div class="arena-clue locked" aria-hidden="true"><span class="arena-clue-num">' +
+          esc(fmt(t("arena_clue"), null, null, ci + 1)) + '</span><p>🔒 • • •</p></div>';
+      }).join("");
+      gameArea.innerHTML =
+        arenaHero("🕵️", t("tab_guess"), t("arena_guess_sub"), "") +
+        arenaHud(fmt(t("person_of"), i + 1, queue.length), i, queue.length,
+          arenaChip(esc(fmt(t("arena_score"), null, null, score))) + arenaFlameChip(streakRun)) +
+        '<div class="arena-question"><span class="arena-qmark">؟</span><h3>' + t("who_am_i") + "</h3>" +
+        '<div class="arena-clues">' + clueCards + "</div>" +
+        (shown < item.clues.length ? '<button class="btn ghost arena-more" id="moreClue">🔎 ' + t("more_clue") + "</button>" : "") +
+        arenaOptions(item.options) +
+        '<div class="feedback arena-feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) + "</p></div>";
       var more = $("#moreClue"); if (more) more.onclick = function () { shown++; render(); };
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
-          var ok = +btn.dataset.i === item.answer; if (ok) score++;
+          var ok = +btn.dataset.i === item.answer;
+          if (ok) { score++; streakRun++; } else streakRun = 0;
           markAnswered(qId("guess", queue[i]));
-          btn.classList.add(ok ? "correct" : "wrong");
-          gameArea.querySelectorAll(".option")[item.answer].classList.add("correct");
+          arenaReveal(gameArea, btn, item.answer, ok);
           var fb = gameArea.querySelector(".feedback"); fb.classList.remove("hidden");
+          fb.classList.add(ok ? "good" : "bad");
           fb.innerHTML = (ok ? t("knew_it") : "❌") + ' <button class="btn gold" id="nextG">' + t("next") + "</button>";
           gameArea.querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
+          var mc = $("#moreClue"); if (mc) mc.disabled = true;
           $("#nextG").onclick = function () { i++; shown = 1; render(); };
         };
       });
@@ -1569,9 +1682,11 @@
     if (freshCount("speed", (D.speed || []).length) === 0) {
       gameArea.innerHTML = "<h3>" + t("speed_h") + "</h3>" + waitingHtml(); return;
     }
-    gameArea.innerHTML = "<h3>" + t("speed_h") + "</h3><p>" + t("speed_rules") + "</p>" +
-      '<p><span class="badge">' + (state.speedBest > 0 ? fmt(t("speed_best"), null, null, state.speedBest) : t("speed_no_best")) + "</span></p>" +
-      '<button class="btn gold big" id="speedStart">' + t("speed_start") + "</button>";
+    gameArea.innerHTML =
+      arenaHero("⏱️", t("speed_h"), t("speed_rules"),
+        arenaChip("🏆 " + esc(state.speedBest > 0 ? fmt(t("speed_best"), null, null, state.speedBest) : t("speed_no_best"))) +
+        arenaFlameChip(streak())) +
+      '<button class="btn gold big arena-check ready-pulse" id="speedStart">' + t("speed_start") + "</button>";
     $("#speedStart").onclick = function () { track("speed_start"); runSpeed(); };
   }
   function runSpeed() {
@@ -1605,9 +1720,14 @@
     function hud() {
       var tl = timeLeft(), bar = $("#speedBar"), tm = $("#speedTime");
       if (bar) { bar.style.width = Math.min(100, tl / 60 * 100) + "%"; bar.classList.toggle("low", tl <= 10); }
-      if (tm) tm.textContent = fmt(t("speed_time"), null, null, tl);
-      var sc = $("#speedScore"); if (sc) sc.textContent = fmt(t("speed_score"), null, null, score);
-      var st = $("#speedStreak"); if (st) st.textContent = fmt(t("speed_streak"), null, null, streak);
+      if (tm) { tm.textContent = "⏱️ " + fmt(t("speed_time"), null, null, tl); tm.classList.toggle("low", tl <= 10); }
+      var sc = $("#speedScore"); if (sc) sc.textContent = "⭐ " + fmt(t("speed_score"), null, null, score);
+      var st = $("#speedStreak");
+      if (st) {
+        st.innerHTML = '<span class="arena-flame-ic" aria-hidden="true">🔥</span> ' +
+          esc(fmt(t("speed_streak"), null, null, streak));
+        st.className = "arena-chip arena-flame" + (streak >= 5 ? " blaze" : streak >= 3 ? " hot" : streak >= 1 ? " warm" : "");
+      }
     }
     function end() {
       if (ended) return; ended = true; stopSpeed();
@@ -1618,11 +1738,12 @@
       track("speed_end", String(score));
       var share = fmt(t("speed_share_text"), null, null, score) + " " +
         ((location.origin && location.origin.indexOf("http") === 0) ? location.origin + location.pathname : "https://athar-phi-lake.vercel.app/") + "#/games/speed";
-      gameArea.innerHTML = "<h3>" + t("speed_end") + "</h3>" +
-        '<p class="big-xp">' + score + "</p><p>" + fmt(t("speed_result"), total - missed.length, total, score) +
-        (got ? fmt(t("speed_xp"), null, null, xp) : (xp > 0 ? t("speed_xp_taken") : "")) + "</p>" +
-        "<p>" + fmt(t("speed_best_streak"), null, null, bestStreak) + " · " + fmt(t("speed_best"), null, null, state.speedBest) +
-        (isBest && score > 0 ? " " + t("speed_new_best") : "") + "</p>" +
+      gameArea.innerHTML = arenaResult("⏱️", t("speed_end"), String(score),
+        [esc(fmt(t("speed_result"), total - missed.length, total, score)) +
+          (got ? esc(fmt(t("speed_xp"), null, null, xp)) : (xp > 0 ? esc(t("speed_xp_taken")) : "")),
+         "🔥 " + esc(fmt(t("speed_best_streak"), null, null, bestStreak)) + " · 🏆 " +
+          esc(fmt(t("speed_best"), null, null, state.speedBest)) +
+          (isBest && score > 0 ? " " + esc(t("speed_new_best")) : "")],
         '<div class="share-row">' + storyBtnHtml("speedStory") +
         '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
         '<button class="btn ghost" id="speedCopy">' + t("copy_link") + "</button>" +
@@ -1630,9 +1751,9 @@
         (exhausted ? waitingHtml() : "") +
         "<h4>" + t("speed_review_h") + "</h4>" +
         (missed.length ? missed.map(function (m) {
-          return '<div class="speed-review"><p><b>' + esc(m.q) + "</b></p><p>" + t("speed_correct_answer") + " " +
+          return '<div class="speed-review arena-review"><p><b>' + esc(m.q) + "</b></p><p>✓ " + t("speed_correct_answer") + " " +
             esc(m.options[m.answer]) + '</p><p class="source">' + t("source") + ": " + esc(m.source) + "</p></div>";
-        }).join("") : "<p>" + t("speed_review_none") + "</p>");
+        }).join("") : "<p>" + t("speed_review_none") + "</p>"));
       var agS = $("#again"); if (agS) agS.onclick = speedGame;
       $("#speedStory").onclick = function () {
         shareLuxuryPoster({ icon: "⏱️", title: t("poster_speed"),
@@ -1656,18 +1777,26 @@
       var item = entry.item;
       locked = false;
       gameArea.innerHTML =
-        '<div class="speed-hud"><span class="badge" id="speedTime" role="timer" aria-live="polite"></span>' +
-        '<span class="badge" id="speedScore"></span><span class="badge" id="speedStreak"></span></div>' +
-        '<div class="speed-bar-wrap" aria-hidden="true"><div class="speed-bar" id="speedBar"></div></div>' +
-        "<h3>" + esc(item.q) + '</h3><div class="options">' + item.options.map(function (o, j) {
-          return '<button class="option speed-option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") + "</div>";
+        '<div class="speed-hud arena-hud"><span class="arena-chip arena-timer" id="speedTime" role="timer" aria-live="polite"></span>' +
+        '<span class="arena-chip" id="speedScore"></span><span class="arena-chip arena-flame" id="speedStreak"></span>' +
+        '<span class="arena-chip arena-delta hidden" id="speedDelta" aria-hidden="true"></span></div>' +
+        '<div class="speed-bar-wrap arena-timerbar" aria-hidden="true"><div class="speed-bar arena-timerfill" id="speedBar"></div></div>' +
+        '<div class="arena-question"><span class="arena-qmark">؟</span><h3>' + esc(item.q) + "</h3>" +
+        arenaOptions(item.options, "speed-option") + "</div>";
       hud();
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           if (locked || ended) return; locked = true; total++;
           markAnswered(qId("speed", entry.idx));
           var ok = +btn.dataset.i === item.answer;
-          btn.classList.add(ok ? "correct" : "wrong");
+          arenaReveal(gameArea, btn, item.answer, ok);
+          gameArea.querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
+          var delta = $("#speedDelta");
+          if (delta) {
+            delta.classList.remove("hidden");
+            delta.textContent = ok ? "+3s" + ((streak + 1) % 5 === 0 ? " +2s 🔥" : "") : "−2s";
+            delta.classList.toggle("good", ok); delta.classList.toggle("bad", !ok);
+          }
           if (ok) {
             score++; streak++; if (streak > bestStreak) bestStreak = streak;
             endsAt += 3000 + (streak % 5 === 0 ? 2000 : 0);
@@ -2409,7 +2538,7 @@
     box.innerHTML = '<div class="card book-detail"><button class="btn ghost" id="bookBack" type="button">' + t("book_back") + "</button>" +
       '<div class="book-head"><div class="book-cover shelf-' + b.shelf + '"><span>' + esc(b.title) + "</span><small>" + esc(b.author) + "</small></div>" +
       "<div><span class=\"badge\">" + esc(shelfLabel(b.shelf)) + '</span><span class="badge">' + esc(b.level) + '</span><span class="badge">' +
-      (b.paid ? t("book_paid") : t("book_free_source")) + "</span><h3>" + esc(b.title) + "</h3><p class=\"muted\">" + esc(b.author) + "</p>" +
+      (b.paid ? fmt(t("book_paid"), null, null, b.price || 5) : t("book_free_source")) + "</span><h3>" + esc(b.title) + "</h3><p class=\"muted\">" + esc(b.author) + "</p>" +
       progressSelect(b) + "</div></div>" +
       "<h4>" + t("book_why") + "</h4><p>" + esc(b.why) + "</p>" +
       "<h4>" + t("book_who") + "</h4><p>" + esc(b.who) + "</p>" +
