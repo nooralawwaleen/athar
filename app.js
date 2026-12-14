@@ -296,6 +296,11 @@
       village_joined: "انضم للقرية:",
       village_level_soon: "المستوى: قريبًا ⭐", village_founding: "⭐ من المؤسسين",
       village_share_text: "🏠 هذا بيتي في قرية أَثَر! علّق على مقطع القرية عند @nooralawwaleen وابنِ بيتك جنبي:",
+      village_story_btn: "📸 شارك بيتي ستوري",
+      village_story_title: "هذا بيتي في قرية أَثَر 🏜️",
+      village_story_cta: "ابنِ بيتك جنبي 🏠",
+      village_story_code: "كلمة سر القرية",
+      village_story_hint: "علّق على مقطع القرية عند @nooralawwaleen وخذ الكود",
       village_districts: { ansar: "حيّ الأنصار", nakhil: "بستان النخيل", souq: "سوق المدينة", bir: "بئر أَثَر" },
       village_milestones_h: "🗺️ مراحل نمو القرية",
       village_milestones_sub: "كلما كبرت القرية انفتح معلم جديد ويظهر على الخريطة.",
@@ -314,8 +319,8 @@
       village_premium_line: "⭐ 10 أراضٍ بريميوم بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.",
       village_premium_name: "⭐ أرض بريميوم {n}",
       village_premium_h: "⭐ أرض بريميوم {n} — في قلب قرية أَثَر",
-      village_premium_p: "أرض فاضية بموقع بريميوم جنب الساحة ومسجد أَثَر — قريبًا للبيع، والسعر يُعلن لاحقًا. صاحبها يقدر يبني بيتًا أفخم من باقي البيوت ويعدّل عليه بشكل خاص.",
-      village_premium_perks: "مزايا قادمة لصاحب الأرض: 🏰 بيت أفخم + تعديلات خاصة — ألوان، قبة/برج، حديقة، ولافتة ذهبية.",
+      village_premium_p: "أرض واسعة فاضية بموقع بريميوم جنب الساحة ومسجد أَثَر — مساحتها أكبر من بيوت القرية، فيها مكان لحديقة وحوش واسع. قريبًا للبيع، والسعر يُعلن لاحقًا. صاحبها يقدر يبني بيتًا أفخم من باقي البيوت ويعدّل عليه بشكل خاص.",
+      village_premium_perks: "مزايا قادمة لصاحب الأرض: 🏰 بيت أفخم + حديقة وحوش واسع + تعديلات خاصة — ألوان، قبة/برج، ولافتة ذهبية.",
       village_premium_cta: "📸 علّق «بريميوم» على إنستغرام",
       village_premium_note: "التعليق يسجّل اهتمامك فقط — ما في حجز ولا بيع بعد، والأرض ما تنبني من نموذج «ابنِ بيتي».",
       village_3d_loading: "نبني القرية ثلاثية الأبعاد… 🏜️",
@@ -653,6 +658,11 @@
       village_joined: "Joined the village:",
       village_level_soon: "Level: coming soon ⭐", village_founding: "⭐ Founding villager",
       village_share_text: "🏠 This is my house in Athar Village! Comment on the village clip at @nooralawwaleen and build yours beside me:",
+      village_story_btn: "📸 Share my house to Story",
+      village_story_title: "This is my house in Athar Village 🏜️",
+      village_story_cta: "Build your house beside me 🏠",
+      village_story_code: "Village secret code",
+      village_story_hint: "Comment on the village clip at @nooralawwaleen and get the code",
       village_districts: { ansar: "Ansar Quarter", nakhil: "Palm Grove", souq: "Madinah Market", bir: "Athar Well" },
       village_milestones_h: "🗺️ Village growth stages",
       village_milestones_sub: "As the village grows, new landmarks unlock and appear on the map.",
@@ -671,8 +681,8 @@
       village_premium_line: "⭐ 10 premium plots in the heart of the village, around the plaza and mosque — coming soon for sale. Tap any golden plot on the map.",
       village_premium_name: "⭐ Premium plot {n}",
       village_premium_h: "⭐ Premium plot {n} — in the heart of Athar Village",
-      village_premium_p: "An empty plot in a premium spot beside the plaza and Athar Mosque — coming soon for sale, price to be announced later. Its owner can build a grander house than the rest and customise it specially.",
-      village_premium_perks: "Coming perks for the owner: 🏰 a grander house + special customisation — colours, dome/tower, garden, and a golden sign.",
+      village_premium_p: "A large empty plot in a premium spot beside the plaza and Athar Mosque — bigger than village houses, with room for a garden and a spacious courtyard. Coming soon for sale, price to be announced later. Its owner can build a grander house than the rest and customise it specially.",
+      village_premium_perks: "Coming perks for the owner: 🏰 a grander house + garden and spacious courtyard + special customisation — colours, dome/tower, and a golden sign.",
       village_premium_cta: "📸 Comment “premium” on Instagram",
       village_premium_note: "Commenting only registers your interest — no reservation or sale yet, and this plot cannot be claimed from the “Build my house” form.",
       village_3d_loading: "Building the 3D village… 🏜️",
@@ -2595,24 +2605,29 @@
     instagram: "https://www.instagram.com/nooralawwaleen",
     // Reserved premium ring around the plaza/mosque: no normal claim
     // may land inside this ellipse (housePos pushes houses out of it).
-    premiumZone: { x: 1200, y: 860, rx: 470, ry: 330 }
+    premiumZone: { x: 1200, y: 860, rx: 580, ry: 340 }
   };
   // 10 premium empty plots in the village centre (Saidmuhsin's idea,
   // 2026-12-14): two arcs of five flanking the plaza east/west, clear
   // of the mosque (north) and Rashed's house (south). Client-defined
-  // only — NOT rows in village_houses, NOT claimable via claim_house3.
+  // only — NOT rows in village_houses, NOT claimable via claim_house4.
   // When one is sold later, activate by giving that house row
   // premium=true + style="premium" (future SQL column) and rendering
   // it with PREMIUM_HOUSE_STYLE instead of the normal house style;
   // the ghost preview below already draws that grander house.
   var PREMIUM_HOUSE_STYLE = {
     id: "premium", scale: 1.45, dome: true, tower: true, garden: true,
+    courtyard: true, plotW: 176, plotH: 112,
     sign: "gold", wall: "#e3b45e", roof: "#8a5a12", domeColor: "#14524B",
     trim: "#C79A3B"
   };
+  // Enlarged 2026-12-14: each plot is 176x112 map units (~2x the old
+  // 124x78 area, far bigger than a normal ~70-wide house) so the owner
+  // has room for a garden + spacious courtyard (حوش). Arcs widened and
+  // staggered to clear founders, mosque, plaza and Rashed's house.
   var VILLAGE_PREMIUM_PLOTS = [
-    [1444, 676], [1544, 759], [1580, 860], [1544, 961], [1444, 1044],
-    [956, 1044], [856, 961], [820, 860], [856, 759], [956, 676]
+    [1450, 660], [1655, 735], [1720, 850], [1670, 965], [1450, 1055],
+    [960, 1042], [782, 974], [770, 860], [782, 746], [960, 678]
   ].map(function (xy, i) {
     return { n: i + 1, x: xy[0], y: xy[1], premium: true,
       status: "reserved", style: PREMIUM_HOUSE_STYLE.id };
@@ -2684,10 +2699,11 @@
 
   // ---- House ownership: secret token on the owner's device ----
   // The token never leaves the device; only its SHA-256 hash is sent
-  // to claim_house3 / set_house_flag2 (supabase-village-owner.sql
+  // to claim_house4 / set_house_flag2 (supabase-village-owner.sql
   // + supabase-village-code.sql secret-code gate).
-  // myVillageHouse = {username, token} (primary); a map keeps tokens
-  // if the same device legitimately bound more than one house.
+  // myVillageHouse = {username, token} (primary); a map keeps legacy
+  // tokens. One house per device/token: claim_house4 rejects a token
+  // that already owns a house.
   function villageOwners() {
     try {
       var v = JSON.parse(localStorage.getItem("athar-village-owners") || "{}");
@@ -2851,6 +2867,9 @@
     // it, deterministically, so new claims never take a premium plot.
     // Existing founding houses all sit outside the zone (unchanged).
     var z = VILLAGE.premiumZone;
+    // Founding houses (plots 0-19) never move; only new claims are
+    // pushed out of the enlarged premium plots / zone.
+    if (plot < 20) return { x: x, y: y };
     for (var pass = 0; pass < 3; pass++) {
       var q = Math.pow((x - z.x) / z.rx, 2) + Math.pow((y - z.y) / z.ry, 2);
       if (q < 1) {
@@ -2859,9 +2878,9 @@
       }
       VILLAGE_PREMIUM_PLOTS.forEach(function (pp) {
         var dx = x - pp.x, dy = y - pp.y, dist = Math.hypot(dx, dy);
-        if (dist < 140) {
+        if (dist < 175) {
           if (dist < 0.001) { dx = 1; dy = 0; dist = 1; }
-          x = pp.x + dx / dist * 140; y = pp.y + dy / dist * 140;
+          x = pp.x + dx / dist * 175; y = pp.y + dy / dist * 175;
         }
       });
     }
@@ -3010,7 +3029,11 @@
         '<button class="btn gold" id="villageFlagBtn" type="button">' +
         esc(t("village_flag_btn")) + "</button></div>";
     }
-    if (house.owner_bound) {
+    // One house per device: once this device has bound its own house,
+    // other houses (bound or still unbound) are view/share only — no
+    // code field, flag picker or bind button, so the village code
+    // cannot be used to take over someone else's house from here.
+    if (house.owner_bound || boundHouse()) {
       return '<p class="village-msg">' +
         esc(fmt(t("village_not_mine"), null, null, null, house.username)) + "</p>";
     }
@@ -3023,6 +3046,138 @@
       countryOptionsHtml(house.country_code) + "</select>" +
       '<button class="btn gold" id="villageBindBtn" type="button">' +
       esc(t("village_bind_btn")) + "</button></div>";
+  }
+
+  // Story poster: 1080x1920 canvas in Athar identity for Instagram
+  // Stories — house/village scene, big @username, district, flag,
+  // founding badge, village code, ATHAR link and "build beside me".
+  function drawStoryPoster(house) {
+    var W = 1080, H = 1920;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var c = cv.getContext("2d");
+    var ar = LANG !== "en";
+    c.fillStyle = "#F7EED8"; c.fillRect(0, 0, W, H);
+    // sandy village ground + dunes
+    var g = c.createLinearGradient(0, 620, 0, 1500);
+    g.addColorStop(0, "#E8B96A"); g.addColorStop(1, "#CF7F2A");
+    c.fillStyle = g; c.fillRect(0, 620, W, 880);
+    c.fillStyle = "rgba(166,111,53,0.5)";
+    [[180, 760, 340], [880, 720, 380], [540, 1420, 520]].forEach(function (d) {
+      c.beginPath(); c.ellipse(d[0], d[1], d[2], 60, 0, 0, Math.PI * 2); c.fill();
+    });
+    // header band
+    c.fillStyle = "#174F4A"; c.fillRect(0, 0, W, 470);
+    c.fillStyle = "#C79A3B"; c.fillRect(0, 470, W, 14);
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#F7EED8";
+    c.font = "800 92px Tajawal, sans-serif";
+    c.fillText(ar ? "قرية أَثَر" : "Athar Village", W / 2, 150);
+    c.font = "700 52px Tajawal, sans-serif"; c.fillStyle = "#E9D9AE";
+    c.fillText(t("village_story_title"), W / 2, 290);
+    c.font = "600 44px Tajawal, sans-serif";
+    c.fillText("@nooralawwaleen", W / 2, 390);
+    // mosque silhouette behind
+    c.fillStyle = "#14524B";
+    c.fillRect(760, 760, 220, 260);
+    c.beginPath(); c.arc(870, 760, 110, Math.PI, 0); c.closePath(); c.fill();
+    c.fillRect(985, 620, 42, 400);
+    c.beginPath(); c.moveTo(965, 620); c.lineTo(1006, 520); c.lineTo(1047, 620);
+    c.closePath(); c.fill();
+    c.fillStyle = "#C79A3B"; c.beginPath(); c.arc(870, 630, 16, 0, Math.PI * 2); c.fill();
+    // neighbour houses
+    [[150, 1080, 170, "#BE6E33"], [880, 1120, 150, "#A85424"]].forEach(function (hh) {
+      c.fillStyle = hh[3]; c.fillRect(hh[0] - hh[2] / 2, hh[1] - hh[2] * 0.8, hh[2], hh[2] * 0.8);
+      c.fillStyle = "#8A4A1E"; c.fillRect(hh[0] - hh[2] / 2 - 10, hh[1] - hh[2] * 0.8 - 22, hh[2] + 20, 24);
+      c.fillStyle = "#174F4A"; c.fillRect(hh[0] - 26, hh[1] - 92, 52, 92);
+    });
+    // garden + courtyard around the hero house
+    c.fillStyle = "rgba(95,107,58,0.85)";
+    c.beginPath(); c.ellipse(540, 1330, 400, 105, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#E9D9AE";
+    c.beginPath(); c.ellipse(540, 1352, 300, 72, 0, 0, Math.PI * 2); c.fill();
+    // hero house
+    var hx = 540, hy = 1320, hw = 430, hh2 = 360;
+    c.fillStyle = "#C97B3D"; c.fillRect(hx - hw / 2, hy - hh2, hw, hh2);
+    c.strokeStyle = "#8A5A12"; c.lineWidth = 8;
+    c.strokeRect(hx - hw / 2, hy - hh2, hw, hh2);
+    c.fillStyle = "#8A4A1E"; c.fillRect(hx - hw / 2 - 24, hy - hh2 - 34, hw + 48, 38);
+    c.fillStyle = "#14524B";
+    c.beginPath(); c.arc(hx, hy - hh2 - 30, 150, Math.PI, 0); c.closePath(); c.fill();
+    c.fillStyle = "#C79A3B"; c.beginPath(); c.arc(hx, hy - hh2 - 196, 20, 0, Math.PI * 2); c.fill();
+    // flag pole + flag
+    c.strokeStyle = "#6B3F24"; c.lineWidth = 10;
+    c.beginPath(); c.moveTo(hx + 150, hy - hh2 - 30); c.lineTo(hx + 150, hy - hh2 - 260); c.stroke();
+    var flag = house.country_code ? flagEmoji(house.country_code) : null;
+    c.font = "110px sans-serif"; c.textAlign = "left";
+    c.fillText(flag || "🏠", hx + 162, hy - hh2 - 215);
+    c.textAlign = "center";
+    // arched door + windows
+    c.fillStyle = "#174F4A";
+    c.beginPath(); c.moveTo(hx - 62, hy); c.lineTo(hx - 62, hy - 150);
+    c.arc(hx, hy - 150, 62, Math.PI, 0); c.lineTo(hx + 62, hy); c.closePath(); c.fill();
+    c.fillStyle = "#FFE9A8";
+    [[-150, -260], [96, -260]].forEach(function (o) { c.fillRect(hx + o[0], hy + o[1], 56, 72); });
+    // palms
+    [[205, 1300], [885, 1280]].forEach(function (pp) {
+      c.strokeStyle = "#6B3F24"; c.lineWidth = 16;
+      c.beginPath(); c.moveTo(pp[0], pp[1]); c.quadraticCurveTo(pp[0] + 18, pp[1] - 150, pp[0] + 34, pp[1] - 240); c.stroke();
+      c.strokeStyle = "#5F6B3A"; c.lineWidth = 15; c.lineCap = "round";
+      for (var i = 0; i < 6; i++) {
+        var a = Math.PI * (0.08 + i * 0.17);
+        c.beginPath(); c.moveTo(pp[0] + 34, pp[1] - 240);
+        c.quadraticCurveTo(pp[0] + 34 + Math.cos(a) * 95, pp[1] - 240 - Math.sin(a) * 80,
+          pp[0] + 34 + Math.cos(a) * 150, pp[1] - 205 - Math.sin(a) * 55); c.stroke();
+      }
+    });
+    // username plate
+    c.fillStyle = "#174F4A";
+    if (c.roundRect) { c.beginPath(); c.roundRect(90, 1450, 900, 150, 36); c.fill(); }
+    else c.fillRect(90, 1450, 900, 150);
+    c.strokeStyle = "#C79A3B"; c.lineWidth = 6; c.stroke();
+    c.fillStyle = "#F7EED8";
+    var uname = "@" + house.username;
+    var fs = uname.length > 18 ? 62 : 82;
+    c.font = "800 " + fs + "px Tajawal, sans-serif";
+    c.fillText(uname, W / 2, 1528);
+    // district / flag / founding line
+    var bits = [districtLabel(house.district)];
+    if (house.country_code) bits.push(countryLabel(house.country_code));
+    if (house.founding) bits.push(t("village_founding"));
+    c.fillStyle = "#26362F"; c.font = "700 50px Tajawal, sans-serif";
+    c.fillText(bits.join("  ·  "), W / 2, 1668);
+    // code + CTA + link
+    c.fillStyle = "#7A5A12"; c.font = "800 58px Tajawal, sans-serif";
+    c.fillText(t("village_story_cta"), W / 2, 1762);
+    c.fillStyle = "#26362F"; c.font = "700 46px Tajawal, sans-serif";
+    c.fillText(t("village_story_code") + ": ATHAR2026 🔑", W / 2, 1832);
+    c.fillStyle = "#174F4A"; c.font = "600 40px Tajawal, sans-serif";
+    c.fillText("athar-phi-lake.vercel.app/#/village/" + house.username, W / 2, 1890);
+    // gold frame
+    c.strokeStyle = "#C79A3B"; c.lineWidth = 18; c.strokeRect(9, 9, W - 18, H - 18);
+    return cv;
+  }
+  function shareStoryPoster(house) {
+    if (!house || !house.username) return;
+    track("share_click", "story:village");
+    var cv = drawStoryPoster(house);
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var name = "athar-village-" + house.username + ".png";
+      var file = null;
+      try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) &&
+          navigator.share) {
+        navigator.share({ files: [file], title: t("village_story_title"),
+          text: t("village_share_text") + " " + villageUrl(house.username) })
+          .catch(function () { downloadStoryPoster(blob, name); });
+      } else downloadStoryPoster(blob, name);
+    }, "image/png");
+  }
+  function downloadStoryPoster(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
   function openVillageSheet(house) {
     villageSelected = house; villageSelectedPremium = null;
@@ -3053,7 +3208,9 @@
       (joined ? '<p class="muted">' + esc(t("village_joined")) + " " + esc(joined) + "</p>" : "") +
       '<div class="share-row"><a class="btn gold" id="villageWa" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(share) + '">💬 ' + t("share_wa") + "</a>" +
-      '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button></div>" +
+      '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
+      '<button class="btn gold" id="villageStory" type="button">' +
+      esc(t("village_story_btn")) + "</button></div>" +
       villageOwnerHtml(house) +
       '<p class="village-msg ok hidden" id="villageFlagMsg" role="status"></p>';
     sheet.classList.remove("hidden");
@@ -3116,6 +3273,7 @@
     };
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
+    $("#villageStory").onclick = function () { shareStoryPoster(house); };
   }
   function openMosqueSheet() {
     villageSelected = null; villageSelectedPremium = null;
@@ -3244,7 +3402,7 @@
   }
   // Bind an existing unbound house to this device (first binder wins),
   // or build+bind a new one. BOTH require the village secret code from
-  // the village clip: claim_house3 verifies it on the server
+  // the village clip: claim_house4 verifies it on the server
   // (supabase-village-code.sql), so a non-follower who never saw the
   // clip cannot build or bind a house. No local fallback build: if the
   // server/code check is unreachable, nothing is created.
@@ -3253,8 +3411,16 @@
   function bindVillageHouse(username, country, code) {
     var u = normUsername(username);
     if (!validUsername(u)) return Promise.resolve(null);
+    // One house per device (also enforced server-side by
+    // claim_house4): a device that already bound its house cannot
+    // build or bind a second one.
+    var mine = boundHouse();
+    if (mine && mine.username !== u) {
+      return Promise.resolve({ username: u, owner_ok: false,
+        code_ok: true, already_has_house: true });
+    }
     return ownerHashFor(u, true).then(function (own) {
-      return villageRest("rpc/claim_house3", { method: "POST",
+      return villageRest("rpc/claim_house4", { method: "POST",
         body: JSON.stringify({ p_username: u, p_country: country || null,
           p_token_hash: own.hash, p_code: String(code || "").trim() }) })
         .then(function (r) {
@@ -3383,11 +3549,17 @@
       'href="https://wa.me/?text=' + encodeURIComponent(share) + '">💬 ' +
       esc(t("share_wa")) + "</a>" +
       '<button class="btn" id="villageOwnedCopy" type="button">🔗 ' +
-      esc(t("copy_link")) + "</button></div>";
+      esc(t("copy_link")) + "</button>" +
+      '<button class="btn gold" id="villageOwnedStory" type="button">' +
+      esc(t("village_story_btn")) + "</button></div>";
     var wa = $("#villageOwnedWa");
     if (wa) wa.onclick = function () { track("share_click", "whatsapp:village-owned"); };
     var cp = $("#villageOwnedCopy");
     if (cp) cp.onclick = function () { copyText(share, "copy:village-owned"); };
+    var st = $("#villageOwnedStory");
+    if (st) st.onclick = function () {
+      shareStoryPoster(house || { username: mine.username });
+    };
   }
   function renderVillageMilestones() {
     var box = $("#villageMilestones"); if (!box) return;
@@ -3617,7 +3789,7 @@
     var wy = villageCam.y + (clientY - rect.top - rect.height / 2) / villageCam.scale;
     for (var pi = 0; pi < VILLAGE_PREMIUM_PLOTS.length; pi++) {
       var pp = VILLAGE_PREMIUM_PLOTS[pi];
-      if (Math.abs(wx - pp.x) <= 62 && wy >= pp.y - 120 && wy <= pp.y + 42) {
+      if (Math.abs(wx - pp.x) <= 92 && wy >= pp.y - 145 && wy <= pp.y + 60) {
         gotoPremiumPlot(pp);
         track("village_premium_tap", String(pp.n));
         return;
@@ -4071,49 +4243,65 @@
   function drawPremiumPlots(ctx, time) {
     VILLAGE_PREMIUM_PLOTS.forEach(function (pp) {
       var sel = villageSelectedPremium && villageSelectedPremium.n === pp.n;
-      var w = 124, h = 78;
-      // garden bed
-      ctx.fillStyle = "rgba(95,107,58,0.5)";
-      ellipse(ctx, pp.x, pp.y + 16, w * 0.58, 26); ctx.fill();
-      // golden plot outline
+      var w = PREMIUM_HOUSE_STYLE.plotW, h = PREMIUM_HOUSE_STYLE.plotH;
+      var top = pp.y - h / 2, left = pp.x - w / 2;
+      // golden plot boundary (large: garden + courtyard inside)
       ctx.save();
       ctx.fillStyle = sel ? "rgba(199,154,59,0.34)" : "rgba(199,154,59,0.16)";
-      rr(ctx, pp.x - w / 2, pp.y - h / 2 + 14, w, h, 14); ctx.fill();
+      rr(ctx, left, top, w, h, 16); ctx.fill();
       ctx.strokeStyle = "#C79A3B"; ctx.lineWidth = sel ? 6 : 4;
-      ctx.setLineDash([14, 8]); ctx.stroke(); ctx.restore();
-      // ghost grander house
+      ctx.setLineDash([16, 9]); ctx.stroke(); ctx.restore();
+      // courtyard (حوش): paved inner yard in front of the house
+      ctx.fillStyle = "rgba(233,217,174,0.9)";
+      rr(ctx, left + 14, pp.y + 8, w - 28, h / 2 - 16, 12); ctx.fill();
+      ctx.strokeStyle = "rgba(138,90,18,0.55)"; ctx.lineWidth = 2; ctx.stroke();
+      // garden beds with palms/flowers either side of the courtyard
+      [-1, 1].forEach(function (side) {
+        var gx = pp.x + side * (w / 2 - 30);
+        ctx.fillStyle = "rgba(95,107,58,0.75)";
+        ellipse(ctx, gx, pp.y + 30, 26, 15); ctx.fill();
+        ctx.strokeStyle = "#5F6B3A"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        for (var i = 0; i < 5; i++) {
+          var a = Math.PI * (0.15 + i * 0.18);
+          ctx.beginPath(); ctx.moveTo(gx, pp.y + 18);
+          ctx.quadraticCurveTo(gx + Math.cos(a) * 22, pp.y - 2 - Math.sin(a) * 16,
+            gx + Math.cos(a) * 34, pp.y + 8 - Math.sin(a) * 10); ctx.stroke();
+        }
+        ctx.fillStyle = "#C79A3B";
+        [[-12, 34], [8, 40], [16, 28]].forEach(function (o) {
+          ctx.beginPath(); ctx.arc(gx + o[0], pp.y + o[1], 3.4, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+      // ghost grander house at the back of the plot
       ctx.save(); ctx.globalAlpha = 0.62;
-      var hw = 88, hh = 66, hx = pp.x, hy = pp.y + 12;
+      var hw = 92, hh = 64, hx = pp.x - 8, hy = pp.y + 10;
       ctx.fillStyle = PREMIUM_HOUSE_STYLE.wall;
       rr(ctx, hx - hw / 2, hy - hh, hw, hh, 6); ctx.fill();
       ctx.strokeStyle = PREMIUM_HOUSE_STYLE.roof; ctx.lineWidth = 3; ctx.stroke();
-      // tower
       ctx.fillStyle = PREMIUM_HOUSE_STYLE.wall;
-      rr(ctx, hx + hw / 2 - 6, hy - hh - 44, 26, hh + 44, 5); ctx.fill(); ctx.stroke();
+      rr(ctx, hx + hw / 2 - 4, hy - hh - 42, 27, hh + 42, 5); ctx.fill(); ctx.stroke();
       ctx.fillStyle = PREMIUM_HOUSE_STYLE.domeColor;
       ctx.beginPath();
-      ctx.moveTo(hx + hw / 2 - 10, hy - hh - 44);
-      ctx.lineTo(hx + hw / 2 + 7, hy - hh - 72);
-      ctx.lineTo(hx + hw / 2 + 24, hy - hh - 44);
+      ctx.moveTo(hx + hw / 2 - 9, hy - hh - 42);
+      ctx.lineTo(hx + hw / 2 + 10, hy - hh - 72);
+      ctx.lineTo(hx + hw / 2 + 28, hy - hh - 42);
       ctx.closePath(); ctx.fill();
-      // great dome
-      ctx.beginPath(); ctx.arc(hx - 6, hy - hh, 34, Math.PI, 0);
+      ctx.beginPath(); ctx.arc(hx - 8, hy - hh, 34, Math.PI, 0);
       ctx.closePath(); ctx.fill();
       ctx.fillStyle = PREMIUM_HOUSE_STYLE.trim;
-      ctx.beginPath(); ctx.arc(hx - 6, hy - hh - 38, 5, 0, Math.PI * 2); ctx.fill();
-      // arched door + windows
+      ctx.beginPath(); ctx.arc(hx - 8, hy - hh - 38, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#174F4A";
       ctx.beginPath();
       ctx.moveTo(hx - 13, hy); ctx.lineTo(hx - 13, hy - 34);
       ctx.arc(hx, hy - 34, 13, Math.PI, 0); ctx.lineTo(hx + 13, hy);
       ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#FFE9A8";
-      [[-30, -48], [18, -48]].forEach(function (o) {
+      [[-32, -48], [16, -48]].forEach(function (o) {
         rr(ctx, hx + o[0], hy + o[1], 13, 16, 6); ctx.fill();
       });
       ctx.restore();
       // gold sign, always visible
-      pill(ctx, pp.x, pp.y - 108, premiumPlotLabel(pp),
+      pill(ctx, pp.x, pp.y - 132, premiumPlotLabel(pp),
         "800 23px Tajawal, sans-serif",
         sel ? "#C79A3B" : "rgba(46,31,14,0.94)", sel ? "#2E1F0E" : "#f0b35e");
     });
@@ -4661,7 +4849,9 @@
       'href="https://wa.me/?text=' + encodeURIComponent(share) + '">💬 ' +
       esc(t("share_wa")) + "</a>" +
       '<button class="btn" id="profileVillageCopy" type="button">🔗 ' +
-      esc(t("copy_link")) + "</button></div>" +
+      esc(t("copy_link")) + "</button>" +
+      '<button class="btn gold" id="profileVillageStory" type="button">' +
+      esc(t("village_story_btn")) + "</button></div>" +
       '<div class="village-flag-row"><label for="profileVillageCountry">' +
       esc(t("village_flag_h")) + "</label>" +
       '<select id="profileVillageCountry" aria-label="Country flag">' +
@@ -4675,6 +4865,10 @@
     if (wa) wa.onclick = function () { track("share_click", "whatsapp:profile-village"); };
     var cp = $("#profileVillageCopy");
     if (cp) cp.onclick = function () { copyText(share, "copy:profile-village"); };
+    var pst = $("#profileVillageStory");
+    if (pst) pst.onclick = function () {
+      shareStoryPoster(house || { username: mine.username });
+    };
     var flagBtn = $("#profileVillageFlagBtn");
     if (flagBtn) flagBtn.onclick = function () {
       var code = $("#profileVillageCountry").value || null;
