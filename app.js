@@ -37,7 +37,7 @@
       email_ph: "البريد الإلكتروني", pass_ph: "كلمة المرور",
       login_btn: "دخول", signup_btn: "إنشاء حساب جديد", close_label: "إغلاق",
       sign_in: "تسجيل الدخول", my_account: "حسابي",
-      levels: ["مبتدئ", "مستكشف", "باحث", "محقق", "مؤرخ", "حارس الأثر"],
+      levels: ["مبتدئ", "مستكشف الطريق", "مستكشف", "باحث", "محقق الطريق", "محقق", "مؤرخ الطريق", "مؤرخ", "حارس الطريق", "حارس الأثر"],
       stat_inv: "تحقيقات موثقة", stat_games: "أنماط ألعاب", stat_lib: "كتابًا حقيقيًا",
       stat_titles: "ألقاب للمحققين", source: "المصدر",
       daily_prize: "الجائزة 20 XP", daily_ok_award: "أحسنت! +20 XP ⚡",
@@ -190,7 +190,69 @@
       battle_xp_taken: "جائزة XP اليوم مأخوذة، هذه المعركة للمتعة فقط",
       battle_rematch: "🔁 جولة أخرى",
       battle_invite_text: "⚔️ تحدّيتك في معركة الأصدقاء في أَثَر! رمز الغرفة {n} — انضم من هنا:",
-      battle_share_text: "⚔️ انتهت معركة الأصدقاء في أَثَر: فريق النور {a} — فريق الأثر {b}. العب معنا:"
+      battle_share_text: "⚔️ انتهت معركة الأصدقاء في أَثَر: فريق النور {a} — فريق الأثر {b}. العب معنا:",
+      missions_h: "🎯 مهام اليوم", missions_sub: "أربع مهام صغيرة كل يوم… أكملها وافتح صندوق اليوم!",
+      missions_progress: "أنجزت {a} من {b} مهام",
+      mission_benefit: "🌿 فائدة اليوم", mission_wird: "📖 ورد القراءة",
+      mission_daily: "⚡ تحدي اليوم", mission_game: "🎮 لعبة اليوم (60 ثانية أو معركة)",
+      mission_done: "✅ تم", mission_todo: "ابدأ ←",
+      chest_locked: "🔒 صندوق اليوم", chest_locked_p: "أكمل المهام الأربع ليُفتح الصندوق وفيه +{n} XP",
+      chest_ready: "🎁 صندوق اليوم جاهز!", chest_open_btn: "افتح الصندوق (+{n} XP)",
+      chest_opened: "🎉 فتحت صندوق اليوم! +{n} XP", chest_opened_already: "✅ صندوق اليوم مفتوح، عد غدًا لصندوق جديد",
+      chest_share_text: "🎯 أكملت مهام اليوم الأربع في أَثَر وفتحت الصندوق! سلسلتي {n} يوم 🔥 تقدر تكمل مهامك؟",
+      r_chest: "صندوق اليوم",
+      greet_name: "أهلًا {t} 👋 سلسلتك {n} يوم 🔥",
+      greet_guest: "أهلًا بك في أَثَر 👋",
+      greet_streak_none: "ابدأ سلسلتك اليوم بمهمة واحدة صغيرة",
+      streak_h: "🔥 سلسلتك", streak_days: "{n} يوم متتالٍ",
+      streak_risk: "⚠️ لا تكسر سلسلتك! أكمل مهمة واحدة اليوم لتحافظ عليها",
+      streak_safe: "✅ سلسلة اليوم محفوظة، أحسنت",
+      freeze_label: "🧊 تجميد السلسلة: {n}",
+      freeze_help: "تكسب تجميدًا كلما بلغت سلسلتك 7 أيام (بحد أقصى 2). إذا فاتك يوم واحد يُستهلك تلقائيًا ويحفظ سلسلتك.",
+      freeze_used_day: "🧊 حُفظ بالتجميد",
+      week_goal_h: "🎯 هدف الأسبوع", week_goal_p: "كن نشطًا 5 أيام هذا الأسبوع",
+      week_goal_progress: "{a} من {b} أيام نشطة",
+      week_goal_done: "🏅 حققت هدف الأسبوع!",
+      badge_week: "هدف الأسبوع: 5 أيام",
+      tomorrow_teaser_h: "🌙 غدًا في أَثَر",
+      tomorrow_benefit: "فائدة الغد عن:",
+      tomorrow_challenge: "تحدي الغد عن:",
+      tomorrow_locked: "🔒 تُفتح بعد منتصف الليل",
+      tomorrow_countdown: "يبدأ اليوم الجديد بعد {t}",
+      reminder_h: "⏰ ذكّرني يوميًا",
+      reminder_p: "اختر وقتك، وسنجهز لك تذكيرًا يوميًا في تقويم جوالك يفتح أَثَر مباشرة. بلا إشعارات مزعجة منا — التذكير من تقويمك أنت.",
+      reminder_time: "وقت التذكير", reminder_ics_btn: "📅 أضف تذكيرًا يوميًا للتقويم",
+      reminder_ics_done: "نُزّل ملف التذكير 📅 افتحه ليُضاف لتقويمك",
+      reminder_ics_title: "🌿 مهام اليوم في أَثَر",
+      reminder_ics_desc: "فائدة اليوم وورد القراءة وتحدي اليوم وصندوق اليوم بانتظارك في أَثَر: ",
+      install_btn: "📲 ثبّت أَثَر على شاشتك الرئيسية",
+      install_done: "✅ أَثَر مثبت على جهازك، افتحه من شاشتك الرئيسية كل يوم",
+      install_ios: "على آيفون: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ليصير أَثَر كتطبيق على جوالك.",
+      install_generic: "من قائمة متصفحك اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ليصير أَثَر كتطبيق على جوالك.",
+      rashed_line_1: "راشد: أربع مهام صغيرة… والصندوق ينتظرك 🎁",
+      rashed_line_2: "راشد: القليل الدائم أحبّ من الكثير المنقطع 🌿",
+      rashed_line_one: "راشد: باقي مهمة واحدة بس! الصندوق قريب 🎁",
+      rashed_line_chest: "راشد: أكملت كل شيء! افتح صندوقك 🎉",
+      rashed_line_done: "راشد: يوم كامل في أَثَر ✅ نراك غدًا لفائدة جديدة",
+      rashed_line_risk: "راشد: سلسلتك على المحك 🔥 مهمة واحدة تنقذها!",
+      level_h: "🗺️ خريطة المستويات", level_now: "مستواك الآن: {t}",
+      level_next: "باقي لك {n} XP للمستوى الجاي: {t}",
+      level_max: "👑 وصلت أعلى مستوى: حارس الأثر",
+      level_reward_next: "مكافأة المستوى الجاي: {t}",
+      level_locked: "🔒 مقفل", level_current: "⭐ أنت هنا", level_done: "✅ مفتوح",
+      level_xp_at: "{n} XP",
+      level_up_h: "🎉 فتحت مستوى جديد!",
+      level_up_p: "صرت الآن: {t}",
+      level_up_share: "🎉 فتحت مستوى «{t}» في أَثَر! أكمل مهامك اليومية وافتح مستواك الجاي:",
+      level_rewards: ["بداية الرحلة 🌱", "يفتح: سرّ أثر ١ 🔎", "يفتح: إطار برونزي لاسمك في المتصدرين 🥉",
+        "يفتح: صندوق اليوم +5 XP إضافية 🎁", "يفتح: سرّ أثر ٢ 🔦",
+        "يفتح: إطار فضي ولقبك بجانب اسمك 🥈", "يفتح: تجميد سلسلة هدية 🧊",
+        "يفتح: إطار ذهبي لاسمك 🥇", "يفتح: سرّ أثر ٣ + صندوق اليوم +10 XP 🗝️",
+        "يفتح: الإطار الملكي ولقب حارس الأثر 👑"],
+      secret_h: "🔎 سرّ أثر",
+      secrets: ["أول من جهر بقراءة القرآن بمكة أمام قريش هو عبد الله بن مسعود رضي الله عنه، فضُرب حتى أثّر في وجهه، وقال: ما كان أعداء الله أهون عليّ منهم الآن. (سيرة ابن هشام)",
+        "مصعب بن عمير رضي الله عنه سفير النبي ﷺ إلى المدينة قبل الهجرة؛ أسلم على يديه سعد بن معاذ وأسيد بن حضير رضي الله عنهما، فأسلم بإسلام سعد بنو عبد الأشهل. (سيرة ابن هشام؛ سير أعلام النبلاء)",
+        "أمر النبي ﷺ زيد بن ثابت رضي الله عنه أن يتعلم كتاب يهود ليقرأ له كتبهم ويكتب إليهم، فتعلمه في نصف شهر. (سنن أبي داود 3645؛ سنن الترمذي 2715)"]
     },
     en: {
       doc_title: "ATHAR | أَثَر — Noor al-Awwaleen",
@@ -220,7 +282,7 @@
       email_ph: "Email address", pass_ph: "Password",
       login_btn: "Sign in", signup_btn: "Create a new account", close_label: "Close",
       sign_in: "Sign in", my_account: "My Account",
-      levels: ["Beginner", "Explorer", "Researcher", "Investigator", "Historian", "Guardian of Athar"],
+      levels: ["Beginner", "Path Explorer", "Explorer", "Researcher", "Path Investigator", "Investigator", "Path Historian", "Historian", "Path Guardian", "Guardian of Athar"],
       stat_inv: "Sourced investigations", stat_games: "Game modes", stat_lib: "real books",
       stat_titles: "Investigator titles", source: "Source",
       daily_prize: "Reward: 20 XP", daily_ok_award: "Well done! +20 XP ⚡",
@@ -373,7 +435,69 @@
       battle_xp_taken: "Today's XP already claimed — this battle is just for fun",
       battle_rematch: "🔁 Rematch",
       battle_invite_text: "⚔️ I challenge you to a Friends Battle on ATHAR! Room code {n} — join here:",
-      battle_share_text: "⚔️ Friends Battle on ATHAR finished: Team Noor {a} — Team Athar {b}. Play with us:"
+      battle_share_text: "⚔️ Friends Battle on ATHAR finished: Team Noor {a} — Team Athar {b}. Play with us:",
+      missions_h: "🎯 Today's Missions", missions_sub: "Four small missions every day… finish them and open today's chest!",
+      missions_progress: "You finished {a} of {b} missions",
+      mission_benefit: "🌿 Benefit of the Day", mission_wird: "📖 Reading portion",
+      mission_daily: "⚡ Daily challenge", mission_game: "🎮 Game of the day (60s or battle)",
+      mission_done: "✅ Done", mission_todo: "Start →",
+      chest_locked: "🔒 Today's Chest", chest_locked_p: "Finish all four missions to unlock the chest with +{n} XP inside",
+      chest_ready: "🎁 Today's chest is ready!", chest_open_btn: "Open the chest (+{n} XP)",
+      chest_opened: "🎉 You opened today's chest! +{n} XP", chest_opened_already: "✅ Today's chest is open — come back tomorrow for a new one",
+      chest_share_text: "🎯 I finished all four of today's missions on ATHAR and opened the chest! My streak is {n} days 🔥 Can you finish yours?",
+      r_chest: "Today's chest",
+      greet_name: "Hello {t} 👋 Your streak is {n} days 🔥",
+      greet_guest: "Welcome to ATHAR 👋",
+      greet_streak_none: "Start your streak today with one small mission",
+      streak_h: "🔥 Your streak", streak_days: "{n} days in a row",
+      streak_risk: "⚠️ Don't break your streak! Finish one mission today to keep it alive",
+      streak_safe: "✅ Today's streak is safe, well done",
+      freeze_label: "🧊 Streak freezes: {n}",
+      freeze_help: "You earn a freeze every time your streak reaches 7 days (max 2). If you miss one day, a freeze is used automatically to save your streak.",
+      freeze_used_day: "🧊 Saved by a freeze",
+      week_goal_h: "🎯 Weekly goal", week_goal_p: "Be active 5 days this week",
+      week_goal_progress: "{a} of {b} active days",
+      week_goal_done: "🏅 Weekly goal achieved!",
+      badge_week: "Weekly goal: 5 days",
+      tomorrow_teaser_h: "🌙 Tomorrow on ATHAR",
+      tomorrow_benefit: "Tomorrow's benefit is about:",
+      tomorrow_challenge: "Tomorrow's challenge is about:",
+      tomorrow_locked: "🔒 Unlocks after midnight",
+      tomorrow_countdown: "The new day starts in {t}",
+      reminder_h: "⏰ Remind me daily",
+      reminder_p: "Pick your time and we will prepare a daily reminder in your phone calendar that opens ATHAR directly. No pushy notifications from us — the reminder is from your own calendar.",
+      reminder_time: "Reminder time", reminder_ics_btn: "📅 Add a daily calendar reminder",
+      reminder_ics_done: "Reminder file downloaded 📅 Open it to add it to your calendar",
+      reminder_ics_title: "🌿 Today's missions on ATHAR",
+      reminder_ics_desc: "The benefit of the day, reading portion, daily challenge and today's chest are waiting for you on ATHAR: ",
+      install_btn: "📲 Install ATHAR on your home screen",
+      install_done: "✅ ATHAR is installed on your device — open it from your home screen every day",
+      install_ios: "On iPhone: tap the Share button ⬆️ then \u201cAdd to Home Screen\u201d to keep ATHAR like an app on your phone.",
+      install_generic: "From your browser menu choose \u201cInstall app\u201d or \u201cAdd to Home Screen\u201d to keep ATHAR like an app on your phone.",
+      rashed_line_1: "Rashed: Four small missions… and the chest is waiting 🎁",
+      rashed_line_2: "Rashed: Small and constant beats large and interrupted 🌿",
+      rashed_line_one: "Rashed: Just one mission left! The chest is close 🎁",
+      rashed_line_chest: "Rashed: You finished everything! Open your chest 🎉",
+      rashed_line_done: "Rashed: A complete day on ATHAR ✅ See you tomorrow for a new benefit",
+      rashed_line_risk: "Rashed: Your streak is on the line 🔥 One mission saves it!",
+      level_h: "🗺️ Levels Map", level_now: "Your level now: {t}",
+      level_next: "{n} XP left to the next level: {t}",
+      level_max: "👑 You reached the highest level: Guardian of Athar",
+      level_reward_next: "Next level reward: {t}",
+      level_locked: "🔒 Locked", level_current: "⭐ You are here", level_done: "✅ Unlocked",
+      level_xp_at: "{n} XP",
+      level_up_h: "🎉 You unlocked a new level!",
+      level_up_p: "You are now: {t}",
+      level_up_share: "🎉 I unlocked the \u201c{t}\u201d level on ATHAR! Finish your daily missions and unlock your next level:",
+      level_rewards: ["The journey begins 🌱", "Unlocks: Athar Secret 1 🔎", "Unlocks: bronze frame for your leaderboard name 🥉",
+        "Unlocks: today's chest +5 bonus XP 🎁", "Unlocks: Athar Secret 2 🔦",
+        "Unlocks: silver frame and your title beside your name 🥈", "Unlocks: a gift streak freeze 🧊",
+        "Unlocks: golden frame for your name 🥇", "Unlocks: Athar Secret 3 + chest +10 XP 🗝️",
+        "Unlocks: the royal frame and the Guardian of Athar title 👑"],
+      secret_h: "🔎 Athar Secret",
+      secrets: ["The first to recite the Qur'an aloud in Makkah before Quraysh was Abdullah ibn Masud (may Allah be pleased with him); he was beaten until it marked his face, and said the enemies of Allah had never seemed weaker to him than then. (Sirah of Ibn Hisham)",
+        "Mus'ab ibn Umayr (may Allah be pleased with him) was the Prophet's ﷺ envoy to Madinah before the Hijrah; Sa'd ibn Mu'adh and Usayd ibn Hudayr embraced Islam at his hands, and with Sa'd's Islam Banu Abd al-Ashhal followed. (Sirah of Ibn Hisham; Siyar A'lam al-Nubala)",
+        "The Prophet ﷺ ordered Zayd ibn Thabit (may Allah be pleased with him) to learn the writing of the Jews so he could read their letters and write to them, and he learned it in half a month. (Sunan Abi Dawud 3645; Sunan al-Tirmidhi 2715)"]
     }
   };
   function t(k) { return UI[LANG][k]; }
@@ -405,15 +529,79 @@
   state.bookFavs = state.bookFavs || {}; state.bookProgress = state.bookProgress || {};
   state.speedBest = state.speedBest || 0;
   state.wirdBook = state.wirdBook || "arbain"; state.wirdDays = state.wirdDays || {}; state.pathDays = state.pathDays || {};
-  function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); }
-  function level(xp) {
-    var names = t("levels");
-    var levels = [[0, names[0]], [100, names[1]], [250, names[2]], [500, names[3]], [900, names[4]], [1400, names[5]]];
-    var cur = levels[0], next = null;
-    for (var i = 0; i < levels.length; i++) { if (xp >= levels[i][0]) cur = levels[i]; else { next = levels[i]; break; } }
-    return { name: cur[1], floor: cur[0], next: next };
+  state.freezes = state.freezes || 0; state.frozenDays = state.frozenDays || {};
+  state.freezeGrantedOn = state.freezeGrantedOn || ""; state.reminderTime = state.reminderTime || "20:00";
+  state.levelRewards = state.levelRewards || {}; // one-time level gifts already claimed
+  function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
+  // 10-level ladder. The original six titles keep their original XP
+  // thresholds (Explorer 100, Researcher 250, Investigator 500,
+  // Historian 900, Guardian 1400); new steps sit between them, each
+  // unlocking a real reward (secret, name frame, bigger chest, freeze).
+  var LEVEL_XP = [0, 50, 100, 250, 375, 500, 700, 900, 1150, 1400];
+  var LEVEL_ICONS = ["🌱", "🔎", "🧭", "📚", "🔦", "🕵️", "🏺", "📜", "🗝️", "👑"];
+  function levelFrame(num) {
+    return num >= 10 ? "royal" : num >= 8 ? "gold" : num >= 6 ? "silver" : num >= 3 ? "bronze" : "";
   }
-  function renderXp() { $("#xpPill").textContent = "⭐ " + state.xp + " XP · " + level(state.xp).name; }
+  function level(xp) {
+    var names = t("levels"), cur = 0, next = null;
+    for (var i = 0; i < LEVEL_XP.length; i++) {
+      if (xp >= LEVEL_XP[i]) cur = i;
+      else { next = [LEVEL_XP[i], names[i], i + 1]; break; }
+    }
+    return { num: cur + 1, name: names[cur], floor: LEVEL_XP[cur], next: next,
+             icon: LEVEL_ICONS[cur], frame: levelFrame(cur + 1) };
+  }
+  function chestAmount() {
+    var n = level(state.xp).num;
+    return 25 + (n >= 9 ? 10 : n >= 4 ? 5 : 0);
+  }
+  var levelJustUp = 0;
+  function checkLevelUp() {
+    var cur = level(state.xp).num, changed = false;
+    if (cur >= 7 && !state.levelRewards.freeze7) { // one-time gift freeze
+      state.levelRewards.freeze7 = true;
+      state.freezes = Math.min(2, state.freezes + 1); changed = true;
+    }
+    if (state.levelSeen == null) { state.levelSeen = cur; changed = true; }
+    else if (cur > state.levelSeen) {
+      levelJustUp = cur; state.levelSeen = cur; changed = true;
+      toast(t("level_up_h") + " " + LEVEL_ICONS[cur - 1] + " " + t("levels")[cur - 1]);
+      track("level_up", String(cur));
+    }
+    if (changed) store.set(state);
+  }
+  function levelSummaryHtml() {
+    var lv = level(state.xp);
+    var pct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
+    return '<div class="level-summary"><p><strong>' + lv.icon + " " +
+      fmt(t("level_now"), null, null, null, lv.name) + "</strong> · " + state.xp + " XP</p>" +
+      '<div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
+      (lv.next
+        ? "<p>" + fmt(t("level_next"), null, null, lv.next[0] - state.xp, lv.next[1]) + "<br>" +
+          fmt(t("level_reward_next"), null, null, null, t("level_rewards")[lv.next[2] - 1]) + "</p>"
+        : "<p>" + t("level_max") + "</p>") + "</div>";
+  }
+  function levelsMapHtml() {
+    var lv = level(state.xp), names = t("levels"), rewards = t("level_rewards");
+    var secretAt = { 2: 0, 5: 1, 9: 2 };
+    return "<h3>" + t("level_h") + "</h3>" + levelSummaryHtml() +
+      '<div class="levels-map">' + LEVEL_XP.map(function (xp, i) {
+        var num = i + 1, st = num < lv.num ? "done" : num === lv.num ? "current" : "locked";
+        var secret = (secretAt[num] != null && num <= lv.num)
+          ? '<p class="secret-box"><strong>' + t("secret_h") + " " + (secretAt[num] + 1) + ":</strong> " +
+            esc(t("secrets")[secretAt[num]]) + "</p>" : "";
+        return '<div class="level-step ' + st + '"><span class="level-ic">' + LEVEL_ICONS[i] + "</span>" +
+          '<div class="level-meta"><strong>' + num + ". " + esc(names[i]) + "</strong> " +
+          '<span class="badge">' + fmt(t("level_xp_at"), null, null, xp) + "</span> " +
+          '<span class="badge">' + (st === "done" ? t("level_done") : st === "current" ? t("level_current") : t("level_locked")) + "</span>" +
+          "<p>" + esc(rewards[i]) + "</p>" + secret + "</div></div>";
+      }).join("") + "</div>";
+  }
+  function renderXp() {
+    $("#xpPill").textContent = "⭐ " + state.xp + " XP · " + level(state.xp).name;
+    var sp = $("#streakPill");
+    if (sp) { var st = streak(); sp.textContent = "🔥 " + st; sp.title = streakText(); }
+  }
 
   // ---------- Streak & badges ----------
   function dayKey(offset) {
@@ -421,9 +609,32 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
       String(d.getDate()).padStart(2, "0");
   }
+  function activeDay(key) { return !!(state.days[key] || state.frozenDays[key]); }
   function streak() {
-    var n = 0, i = state.days[dayKey(0)] ? 0 : -1; // yesterday still counts until today is played
-    while (state.days[dayKey(i)]) { n++; i--; }
+    var n = 0, i = activeDay(dayKey(0)) ? 0 : -1; // yesterday still counts until today is played
+    while (activeDay(dayKey(i))) { n++; i--; }
+    return n;
+  }
+  // Streak freeze: earn 1 (max 2) each time the streak reaches a multiple
+  // of 7; auto-consume to cover exactly one missed day (yesterday) when the
+  // day before it was active, so a single slip never kills a long streak.
+  // Two missed days in a row cannot be saved and never waste a freeze.
+  function reconcileFreeze() {
+    var changed = false;
+    if (!activeDay(dayKey(-1)) && activeDay(dayKey(-2)) && state.freezes > 0) {
+      state.frozenDays[dayKey(-1)] = true; state.freezes--; changed = true;
+    }
+    var st = streak();
+    if (activeDay(dayKey(0)) && st > 0 && st % 7 === 0 && state.freezeGrantedOn !== dayKey(0)) {
+      state.freezes = Math.min(2, state.freezes + 1);
+      state.freezeGrantedOn = dayKey(0); changed = true;
+    }
+    return changed;
+  }
+  function weekActiveCount() {
+    var dow = (new Date().getDay() + 6) % 7; // Monday = 0
+    var n = 0;
+    for (var i = 0; i <= dow; i++) if (activeDay(dayKey(-i))) n++;
     return n;
   }
   function badges() {
@@ -433,7 +644,8 @@
       { icon: "🔥", label: t("badge_streak3"), earned: st >= 3 },
       { icon: "🌙", label: t("badge_streak7"), earned: st >= 7 },
       { icon: "🏆", label: t("badge_all"), earned: doneCount >= D.investigations.length },
-      { icon: "⭐", label: t("badge_xp100"), earned: state.xp >= 100 }
+      { icon: "⭐", label: t("badge_xp100"), earned: state.xp >= 100 },
+      { icon: "🎯", label: t("badge_week"), earned: weekActiveCount() >= 5 }
     ];
   }
   function streakText() {
@@ -466,8 +678,10 @@
 
   function award(key, amount, reason) {
     if (state.awarded[key]) return false;
+    reconcileFreeze(); // cover yesterday first if a freeze can save the streak
     state.awarded[key] = true; state.awardAmounts[key] = amount; state.xp += amount;
     state.days[dayKey(0)] = true;
+    reconcileFreeze(); // grant a freeze if today completes a 7-day milestone
     save();
     if (sb && user) {
       sb.from("xp_transactions").insert({ user_id: user.id, amount: amount, reason: reason, source_key: key })
@@ -488,6 +702,7 @@
     if (key.indexOf("benefit-") === 0 || key.indexOf("wird-") === 0) return 5;
     if (key.indexOf("path-") === 0) return 10;
     if (key.indexOf("battle-") === 0) return 15;
+    if (key.indexOf("chest-") === 0) return 25;
     return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
   }
 
@@ -1627,6 +1842,264 @@
     $("#wirdOpen").onclick = function () { navigate("library/" + book.id); };
   }
 
+
+  // ---------- Daily retention: missions, chest, streak, tomorrow, reminder ----------
+  var BENEFIT_THEMES = {
+    ar: ["النية سرّ العمل", "حبّ الخير لأخيك", "الدين النصيحة", "الحلال والحرام والشبهات",
+      "قل خيرًا أو اصمت", "ترك ما لا يعنيك", "القوة عند الغضب", "يسّروا ولا تعسّروا",
+      "الطهور شطر الإيمان", "الدين يُسر", "طريق العلم إلى الجنة", "غريب أو عابر سبيل",
+      "احفظ الله يحفظك", "خيركم من تعلّم القرآن", "أدومها وإن قلّ", "تبسّمك صدقة",
+      "إماطة الأذى عن الطريق", "سبعة في ظلّ الله", "على دين خليله", "اتق الله حيثما كنت",
+      "أحاسنكم أخلاقًا", "كونوا عباد الله إخوانًا", "المسلم أخو المسلم", "القرآن شفيع أصحابه",
+      "كلمتان ثقيلتان في الميزان", "الاستغفار اليومي", "كنز من كنوز الجنة", "الرفق في الأمر كله",
+      "الحياء شعبة من الإيمان", "خطواتك إلى المسجد"],
+    en: ["Intention is the secret of deeds", "Loving good for your brother", "Religion is sincere advice",
+      "The lawful, the unlawful and the doubtful", "Speak good or stay silent", "Leaving what does not concern you",
+      "Strength in anger", "Make things easy", "Purity is half of faith", "Religion is ease",
+      "The path of knowledge to Paradise", "A stranger or a traveller", "Guard Allah and He guards you",
+      "The best who learn the Qur'an", "Most consistent, even if small", "Your smile is charity",
+      "Removing harm from the road", "Seven in Allah's shade", "On the religion of his friend",
+      "Fear Allah wherever you are", "The best in character", "Be brothers, O servants of Allah",
+      "A Muslim is a Muslim's brother", "The Qur'an intercedes for its companions",
+      "Two words heavy in the scale", "Daily seeking of forgiveness", "A treasure of Paradise",
+      "Gentleness in all matters", "Modesty is a branch of faith", "Your steps to the mosque"]
+  };
+  var CHALLENGE_THEMES = {
+    ar: ["غزوة بدر الكبرى", "أول من أسلم من الرجال", "أول سورة نزلت", "فكرة حفر الخندق", "سنوات مكة بعد البعثة"],
+    en: ["The Battle of Badr", "The first man to embrace Islam", "The first surah revealed",
+      "The idea of the trench", "The Makkah years after prophethood"]
+  };
+  var chestJustOpened = false, deferredInstall = null, retentionDay = dayKey(0);
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredInstall = e; renderRetention();
+  });
+  function missionsToday() {
+    var epochDay = Math.floor(Date.now() / 86400000); // daily challenge key basis
+    return [
+      { id: "benefit", label: t("mission_benefit"), done: !!state.awarded["benefit-" + dayKey(0)], target: "benefitSection" },
+      { id: "wird", label: t("mission_wird"), done: !!state.awarded["wird-" + dayKey(0)], target: "wirdCard" },
+      { id: "daily", label: t("mission_daily"), done: !!state.awarded["daily-" + epochDay], target: "dailySection" },
+      { id: "game", label: t("mission_game"),
+        done: !!(state.awarded["speed-" + dayKey(0)] || state.awarded["battle-" + dayKey(0)]), target: null }
+    ];
+  }
+  function chestShareText() {
+    return fmt(t("chest_share_text"), null, null, streak()) + " " +
+      siteUrl(null).replace("#/investigations", "#/home");
+  }
+  function rashedLine(doneCount, chestOpened) {
+    if (chestOpened) return t("rashed_line_done");
+    if (doneCount === 4) return t("rashed_line_chest");
+    if (streak() > 0 && !activeDay(dayKey(0))) return t("rashed_line_risk");
+    if (doneCount === 3) return t("rashed_line_one");
+    return t(dayIndex() % 2 ? "rashed_line_2" : "rashed_line_1");
+  }
+  function weekDotsHtml() {
+    var names = LANG === "en" ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+                              : ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+    var out = "";
+    for (var i = -6; i <= 0; i++) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var key = dayKey(i), cls = "week-dot", mark = "·";
+      if (state.days[key]) { cls += " done"; mark = "✓"; }
+      else if (state.frozenDays[key]) { cls += " frozen"; mark = "🧊"; }
+      else if (i < 0) { cls += " missed"; mark = "✕"; }
+      if (i === 0) cls += " today";
+      out += '<span class="' + cls + '" title="' + key + '"><b>' + mark + "</b><small>" +
+        names[d.getDay()] + "</small></span>";
+    }
+    return '<div class="week-dots">' + out + "</div>";
+  }
+  function tomorrowTeaserHtml() {
+    var bIdx = (dayIndex() + 1) % D.benefits.length;
+    var theme = (BENEFIT_THEMES[LANG][bIdx]) || "";
+    var qIdx = (Math.floor(Date.now() / 86400000) + 1) % D.quiz.length;
+    var qTheme = CHALLENGE_THEMES[LANG][qIdx] || "";
+    return '<div class="card tomorrow-card"><h3>' + t("tomorrow_teaser_h") + "</h3>" +
+      "<p>" + t("tomorrow_benefit") + ' <strong class="teaser-theme">«' + esc(theme) + "»</strong></p>" +
+      (qTheme ? "<p>" + t("tomorrow_challenge") + ' <strong class="teaser-theme">«' + esc(qTheme) + "»</strong></p>" : "") +
+      '<p><span class="badge">' + t("tomorrow_locked") + '</span> <span class="badge" id="tomorrowCountdown"></span></p></div>';
+  }
+  function updateCountdown() {
+    var el = $("#tomorrowCountdown");
+    if (el) {
+      var now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
+      var sec = Math.max(0, Math.floor((mid - now) / 1000));
+      var hh = String(Math.floor(sec / 3600)).padStart(2, "0"),
+          mm = String(Math.floor(sec % 3600 / 60)).padStart(2, "0"),
+          ss = String(sec % 60).padStart(2, "0");
+      el.textContent = fmt(t("tomorrow_countdown"), null, null, null, hh + ":" + mm + ":" + ss);
+    }
+    if (dayKey(0) !== retentionDay) { // crossed midnight while the page stayed open
+      retentionDay = dayKey(0);
+      if (currentPage === "home") { renderRetention(); renderBenefit(); renderWird(); renderDaily(); }
+    }
+  }
+  setInterval(updateCountdown, 1000);
+  function icsEscape(x) {
+    return String(x).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  }
+  function buildIcs(timeStr) {
+    var parts = String(timeStr || "20:00").split(":");
+    var hh = Math.min(23, Math.max(0, +parts[0] || 0)), mm = Math.min(59, Math.max(0, +parts[1] || 0));
+    var start = new Date(); start.setHours(hh, mm, 0, 0);
+    if (start <= new Date()) start.setDate(start.getDate() + 1); // first reminder is the next occurrence
+    var end = new Date(start.getTime() + 15 * 60000);
+    function local(d) {
+      return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") +
+        "T" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + "00";
+    }
+    var url = siteUrl(null).replace("#/investigations", "#/home");
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ATHAR//Daily Reminder//AR", "BEGIN:VEVENT",
+      "UID:athar-daily-missions@athar-phi-lake.vercel.app",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART:" + local(start), "DTEND:" + local(end), "RRULE:FREQ=DAILY",
+      "SUMMARY:" + icsEscape(t("reminder_ics_title")),
+      "DESCRIPTION:" + icsEscape(t("reminder_ics_desc") + url),
+      "URL:" + url, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY",
+      "DESCRIPTION:" + icsEscape(t("reminder_ics_title")), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  }
+  function downloadIcs() {
+    var blob = new Blob([buildIcs(state.reminderTime)], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "athar-daily-reminder.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast(t("reminder_ics_done")); track("reminder_ics", state.reminderTime);
+  }
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+  function reminderHtml() {
+    var install = "";
+    if (isStandalone()) install = '<p><span class="badge">' + t("install_done") + "</span></p>";
+    else if (deferredInstall) install = '<button class="btn gold" id="installBtn" type="button">' + t("install_btn") + "</button>";
+    else if (/iPhone|iPad|iPod/.test(navigator.userAgent || "")) install = "<p>" + t("install_ios") + "</p>";
+    else install = "<p>" + t("install_generic") + "</p>";
+    return '<div class="card reminder-card"><h3>' + t("reminder_h") + "</h3><p>" + t("reminder_p") + "</p>" +
+      '<label class="prog-label">' + t("reminder_time") +
+      ' <input type="time" id="reminderTime" class="reminder-time" value="' + esc(state.reminderTime) + '"></label>' +
+      '<div class="share-row"><button class="btn gold" id="icsBtn" type="button">' + t("reminder_ics_btn") +
+      "</button></div>" + install + "</div>";
+  }
+  function renderRetention() {
+    var box = $("#retentionCard"); if (!box || !D.benefits) return;
+    if (reconcileFreeze()) store.set(state); // persist without save() recursion
+    checkLevelUp();
+    var missions = missionsToday();
+    var doneCount = missions.filter(function (m) { return m.done; }).length;
+    var chestKey = "chest-" + dayKey(0), chestOpened = !!state.awarded[chestKey];
+    var st = streak(), week = weekActiveCount();
+    var greet = (user && displayName)
+      ? fmt(t("greet_name"), null, null, st, displayName)
+      : t("greet_guest") + (st > 0 ? " " + fmt(t("streak_label"), null, null, st)
+                                   : " " + t("greet_streak_none"));
+    var chestHtml;
+    if (chestOpened) {
+      chestHtml = '<div class="chest opened' + (chestJustOpened ? " celebrate" : "") + '">' +
+        '<div class="chest-emoji">🎁</div><h3>' + (chestJustOpened ? fmt(t("chest_opened"), null, null, state.awardAmounts[chestKey] || chestAmount()) : t("chest_opened_already")) + "</h3>" +
+        (chestJustOpened ? '<div class="confetti" aria-hidden="true">' +
+          "✨⭐🌙✨⭐🌙✨⭐".split("").map(function (c, i) {
+            return '<span style="--i:' + i + '">' + c + "</span>"; }).join("") + "</div>" : "") +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" id="chestWa" href="https://wa.me/?text=' +
+        encodeURIComponent(chestShareText()) + '">💬 ' + t("share_wa") + "</a>" +
+        '<button class="btn" id="chestCopy" type="button">🔗 ' + t("copy_link") + "</button></div></div>";
+    } else if (doneCount === 4) {
+      chestHtml = '<div class="chest ready"><div class="chest-emoji">🎁</div><h3>' + t("chest_ready") + "</h3>" +
+        '<button class="btn gold big" id="chestOpen" type="button">' + fmt(t("chest_open_btn"), null, null, chestAmount()) + "</button></div>";
+    } else {
+      chestHtml = '<div class="chest locked"><div class="chest-emoji">🔒</div><h3>' + t("chest_locked") +
+        "</h3><p>" + fmt(t("chest_locked_p"), null, null, chestAmount()) + "</p></div>";
+    }
+    var levelUpHtml = "";
+    if (levelJustUp > 0) {
+      var upName = t("levels")[levelJustUp - 1];
+      var upText = fmt(t("level_up_share"), null, null, null, upName) + " " +
+        siteUrl(null).replace("#/investigations", "#/home");
+      levelUpHtml = '<div class="level-up celebrate"><div class="chest-emoji">' + LEVEL_ICONS[levelJustUp - 1] +
+        "</div><h3>" + t("level_up_h") + "</h3><p><strong>" +
+        fmt(t("level_up_p"), null, null, null, upName) + "</strong></p><p>" +
+        esc(t("level_rewards")[levelJustUp - 1]) + "</p>" +
+        '<div class="confetti" aria-hidden="true">' +
+        "✨⭐🌙✨⭐🌙✨⭐".split("").map(function (c, i) {
+          return '<span style="--i:' + i + '">' + c + "</span>"; }).join("") + "</div>" +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" id="levelWa" href="https://wa.me/?text=' +
+        encodeURIComponent(upText) + '">💬 ' + t("share_wa") + "</a>" +
+        '<button class="btn" id="levelCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
+        '<button class="btn ghost" id="levelDismiss" type="button">' + t("close") + "</button></div></div>";
+    }
+    box.innerHTML =
+      '<div class="card missions-card">' + levelUpHtml +
+      '<div class="greet-row"><img class="greet-rashed" src="rashed.jpg" alt="" width="54" height="54">' +
+      '<div><p class="greet-text">' + esc(greet) + '</p>' +
+      '<p class="rashed-bubble">' + esc(rashedLine(doneCount, chestOpened)) + "</p></div></div>" +
+      "<h3>" + t("missions_h") + "</h3><p>" + t("missions_sub") + "</p>" +
+      '<p><strong>' + fmt(t("missions_progress"), doneCount, 4) + '</strong></p>' +
+      '<div class="progress-ring" role="img" aria-label="' + fmt(t("missions_progress"), doneCount, 4) +
+      '" style="--pct:' + (doneCount * 25) + '"><span>' + doneCount + "/4</span></div>" +
+      '<div class="progress-bar"><i style="width:' + (doneCount * 25) + '%"></i></div>' +
+      levelSummaryHtml() +
+      '<div class="missions">' + missions.map(function (m) {
+        return '<button type="button" class="mission' + (m.done ? " done" : "") + '" data-mission="' + m.id + '">' +
+          "<span>" + esc(m.label) + '</span><span class="mission-state">' +
+          (m.done ? t("mission_done") : t("mission_todo")) + "</span></button>";
+      }).join("") + "</div>" + chestHtml + "</div>" +
+      '<div class="retention-grid">' +
+      '<div class="card streak-card"><h3>' + t("streak_h") + " " +
+      fmt(t("streak_days"), null, null, st) + "</h3>" + weekDotsHtml() +
+      "<p>" + (activeDay(dayKey(0)) ? t("streak_safe") : (st > 0 ? t("streak_risk") : t("greet_streak_none"))) + "</p>" +
+      '<p><span class="badge">' + fmt(t("freeze_label"), null, null, state.freezes) + "</span></p>" +
+      '<p class="muted">' + t("freeze_help") + "</p>" +
+      "<h3>" + t("week_goal_h") + "</h3><p>" + t("week_goal_p") + " · <strong>" +
+      fmt(t("week_goal_progress"), Math.min(week, 5), 5) + "</strong></p>" +
+      '<div class="progress-bar"><i style="width:' + Math.min(100, week * 20) + '%"></i></div>' +
+      (week >= 5 ? "<p><strong>" + t("week_goal_done") + "</strong></p>" : "") + "</div>" +
+      tomorrowTeaserHtml() + reminderHtml() + "</div>";
+    box.querySelectorAll("[data-mission]").forEach(function (btn) {
+      btn.onclick = function () {
+        var m = missions.filter(function (x) { return x.id === btn.dataset.mission; })[0];
+        track("mission_tap", m.id);
+        if (!m.target) { navigate("games/speed"); return; }
+        var el = document.getElementById(m.target);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+    var co = $("#chestOpen");
+    if (co) co.onclick = function () {
+      chestJustOpened = true;
+      if (award(chestKey, chestAmount(), t("r_chest"))) { toast(fmt(t("chest_opened"), null, null, chestAmount())); track("chest_open"); }
+      renderRetention();
+    };
+    var cw = $("#chestWa"); if (cw) cw.onclick = function () { track("share_click", "whatsapp:chest"); };
+    var cc = $("#chestCopy");
+    if (cc) cc.onclick = function () { copyText(chestShareText(), "copy:chest"); };
+    var lw = $("#levelWa"); if (lw) lw.onclick = function () { track("share_click", "whatsapp:level"); };
+    var lc = $("#levelCopy");
+    if (lc) lc.onclick = function () {
+      copyText(fmt(t("level_up_share"), null, null, null, t("levels")[levelJustUp - 1]) + " " +
+        siteUrl(null).replace("#/investigations", "#/home"), "copy:level");
+    };
+    var ld = $("#levelDismiss");
+    if (ld) ld.onclick = function () { levelJustUp = 0; renderRetention(); };
+    var rt = $("#reminderTime");
+    if (rt) rt.onchange = function () {
+      if (/^\d{2}:\d{2}$/.test(rt.value)) { state.reminderTime = rt.value; store.set(state); }
+    };
+    var ib = $("#icsBtn"); if (ib) ib.onclick = downloadIcs;
+    var ins = $("#installBtn");
+    if (ins) ins.onclick = function () {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function (r) {
+        track("install_prompt", r && r.outcome); deferredInstall = null; renderRetention();
+      });
+    };
+    updateCountdown();
+  }
+
   // ---------- Reel landing pages (#/reel/salman etc.) ----------
   function renderReel(sub) {
     var box = $("#reelBox"); if (!box) return;
@@ -1767,9 +2240,11 @@
         "</th><th>" + t("col_title") + "</th><th>" + t("col_xp") + "</th></tr></thead><tbody>" +
         leadersCache.map(function (r, i) {
           var xp = Number(r.total_xp) || 0;
+          var lv = level(xp);
           return '<tr' + (r.is_me ? ' class="me"' : "") + "><td>" + (i + 1) + "</td><td>" +
-            esc(r.display_name || t("guest")) + (r.is_me ? " (" + t("you") + ")" : "") + "</td><td>" +
-            esc(level(xp).name) + "</td><td>" + xp + " XP</td></tr>";
+            '<span class="name-frame' + (lv.frame ? " frame-" + lv.frame : "") + '">' +
+            esc(r.display_name || t("guest")) + "</span>" + (r.is_me ? " (" + t("you") + ")" : "") + "</td><td>" +
+            lv.icon + " " + esc(lv.name) + "</td><td>" + xp + " XP</td></tr>";
         }).join("") + "</tbody></table>" + leadersFooter();
     } else if (leadersCache) {
       box.innerHTML = '<div class="leader-empty"><div class="trophy">🏆</div><h3>' + t("leader_empty_h") +
@@ -1819,7 +2294,7 @@
           String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
         if (nameDraft === null) nameDraft = displayName || suggestedName();
         $("#authBtn").textContent = displayName || t("my_account");
-        renderProfile(); renderLeaders();
+        renderProfile(); renderLeaders(); renderRetention();
       }, function () {
         if (!user || user.id !== u.id) return;
         nameLoaded = true; renderProfile(); renderLeaders();
@@ -1892,6 +2367,7 @@
         return '<div class="badge-item' + (b.earned ? "" : " locked") + '"><span class="ic">' +
           b.icon + "</span>" + esc(b.label) + "</div>";
       }).join("") + "</div>" +
+      levelsMapHtml() +
       '<div class="share-row"><a class="btn gold" href="#/path">' + t("path_cta") + '</a>' +
       '<a class="btn" href="#/verify">' + t("verify_cta") + "</a></div>" +
       '<div class="tomorrow"><strong>' + t("tomorrow_h") + "</strong><p>" + t("tomorrow_p") + "</p></div>" +
@@ -1911,7 +2387,7 @@
   // ---------- Render all / language switch ----------
   function renderAll() {
     D = data();
-    applyStatic(); renderXp(); renderHomeStats(); renderBenefit(); renderWird(); renderDaily(); renderInvGrid();
+    applyStatic(); renderXp(); renderHomeStats(); renderRetention(); renderBenefit(); renderWird(); renderDaily(); renderInvGrid();
     if (playState) playInvestigation(playState.id, true); else showInvGrid();
     games[currentGame](); renderLibrary(); renderPath(); renderVerify(); renderLeaders(); renderProfile();
     applyRoute(false);
@@ -1977,7 +2453,7 @@
     }
     $("#authBtn").textContent = u ? (displayName || t("my_account")) : t("sign_in");
     if (u) { hideSavePrompt(); loadDisplayName(u); }
-    renderProfile(); renderLeaders();
+    renderProfile(); renderLeaders(); renderRetention();
     if (!sb || !u || mergingFor === u.id) return;
     mergingFor = u.id;
     // Merge guest progress INTO the account, then pull the account down.
@@ -2100,4 +2576,7 @@
 
   renderAll();
   applyRoute(true);
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").then(function () {}, function () {});
+  }
 })();
