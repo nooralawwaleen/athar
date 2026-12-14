@@ -52,16 +52,20 @@
 <main>
 <section id="home" class="page home-compact" data-page="home">
 <div class="hero">
-  <figure class="hero-rashed"><img src="rashed.jpg" alt="راشد — راوي نور الأولين" width="218" height="311"><figcaption><span class="rashed-badge" data-i18n="rashed_badge">راشد يرويها | بلا موسيقى</span></figcaption></figure>
-  <p class="eyebrow" data-i18n="eyebrow">نور الأولين يقدّم</p>
-  <h1 data-i18n="hero_h1">هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
-  <p class="tagline" data-i18n="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
+  <div class="hero-main">
+    <figure class="hero-rashed"><img src="rashed.jpg" alt="راشد — راوي نور الأولين" width="112" height="112"></figure>
+    <div class="hero-copy">
+      <span class="rashed-badge" data-i18n="rashed_badge">راشد يرويها | بلا موسيقى</span>
+      <h1 data-i18n="hero_h1">هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟</h1>
+      <p class="tagline" data-i18n="tagline">تعلّم في 3 دقائق، طبّق اليوم، وشارك الأجر</p>
+    </div>
+  </div>
   <div class="hero-cta">
     <button class="btn gold big" id="startBtn" type="button" data-i18n="cta_start">ابدأ أول تحقيق</button>
+    <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
-  <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
-  <div class="stats" id="homeStats"></div>
 </div>
+<div class="stats" id="homeStats"></div>
 <nav class="home-tiles" aria-label="أقسام أَثَر">
   <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small data-i18n="tile_inv_sub">ملفات موثقة بالمصادر</small></a>
   <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small data-i18n="tile_games_sub">تحديات ومعركة أصدقاء</small></a>

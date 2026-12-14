@@ -690,3 +690,35 @@ tr.me td{color:var(--teal)}
 #games .tab{flex:0 0 auto;min-height:48px;padding:8px 16px;font-size:14.5px;white-space:nowrap}
 #gameArea{margin-top:6px;padding:16px}
 @media(max-width:480px){.inv-open{padding:9px 12px}.inv-ic{font-size:22px}}
+
+/* --- Compact horizontal hero card (2026-12-14, his screenshot) --- */
+.home-compact .hero{max-width:852px;margin:12px auto 0;width:calc(100% - 28px);
+ padding:16px 18px 14px;text-align:start;border:1px solid var(--line);border-radius:20px;
+ background:linear-gradient(160deg,#FFFDF4,#F3E5C3);box-shadow:0 8px 22px #6B3F2414}
+.home-compact .hero-main{display:flex;align-items:center;gap:16px}
+.home-compact .hero-rashed{margin:0;flex:0 0 auto;line-height:0}
+.home-compact .hero-rashed img{width:112px;height:112px;aspect-ratio:1/1;object-fit:cover;
+ object-position:50% 14%;border:3px solid var(--gold2);border-radius:50%;
+ box-shadow:0 8px 20px #6B3F2426;background:var(--beige)}
+.home-compact .hero-copy{flex:1;min-width:0}
+.home-compact .rashed-badge{margin:0;padding:3px 11px;font-size:12px;line-height:1.6}
+.home-compact .hero h1{font-size:clamp(24px,5.4vw,38px);line-height:1.32;margin:6px 0 2px}
+.home-compact .tagline{font-size:14.5px;line-height:1.55;margin:0;color:var(--brown);font-weight:700}
+.home-compact .hero-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 0;justify-content:flex-start}
+.home-compact .hero-cta .btn.big{flex:1 1 220px;max-width:330px;min-height:50px;min-width:0;
+ padding:11px 22px;font-size:16.5px}
+.home-compact .guest-note{margin:0;font-size:13px}
+.home-compact #homeStats{margin-top:10px;padding:0 14px}
+@media(max-width:760px){
+ .home-compact .hero{padding:14px 15px 12px}
+ .home-compact .hero-main{gap:13px}
+ .home-compact .hero-rashed img{width:104px;height:104px}
+ .home-compact .hero-cta{gap:7px}
+ .home-compact .hero-cta .btn.big{flex-basis:100%;max-width:none;width:100%}
+ .home-compact .guest-note{width:100%;text-align:center}
+}
+@media(max-width:380px){
+ .home-compact .hero-rashed img{width:96px;height:96px}
+ .home-compact .hero h1{font-size:23px}
+ .home-compact .tagline{font-size:13.5px}
+}
