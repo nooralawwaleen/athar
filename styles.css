@@ -396,3 +396,7 @@ tr.me td{color:var(--teal)}
 }
 .village-founding{background:linear-gradient(135deg,#FFF3D6,#EAD9B8);
  border-color:var(--gold);color:var(--brown);font-weight:800}
+
+/* Bottom nav 7 items incl. village (2026-12-14) */
+.bottom-nav a small{font-size:11px;white-space:nowrap}
+@media(max-width:760px){.bottom-nav a span{font-size:20px}.bottom-nav a small{font-size:10.5px}}
