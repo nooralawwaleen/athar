@@ -1524,18 +1524,19 @@
     var day = Math.floor(Date.now() / 86400000);
     var idx = dailyIndex(day);
     if (idx < 0) {
-      // No new question: waiting state. The mission counts and the
-      // streak is not penalised (today marked active, no XP farming).
+      // Answered today (or no new question): collapse to a tiny done
+      // line until tomorrow so the homepage stays compact. The mission
+      // counts and the streak is not penalised (today marked active).
       if (!state.days[dayKey(0)]) { state.days[dayKey(0)] = true; save(); }
-      $("#dailyCard").innerHTML =
-        arenaHero("⚡", t("daily_h"), t("arena_daily_sub"), arenaFlameChip(streak())) +
-        waitingHtml() +
-        (idx === -2 && !dailyExhausted()
-          ? "<p>" + esc(t("q_daily_done")) + "</p>"
-          : "<p>" + esc(t("q_waiting_daily")) + "</p>");
+      var doneCard = $("#dailyCard");
+      doneCard.classList.add("daily-done");
+      doneCard.innerHTML = '<p class="daily-done-line" role="status">' +
+        esc(idx === -2 && !dailyExhausted() ? t("q_daily_done") : t("q_waiting_daily")) +
+        "</p>";
       if (typeof renderRetention === "function") renderRetention();
       return;
     }
+    $("#dailyCard").classList.remove("daily-done");
     var item = D.quiz[idx];
     var key = "daily-" + day;
     $("#dailyCard").innerHTML =
@@ -1556,6 +1557,11 @@
                             : t("daily_wrong");
         $("#dailyCard").querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
         if (typeof renderRetention === "function") renderRetention();
+        // Keep the result/feedback visible for a moment, then collapse
+        // to the tiny done line for the rest of today.
+        setTimeout(function () {
+          if (Math.floor(Date.now() / 86400000) === day) renderDaily();
+        }, 3000);
       };
     });
   }
