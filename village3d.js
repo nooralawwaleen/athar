@@ -190,6 +190,7 @@
     var ready = false, failed = false, disposed = false, raf = 0, running = false;
     var houses = [], selected = null, lang = opts.lang();
     var houseGroup = null, labelGroup = null, flagGroup = null, mosqueGroup = null;
+    var premiumGroup = null, premiumHitMeshes = [], premiumSigns = [];
     var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
     var ring = null, palms = [], birds = [], fountain = null, flags = [];
     var cam = { target: null, radius: 44, phi: 0.92, theta: 0.55 };
@@ -362,6 +363,7 @@
       fountain.position.y = 1.35; scene.add(fountain);
 
       buildMosque(M);
+      buildPremiumPlots(M);
       // market stalls in souq + well in bir district
       var souq = to3D(opts.districts[2]), bir = to3D(opts.districts[3]);
       buildStall(souq.x - 2.4, souq.z - 1.2, 1, "#174F4A", "#f0b35e", false);
@@ -647,6 +649,84 @@
       g.add(crown); scene.add(g);
       palms.push({ crown: crown, phase: hashStr("palm" + x + z) * 6.28 });
       return g;
+    }
+    // 10 premium plots: golden outlined empty land in the centre with
+    // a translucent ghost of the grander premium house (dome + tower
+    // + garden + gold sign) previewing opts.premiumStyle until sold.
+    function buildPremiumPlots(M) {
+      premiumGroup = new THREE.Group();
+      premiumHitMeshes = []; premiumSigns = [];
+      var style = opts.premiumStyle || {};
+      var ghostWall = new THREE.MeshStandardMaterial({ color: 0xe3b45e,
+        transparent: true, opacity: 0.55, roughness: 0.7, depthWrite: false });
+      var ghostTeal = new THREE.MeshStandardMaterial({ color: 0x14524b,
+        transparent: true, opacity: 0.6, roughness: 0.6, depthWrite: false });
+      var goldLine = new THREE.MeshBasicMaterial({ color: 0xc79a3b });
+      (opts.premiumPlots || []).forEach(function (plot) {
+        var p = to3D(plot);
+        var g = new THREE.Group(); g.position.set(p.x, 0, p.z);
+        // garden bed + golden plot outline
+        var garden = new THREE.Mesh(new THREE.CircleGeometry(1.55, 26),
+          new THREE.MeshStandardMaterial({ color: 0x5f6b3a, transparent: true,
+            opacity: 0.55, roughness: 1, depthWrite: false }));
+        garden.rotation.x = -Math.PI / 2; garden.position.y = 0.04;
+        garden.scale.y = 0.72; garden.receiveShadow = true; g.add(garden);
+        [[0, -0.85, 2.5, 0.09], [0, 0.85, 2.5, 0.09],
+         [-1.25, 0, 0.09, 1.78], [1.25, 0, 0.09, 1.78]].forEach(function (e) {
+          var edge = new THREE.Mesh(shared.boxGeo, goldLine);
+          edge.scale.set(e[2], 0.07, e[3]); edge.position.set(e[0], 0.06, e[1]);
+          g.add(edge);
+        });
+        // ghost grander house: bigger body, great dome, side tower
+        var body = new THREE.Mesh(shared.boxGeo, ghostWall);
+        body.scale.set(1.9, 1.55, 1.6); body.position.y = 0.78; g.add(body);
+        var roof = new THREE.Mesh(shared.boxGeo, ghostTeal);
+        roof.scale.set(2.08, 0.16, 1.78); roof.position.y = 1.62; g.add(roof);
+        var dome = new THREE.Mesh(shared.domeGeo, ghostTeal);
+        dome.scale.set(0.72, 0.78, 0.72); dome.position.set(-0.18, 1.68, 0); g.add(dome);
+        var finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), M.gold);
+        finial.position.set(-0.18, 2.62, 0); g.add(finial);
+        var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 2.5, 10), ghostWall);
+        tower.position.set(1.02, 1.25, -0.35); g.add(tower);
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.85, 10), ghostTeal);
+        cone.position.set(1.02, 2.92, -0.35); g.add(cone);
+        var door = new THREE.Mesh(shared.boxGeo, ghostTeal);
+        door.scale.set(0.5, 0.95, 0.08); door.position.set(-0.18, 0.48, 0.84); g.add(door);
+        [-0.68, 0.34].forEach(function (wx) {
+          var win = new THREE.Mesh(shared.boxGeo, M.warmWin);
+          win.scale.set(0.3, 0.38, 0.07); win.position.set(wx, 1.08, 0.84); g.add(win);
+        });
+        // gold sign, always visible
+        var sign = makeSign(opts.premiumLabel ? opts.premiumLabel(plot) : "⭐ Premium " + plot.n,
+          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.4);
+        if (sign) {
+          sign.position.set(p.x, 3.9, p.z);
+          sign.renderOrder = 26;
+          premiumSigns.push({ sprite: sign, plot: plot });
+          scene.add(sign);
+        }
+        // invisible tap target over plot + ghost house
+        var hit = new THREE.Mesh(shared.boxGeo,
+          new THREE.MeshBasicMaterial({ visible: false }));
+        hit.scale.set(2.7, 3.2, 2.2); hit.position.set(p.x, 1.5, p.z);
+        hit.userData.premiumPlot = plot;
+        premiumHitMeshes.push(hit); scene.add(hit);
+        premiumGroup.add(g);
+      });
+      scene.add(premiumGroup);
+    }
+    function rebuildPremiumSigns() {
+      premiumSigns.forEach(function (item) {
+        var pos = item.sprite.position.clone();
+        scene.remove(item.sprite);
+        var sign = makeSign(opts.premiumLabel ? opts.premiumLabel(item.plot)
+            : "⭐ Premium " + item.plot.n,
+          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.4);
+        if (sign) {
+          sign.position.copy(pos); sign.renderOrder = 26;
+          item.sprite = sign; scene.add(sign);
+        }
+      });
     }
     function ghostSign(text, x, y, z) {
       var s = makeSign(text, { bg: "rgba(46,31,14,0.9)", fg: "#f0b35e", border: "rgba(217,168,92,0.8)" }, 4.4);
@@ -968,8 +1048,16 @@
         var mh = raycaster.intersectObject(mosqueGroup, true);
         if (mh.length) mosqueHit = { mosque: true, dist: mh[0].distance };
       }
-      if (houseHit && mosqueHit) return houseHit.dist <= mosqueHit.dist ? houseHit : mosqueHit;
-      return houseHit || mosqueHit;
+      var premiumHit = null;
+      if (premiumHitMeshes.length) {
+        var ph = raycaster.intersectObjects(premiumHitMeshes);
+        if (ph.length && ph[0].object.userData.premiumPlot)
+          premiumHit = { premium: ph[0].object.userData.premiumPlot, dist: ph[0].distance };
+      }
+      var best = houseHit;
+      if (mosqueHit && (!best || mosqueHit.dist < best.dist)) best = mosqueHit;
+      if (premiumHit && (!best || premiumHit.dist < best.dist)) best = premiumHit;
+      return best;
     }
     function bindPointer() {
       var el = renderer.domElement;
@@ -1035,7 +1123,8 @@
         lastInteract = performance.now();
         if (wasTap) {
           var hit = pick(e.clientX, e.clientY);
-          if (hit && hit.mosque && opts.onMosqueTap) opts.onMosqueTap();
+          if (hit && hit.premium && opts.onPremiumTap) opts.onPremiumTap(hit.premium);
+          else if (hit && hit.mosque && opts.onMosqueTap) opts.onMosqueTap();
           else if (hit && hit.house) opts.onHouseTap(hit.house);
         }
         downPos = null;
@@ -1134,6 +1223,7 @@
               { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.9)" }, 4.2);
             if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
           }
+          rebuildPremiumSigns();
           labelCache = {}; // rashed label text changes with language
         }
         buildHouses();
