@@ -13,7 +13,7 @@
       doc_title: "أَثَر | ATHAR — نور الأولين",
       doc_desc: "اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين.",
       nav_home: "الرئيسية", nav_inv: "التحقيقات", nav_games: "الألعاب", nav_lib: "المكتبة",
-      nav_leaders: "المتصدرون", nav_profile: "ملفي", lang_btn: "English",
+      nav_leaders: "المتصدرون", nav_profile: "ملفي", lang_btn: "EN",
       eyebrow: "نور الأولين يقدّم", rashed_badge: "راشد يرويها | بلا موسيقى",
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
@@ -375,7 +375,7 @@
       doc_title: "ATHAR | أَثَر — Noor al-Awwaleen",
       doc_desc: "Discover history, solve the mystery, and leave your Athar. Source-backed investigations and games in Islamic history from Noor al-Awwaleen.",
       nav_home: "Home", nav_inv: "Investigations", nav_games: "Games", nav_lib: "Library",
-      nav_leaders: "Leaderboard", nav_profile: "My Profile", lang_btn: "العربية",
+      nav_leaders: "Leaderboard", nav_profile: "My Profile", lang_btn: "عربي",
       eyebrow: "Noor al-Awwaleen presents", rashed_badge: "Narrated by Rashed | No music",
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
@@ -831,6 +831,15 @@
     var h = $("#headerAvatar"); if (h) h.innerHTML = avatarHtml("header-avatar-img");
     var b = $("#bnProfileIcon"); if (b) b.innerHTML = avatarHtml("bn-avatar-img");
   }
+  // Compact header: avatar IS the account button. Signed out shows a tiny
+  // "دخول/Sign in" label; signed in is avatar-only (name in title/aria).
+  function renderAuthBtn() {
+    var b = $("#authBtn"); if (!b) return;
+    var label = user ? (displayName || t("my_account")) : t("sign_in");
+    b.setAttribute("aria-label", label); b.title = label;
+    var l = $("#authLabel");
+    if (l) { l.textContent = user ? "" : (LANG === "en" ? "Sign in" : "دخول"); l.hidden = !!user; }
+  }
   function setAvatar(av, msg) {
     state.avatar = validAvatar(av); store.set(state);
     avatarMsg = msg || t("avatar_saved"); avatarMsgOk = true;
@@ -1000,7 +1009,7 @@
       }).join("") + "</div>";
   }
   function renderXp() {
-    $("#xpPill").textContent = "⭐ " + state.xp + " XP · " + level(state.xp).name;
+    $("#xpPill").textContent = "⭐ " + state.xp; $("#xpPill").title = state.xp + " XP · " + level(state.xp).name;
     var sp = $("#streakPill");
     if (sp) { var st = streak(); sp.textContent = "🔥 " + st; sp.title = streakText(); }
   }
@@ -1209,10 +1218,10 @@
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
       el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
     });
-    $("#langBtn").textContent = t("lang_btn");
+    $("#langBtn").textContent = t("lang_btn"); $("#langBtn").setAttribute("aria-label", LANG === "en" ? "العربية" : "English");
     $("#authClose").setAttribute("aria-label", t("close_label"));
     $("#authNote").textContent = t("auth_note");
-    $("#authBtn").textContent = user ? (displayName || t("my_account")) : t("sign_in");
+    renderAuthBtn();
   }
 
   // ---------- Home stats ----------
@@ -1284,9 +1293,10 @@
   function renderInvGrid() {
     $("#invGrid").innerHTML = D.investigations.map(function (inv) {
       var done = state.done[inv.id] ? t("completed") : "";
-      return '<div class="card"><span class="badge">' + esc(inv.level) + '</span><span class="badge">' +
-        inv.minutes + " " + t("minutes") + '</span><span class="badge">' + inv.xp + ' XP</span><h3>' + esc(inv.title) +
-        "</h3><p>" + esc(inv.intro) + '</p><button class="btn gold" data-inv="' + inv.id + '">' + t("open_file") + done + "</button></div>";
+      return '<div class="card inv-card"><span class="inv-ic" aria-hidden="true">🔍</span><div class="inv-meta"><h3>' +
+        esc(inv.title) + '</h3><small>' + esc(inv.level) + " · ⏱ " + inv.minutes + " " + t("minutes") +
+        " · ⭐ " + inv.xp + ' XP</small><p>' + esc(inv.intro) +
+        '</p></div><button class="btn gold inv-open" data-inv="' + inv.id + '">' + t("open_file") + done + "</button></div>";
     }).join("");
     $("#invGrid").querySelectorAll("[data-inv]").forEach(function (b) {
       b.onclick = function () { navigate("investigations/" + b.dataset.inv); };
@@ -4667,7 +4677,7 @@
         displayName = (!r.error && r.data && r.data.display_name &&
           String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
         if (nameDraft === null) nameDraft = displayName || suggestedName();
-        $("#authBtn").textContent = displayName || t("my_account");
+        renderAuthBtn();
         renderProfile(); renderLeaders(); renderRetention();
       }, function () {
         if (!user || user.id !== u.id) return;
@@ -4692,7 +4702,7 @@
         displayName = (!r.error && r.data && r.data.display_name &&
           String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
         if (nameDraft === null) nameDraft = displayName || suggestedName();
-        $("#authBtn").textContent = displayName || t("my_account");
+        renderAuthBtn();
         renderProfile(); renderLeaders(); renderRetention();
       }, function () {
         if (!user || user.id !== u.id) return;
@@ -4713,7 +4723,7 @@
       if (ok) {
         displayName = name; nameLoaded = true;
         nameMsg = t("name_saved"); nameMsgOk = true;
-        $("#authBtn").textContent = displayName;
+        renderAuthBtn();
         leadersCache = null; leadersAt = 0; fetchLeaders();
       } else { nameMsg = t("name_err_save"); nameMsgOk = false; }
       renderProfile(); renderLeaders();
@@ -5066,7 +5076,7 @@
       displayName = null; nameLoaded = false; nameLoadedFor = null;
       nameDraft = null; nameMsg = ""; nameMsgOk = false;
     }
-    $("#authBtn").textContent = u ? (displayName || t("my_account")) : t("sign_in");
+    renderAuthBtn();
     if (u) { hideSavePrompt(); loadDisplayName(u); }
     renderProfile(); renderLeaders(); renderRetention();
     if (!sb || !u || mergingFor === u.id) return;
