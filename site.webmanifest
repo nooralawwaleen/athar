@@ -1,15 +1,15 @@
 {
   "name": "أَثَر | ATHAR",
   "short_name": "ATHAR",
-  "description": "تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين",
+  "description": "تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين — راشد يرويها | بلا موسيقى",
   "lang": "ar",
   "dir": "rtl",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#101A32",
-  "theme_color": "#101A32",
+  "background_color": "#F7EED8",
+  "theme_color": "#174F4A",
   "icons": [
-    { "src": "favicon.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "favicon.png?v=rashed", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png?v=rashed", "sizes": "180x180", "type": "image/png" }
   ]
 }
