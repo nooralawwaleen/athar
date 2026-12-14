@@ -283,6 +283,13 @@
       assistant_rate: "⏳ أسئلة كثيرة بسرعة! انتظر دقيقة ثم اسأل من جديد.",
       assistant_too_long: "سؤالك طويل — اختصره إلى 500 حرف كحد أقصى.",
       assistant_disclaimer: "تنبيه: المساعد للتعليم العام من مصادر موثوقة، وليس بديلًا عن أهل العلم. للفتوى في حالتك الخاصة اسأل عالمًا تثق به.",
+      assistant_chats: "محادثاتي", assistant_new_chat: "محادثة جديدة",
+      assistant_no_chats: "لا محادثات محفوظة بعد — اسأل راشد وستُحفظ محادثتك هنا.",
+      assistant_delete_chat: "حذف المحادثة", assistant_delete_confirm: "حذف هذه المحادثة نهائيًا؟",
+      assistant_saved_account: "☁️ محفوظة في حسابك — تلقاها على كل أجهزتك.",
+      assistant_saved_guest: "📱 محفوظة على هذا الجهاز فقط — سجّل دخولك لحفظها في حسابك.",
+      assistant_untitled: "محادثة بدون عنوان", assistant_loading_chats: "جارٍ تحميل محادثاتك…",
+      assistant_msgs_count: "{n} رسالة",
       atlas_h: "🗺️ أطلس التاريخ", atlas_sub: "استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.",
       atlas_today: "⭐ مدينة اليوم", atlas_open: "افتح المدينة", atlas_visited: "✅ زرتها",
       atlas_new_p: "🎬 مدينة جديدة كل يوم + ريل عنها — الإضافات اليومية تبدأ بكرة 15 ديسمبر مع أول ريل مدينة، وبعدها مدينة جديدة كل يوم إن شاء الله.",
@@ -697,6 +704,13 @@
       assistant_rate: "⏳ Too many questions too fast! Wait a minute, then ask again.",
       assistant_too_long: "Your question is too long — keep it to 500 characters max.",
       assistant_disclaimer: "Note: this assistant is for general learning from reliable sources, not a substitute for scholars. For a fatwa on your personal case, ask a scholar you trust.",
+      assistant_chats: "My chats", assistant_new_chat: "New chat",
+      assistant_no_chats: "No saved chats yet — ask Rashed and your conversation will be saved here.",
+      assistant_delete_chat: "Delete chat", assistant_delete_confirm: "Delete this chat permanently?",
+      assistant_saved_account: "☁️ Saved to your account — find them on all your devices.",
+      assistant_saved_guest: "📱 Saved on this device only — sign in to save them to your account.",
+      assistant_untitled: "Untitled chat", assistant_loading_chats: "Loading your chats…",
+      assistant_msgs_count: "{n} messages",
       atlas_h: "🗺️ Atlas of History", atlas_sub: "Explore cities that made Islamic history: tap any city on the map to read its story, scholars and achievements, sourced.",
       atlas_today: "⭐ City of the Day", atlas_open: "Open the city", atlas_visited: "✅ Visited",
       atlas_new_p: "🎬 A new city every day + a reel about it — daily additions start tomorrow, 15 December, with the first city reel, then a new city every day, in shaa Allah.",
@@ -5741,6 +5755,7 @@
   var mergingFor = null; // in-flight guard: onAuthStateChange can fire repeatedly
   function onUser(u) {
     user = u;
+    if (typeof onAssistantUser === "function") onAssistantUser(u);
     if (!u) {
       displayName = null; nameLoaded = false; nameLoadedFor = null;
       nameDraft = null; nameMsg = ""; nameMsgOk = false;
@@ -5966,6 +5981,322 @@
       return id;
     } catch (e) { return "guest"; }
   }
+  // ---------- Assistant chat history (per account / guest device) ----------
+  // Signed in: rows in public.assistant_chats (supabase-assistant-chats.sql,
+  // RLS own-rows-only), auto-saved after every successful exchange, so the
+  // same chats appear on every device. Guest: localStorage on this device
+  // only; on sign-in those guest chats are moved into the account once
+  // (uploaded, then cleared locally so they never leak to the next user
+  // of this device). If the table/SQL is not there yet, signed-in saving
+  // falls back to localStorage instead of breaking the chat.
+  var ASSISTANT_CHATS_KEY = "athar-assistant-chats";
+  var ASSISTANT_CHATS_MAX = 30, ASSISTANT_MSGS_MAX = 100;
+  var assistantChats = []; // {id, title, messages:[{role,text}], updated_at}
+  var assistantChatId = null; // id of the open chat, null = unsaved new chat
+  var assistantChatsFor = null; // "guest" | user.id the list was loaded for
+  var assistantChatsSource = "guest"; // "account" | "guest" | "local"
+  var assistantChatsLoading = false, assistantDrawerOpen = false;
+  var assistantSaveChain = Promise.resolve();
+  function assistantCleanMsgs(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    raw.slice(-ASSISTANT_MSGS_MAX).forEach(function (m) {
+      if (!m || (m.role !== "user" && m.role !== "assistant")) return;
+      var text = String(m.text == null ? (m.content || "") : m.text).slice(0, 4000);
+      if (text) out.push({ role: m.role, text: text });
+    });
+    return out;
+  }
+  function assistantChatTitle(msgs) {
+    for (var i = 0; i < msgs.length; i++)
+      if (msgs[i].role === "user")
+        return msgs[i].text.replace(/\s+/g, " ").trim().slice(0, 60);
+    return "";
+  }
+  function assistantLocalChats() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(ASSISTANT_CHATS_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw.filter(function (c) { return c && c.id; }).map(function (c) {
+        return { id: String(c.id), title: String(c.title || "").slice(0, 120),
+          messages: assistantCleanMsgs(c.messages),
+          updated_at: c.updated_at || null };
+      }).filter(function (c) { return c.messages.length; })
+        .sort(function (a, b) {
+          return String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
+        }).slice(0, ASSISTANT_CHATS_MAX);
+    } catch (e) { return []; }
+  }
+  function assistantStoreLocalChats() {
+    try {
+      localStorage.setItem(ASSISTANT_CHATS_KEY,
+        JSON.stringify(assistantChats.slice(0, ASSISTANT_CHATS_MAX)));
+    } catch (e) { /* storage full/blocked: chat still works in memory */ }
+  }
+  function assistantUpsertLocal(chat) {
+    assistantChats = assistantChats.filter(function (c) { return c.id !== chat.id; });
+    assistantChats.unshift(chat);
+    assistantChats = assistantChats.slice(0, ASSISTANT_CHATS_MAX);
+    assistantStoreLocalChats();
+  }
+  function loadAssistantChats() {
+    var key = user ? user.id : "guest";
+    if (assistantChatsLoading) return;
+    if (assistantChatsFor === key && assistantChatsSource !== "local") return;
+    assistantChatsFor = key;
+    if (!user || !sb) {
+      assistantChatsSource = "guest";
+      assistantChats = assistantLocalChats();
+      renderAssistantChats();
+      return;
+    }
+    assistantChatsLoading = true;
+    renderAssistantChats();
+    sb.from("assistant_chats").select("id,title,messages,updated_at")
+      .eq("user_id", user.id).order("updated_at", { ascending: false })
+      .limit(50)
+      .then(function (r) {
+        assistantChatsLoading = false;
+        if (!user || user.id !== key) return;
+        if (r.error) { // table not created yet: keep chats on this device
+          assistantChatsSource = "local";
+          assistantChats = assistantLocalChats();
+          renderAssistantChats();
+          return;
+        }
+        assistantChatsSource = "account";
+        assistantChats = (r.data || []).map(function (c) {
+          return { id: c.id, title: c.title || "",
+            messages: assistantCleanMsgs(c.messages),
+            updated_at: c.updated_at };
+        });
+        renderAssistantChats();
+        migrateGuestAssistantChats(key);
+      }, function () {
+        assistantChatsLoading = false;
+        if (!user || user.id !== key) return;
+        assistantChatsSource = "local";
+        assistantChats = assistantLocalChats();
+        renderAssistantChats();
+      });
+  }
+  function migrateGuestAssistantChats(key) {
+    var guest = assistantLocalChats();
+    if (!guest.length || !sb || !user || user.id !== key) return;
+    var chain = Promise.resolve(), idMap = {}, failed = false;
+    guest.slice().reverse().forEach(function (chat) { // oldest first
+      chain = chain.then(function () {
+        if (failed) return null;
+        return sb.from("assistant_chats").insert({
+          user_id: key, title: chat.title || assistantChatTitle(chat.messages),
+          messages: chat.messages
+        }).select("id,title,messages,updated_at").single()
+          .then(function (r) {
+            if (r.error || !r.data) { failed = true; return; }
+            idMap[chat.id] = r.data.id;
+            assistantChats.unshift({ id: r.data.id, title: r.data.title || "",
+              messages: assistantCleanMsgs(r.data.messages),
+              updated_at: r.data.updated_at });
+          }, function () { failed = true; });
+      });
+    });
+    chain.then(function () {
+      if (!user || user.id !== key) return;
+      if (!failed) {
+        try { localStorage.removeItem(ASSISTANT_CHATS_KEY); } catch (e) {}
+        if (assistantChatId && idMap[assistantChatId])
+          assistantChatId = idMap[assistantChatId];
+      }
+      renderAssistantChats();
+    });
+  }
+  function onAssistantUser(u) {
+    // Account changed: drop the previous list (never show another
+    // account's chats), keep the open conversation, reload for the
+    // new identity. A chat saved under the old identity becomes a
+    // fresh unsaved chat here; guest chats migrate on sign-in above.
+    var key = u ? u.id : "guest";
+    if (assistantChatsFor === key) return;
+    assistantChats = [];
+    assistantChatId = null;
+    assistantChatsFor = null;
+    assistantChatsSource = u ? "account" : "guest";
+    loadAssistantChats();
+    renderAssistantChats();
+  }
+  function saveAssistantChat() {
+    if (!assistantMsgs.length) return;
+    var msgs = assistantCleanMsgs(assistantMsgs);
+    if (!msgs.some(function (m) { return m.role === "user"; })) return;
+    var title = assistantChatTitle(msgs);
+    var chatId = assistantChatId;
+    assistantSaveChain = assistantSaveChain.then(function () {
+      if (user && sb && assistantChatsSource === "account") {
+        var row = { title: title, messages: msgs,
+          updated_at: new Date().toISOString() };
+        var q = chatId
+          ? sb.from("assistant_chats").update(row)
+              .eq("id", chatId).eq("user_id", user.id)
+              .select("id,title,messages,updated_at").single()
+          : sb.from("assistant_chats")
+              .insert({ user_id: user.id, title: title, messages: msgs })
+              .select("id,title,messages,updated_at").single();
+        return q.then(function (r) {
+          if (r.error || !r.data) { // table missing etc.: keep on device
+            assistantChatsSource = "local";
+            var local = { id: chatId || ("local-" + Date.now().toString(36)),
+              title: title, messages: msgs,
+              updated_at: new Date().toISOString() };
+            assistantChatId = local.id;
+            assistantUpsertLocal(local);
+          } else {
+            assistantChatId = r.data.id;
+            assistantChats = assistantChats.filter(function (c) {
+              return c.id !== r.data.id;
+            });
+            assistantChats.unshift({ id: r.data.id, title: r.data.title || "",
+              messages: assistantCleanMsgs(r.data.messages),
+              updated_at: r.data.updated_at });
+          }
+          renderAssistantChats();
+        }, function () { /* offline: next exchange retries the save */ });
+      }
+      var localChat = {
+        id: chatId || ("local-" + Date.now().toString(36) +
+          Math.random().toString(36).slice(2, 8)),
+        title: title, messages: msgs,
+        updated_at: new Date().toISOString() };
+      assistantChatId = localChat.id;
+      assistantUpsertLocal(localChat);
+      renderAssistantChats();
+      return null;
+    });
+  }
+  function newAssistantChat() {
+    if (assistantBusy) return;
+    assistantMsgs = [];
+    assistantChatId = null;
+    assistantDrawerOpen = false;
+    renderAssistant();
+    var input = document.querySelector(
+      "#assistantPanel [data-assistant-input], [data-assistant-input]");
+    if (input && assistantPanelOpen) input.focus();
+  }
+  function openAssistantChat(id) {
+    if (assistantBusy) return;
+    var chat = assistantChats.filter(function (c) { return c.id === id; })[0];
+    if (!chat) return;
+    assistantMsgs = assistantCleanMsgs(chat.messages);
+    assistantChatId = chat.id;
+    assistantDrawerOpen = false;
+    renderAssistant();
+  }
+  function deleteAssistantChat(id) {
+    if (!window.confirm(t("assistant_delete_confirm"))) return;
+    var wasOpen = assistantChatId === id;
+    assistantChats = assistantChats.filter(function (c) { return c.id !== id; });
+    if (wasOpen) { assistantMsgs = []; assistantChatId = null; }
+    if (user && sb && assistantChatsSource === "account") {
+      sb.from("assistant_chats").delete()
+        .eq("id", id).eq("user_id", user.id)
+        .then(function () {}, function () {});
+    } else {
+      assistantStoreLocalChats();
+    }
+    renderAssistant();
+  }
+  function assistantChatDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleDateString(LANG === "en" ? "en-GB" : "ar",
+        { day: "numeric", month: "short" });
+    } catch (e) { return ""; }
+  }
+  function renderAssistantChats() {
+    document.querySelectorAll("[data-assistant-chats-btn]").forEach(function (b) {
+      b.setAttribute("aria-label", t("assistant_chats"));
+      b.title = t("assistant_chats");
+      b.setAttribute("aria-expanded", assistantDrawerOpen ? "true" : "false");
+    });
+    document.querySelectorAll("[data-assistant-new-btn]").forEach(function (b) {
+      b.setAttribute("aria-label", t("assistant_new_chat"));
+      b.title = t("assistant_new_chat");
+    });
+    document.querySelectorAll("[data-assistant-drawer]").forEach(function (drawer) {
+      drawer.classList.toggle("hidden", !assistantDrawerOpen);
+      drawer.innerHTML = "";
+      var head = document.createElement("div");
+      head.className = "assistant-drawer-head";
+      var h = document.createElement("strong");
+      h.textContent = "💬 " + t("assistant_chats");
+      var newBtn = document.createElement("button");
+      newBtn.type = "button"; newBtn.className = "assistant-new-chat";
+      newBtn.textContent = "＋ " + t("assistant_new_chat");
+      newBtn.onclick = newAssistantChat;
+      var drawerClose = document.createElement("button");
+      drawerClose.type = "button"; drawerClose.className = "assistant-icon-btn";
+      drawerClose.textContent = "✕";
+      drawerClose.setAttribute("aria-label", t("assistant_close"));
+      drawerClose.title = t("assistant_close");
+      drawerClose.onclick = function () {
+        assistantDrawerOpen = false; renderAssistantChats();
+      };
+      head.appendChild(h); head.appendChild(newBtn);
+      head.appendChild(drawerClose);
+      drawer.appendChild(head);
+      var note = document.createElement("p");
+      note.className = "assistant-drawer-note";
+      note.textContent = (user && assistantChatsSource === "account")
+        ? t("assistant_saved_account") : t("assistant_saved_guest");
+      drawer.appendChild(note);
+      var list = document.createElement("div");
+      list.className = "assistant-chat-list";
+      if (assistantChatsLoading) {
+        var loading = document.createElement("p");
+        loading.className = "assistant-drawer-empty";
+        loading.textContent = t("assistant_loading_chats");
+        list.appendChild(loading);
+      } else if (!assistantChats.length) {
+        var empty = document.createElement("p");
+        empty.className = "assistant-drawer-empty";
+        empty.textContent = t("assistant_no_chats");
+        list.appendChild(empty);
+      }
+      assistantChats.forEach(function (chat) {
+        var item = document.createElement("div");
+        item.className = "assistant-chat-item" +
+          (chat.id === assistantChatId ? " active" : "");
+        var open = document.createElement("button");
+        open.type = "button"; open.className = "assistant-chat-open";
+        var title = document.createElement("span");
+        title.className = "assistant-chat-title";
+        title.textContent = chat.title || assistantChatTitle(chat.messages) ||
+          t("assistant_untitled");
+        var meta = document.createElement("small");
+        meta.textContent = [assistantChatDate(chat.updated_at),
+          fmt(t("assistant_msgs_count"), null, null,
+            String(chat.messages.length), null)]
+          .filter(Boolean).join(" · ");
+        open.appendChild(title); open.appendChild(meta);
+        open.onclick = (function (id) {
+          return function () { openAssistantChat(id); };
+        })(chat.id);
+        var del = document.createElement("button");
+        del.type = "button"; del.className = "assistant-chat-del";
+        del.textContent = "🗑";
+        del.setAttribute("aria-label", t("assistant_delete_chat"));
+        del.title = t("assistant_delete_chat");
+        del.onclick = (function (id) {
+          return function () { deleteAssistantChat(id); };
+        })(chat.id);
+        item.appendChild(open); item.appendChild(del);
+        list.appendChild(item);
+      });
+      drawer.appendChild(list);
+    });
+  }
   function assistantBubble(role, text, extraClass) {
     var row = document.createElement("div");
     row.className = "assistant-row " + role + (extraClass ? " " + extraClass : "");
@@ -6002,6 +6333,7 @@
       if (badge) badge.textContent = assistantPanelOpen ? "✕" : "🤖";
     }
     if (assistantPanelOpen) {
+      loadAssistantChats();
       renderAssistant();
       if (focusInput && panel) {
         var input = panel.querySelector("[data-assistant-input]");
@@ -6022,6 +6354,20 @@
         if (fab) fab.focus();
       };
     }
+    document.querySelectorAll("[data-assistant-chats-btn]").forEach(function (b) {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.onclick = function () {
+        assistantDrawerOpen = !assistantDrawerOpen;
+        if (assistantDrawerOpen) loadAssistantChats();
+        renderAssistantChats();
+      };
+    });
+    document.querySelectorAll("[data-assistant-new-btn]").forEach(function (b) {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.onclick = newAssistantChat;
+    });
     // Top-nav / home-tile links open the popup instead of a full page;
     // a direct #/assistant link is handled in applyRoute (opens panel).
     document.querySelectorAll('a[href="#/assistant"]').forEach(function (a) {
@@ -6036,6 +6382,9 @@
       document.body.dataset.assistantEsc = "1";
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && assistantPanelOpen) {
+          if (assistantDrawerOpen) {
+            assistantDrawerOpen = false; renderAssistantChats(); return;
+          }
           setAssistantPanel(false);
           var f = $("#assistantFab"); if (f) f.focus();
         }
@@ -6090,6 +6439,7 @@
         };
       });
     }
+    renderAssistantChats();
     assistantScroll();
   }
   function sendAssistant(question) {
@@ -6112,10 +6462,11 @@
     assistantBusy = true;
     renderAssistant();
     track("assistant_ask", LANG);
-    function done(text) {
+    function done(text, ok) {
       assistantBusy = false;
       assistantMsgs.push({ role: "assistant", text: text });
       renderAssistant();
+      if (ok) saveAssistantChat(); // auto-save after each exchange
     }
     if (!C.supabaseUrl || !C.supabaseAnonKey) { done(t("assistant_preparing")); return; }
     fetch(C.supabaseUrl + "/functions/v1/athar-assistant", {
@@ -6134,7 +6485,7 @@
         return { status: r.status, data: data || {} };
       });
     }).then(function (res) {
-      if (res.status === 200 && res.data.answer) { done(String(res.data.answer)); return; }
+      if (res.status === 200 && res.data.answer) { done(String(res.data.answer), true); return; }
       var code = res.data.code || res.data.error || "";
       if (res.status === 404 || res.status === 503 ||
           code === "not_configured" || code === "preparing")
