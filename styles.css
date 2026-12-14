@@ -1274,3 +1274,16 @@ tr.me td{color:var(--teal)}
  .assistant-typing i{animation:none}
  .assistant-msgs{scroll-behavior:auto}
 }
+
+/* Floating assistant button: bottom-right on every page (hidden on #/assistant) */
+.assistant-fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:95;width:60px;height:60px;border-radius:50%;display:block;border:3px solid var(--gold2,#C79A3B);background:var(--teal,#174F4A);box-shadow:0 10px 26px #26362F55;text-decoration:none}
+.assistant-fab img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center;display:block}
+.assistant-fab-badge{position:absolute;inset-inline-end:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#FFF9EA;border:2px solid var(--gold2,#C79A3B);display:grid;place-items:center;font-size:14px;line-height:1}
+.assistant-fab:hover{transform:translateY(-2px)}
+.assistant-fab:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:3px}
+.assistant-fab.hidden{display:none}
+@media(max-width:760px){
+  /* above the fixed bottom nav */
+  .assistant-fab{width:56px;height:56px;right:calc(14px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.assistant-fab:hover{transform:none}}

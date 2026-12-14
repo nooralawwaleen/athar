@@ -6161,6 +6161,12 @@
     if (r.page === "reel") renderReel(r.sub);
     if (r.page === "village") enterVillage(r.sub);
     if (r.page === "atlas") renderAtlas(r.sub);
+    var fab = $("#assistantFab");
+    if (fab) {
+      fab.classList.toggle("hidden", r.page === "assistant");
+      fab.setAttribute("aria-label", t("nav_assistant"));
+      fab.title = t("nav_assistant");
+    }
     if (r.page === "assistant") renderAssistant();
     if (r.page === "games" && r.sub && games[r.sub]) {
       if (r.sub !== "battle") stopBattle();
