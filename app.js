@@ -340,7 +340,10 @@
       avatar_err_big: "الصورة كبيرة بزيادة (الحد 8MB) — جرّب صورة أصغر.",
       avatar_err_read: "ما قدرنا نقرأ الصورة — جرّب صورة ثانية.",
       avatar_names: ["راشد", "المستكشف", "المؤرخ", "الخطاط", "رحّالة الصحراء", "عالمة الفلك", "أمينة المكتبة", "البحّار"],
-      q_recycled: "🔁 خلصت كل الأسئلة الجديدة هنا — نعيد لك الأقدم إجابة أولًا.",
+      q_waiting: "🎉 خلّصت كل الأسئلة! أسئلة جديدة قريبًا إن شاء الله",
+      q_waiting_daily: "مهمة تحدي اليوم محسوبة لك، وسلسلتك بأمان — ما نعيد عليك سؤالًا جاوبته.",
+      q_daily_done: "✅ أجبت تحدي اليوم — سؤال جديد غدًا إن شاء الله.",
+      q_battle_few: "باقي عندك {n} أسئلة جديدة فقط — المعركة بتكون بها.",
       q_no_repeat: "أسئلة أجبت عنها لا تتكرر لك.",
       profile_act_house: "🏠 بيتي في القرية", profile_act_missions: "🎯 مهام اليوم",
       profile_act_leaders: "🏆 المتصدرون", profile_account_h: "👤 حسابي",
@@ -687,7 +690,10 @@
       avatar_err_big: "That photo is too large (8MB max) — try a smaller one.",
       avatar_err_read: "We could not read that photo — try another one.",
       avatar_names: ["Rashed", "The Explorer", "The Historian", "The Calligrapher", "Desert Traveller", "The Astronomer", "The Librarian", "The Sailor"],
-      q_recycled: "🔁 You finished every new question here — replaying your oldest answers first.",
+      q_waiting: "🎉 You finished every question! New questions coming soon, in shaa Allah",
+      q_waiting_daily: "Today's challenge mission counts for you and your streak is safe — we never repeat a question you answered.",
+      q_daily_done: "✅ You answered today's challenge — a new question tomorrow, in shaa Allah.",
+      q_battle_few: "Only {n} new questions left for you — the battle will use those.",
       q_no_repeat: "Questions you answered will not repeat for you.",
       profile_act_house: "🏠 My village house", profile_act_missions: "🎯 Today's missions",
       profile_act_leaders: "🏆 Leaderboard", profile_account_h: "👤 My account",
@@ -890,17 +896,20 @@
     }
     return a;
   }
-  // Indices of a pool in play order: unanswered (shuffled) first, then
-  // answered oldest-first for recycling when the fresh ones run out.
+  // Indices of a pool in play order: unanswered only (shuffled).
+  // Answered questions NEVER repeat (his rule 2026-12-14): when a pool
+  // is exhausted the game shows a waiting state for new questions
+  // instead of recycling old ones.
   function questionOrder(pool, len) {
-    var fresh = [], old = [];
+    var fresh = [];
     for (var i = 0; i < len; i++) {
-      var at = state.answeredQ[qId(pool, i)];
-      if (at) old.push({ i: i, at: at }); else fresh.push(i);
+      if (!state.answeredQ[qId(pool, i)]) fresh.push(i);
     }
-    old.sort(function (a, b) { return a.at - b.at; });
-    return { fresh: shuffleArr(fresh),
-             recycled: old.map(function (o) { return o.i; }) };
+    return { fresh: shuffleArr(fresh) };
+  }
+  function freshCount(pool, len) { return questionOrder(pool, len).fresh.length; }
+  function waitingHtml() {
+    return '<div class="waiting-questions"><h3>' + esc(t("q_waiting")) + "</h3></div>";
   }
   // 10-level ladder. The original six titles keep their original XP
   // thresholds (Explorer 100, Researcher 250, Investigator 500,
@@ -1192,25 +1201,40 @@
   }
 
   // ---------- Daily challenge (deterministic by date) ----------
+  // Returns today's question index, -1 when every question is answered
+  // (waiting for new ones), or -2 when today's locked question was
+  // already answered (never shown again).
   function dailyIndex(day) {
     if (state.dailyQ && state.dailyQ.day === day &&
-        state.dailyQ.idx < D.quiz.length) return state.dailyQ.idx;
+        state.dailyQ.idx >= 0 && state.dailyQ.idx < D.quiz.length) {
+      return state.answeredQ[qId("quiz", state.dailyQ.idx)] ? -2 : state.dailyQ.idx;
+    }
     var start = day % D.quiz.length, idx = -1;
     for (var k = 0; k < D.quiz.length; k++) {
       var cand = (start + k) % D.quiz.length;
       if (!state.answeredQ[qId("quiz", cand)]) { idx = cand; break; }
     }
-    if (idx < 0) { // all answered: recycle the oldest-answered
-      idx = questionOrder("quiz", D.quiz.length).recycled[0] || start;
-    }
-    if (day <= Math.floor(Date.now() / 86400000)) {
+    if (idx >= 0 && day <= Math.floor(Date.now() / 86400000)) {
       state.dailyQ = { day: day, idx: idx }; store.set(state);
     }
     return idx;
   }
+  function dailyExhausted() { return freshCount("quiz", D.quiz.length) === 0; }
   function renderDaily() {
     var day = Math.floor(Date.now() / 86400000);
     var idx = dailyIndex(day);
+    if (idx < 0) {
+      // No new question: waiting state. The mission counts and the
+      // streak is not penalised (today marked active, no XP farming).
+      if (!state.days[dayKey(0)]) { state.days[dayKey(0)] = true; save(); }
+      $("#dailyCard").innerHTML = waitingHtml() +
+        (idx === -2 && !dailyExhausted()
+          ? "<p>" + esc(t("q_daily_done")) + "</p>"
+          : "<p>" + esc(t("q_waiting_daily")) + "</p>") +
+        '<p><span class="badge">' + streakText() + "</span></p>";
+      if (typeof renderRetention === "function") renderRetention();
+      return;
+    }
     var item = D.quiz[idx];
     var key = "daily-" + day;
     $("#dailyCard").innerHTML = "<h3>" + esc(item.q) + "</h3>" +
@@ -1227,6 +1251,7 @@
         var fb = $("#dailyCard .feedback"); fb.classList.remove("hidden");
         fb.textContent = ok ? (award(key, 20, t("r_daily")) ? t("daily_ok_award") : t("daily_ok_done"))
                             : t("daily_wrong");
+        if (typeof renderRetention === "function") renderRetention();
       };
     });
   }
@@ -1284,6 +1309,7 @@
           '<p class="big-xp">' + (got ? "+" + inv.xp + " XP" : "🏅") + "</p><p>" +
           fmt(t("answered"), correct, queue.length) +
           (got ? fmt(t("got_xp"), null, null, inv.xp) : t("already_done")) + "</p>" +
+          (queue.length === 0 ? waitingHtml() : "") +
           "<p>" + fmt(t("win_total"), null, null, state.xp) + " · " +
           fmt(t("win_title"), null, null, null, level(state.xp).name) + "</p>" +
           '<p><span class="badge">' + streakText() + "</span>" +
@@ -1344,21 +1370,20 @@
   var gameArea = $("#gameArea"), currentGame = "quiz";
   function quizGame() {
     stopSpeed();
-    var ord = questionOrder("quiz", D.quiz.length);
-    var queue = ord.fresh.length ? ord.fresh : ord.recycled;
-    var recycled = !ord.fresh.length;
+    var queue = questionOrder("quiz", D.quiz.length).fresh;
+    if (!queue.length) { gameArea.innerHTML = waitingHtml(); return; }
     var i = 0, score = 0;
     function render() {
       if (i >= queue.length) {
         var got = award("quiz-" + new Date().toDateString(), score * 10, t("r_quiz"));
         gameArea.innerHTML = "<h3>" + t("quiz_end") + "</h3><p>" + fmt(t("your_score"), score, queue.length) +
-          (got ? " · +" + score * 10 + " XP" : t("daily_award_taken")) +
-          '</p><button class="btn gold" id="again">' + t("play_again") + "</button>";
-        $("#again").onclick = quizGame; return;
+          (got ? " · +" + score * 10 + " XP" : t("daily_award_taken")) + "</p>" +
+          (dailyExhausted() ? waitingHtml()
+            : '<button class="btn gold" id="again">' + t("play_again") + "</button>");
+        var ag = $("#again"); if (ag) ag.onclick = quizGame; return;
       }
       var item = D.quiz[queue[i]];
       gameArea.innerHTML = '<span class="badge">' + fmt(t("question_of"), i + 1, queue.length) + "</span>" +
-        (recycled && i === 0 ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
         "<h3>" + esc(item.q) +
         '</h3><div class="options">' + item.options.map(function (o, j) {
           return '<button class="option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") +
@@ -1409,20 +1434,20 @@
   }
   function guessGame() {
     stopSpeed();
-    var ord = questionOrder("guess", D.guess.length);
-    var queue = ord.fresh.length ? ord.fresh : ord.recycled;
-    var recycled = !ord.fresh.length;
+    var queue = questionOrder("guess", D.guess.length).fresh;
+    if (!queue.length) { gameArea.innerHTML = waitingHtml(); return; }
     var i = 0, shown = 1, score = 0;
     function render() {
       if (i >= queue.length) {
         var got = award("guess-" + new Date().toDateString(), score * 10, t("r_guess"));
         gameArea.innerHTML = "<h3>" + t("guess_end") + "</h3><p>" + fmt(t("you_knew"), score, queue.length) +
-          (got ? " · +" + score * 10 + " XP" : "") + '</p><button class="btn gold" id="again">' + t("play_again") + "</button>";
-        $("#again").onclick = guessGame; return;
+          (got ? " · +" + score * 10 + " XP" : "") + "</p>" +
+          (freshCount("guess", D.guess.length) === 0 ? waitingHtml()
+            : '<button class="btn gold" id="again">' + t("play_again") + "</button>");
+        var ag2 = $("#again"); if (ag2) ag2.onclick = guessGame; return;
       }
       var item = D.guess[queue[i]];
       gameArea.innerHTML = '<span class="badge">' + fmt(t("person_of"), i + 1, queue.length) + "</span>" +
-        (recycled && i === 0 ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
         "<h3>" + t("who_am_i") + "</h3><ul>" +
         item.clues.slice(0, shown).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
         (shown < item.clues.length ? '<button class="btn ghost" id="moreClue">' + t("more_clue") + "</button>" : "") +
@@ -1451,6 +1476,9 @@
   function stopSpeed() { if (speedTimer) { clearInterval(speedTimer); speedTimer = null; } }
   function speedGame() {
     stopSpeed();
+    if (freshCount("speed", (D.speed || []).length) === 0) {
+      gameArea.innerHTML = "<h3>" + t("speed_h") + "</h3>" + waitingHtml(); return;
+    }
     gameArea.innerHTML = "<h3>" + t("speed_h") + "</h3><p>" + t("speed_rules") + "</p>" +
       '<p><span class="badge">' + (state.speedBest > 0 ? fmt(t("speed_best"), null, null, state.speedBest) : t("speed_no_best")) + "</span></p>" +
       '<button class="btn gold big" id="speedStart">' + t("speed_start") + "</button>";
@@ -1459,36 +1487,28 @@
   function runSpeed() {
     stopSpeed();
     var bank = (D.speed || []).slice();
-    // Unanswered first per tier; answered (oldest first) only recycle
-    // once every fresh question in the run is exhausted.
-    var usedRecycled = false;
+    // Unanswered only per tier. Answered never repeat: when the fresh
+    // pool runs out mid-run the run ends gracefully with the score.
+    var exhausted = false;
     function tierQueue(d) {
-      var fresh = [], old = [];
+      var fresh = [];
       bank.forEach(function (x, idx) {
         if (x.d !== d) return;
-        var at = state.answeredQ[qId("speed", idx)];
-        if (at) old.push({ item: x, idx: idx, at: at, recycled: true });
-        else fresh.push({ item: x, idx: idx, recycled: false });
+        if (!state.answeredQ[qId("speed", idx)]) fresh.push({ item: x, idx: idx });
       });
-      old.sort(function (a, b) { return a.at - b.at; });
-      return shuffleArr(fresh).concat(old);
+      return shuffleArr(fresh);
     }
     var queues = { 1: tierQueue(1), 2: tierQueue(2), 3: tierQueue(3) };
     var score = 0, total = 0, streak = 0, bestStreak = 0, missed = [], locked = false, ended = false;
     var endsAt = Date.now() + 60000;
     function nextItem() {
       var want = score < 5 ? 1 : (score < 12 ? 2 : 3);
-      var order = [want, 1, 2, 3], pass, i, q;
-      for (pass = 0; pass < 2; pass++) {
-        for (i = 0; i < order.length; i++) {
-          q = queues[order[i]];
-          if (q.length && (pass === 1 || !q[0].recycled)) {
-            var e = q.shift();
-            if (e.recycled) usedRecycled = true;
-            return e;
-          }
-        }
+      var order = [want, 1, 2, 3];
+      for (var i = 0; i < order.length; i++) {
+        var q = queues[order[i]];
+        if (q.length) return q.shift();
       }
+      exhausted = true;
       return null;
     }
     function timeLeft() { return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)); }
@@ -1515,14 +1535,14 @@
         (isBest && score > 0 ? " " + t("speed_new_best") : "") + "</p>" +
         '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
         '<button class="btn ghost" id="speedCopy">' + t("copy_link") + "</button>" +
-        '<button class="btn gold" id="again">' + t("play_again") + "</button></div>" +
-        (usedRecycled ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
+        (exhausted ? "" : '<button class="btn gold" id="again">' + t("play_again") + "</button>") + "</div>" +
+        (exhausted ? waitingHtml() : "") +
         "<h4>" + t("speed_review_h") + "</h4>" +
         (missed.length ? missed.map(function (m) {
           return '<div class="speed-review"><p><b>' + esc(m.q) + "</b></p><p>" + t("speed_correct_answer") + " " +
             esc(m.options[m.answer]) + '</p><p class="source">' + t("source") + ": " + esc(m.source) + "</p></div>";
         }).join("") : "<p>" + t("speed_review_none") + "</p>");
-      $("#again").onclick = speedGame;
+      var agS = $("#again"); if (agS) agS.onclick = speedGame;
       $("#speedCopy").onclick = function () {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(share).then(function () { toast(t("copied")); }, function () { window.prompt(t("copy_link"), share); });
         else window.prompt(t("copy_link"), share);
@@ -1929,10 +1949,10 @@
     var counts = [0, 0];
     roster.forEach(function (p) { counts[p.team]++; });
     if (!counts[0] || !counts[1]) return;
-    // Host picks: questions the host has not answered first; only when
-    // fewer than 10 fresh remain do the host's oldest answers recycle.
-    var ord = questionOrder("speed", D.speed.length);
-    var indices = ord.fresh.concat(ord.recycled).slice(0, 10);
+    // Host picks only questions the host has not answered (never
+    // repeat). Fewer than 10 fresh = a shorter battle; zero = waiting.
+    var indices = questionOrder("speed", D.speed.length).fresh.slice(0, 10);
+    if (!indices.length) { toast(t("q_waiting")); renderBattle(); return; }
     var orders = indices.map(function (qi) {
       var o = D.speed[qi].options.map(function (_, k) { return k; });
       for (var a = o.length - 1; a > 0; a--) {
@@ -2003,10 +2023,15 @@
         (canSwitch ? '<button class="btn" id="battleSwitch" type="button">' +
           t("battle_switch") + "</button> " : "") +
         (B.isHost
-          ? '<button class="btn gold big" id="battleStart" type="button"' +
-            ((!counts[0] || !counts[1]) ? " disabled" : "") + ">" + t("battle_start_btn") +
-            "</button><p class=\"muted\">" +
-            ((!counts[0] || !counts[1]) ? t("battle_waiting") : t("battle_ready")) + "</p>"
+          ? (function () {
+              var freshN = freshCount("speed", D.speed.length);
+              if (!freshN) return waitingHtml();
+              return '<button class="btn gold big" id="battleStart" type="button"' +
+                ((!counts[0] || !counts[1]) ? " disabled" : "") + ">" + t("battle_start_btn") +
+                "</button><p class=\"muted\">" +
+                ((!counts[0] || !counts[1]) ? t("battle_waiting") : t("battle_ready")) + "</p>" +
+                (freshN < 10 ? '<p class="muted">' + esc(fmt(t("q_battle_few"), null, null, freshN)) + "</p>" : "");
+            })()
           : '<p class="muted">' + t("battle_wait_host") + "</p>") +
         '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
       $("#battleCopyInvite").onclick = function () { copyText(inviteText, "copy:battle-invite"); };
@@ -2082,8 +2107,9 @@
           encodeURIComponent(resultText) + '">💬 ' + t("share_wa") + "</a>" +
         '<button class="btn" id="battleCopyResult" type="button">🔗 ' + t("copy_link") + "</button></div>" +
         (B.isHost && !B.hostLeft
-          ? '<button class="btn gold big" id="battleRematch" type="button">' +
-            t("battle_rematch") + "</button> "
+          ? (freshCount("speed", D.speed.length) === 0 ? waitingHtml()
+            : '<button class="btn gold big" id="battleRematch" type="button">' +
+              t("battle_rematch") + "</button> ")
           : '<p class="muted">' + t("battle_wait_host") + "</p>") +
         '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
       $("#battleCopyResult").onclick = function () { copyText(resultText, "copy:battle-result"); };
@@ -2306,7 +2332,9 @@
     return [
       { id: "benefit", label: t("mission_benefit"), done: !!state.awarded["benefit-" + dayKey(0)], target: "benefitSection" },
       { id: "wird", label: t("mission_wird"), done: !!state.awarded["wird-" + dayKey(0)], target: "wirdCard" },
-      { id: "daily", label: t("mission_daily"), done: !!state.awarded["daily-" + epochDay], target: "dailySection" },
+      { id: "daily", label: t("mission_daily"),
+        done: !!state.awarded["daily-" + epochDay] || dailyIndex(epochDay) < 0,
+        target: "dailySection" },
       { id: "game", label: t("mission_game"),
         done: !!(state.awarded["speed-" + dayKey(0)] || state.awarded["battle-" + dayKey(0)]), target: null }
     ];
@@ -2341,8 +2369,9 @@
   function tomorrowTeaserHtml() {
     var bIdx = (dayIndex() + 1) % D.benefits.length;
     var theme = (BENEFIT_THEMES[LANG][bIdx]) || "";
-    var qIdx = dailyIndex(Math.floor(Date.now() / 86400000) + 1) % CHALLENGE_THEMES[LANG].length;
-    var qTheme = CHALLENGE_THEMES[LANG][qIdx] || "";
+    var qRaw = dailyIndex(Math.floor(Date.now() / 86400000) + 1);
+    var qTheme = qRaw >= 0
+      ? (CHALLENGE_THEMES[LANG][qRaw % CHALLENGE_THEMES[LANG].length] || "") : "";
     return '<div class="card tomorrow-card"><h3>' + t("tomorrow_teaser_h") + "</h3>" +
       "<p>" + t("tomorrow_benefit") + ' <strong class="teaser-theme">«' + esc(theme) + "»</strong></p>" +
       (qTheme ? "<p>" + t("tomorrow_challenge") + ' <strong class="teaser-theme">«' + esc(qTheme) + "»</strong></p>" : "") +
