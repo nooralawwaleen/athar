@@ -283,3 +283,7 @@ week goal + tomorrow teaser + reminder collapsed into one accordion
 behind a tap), wird is a collapsed accordion (mission tap opens it),
 duplicate daily heading and duplicate tomorrow box inside the daily
 card removed. All features/XP/logic unchanged.
+
+Village/atlas wide home tiles fixed (2026-12-14): same column layout as
+the top three tiles (icon, one-line title, subtitle), house-count pill
+inside the village tile below the text (no overlap), equal heights.
