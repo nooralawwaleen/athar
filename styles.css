@@ -1230,7 +1230,7 @@ tr.me td{color:var(--teal)}
 /* --- مساعد أَثَر AI assistant (2026-12-14) --- */
 .home-tile-assistant{grid-column:span 6;border:2px solid var(--gold2);background:linear-gradient(160deg,#FFF9EA,#F1E3C4)}
 @media(min-width:760px){.home-tiles{grid-template-columns:repeat(6,1fr)}.home-tile-assistant{grid-column:auto}}
-/* Bottom nav back to 8 items (assistant lives on FAB/tile/top nav only) */
+/* Assistant lives on FAB popup + homepage tile only (no top/bottom nav) */
 .assistant-page .sub{max-width:620px}
 .assistant-card{max-width:720px;margin:14px auto 0;padding:14px}
 .assistant-head{display:flex;align-items:center;gap:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
