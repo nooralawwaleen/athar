@@ -415,3 +415,6 @@ house counts. Each opens its label sheet (mosque/Rashed reuse
 their existing sheets); ar/en, Escape/outside-click closes,
 guide sheet re-renders on language switch. Cache
 `athar-v2026-12-15-village-guide`.
+
+## Mosque prayer & daily adhkar (2026-12-15)
+Athar Mosque sheet: Dubai prayer times calculated locally (UAE method Fajr/Isha 18.2°, Asr standard, offsets sunrise -3 / dhuhr-asr-maghrib +3, Dubai coords, UTC+4; may differ ~1 min from official), 5 prayers + sunrise, next-prayer countdown, iqama state for 20 min after adhan, sourced adhkar/dua per weekday with counters (Friday: Al-Kahf, salawat, hour of answered dua), day-special story poster (distinct Friday scene). Cache athar-v2026-12-15-mosque-prayer-adhkar.

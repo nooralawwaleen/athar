@@ -397,6 +397,17 @@
       village_events_note: "نجهّزها الآن، وستُفتح داخل الخريطة نفسها. لا جوائز وهمية — كل فعالية تُعلن بقواعدها عند إطلاقها.",
       village_mosque_name: "مسجد أَثَر",
       village_mosque_p: "قلب قرية أَثَر ومكان تجمّع أهلها، خصوصًا في جمعة القرية. كل بيت جديد يُبنى حوله.",
+      mosque_prayer_h: "🕋 مواقيت الصلاة — بتوقيت دبي",
+      mosque_prayer_note: "تُحسب محليًا بطريقة الإمارات (الفجر والعشاء 18.2°) وقد تختلف دقيقة عن الجدول الرسمي.",
+      mosque_next: "الصلاة القادمة: {t} بعد {a}",
+      mosque_iqama: "🕌 تُقام الآن صلاة {t} في مسجد أَثَر — تقبل الله",
+      mosque_day_h: "🌿 أذكار ودعاء {t}",
+      mosque_friday_h: "🌙 جمعة مباركة — أذكار يوم الجمعة",
+      mosque_story: "📸 انشر أذكار اليوم ستوري",
+      mosque_poster_sub: "من مسجد أَثَر في قرية أَثَر 🕌",
+      mosque_poster_cta: "زر مسجد أَثَر واذكر معنا 🌿",
+      prayer_names: { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", jumuah: "الجمعة", asr: "العصر", maghrib: "المغرب", isha: "العشاء" },
+      day_names: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
       village_premium_line: "⭐ 10 أراضٍ بريميوم بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.",
       village_premium_name: "⭐ أرض بريميوم {n}",
       village_premium_h: "⭐ أرض بريميوم {n} — في قلب قرية أَثَر",
@@ -851,6 +862,17 @@
       village_events_note: "We are preparing these now; they will open inside the map itself. No fake prizes — every event will be announced with its rules at launch.",
       village_mosque_name: "Athar Mosque",
       village_mosque_p: "The heart of Athar Village and its gathering place, especially on Village Friday. Every new house is built around it.",
+      mosque_prayer_h: "🕋 Prayer times — Dubai time",
+      mosque_prayer_note: "Calculated locally with the UAE method (Fajr & Isha 18.2°); may differ by a minute from the official timetable.",
+      mosque_next: "Next prayer: {t} in {a}",
+      mosque_iqama: "🕌 {t} prayer is now being held at Athar Mosque — may Allah accept it",
+      mosque_day_h: "🌿 Adhkar & dua for {t}",
+      mosque_friday_h: "🌙 Blessed Friday — Friday adhkar",
+      mosque_story: "📸 Post today's adhkar to Story",
+      mosque_poster_sub: "From Athar Mosque in Athar Village 🕌",
+      mosque_poster_cta: "Visit Athar Mosque and remember with us 🌿",
+      prayer_names: { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", jumuah: "Jumu'ah", asr: "Asr", maghrib: "Maghrib", isha: "Isha" },
+      day_names: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
       village_premium_line: "⭐ 10 premium plots in the heart of the village, around the plaza and mosque — coming soon for sale. Tap any golden plot on the map.",
       village_premium_name: "⭐ Premium plot {n}",
       village_premium_h: "⭐ Premium plot {n} — in the heart of Athar Village",
@@ -4474,6 +4496,35 @@
       });
       confetti([[300, 600], [420, 560], [660, 560], [780, 610], [260, 730], [820, 740], [360, 1120], [720, 1120]]);
       sparkles([[330, 830], [750, 830]], 22);
+    } else if (scene === "mosque" || scene === "friday") {
+      var fri = scene === "friday";
+      ground(); palm(238, gy + 8, 1, 0.95); palm(842, gy + 8, -1, 0.95);
+      if (fri) { rays(cx, 640, 190); }
+      var sg2 = c.createRadialGradient(cx, 640, 20, cx, 640, 190);
+      sg2.addColorStop(0, "#FFF3D6"); sg2.addColorStop(1, fri ? "#E9B44C" : "#F2D492");
+      c.fillStyle = sg2; c.beginPath(); c.arc(cx, 640, fri ? 150 : 118, 0, Math.PI * 2); c.fill();
+      // central mud mosque: walls, teal dome, minaret, lit door/windows
+      shadow(cx, gy + 26, 300);
+      c.fillStyle = "#E7C48F"; c.fillRect(cx - 210, 900, 420, 252);
+      c.strokeStyle = GOLD2; c.lineWidth = 6; c.strokeRect(cx - 210, 900, 420, 252);
+      c.fillStyle = "#174F4A"; c.beginPath(); c.arc(cx, 900, 168, Math.PI, 0); c.closePath(); c.fill();
+      c.strokeStyle = GOLD; c.lineWidth = 7; c.stroke();
+      c.strokeStyle = GOLD; c.lineWidth = 9; c.lineCap = "round";
+      c.beginPath(); c.moveTo(cx, 732); c.lineTo(cx, 668); c.stroke();
+      posterStar8(c, cx, 646, 30, GOLD);
+      c.fillStyle = "#DDBB82"; c.fillRect(cx + 238, 742, 62, 410);
+      c.strokeStyle = GOLD2; c.lineWidth = 5; c.strokeRect(cx + 238, 742, 62, 410);
+      c.fillStyle = "#174F4A"; c.beginPath();
+      c.moveTo(cx + 226, 742); c.lineTo(cx + 269, 650); c.lineTo(cx + 312, 742); c.closePath(); c.fill();
+      c.fillStyle = "#5A3A1E";
+      c.beginPath(); c.moveTo(cx - 52, 1152); c.lineTo(cx - 52, 1010);
+      c.quadraticCurveTo(cx, 958, cx + 52, 1010); c.lineTo(cx + 52, 1152); c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,233,168,0.98)";
+      [-150, 150].forEach(function (dx) { c.fillRect(cx + dx - 22, 1000, 44, 66); });
+      c.fillRect(cx + 255, 820, 28, 44);
+      if (fri) { book(cx, gy + 34, 330, "#14524B"); }
+      sparkles([[330, 620], [750, 600], [420, 540], [660, 540]], 22);
+      birds([[380, 700], [700, 720]]);
     } else if (scene === "adhkar") {
       ground(); palm(238, gy + 8, 1, 0.95); palm(842, gy + 8, -1, 0.95);
       // sun / crescent over horizon
@@ -5141,6 +5192,7 @@
       esc(t("village_story_btn")) + "</button></div>" +
       villageOwnerHtml(house) +
       '<p class="village-msg ok hidden" id="villageFlagMsg" role="status"></p>';
+    sheet.classList.remove("mosque-sheet");
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
       sheet.classList.add("hidden"); villageSelected = null;
@@ -5203,22 +5255,236 @@
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
     $("#villageStory").onclick = function () { shareStoryPoster(house); };
   }
-  function openMosqueSheet() {
-    villageSelected = null; villageSelectedPremium = null; villageGuidePlace = "mosque";
-    var sheet = $("#villageSheet"); if (!sheet) return;
-    sheet.innerHTML =
-      '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
-        esc(t("close_label")) + '">✕</button>' +
+  // ----- Athar Mosque: Dubai prayer times + daily adhkar -----
+  // Local astronomical calculation, UAE/Dubai method: Fajr & Isha at
+  // 18.2 degrees, Asr standard (Shafi'i) shadow, Dubai coordinates
+  // 25.2048/55.2708, UTC+4, official-style minute offsets
+  // (sunrise -3, dhuhr/asr/maghrib +3). No external service/key.
+  var mosqueTimer = null;
+  function dubaiNow() {
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai",
+      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",
+      minute: "2-digit", second: "2-digit", hourCycle: "h23",
+      weekday: "short" }).formatToParts(new Date());
+    var o = {}; parts.forEach(function (x) { o[x.type] = x.value; });
+    var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday];
+    return { y: +o.year, m: +o.month, d: +o.day, weekday: wd,
+      mins: (+o.hour) * 60 + (+o.minute) + (+o.second) / 60 };
+  }
+  function prayerTimesDubai(y, m, d) {
+    var lat = 25.2048, lon = 55.2708, tz = 4;
+    function fix(a, n) { return a - n * Math.floor(a / n); }
+    function dtr(x) { return x * Math.PI / 180; }
+    function rtd(x) { return x * 180 / Math.PI; }
+    var yy = y, mm = m;
+    if (mm <= 2) { yy -= 1; mm += 12; }
+    var A = Math.floor(yy / 100), B = 2 - A + Math.floor(A / 4);
+    var jd = Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) +
+      d + B - 1524.5 - lon / (15 * 24);
+    function sun(j) {
+      var D = j - 2451545;
+      var g = fix(357.529 + 0.98560028 * D, 360);
+      var q = fix(280.459 + 0.98564736 * D, 360);
+      var L = fix(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)), 360);
+      var e = 23.439 - 0.00000036 * D;
+      var RA = fix(rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)),
+        Math.cos(dtr(L)))) / 15, 24);
+      return { decl: rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L)))),
+        eqt: q / 15 - RA };
+    }
+    var times = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 15, maghrib: 18, isha: 19 };
+    for (var iter = 0; iter < 2; iter++) {
+      var out = {};
+      Object.keys(times).forEach(function (k) {
+        var sp = sun(jd + times[k] / 24), noon = 12 - sp.eqt;
+        if (k === "dhuhr") { out[k] = noon; return; }
+        var ang = k === "asr"
+          ? -rtd(Math.atan(1 / (1 + Math.tan(dtr(Math.abs(lat - sp.decl))))))
+          : (k === "sunrise" || k === "maghrib") ? 0.833 : 18.2;
+        var cosH = (-Math.sin(dtr(ang)) - Math.sin(dtr(lat)) * Math.sin(dtr(sp.decl))) /
+          (Math.cos(dtr(lat)) * Math.cos(dtr(sp.decl)));
+        var H = rtd(Math.acos(Math.max(-1, Math.min(1, cosH)))) / 15;
+        out[k] = (k === "fajr" || k === "sunrise") ? noon - H : noon + H;
+      });
+      times = out;
+    }
+    var off = { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 };
+    Object.keys(times).forEach(function (k) {
+      times[k] = fix(times[k] + tz - lon / 15 + (off[k] || 0) / 60, 24) * 60;
+    });
+    return times;
+  }
+  function fmtClock(mins) {
+    var m = Math.round(mins) % 1440, h = Math.floor(m / 60), mm = m % 60;
+    var ar = LANG !== "en";
+    var suf = ar ? (h < 12 ? " ص" : " م") : (h < 12 ? " AM" : " PM");
+    var h12 = h % 12 || 12;
+    return h12 + ":" + (mm < 10 ? "0" : "") + mm + suf;
+  }
+  // Sourced adhkar/dua by weekday (Dubai). Book names only.
+  var MOSQUE_DAYS = [
+    [ // Sunday
+      { ar: "رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا", en: "I am pleased with Allah as Lord, Islam as religion, and Muhammad ﷺ as Prophet", n: 3, src: "سنن أبي داود والترمذي" },
+      { ar: "حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم", en: "Allah suffices me; there is no god but Him. In Him I trust, Lord of the Mighty Throne", n: 7, src: "سنن أبي داود" },
+      { ar: "اللهم بك أصبحنا وبك أمسينا، وبك نحيا وبك نموت وإليك النشور", en: "O Allah, by You we enter morning and evening, by You we live and die, and to You is the resurrection", n: 1, src: "سنن أبي داود والترمذي" }],
+    [ // Monday
+      { ar: "سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك…", en: "The chief supplication for forgiveness: O Allah, You are my Lord, none has the right to be worshipped but You…", n: 1, src: "صحيح البخاري" },
+      { ar: "اللهم صلِّ على محمد وعلى آل محمد كما صليت على إبراهيم…", en: "O Allah, send blessings upon Muhammad and the family of Muhammad as You blessed Ibrahim…", n: 10, src: "صحيح مسلم" },
+      { ar: "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله", en: "O Ever-Living, O Sustainer, by Your mercy I seek help; rectify all my affairs", n: 1, src: "سنن الترمذي" }],
+    [ // Tuesday
+      { ar: "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم", en: "In the name of Allah, with whose name nothing on earth or in heaven can harm; He is the All-Hearing, All-Knowing", n: 3, src: "سنن أبي داود والترمذي" },
+      { ar: "أعوذ بكلمات الله التامات من شر ما خلق", en: "I seek refuge in Allah's perfect words from the evil of what He created", n: 3, src: "صحيح مسلم" },
+      { ar: "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل", en: "O Allah, I seek refuge in You from worry and grief, incapacity and laziness", n: 1, src: "صحيح البخاري" }],
+    [ // Wednesday
+      { ar: "سبحان الله وبحمده، سبحان الله العظيم", en: "Glory be to Allah and praise Him; glory be to Allah the Magnificent", n: 33, src: "صحيح البخاري ومسلم" },
+      { ar: "لا حول ولا قوة إلا بالله", en: "There is no might nor power except with Allah", n: 33, src: "صحيح البخاري ومسلم" },
+      { ar: "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", en: "Our Lord, give us good in this world and good in the Hereafter, and shield us from the punishment of the Fire", n: 1, src: "سورة البقرة · صحيح البخاري ومسلم" }],
+    [ // Thursday
+      { ar: "أستغفر الله وأتوب إليه", en: "I seek Allah's forgiveness and repent to Him", n: 100, src: "صحيح مسلم" },
+      { ar: "اللهم إني أسألك العفو والعافية في الدنيا والآخرة", en: "O Allah, I ask You for pardon and well-being in this world and the Hereafter", n: 1, src: "سنن أبي داود والترمذي" },
+      { ar: "يا مقلب القلوب ثبت قلبي على دينك", en: "O Turner of hearts, keep my heart firm upon Your religion", n: 1, src: "سنن الترمذي" }],
+    [ // Friday
+      { ar: "📖 اقرأ سورة الكهف — نورٌ لك ما بين الجمعتين", en: "📖 Read Surah Al-Kahf — a light for you between the two Fridays", n: 1, src: "المستدرك للحاكم" },
+      { ar: "اللهم صلِّ وسلِّم على نبينا محمد ﷺ — أكثروا من الصلاة عليّ يوم الجمعة", en: "Send abundant blessings upon the Prophet ﷺ on Friday", n: 100, src: "سنن أبي داود" },
+      { ar: "🤲 تحرَّ ساعة الإجابة آخر ساعة بعد العصر وادعُ لنفسك وأهلك", en: "🤲 Seek the hour of answered dua in the last hour after Asr", n: 1, src: "صحيح البخاري ومسلم · سنن أبي داود" },
+      { ar: "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", en: "Our Lord, give us good in this world and good in the Hereafter, and shield us from the punishment of the Fire", n: 1, src: "سورة البقرة · صحيح البخاري ومسلم" }],
+    [ // Saturday
+      { ar: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", en: "None has the right to be worshipped but Allah alone, without partner; His is the dominion and praise, and He is over all things capable", n: 10, src: "صحيح البخاري ومسلم" },
+      { ar: "سبحان الله وبحمده", en: "Glory be to Allah and praise Him", n: 100, src: "صحيح مسلم" },
+      { ar: "اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا", en: "O Allah, I ask You for beneficial knowledge, pure provision, and accepted deeds", n: 1, src: "سنن ابن ماجه" }]
+  ];
+  function mosqueDay() {
+    var now = dubaiNow();
+    return { now: now, items: MOSQUE_DAYS[now.weekday], friday: now.weekday === 5 };
+  }
+  function mosqueCountsKey(now) {
+    return "athar-mosque-" + now.y + "-" + now.m + "-" + now.d;
+  }
+  function mosqueCounts(now) {
+    try { return JSON.parse(localStorage.getItem(mosqueCountsKey(now)) || "[]"); }
+    catch (e) { return []; }
+  }
+  function mosquePrayerState() {
+    var now = dubaiNow();
+    var times = prayerTimesDubai(now.y, now.m, now.d);
+    var order = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+    var prayers = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+    var current = null, next = null;
+    prayers.forEach(function (k) {
+      if (now.mins >= times[k] && now.mins < times[k] + 20) current = k;
+      if (!next && times[k] > now.mins) next = { k: k, at: times[k], tomorrow: false };
+    });
+    if (!next) {
+      var tm = new Date(Date.UTC(now.y, now.m - 1, now.d + 1));
+      var tt = prayerTimesDubai(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
+      next = { k: "fajr", at: tt.fajr + 1440, tomorrow: true };
+    }
+    return { now: now, times: times, order: order, current: current, next: next };
+  }
+  function prayerLabel(k, friday) {
+    var names = t("prayer_names");
+    if (k === "dhuhr" && friday) return names.jumuah;
+    return names[k];
+  }
+  function mosqueSheetHtml() {
+    var st = mosquePrayerState(), day = mosqueDay();
+    var counts = mosqueCounts(day.now);
+    var remain = Math.max(0, Math.round(st.next.at - st.now.mins));
+    var rh = Math.floor(remain / 60), rm = remain % 60;
+    var remainTxt = LANG !== "en"
+      ? (rh ? rh + " س " : "") + rm + " د"
+      : (rh ? rh + "h " : "") + rm + "m";
+    var status = st.current
+      ? fmt(t("mosque_iqama"), null, null, null,
+          prayerLabel(st.current, day.friday))
+      : fmt(t("mosque_next"), remainTxt, null, null, prayerLabel(st.next.k, day.friday));
+    var grid = st.order.map(function (k) {
+      var cls = "mosque-prayer" + (st.current === k ? " now" :
+        (!st.current && st.next.k === k && !st.next.tomorrow ? " next" : ""));
+      return '<div class="' + cls + '"><span>' + esc(prayerLabel(k, day.friday)) +
+        "</span><strong>" + esc(fmtClock(st.times[k])) + "</strong></div>";
+    }).join("");
+    var items = day.items.map(function (it, i) {
+      var c = Math.min(counts[i] || 0, it.n), done = c >= it.n;
+      return '<div class="mosque-dhikr' + (done ? " done" : "") + '">' +
+        "<p>" + esc(LANG !== "en" ? it.ar : it.en) + "</p>" +
+        '<div class="mosque-dhikr-row"><small>' + esc(it.src) + "</small>" +
+        '<button class="btn mosque-count" type="button" data-mosque-count="' + i + '">' +
+        (done ? "✅ " : "") + c + " / " + it.n + "</button></div></div>";
+    }).join("");
+    return '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
+      esc(t("close_label")) + '">✕</button>' +
       "<h3>🕌 " + esc(t("village_mosque_name")) + "</h3>" +
       "<p>" + esc(t("village_mosque_p")) + "</p>" +
       '<p><span class="badge">' +
-        fmt(t("village_count"), null, null, villageHouses.length) + "</span></p>";
+        fmt(t("village_count"), null, null, villageHouses.length) + "</span></p>" +
+      '<h4 class="mosque-h">' + esc(t("mosque_prayer_h")) + "</h4>" +
+      '<p class="mosque-status">' + esc(status) + "</p>" +
+      '<div class="mosque-grid">' + grid + "</div>" +
+      '<p class="muted mosque-note">' + esc(t("mosque_prayer_note")) + "</p>" +
+      '<h4 class="mosque-h">' + esc(day.friday ? t("mosque_friday_h") :
+        fmt(t("mosque_day_h"), null, null, null, t("day_names")[day.now.weekday])) + "</h4>" +
+      items +
+      '<div class="share-row"><button class="btn gold" id="mosqueStory" type="button">' +
+      esc(t("mosque_story")) + "</button></div>";
+  }
+  function shareMosquePoster() {
+    var day = mosqueDay(), st = mosquePrayerState();
+    var title = day.friday
+      ? (LANG !== "en" ? "جمعة مباركة 🌙" : "Blessed Friday 🌙")
+      : (LANG !== "en" ? "أذكار يوم " + t("day_names")[day.now.weekday]
+         : t("day_names")[day.now.weekday] + " Adhkar");
+    shareLuxuryPoster({
+      icon: day.friday ? "🌙" : "🕌",
+      scene: day.friday ? "friday" : "mosque",
+      title: title,
+      subtitle: t("mosque_poster_sub"),
+      plaque: prayerLabel(st.next.k, day.friday) + " · " +
+        fmtClock(st.next.at % 1440),
+      lines: day.items.slice(0, 2).map(function (it) {
+        return LANG !== "en" ? it.ar : it.en;
+      }),
+      cta: t("mosque_poster_cta"),
+      link: "athar-phi-lake.vercel.app/#/village"
+    }, day.friday ? "athar-friday.png" : "athar-mosque-day.png",
+      title + " — " + t("mosque_poster_sub"), day.friday ? "friday" : "mosque");
+  }
+  function openMosqueSheet() {
+    villageSelected = null; villageSelectedPremium = null; villageGuidePlace = "mosque";
+    var sheet = $("#villageSheet"); if (!sheet) return;
+    sheet.classList.add("mosque-sheet");
+    sheet.innerHTML = mosqueSheetHtml();
     sheet.classList.remove("hidden");
-    $("#villageSheetClose").onclick = function () {
-      sheet.classList.add("hidden"); villageGuidePlace = null;
-      history.replaceState(null, "", "#/village");
-      drawVillage(0);
-    };
+    function bind() {
+      var close = $("#villageSheetClose");
+      if (close) close.onclick = function () {
+        sheet.classList.add("hidden"); sheet.classList.remove("mosque-sheet");
+        villageGuidePlace = null;
+        if (mosqueTimer) { clearInterval(mosqueTimer); mosqueTimer = null; }
+        history.replaceState(null, "", "#/village");
+        drawVillage(0);
+      };
+      sheet.querySelectorAll("[data-mosque-count]").forEach(function (btn) {
+        btn.onclick = function () {
+          var day = mosqueDay(), i = +btn.dataset.mosqueCount;
+          var counts = mosqueCounts(day.now);
+          counts[i] = Math.min((counts[i] || 0) + 1, day.items[i].n);
+          try { localStorage.setItem(mosqueCountsKey(day.now), JSON.stringify(counts)); } catch (e) {}
+          track("mosque_dhikr", String(day.now.weekday));
+          sheet.innerHTML = mosqueSheetHtml(); bind();
+        };
+      });
+      var story = $("#mosqueStory");
+      if (story) story.onclick = shareMosquePoster;
+    }
+    bind();
+    if (mosqueTimer) clearInterval(mosqueTimer);
+    mosqueTimer = setInterval(function () {
+      if (sheet.classList.contains("hidden") || villageGuidePlace !== "mosque") {
+        clearInterval(mosqueTimer); mosqueTimer = null; return;
+      }
+      sheet.innerHTML = mosqueSheetHtml(); bind();
+    }, 30000);
     drawVillage(0);
   }
   function openPremiumSheet(plot) {
@@ -5234,6 +5500,7 @@
       '<div class="share-row"><a class="btn gold" id="villagePremiumCta" target="_blank" rel="noopener" href="' +
         VILLAGE.instagram + '">' + esc(t("village_premium_cta")) + "</a></div>" +
       '<p class="muted">' + esc(t("village_premium_note")) + "</p>";
+    sheet.classList.remove("mosque-sheet");
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
       sheet.classList.add("hidden"); villageSelectedPremium = null;
@@ -5325,6 +5592,7 @@
       "<h3>" + icon + " " + esc(title) + "</h3>" +
       "<p>" + esc(body) + "</p>" +
       (badge ? '<p><span class="badge">' + esc(badge) + "</span></p>" : "");
+    sheet.classList.remove("mosque-sheet");
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
       sheet.classList.add("hidden"); villageGuidePlace = null;
