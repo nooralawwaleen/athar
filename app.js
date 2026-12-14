@@ -3845,8 +3845,9 @@
   }
 
   // ---------- Luxury story posters (1080x1920) ----------
-  // One shared template for every activity: night-teal/gold gradient,
-  // Islamic geometric ornament, arched scene per activity (benefit book+sprout, village house,
+  // One shared template for every activity: layered night-teal/gold
+  // gradients, light beams, gold dust, skyline silhouettes, ornamental
+  // triple frame, arched scene per activity (benefit book+sprout, village house,
   // investigation manuscript, games, level stairs, missions chest,
   // atlas map, leaderboard podium, adhkar beads), gold plaque, elegant hierarchy.
   // Share flow: Web Share API with the PNG file first — on phones the
@@ -3958,6 +3959,38 @@
         c.stroke();
       }
     }
+    function shadow(x, y, rx) {
+      c.save(); c.fillStyle = "rgba(30,20,8,0.35)";
+      c.beginPath(); c.ellipse(x, y, rx, rx * 0.16, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    function sparkles(pts, r) {
+      pts.forEach(function (pt, i) {
+        posterStar8(c, pt[0], pt[1], (r || 20) * (i % 2 ? 0.65 : 1), i % 3 ? GOLD : "#FFE9A8");
+      });
+    }
+    function confetti(pts) {
+      var cols = [GOLD, "#E9CE8A", "#7C9A4A", "#C96F4A", CREAM];
+      pts.forEach(function (pt, i) {
+        c.save(); c.translate(pt[0], pt[1]); c.rotate(i * 0.9);
+        c.fillStyle = cols[i % cols.length]; c.fillRect(-16, -6, 32, 12); c.restore();
+      });
+    }
+    function cloud(x, y, sc, alpha) {
+      c.save(); c.globalAlpha = alpha == null ? 0.85 : alpha; c.fillStyle = "#F7EED8";
+      [[0, 0, 58], [52, 10, 44], [-52, 12, 42], [8, -22, 46]].forEach(function (b) {
+        c.beginPath(); c.arc(x + b[0] * sc, y + b[1] * sc, b[2] * sc, 0, Math.PI * 2); c.fill();
+      });
+      c.restore();
+    }
+    function birds(pts) {
+      c.save(); c.strokeStyle = "rgba(247,238,216,0.85)"; c.lineWidth = 6; c.lineCap = "round";
+      pts.forEach(function (pt) {
+        c.beginPath();
+        c.moveTo(pt[0] - 26, pt[1]); c.quadraticCurveTo(pt[0] - 8, pt[1] - 16, pt[0], pt[1]);
+        c.quadraticCurveTo(pt[0] + 8, pt[1] - 16, pt[0] + 26, pt[1]); c.stroke();
+      });
+      c.restore();
+    }
     function rays(x, y, r, col) {
       c.save(); c.strokeStyle = col || "rgba(255,233,168,0.8)"; c.lineWidth = 9; c.lineCap = "round";
       for (var i = 0; i < 12; i++) {
@@ -3971,9 +4004,25 @@
     }
     if (scene === "benefit") {
       ground(); palm(238, gy + 8, 1, 0.95); palm(842, gy + 8, -1, 0.95);
-      rays(cx, 760, 150);
+      var bg2 = c.createRadialGradient(cx, 800, 30, cx, 800, 380);
+      bg2.addColorStop(0, "rgba(255,233,168,0.5)"); bg2.addColorStop(1, "rgba(255,233,168,0)");
+      c.fillStyle = bg2; c.fillRect(160, 420, 760, 760);
+      rays(cx, 760, 150); shadow(cx, gy + 22, 300);
       book(cx, gy - 30, 560, "#14524B");
       sprout(cx, gy - 250, 1.05);
+      // floating leaves + loose pages drifting up
+      [[330, 820, -0.5], [750, 780, 0.5], [400, 660, 0.3], [690, 620, -0.3]].forEach(function (lf) {
+        c.save(); c.translate(lf[0], lf[1]); c.rotate(lf[2]);
+        c.fillStyle = "#7C9A4A";
+        c.beginPath(); c.ellipse(0, 0, 44, 19, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#4E6338"; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(-40, 0); c.lineTo(40, 0); c.stroke(); c.restore();
+      });
+      sparkles([[300, 600], [780, 580], [250, 960], [830, 940]], 24);
+      [[320, 1130], [760, 1130], [420, 1160], [660, 1160]].forEach(function (fl) {
+        c.fillStyle = "#E9B44C"; c.beginPath(); c.arc(fl[0], fl[1], 13, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#FFF3D6"; c.beginPath(); c.arc(fl[0], fl[1], 6, 0, Math.PI * 2); c.fill();
+      });
       [[350, 1060], [730, 1060], [410, 1115], [670, 1115]].forEach(function (f) {
         posterStar8(c, f[0], f[1], 20, GOLD);
       });
@@ -4008,8 +4057,31 @@
         c.beginPath(); c.ellipse(0, 0, 17, 30, 0, 0, Math.PI * 2); c.fill(); c.restore();
       });
       posterStar8(c, 330, 660, 30, GOLD); posterStar8(c, 770, 640, 22, GOLD);
+      shadow(cx, gy + 24, 300);
+      // candle left, ink pot + quill right, wax seal on the scroll
+      var cg = c.createRadialGradient(262, 920, 4, 262, 920, 110);
+      cg.addColorStop(0, "rgba(255,214,120,0.8)"); cg.addColorStop(1, "rgba(255,214,120,0)");
+      c.fillStyle = cg; c.fillRect(150, 810, 224, 224);
+      c.fillStyle = "#F7EED8"; posterRR(c, 238, 946, 48, 118, 10); c.fill();
+      c.fillStyle = "#E9B44C";
+      c.beginPath(); c.moveTo(262, 884);
+      c.quadraticCurveTo(286, 924, 262, 946); c.quadraticCurveTo(238, 924, 262, 884);
+      c.fill();
+      c.fillStyle = "#123F3B"; posterRR(c, 786, 1006, 74, 62, 12); c.fill();
+      c.strokeStyle = GOLD; c.lineWidth = 5; posterRR(c, 786, 1006, 74, 62, 12); c.stroke();
+      c.save(); c.translate(842, 1000); c.rotate(0.7);
+      c.fillStyle = "#FFF6DE";
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(58, -70, 44, -168);
+      c.quadraticCurveTo(6, -110, 0, 0); c.fill(); c.restore();
+      c.fillStyle = "#A63A2E"; c.beginPath(); c.arc(700, 950, 40, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#7E2A20"; c.lineWidth = 5;
+      c.beginPath(); c.arc(700, 950, 40, 0, Math.PI * 2); c.stroke();
+      posterStar8(c, 700, 950, 22, "#E9CE8A");
+      sparkles([[300, 640], [790, 700]], 20);
     } else if (scene === "quiz" || scene === "guess") {
-      ground();
+      ground(); shadow(cx, gy + 22, 280);
+      confetti([[300, 640], [420, 600], [660, 600], [780, 650], [260, 760], [820, 770]]);
+      sparkles([[350, 700], [730, 710]], 22);
       // target / mystery medallion
       [[196, "#B8543A"], [150, CREAM], [104, "#B8543A"], [58, GOLD]].forEach(function (ring) {
         c.fillStyle = ring[1]; c.beginPath(); c.arc(cx, 842, ring[0], 0, Math.PI * 2); c.fill();
@@ -4053,6 +4125,17 @@
       c.beginPath(); c.moveTo(500, 640); c.lineTo(580, 640); c.lineTo(540, 706); c.closePath(); c.fill();
       c.beginPath(); c.moveTo(500, 772); c.lineTo(580, 772); c.lineTo(540, 706); c.closePath(); c.fill();
       c.fillStyle = GOLD2; c.fillRect(488, 622, 104, 18); c.fillRect(488, 772, 104, 18);
+      cloud(330, 660, 0.8, 0.5); cloud(760, 880, 0.7, 0.45);
+      birds([[420, 620], [660, 640]]);
+      // little flags above first and last nodes
+      [[250, 1014], [840, 634]].forEach(function (fg) {
+        c.strokeStyle = "#5A3A1E"; c.lineWidth = 8;
+        c.beginPath(); c.moveTo(fg[0], fg[1]); c.lineTo(fg[0], fg[1] - 92); c.stroke();
+        c.fillStyle = "#14524B";
+        c.beginPath(); c.moveTo(fg[0], fg[1] - 92); c.lineTo(fg[0] + 78, fg[1] - 70);
+        c.lineTo(fg[0], fg[1] - 46); c.closePath(); c.fill();
+      });
+      sparkles([[540, 760], [380, 980], [720, 1080]], 20);
     } else if (scene === "speed") {
       ground();
       rays(cx, 850, 240, "rgba(255,233,168,0.55)");
@@ -4077,6 +4160,19 @@
       c.strokeStyle = "rgba(255,233,168,0.9)"; c.lineWidth = 13;
       [[238, 760, 360], [218, 850, 340], [238, 940, 360], [720, 760, 842], [740, 850, 862], [720, 940, 842]]
         .forEach(function (ln) { c.beginPath(); c.moveTo(ln[0], ln[1]); c.lineTo(ln[2], ln[1]); c.stroke(); });
+      shadow(cx, gy + 22, 260);
+      // lightning bolt + motion arcs
+      c.fillStyle = "#F0C93E";
+      c.beginPath();
+      c.moveTo(812, 560); c.lineTo(724, 760); c.lineTo(792, 760);
+      c.lineTo(700, 980); c.lineTo(872, 716); c.lineTo(798, 716);
+      c.lineTo(884, 560); c.closePath(); c.fill();
+      c.strokeStyle = "#B98A2E"; c.lineWidth = 6; c.stroke();
+      c.strokeStyle = "rgba(255,233,168,0.75)"; c.lineWidth = 11; c.lineCap = "round";
+      [262, 300].forEach(function (rr2) {
+        c.beginPath(); c.arc(cx, 850, rr2, Math.PI * 0.72, Math.PI * 1.28); c.stroke();
+      });
+      sparkles([[280, 640], [330, 1060]], 22);
     } else if (scene === "battle") {
       ground("rgba(90,64,36,0.95)");
       // two shields
@@ -4102,6 +4198,18 @@
         c.restore();
       });
       posterStar8(c, cx, 612, 34, GOLD);
+      shadow(cx, gy + 24, 330);
+      // banners behind the shields + clash sparks
+      [[300, "#14524B"], [780, "#7A4A1E"]].forEach(function (bn) {
+        c.strokeStyle = "#5A3A1E"; c.lineWidth = 10;
+        c.beginPath(); c.moveTo(bn[0], 620); c.lineTo(bn[0], 1080); c.stroke();
+        c.fillStyle = bn[1];
+        c.beginPath(); c.moveTo(bn[0], 624); c.lineTo(bn[0] + (bn[0] < 540 ? 118 : -118), 656);
+        c.lineTo(bn[0], 700); c.closePath(); c.fill();
+        c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke();
+      });
+      sparkles([[470, 640], [610, 640], [540, 560], [430, 730], [650, 730]], 26);
+      confetti([[330, 1120], [750, 1120], [540, 1140]]);
     } else if (scene === "level") {
       ground();
       // staircase to a star
@@ -4125,6 +4233,11 @@
       c.beginPath(); c.moveTo(740, 792); c.lineTo(740, 664); c.stroke();
       c.fillStyle = "#14524B";
       c.beginPath(); c.moveTo(740, 664); c.lineTo(842, 690); c.lineTo(740, 720); c.closePath(); c.fill();
+      shadow(cx, gy + 24, 330);
+      cloud(340, 700, 0.9, 0.55); cloud(560, 620, 0.7, 0.45);
+      birds([[400, 600], [620, 570]]);
+      confetti([[300, 860], [820, 820], [700, 560], [380, 560]]);
+      sparkles([[260, 980], [860, 1000]], 22);
     } else if (scene === "missions") {
       ground();
       // open chest with light
@@ -4148,6 +4261,21 @@
         c.beginPath(); c.arc(cn[0], cn[1], 34, 0, Math.PI * 2); c.stroke();
         posterStar8(c, cn[0], cn[1], 17, "#8A6A1F");
       });
+      shadow(cx, gy + 26, 300);
+      // light beams + gems spilling from the chest
+      c.save(); c.globalAlpha = 0.35; c.fillStyle = "#FFE9A8";
+      [[430, 560], [540, 520], [650, 560]].forEach(function (bm) {
+        c.beginPath(); c.moveTo(cx, 880); c.lineTo(bm[0] - 34, bm[1]);
+        c.lineTo(bm[0] + 34, bm[1]); c.closePath(); c.fill();
+      });
+      c.restore();
+      [[356, 1096, "#3E8A7A"], [724, 1096, "#A63A2E"], [420, 1136, "#5A7AB8"], [660, 1136, "#7C9A4A"]]
+        .forEach(function (gm) {
+          c.fillStyle = gm[2]; posterDiamond(c, gm[0], gm[1], 30, gm[2]);
+          c.fillStyle = "rgba(255,255,255,0.75)";
+          c.beginPath(); c.arc(gm[0] - 8, gm[1] - 10, 7, 0, Math.PI * 2); c.fill();
+        });
+      sparkles([[330, 680], [750, 680], [540, 600]], 24);
       // four mission checks
       [360, 480, 600, 720].forEach(function (mx2) {
         c.fillStyle = "#14524B"; c.beginPath(); c.arc(mx2, 1136, 40, 0, Math.PI * 2); c.fill();
@@ -4184,6 +4312,32 @@
       c.beginPath(); c.arc(720, 1006, 62, 0, Math.PI * 2); c.stroke();
       posterStar8(c, 720, 1006, 48, GOLD);
       posterDiamond(c, 720, 1006, 16, "#B8543A");
+      shadow(cx, gy + 24, 320);
+      // sea waves + little ship + mountains on the parchment
+      c.strokeStyle = "rgba(29,90,82,0.8)"; c.lineWidth = 8; c.lineCap = "round";
+      [1010, 1050].forEach(function (wy) {
+        c.beginPath();
+        for (var wx2 = 310; wx2 < 560; wx2 += 50) {
+          c.arc(wx2 + 25, wy, 25, Math.PI, 0);
+        }
+        c.stroke();
+      });
+      c.fillStyle = "#6E3A16";
+      c.beginPath(); c.moveTo(400, 972); c.lineTo(500, 972); c.lineTo(474, 1010);
+      c.lineTo(424, 1010); c.closePath(); c.fill();
+      c.strokeStyle = "#5A3A1E"; c.lineWidth = 8;
+      c.beginPath(); c.moveTo(450, 972); c.lineTo(450, 884); c.stroke();
+      c.fillStyle = "#FFF6DE";
+      c.beginPath(); c.moveTo(450, 884); c.lineTo(512, 946); c.lineTo(450, 946);
+      c.closePath(); c.fill();
+      c.strokeStyle = GOLD2; c.lineWidth = 4; c.stroke();
+      c.fillStyle = "rgba(95,107,58,0.85)";
+      [[330, 760], [392, 720]].forEach(function (mt) {
+        c.beginPath(); c.moveTo(mt[0] - 52, 800); c.lineTo(mt[0], mt[1]);
+        c.lineTo(mt[0] + 52, 800); c.closePath(); c.fill();
+      });
+      cloud(360, 610, 0.75, 0.5);
+      sparkles([[820, 640], [270, 900]], 20);
     } else if (scene === "leaderboard") {
       ground();
       // trophy
@@ -4211,6 +4365,21 @@
         c.textAlign = "center"; c.textBaseline = "middle";
         c.fillText(pd[2], pd[0], pd[1] + 62);
       });
+      shadow(cx, gy + 26, 340);
+      // laurel branches flanking the trophy + confetti rain
+      [-1, 1].forEach(function (sd) {
+        for (var li2 = 0; li2 < 7; li2++) {
+          var la = Math.PI * (0.62 + li2 * 0.11);
+          var lx = cx + sd * (196 + Math.sin(li2 * 0.5) * 26);
+          var ly2 = 980 - li2 * 56;
+          c.save(); c.translate(lx, ly2); c.rotate(sd * (0.7 - li2 * 0.08));
+          c.fillStyle = li2 % 2 ? "#7C9A4A" : "#5F8A3E";
+          c.beginPath(); c.ellipse(sd * 34, 0, 46, 18, 0, 0, Math.PI * 2); c.fill();
+          c.restore();
+        }
+      });
+      confetti([[300, 600], [420, 560], [660, 560], [780, 610], [260, 730], [820, 740], [360, 1120], [720, 1120]]);
+      sparkles([[330, 830], [750, 830]], 22);
     } else if (scene === "adhkar") {
       ground(); palm(238, gy + 8, 1, 0.95); palm(842, gy + 8, -1, 0.95);
       // sun / crescent over horizon
@@ -4236,7 +4405,23 @@
       c.strokeStyle = GOLD; c.lineWidth = 8; c.lineCap = "round";
       c.beginPath(); c.moveTo(cx, 1052); c.lineTo(cx, 1128); c.stroke();
       posterDiamond(c, cx, 1150, 26, GOLD);
+      shadow(cx, gy + 24, 280);
       book(cx, gy + 16, 400, "#14524B");
+      // mosque silhouettes at both sides + extra stars
+      [[252, 1], [828, -1]].forEach(function (ms) {
+        c.fillStyle = "rgba(14,58,54,0.9)";
+        c.fillRect(ms[0] - 62, 1006, 124, 150);
+        c.beginPath(); c.arc(ms[0], 1006, 62, Math.PI, 0); c.closePath(); c.fill();
+        c.fillRect(ms[0] + ms[1] * 66 - 11, 884, 22, 272);
+        c.beginPath();
+        c.moveTo(ms[0] + ms[1] * 66 - 20, 884); c.lineTo(ms[0] + ms[1] * 66, 820);
+        c.lineTo(ms[0] + ms[1] * 66 + 20, 884); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,233,168,0.95)";
+        c.fillRect(ms[0] - 14, 1052, 28, 44);
+        c.fillRect(ms[0] + ms[1] * 66 - 7, 916, 14, 26);
+      });
+      sparkles([[330, 620], [750, 620], [420, 560], [660, 560]], 22);
+      birds([[380, 660], [700, 680]]);
     }
   }
   function drawLuxuryPoster(o) {
@@ -4256,12 +4441,56 @@
     glow.addColorStop(0.6, "rgba(217,180,92,0.10)");
     glow.addColorStop(1, "rgba(217,180,92,0)");
     c.fillStyle = glow; c.fillRect(0, 0, W, H);
-    // faint geometric lattice of eight-point stars
+    // faint geometric lattice of eight-point stars (two scales)
     c.save(); c.globalAlpha = 0.055;
     for (var gy = 90; gy < H; gy += 150)
       for (var gx = 90 + ((gy / 150) % 2) * 75; gx < W; gx += 150)
         posterStar8(c, gx, gy, 44, GOLD);
+    c.globalAlpha = 0.04;
+    for (var gy2 = 165; gy2 < H; gy2 += 150)
+      for (var gx2 = 165 + ((gy2 / 150) % 2) * 75; gx2 < W; gx2 += 150)
+        posterDiamond(c, gx2, gy2, 13, GOLD);
     c.restore();
+    // diagonal light beams + a giant faint arch silhouette behind all
+    c.save(); c.globalAlpha = 0.07; c.fillStyle = "#FFE9A8";
+    [[-260, 0, 240], [760, 0, 200]].forEach(function (bm) {
+      c.beginPath(); c.moveTo(bm[0], bm[1]); c.lineTo(bm[0] + bm[2], bm[1]);
+      c.lineTo(bm[0] + bm[2] + 620, H); c.lineTo(bm[0] + 620, H);
+      c.closePath(); c.fill();
+    });
+    c.globalAlpha = 0.1; c.strokeStyle = GOLD; c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(96, 1760); c.lineTo(96, 760);
+    c.quadraticCurveTo(96, 300, 540, 300);
+    c.quadraticCurveTo(984, 300, 984, 760); c.lineTo(984, 1760);
+    c.stroke();
+    c.restore();
+    // gold dust drifting over the whole poster
+    var dustSeed = 246813579;
+    function drnd() { dustSeed = (dustSeed * 1103515245 + 12345) % 2147483648; return dustSeed / 2147483648; }
+    for (var di = 0; di < 130; di++) {
+      c.save(); c.globalAlpha = 0.12 + drnd() * 0.5; c.fillStyle = "#E9CE8A";
+      c.beginPath(); c.arc(drnd() * W, drnd() * H, 1 + drnd() * 2.4, 0, Math.PI * 2);
+      c.fill(); c.restore();
+    }
+    // distant city silhouette along the bottom, behind the footer
+    c.save(); c.globalAlpha = 0.16; c.fillStyle = "#04150F";
+    c.fillRect(0, 1818, W, 102);
+    [[120, 90], [300, 130], [520, 80], [760, 140], [960, 95]].forEach(function (dm) {
+      c.beginPath(); c.arc(dm[0], 1826, dm[1] * 0.62, Math.PI, 0); c.closePath(); c.fill();
+      c.fillRect(dm[0] - dm[1] * 0.62, 1826, dm[1] * 1.24, 94);
+    });
+    [[210, 210], [640, 250], [880, 190]].forEach(function (mn) {
+      c.fillRect(mn[0] - 13, 1826 - mn[1], 26, mn[1] + 94);
+      c.beginPath(); c.moveTo(mn[0] - 24, 1826 - mn[1]);
+      c.lineTo(mn[0], 1826 - mn[1] - 66); c.lineTo(mn[0] + 24, 1826 - mn[1]);
+      c.closePath(); c.fill();
+    });
+    c.restore();
+    // vignette: darkened edges pull the eye to the centre
+    var vig = c.createRadialGradient(540, 920, 420, 540, 960, 1180);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(2,16,13,0.55)");
+    c.fillStyle = vig; c.fillRect(0, 0, W, H);
     // seeded stars
     var seed = 987654321;
     function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -4289,13 +4518,38 @@
       posterDiamond(c, p[0], p[1], 11, "#174F4A");
     });
     posterDiamond(c, 540, 34, 17, GOLD); posterDiamond(c, 540, H - 34, 17, GOLD);
+    // third hairline frame + diamond studs down both sides + corner arcs
+    c.strokeStyle = "rgba(217,180,92,0.32)"; c.lineWidth = 1.6;
+    c.strokeRect(74, 74, W - 148, H - 148);
+    for (var stud = 260; stud < H - 200; stud += 196) {
+      posterDiamond(c, 34, stud, 10, GOLD);
+      posterDiamond(c, W - 34, stud, 10, GOLD);
+    }
+    [[58, 58, 0], [W - 58, 58, Math.PI / 2], [W - 58, H - 58, Math.PI],
+     [58, H - 58, Math.PI * 1.5]].forEach(function (ca) {
+      c.strokeStyle = "rgba(233,206,138,0.8)"; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(ca[0], ca[1], 52, ca[2], ca[2] + Math.PI / 2); c.stroke();
+      c.beginPath(); c.arc(ca[0], ca[1], 68, ca[2], ca[2] + Math.PI / 2); c.stroke();
+    });
     c.textAlign = "center"; c.textBaseline = "middle";
-    // eyebrow + title + subtitle
-    c.fillStyle = GOLD; c.font = "700 40px Tajawal, sans-serif";
-    c.fillText(o.eyebrow || (ar ? "نور الأولين يقدّم · أَثَر" : "NOOR AL-AWWALEEN · ATHAR"), 540, 138);
+    // eyebrow in an ornamental pill + title + subtitle
+    var eyebrow = o.eyebrow || (ar ? "نور الأولين يقدّم · أَثَر" : "NOOR AL-AWWALEEN · ATHAR");
+    c.font = "700 40px Tajawal, sans-serif";
+    var ew = c.measureText(eyebrow).width + 120;
+    c.fillStyle = "rgba(217,180,92,0.13)";
+    posterRR(c, 540 - ew / 2, 104, ew, 68, 34); c.fill();
+    c.strokeStyle = "rgba(217,180,92,0.75)"; c.lineWidth = 2.5;
+    posterRR(c, 540 - ew / 2, 104, ew, 68, 34); c.stroke();
+    posterDiamond(c, 540 - ew / 2 + 34, 138, 11, GOLD);
+    posterDiamond(c, 540 + ew / 2 - 34, 138, 11, GOLD);
+    c.fillStyle = GOLD;
+    c.fillText(eyebrow, 540, 140);
     c.save();
-    c.shadowColor = "rgba(0,0,0,0.45)"; c.shadowBlur = 18; c.shadowOffsetY = 5;
-    c.fillStyle = CREAM;
+    c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 20; c.shadowOffsetY = 6;
+    var titleGrad = c.createLinearGradient(0, 180, 0, 360);
+    titleGrad.addColorStop(0, "#FFF9E8"); titleGrad.addColorStop(0.55, CREAM);
+    titleGrad.addColorStop(1, "#E9CE8A");
+    c.fillStyle = titleGrad;
     var titleLines = posterWrap(c, o.title || "", 850, "700 88px Amiri, serif");
     var titleSize = titleLines.length > 1 ? 66 : 88;
     if (titleLines.length > 1)
@@ -4307,18 +4561,30 @@
     c.restore();
     var subY = 232 + titleLines.length * (titleSize + 14) + 8;
     if (o.subtitle) {
-      c.fillStyle = "#E9D9AE"; c.font = "600 44px Tajawal, sans-serif";
-      posterWrap(c, o.subtitle, 860, c.font).slice(0, 1).forEach(function (l) {
-        posterFit(c, l, 860, 44, "600", "Tajawal, sans-serif");
-        c.fillText(l, 540, Math.min(subY, 398));
-      });
+      posterWrap(c, o.subtitle, 820, "600 44px Tajawal, sans-serif").slice(0, 1)
+        .forEach(function (l) {
+          var ss = posterFit(c, l, 820, 44, "600", "Tajawal, sans-serif");
+          var sw2 = c.measureText(l).width + 84;
+          var sy2 = Math.min(subY, 398);
+          c.fillStyle = "rgba(247,238,216,0.1)";
+          posterRR(c, 540 - sw2 / 2, sy2 - 36, sw2, 72, 36); c.fill();
+          c.strokeStyle = "rgba(233,217,174,0.45)"; c.lineWidth = 2;
+          posterRR(c, 540 - sw2 / 2, sy2 - 36, sw2, 72, 36); c.stroke();
+          c.fillStyle = "#F3E6C4"; c.font = "600 " + ss + "px Tajawal, sans-serif";
+          c.fillText(l, 540, sy2 + 2);
+        });
     }
     // divider ornament
     var divY = 452;
     c.strokeStyle = "rgba(217,180,92,0.8)"; c.lineWidth = 3;
-    c.beginPath(); c.moveTo(300, divY); c.lineTo(492, divY);
-    c.moveTo(588, divY); c.lineTo(780, divY); c.stroke();
-    posterStar8(c, 540, divY, 24, GOLD);
+    c.beginPath(); c.moveTo(250, divY); c.lineTo(486, divY);
+    c.moveTo(594, divY); c.lineTo(830, divY); c.stroke();
+    c.strokeStyle = "rgba(217,180,92,0.4)"; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(280, divY + 11); c.lineTo(486, divY + 11);
+    c.moveTo(594, divY + 11); c.lineTo(800, divY + 11); c.stroke();
+    posterDiamond(c, 232, divY, 11, GOLD); posterDiamond(c, 848, divY, 11, GOLD);
+    posterStar8(c, 540, divY, 27, GOLD);
+    posterDiamond(c, 540, divY, 10, "#174F4A");
     // ---- arched scene window ----
     var ax = 140, aw = 800, atop = 500, abot = 1196;
     function archPath() {
@@ -4328,16 +4594,59 @@
       c.quadraticCurveTo(ax + aw, atop, ax + aw, atop + 300);
       c.lineTo(ax + aw, abot); c.closePath();
     }
+    // outer glow + drop shadow so the arch lifts off the background
+    c.save();
+    c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = 46; c.shadowOffsetY = 18;
+    c.fillStyle = "#0B2E2A"; archPath(); c.fill();
+    c.restore();
+    c.save();
+    c.shadowColor = "rgba(217,180,92,0.5)"; c.shadowBlur = 34;
+    c.strokeStyle = "rgba(217,180,92,0.85)"; c.lineWidth = 5; archPath(); c.stroke();
+    c.restore();
     c.save(); archPath(); c.clip();
+    var skyPalettes = {
+      benefit: ["#14424E", "#1F6656", "#9A7A38", "#D98E4A"],
+      adhkar: ["#1B3A5E", "#2A5A6E", "#C98A4A", "#E9A84C"],
+      battle: ["#2A2440", "#4A3450", "#8A5A35", "#B96A30"],
+      speed: ["#123A52", "#1D5A6E", "#8A6A35", "#CF7F2A"],
+      leaderboard: ["#1B2E52", "#274E5E", "#9A7A38", "#D9A44C"],
+      atlas: ["#14424E", "#1F6656", "#A87E3E", "#D98E4A"]
+    };
+    var pal = skyPalettes[o.scene] || ["#123F4D", "#1D5A52", "#8A6A35", "#CF7F2A"];
     var sky = c.createLinearGradient(0, atop, 0, abot);
-    sky.addColorStop(0, "#123F4D"); sky.addColorStop(0.55, "#1D5A52");
-    sky.addColorStop(0.82, "#8A6A35"); sky.addColorStop(1, "#CF7F2A");
+    sky.addColorStop(0, pal[0]); sky.addColorStop(0.55, pal[1]);
+    sky.addColorStop(0.82, pal[2]); sky.addColorStop(1, pal[3]);
     c.fillStyle = sky; c.fillRect(ax, atop, aw, abot - atop);
     for (var s2 = 0; s2 < 90; s2++) {
       c.save(); c.globalAlpha = 0.3 + rnd() * 0.7; c.fillStyle = "#FFF3D6";
       c.beginPath(); c.arc(ax + rnd() * aw, atop + rnd() * 380, 1 + rnd() * 2.2, 0, Math.PI * 2);
       c.fill(); c.restore();
     }
+    // distant skyline silhouette + clouds + birds (depth layer)
+    c.save(); c.globalAlpha = 0.32; c.fillStyle = "#0A2E2A";
+    [[250, 70], [430, 96], [640, 76], [830, 100]].forEach(function (dm2) {
+      c.beginPath(); c.arc(dm2[0], 1016, dm2[1], Math.PI, 0); c.closePath(); c.fill();
+      c.fillRect(dm2[0] - dm2[1], 1016, dm2[1] * 2, 120);
+    });
+    [[340, 250], [740, 290]].forEach(function (mn2) {
+      c.fillRect(mn2[0] - 11, 1016 - mn2[1], 22, mn2[1] + 120);
+      c.beginPath(); c.moveTo(mn2[0] - 20, 1016 - mn2[1]);
+      c.lineTo(mn2[0], 1016 - mn2[1] - 58); c.lineTo(mn2[0] + 20, 1016 - mn2[1]);
+      c.closePath(); c.fill();
+    });
+    c.restore();
+    c.save(); c.globalAlpha = 0.16; c.fillStyle = "#F7EED8";
+    [[330, 640, 52], [400, 652, 38], [700, 610, 46], [762, 624, 34]].forEach(function (cl) {
+      c.beginPath(); c.arc(cl[0], cl[1], cl[2], 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+    c.save(); c.strokeStyle = "rgba(247,238,216,0.7)"; c.lineWidth = 5; c.lineCap = "round";
+    [[420, 660], [500, 630], [640, 655]].forEach(function (bd) {
+      c.beginPath();
+      c.moveTo(bd[0] - 22, bd[1]); c.quadraticCurveTo(bd[0] - 7, bd[1] - 14, bd[0], bd[1]);
+      c.quadraticCurveTo(bd[0] + 7, bd[1] - 14, bd[0] + 22, bd[1]); c.stroke();
+    });
+    c.restore();
     // dunes layers
     [["rgba(138,90,40,0.55)", 1010, 90], ["rgba(190,125,55,0.8)", 1080, 80],
      ["#E0A34E", 1150, 70]].forEach(function (d) {
@@ -4423,6 +4732,36 @@
       c.moveTo(hx + wn[0], hy + wn[1] + 38); c.lineTo(hx + wn[0] + 56, hy + wn[1] + 38);
       c.stroke();
     });
+    // stone path to the door, flower beds, low fence, wall pattern
+    c.fillStyle = "rgba(247,238,216,0.9)";
+    [[500, 1186, 62], [496, 1152, 48], [504, 1124, 36]].forEach(function (st2) {
+      c.beginPath(); c.ellipse(st2[0], st2[1], st2[2], st2[2] * 0.3, 0, 0, Math.PI * 2); c.fill();
+    });
+    [[330, 1146], [380, 1168], [640, 1150], [690, 1170], [300, 1176], [724, 1180]].forEach(function (fl2, i) {
+      c.fillStyle = i % 2 ? "#C96F4A" : "#E9B44C";
+      c.beginPath(); c.arc(fl2[0], fl2[1], 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#FFF3D6";
+      c.beginPath(); c.arc(fl2[0], fl2[1], 5, 0, Math.PI * 2); c.fill();
+    });
+    c.strokeStyle = "rgba(90,58,30,0.9)"; c.lineWidth = 7; c.lineCap = "round";
+    [1108, 1132].forEach(function (fy) {
+      c.beginPath(); c.moveTo(206, fy); c.lineTo(330, fy);
+      c.moveTo(672, fy); c.lineTo(800, fy); c.stroke();
+    });
+    for (var fx = 216; fx <= 330; fx += 28) {
+      c.beginPath(); c.moveTo(fx, 1096); c.lineTo(fx, 1144); c.stroke();
+      c.beginPath(); c.moveTo(fx + 466, 1096); c.lineTo(fx + 466, 1144); c.stroke();
+    }
+    c.save(); c.globalAlpha = 0.16; c.fillStyle = "#7A4A1E";
+    for (var wy2 = hy - hh2 + 36; wy2 < hy - 60; wy2 += 44)
+      for (var wx3 = hx - hw / 2 + 30; wx3 < hx + hw / 2 - 10; wx3 += 52)
+        posterDiamond(c, wx3, wy2, 9, "#7A4A1E");
+    c.restore();
+    [[hx - 120, hy - 230], [hx + 120, hy - 230], [hx, hy - 120]].forEach(function (hg) {
+      var hgl = c.createRadialGradient(hg[0], hg[1], 4, hg[0], hg[1], 96);
+      hgl.addColorStop(0, "rgba(255,214,120,0.4)"); hgl.addColorStop(1, "rgba(255,214,120,0)");
+      c.fillStyle = hgl; c.fillRect(hg[0] - 100, hg[1] - 100, 200, 200);
+    });
     // palms
     [[215, 1170, 1], [800, 1160, -1]].forEach(function (pp) {
       c.strokeStyle = "#5A3A1E"; c.lineWidth = 15; c.lineCap = "round";
@@ -4459,7 +4798,23 @@
       c.beginPath(); c.moveTo(ln[0] - 17, ln[1] + 16); c.lineTo(ln[0] + 17, ln[1] + 16);
       c.lineTo(ln[0] + 12, ln[1] + 66); c.lineTo(ln[0] - 12, ln[1] + 66); c.closePath(); c.fill();
       posterDiamond(c, ln[0], ln[1] + 92, 10, GOLD);
+      // lantern cap, side ribs and tassel
+      c.fillStyle = GOLD2;
+      c.beginPath(); c.moveTo(ln[0] - 30, ln[1] + 10); c.lineTo(ln[0], ln[1] - 22);
+      c.lineTo(ln[0] + 30, ln[1] + 10); c.closePath(); c.fill();
+      c.strokeStyle = "rgba(138,106,31,0.9)"; c.lineWidth = 3.5;
+      c.beginPath(); c.moveTo(ln[0], ln[1] + 14); c.lineTo(ln[0], ln[1] + 70); c.stroke();
+      c.strokeStyle = GOLD2; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(ln[0], ln[1] + 100); c.lineTo(ln[0], ln[1] + 126); c.stroke();
+      posterStar8(c, ln[0], ln[1] + 140, 12, GOLD);
     });
+    // inner top light + bottom shade for depth inside the arch
+    var innerTop = c.createLinearGradient(0, atop, 0, atop + 340);
+    innerTop.addColorStop(0, "rgba(255,243,214,0.2)"); innerTop.addColorStop(1, "rgba(255,243,214,0)");
+    c.fillStyle = innerTop; c.fillRect(ax, atop, aw, 340);
+    var innerBot = c.createLinearGradient(0, abot - 220, 0, abot);
+    innerBot.addColorStop(0, "rgba(20,12,4,0)"); innerBot.addColorStop(1, "rgba(20,12,4,0.34)");
+    c.fillStyle = innerBot; c.fillRect(ax, abot - 220, aw, 220);
     c.restore();
     // arch gold frame (double)
     c.strokeStyle = bg; c.lineWidth = 8; archPath(); c.stroke();
@@ -4468,11 +4823,32 @@
     c.restore();
     // icon medallion overlapping arch base
     if (o.icon) {
-      var mg = c.createRadialGradient(540, abot - 8, 10, 540, abot, 86);
-      mg.addColorStop(0, "#F0D894"); mg.addColorStop(1, GOLD2);
-      c.fillStyle = mg; c.beginPath(); c.arc(540, abot, 80, 0, Math.PI * 2); c.fill();
-      c.fillStyle = "#123F3B"; c.beginPath(); c.arc(540, abot, 66, 0, Math.PI * 2); c.fill();
+      // rays behind the medallion
+      c.save(); c.strokeStyle = "rgba(217,180,92,0.65)"; c.lineWidth = 7; c.lineCap = "round";
+      for (var ri = 0; ri < 16; ri++) {
+        var ra = ri * Math.PI / 8;
+        c.beginPath();
+        c.moveTo(540 + Math.cos(ra) * 92, abot + Math.sin(ra) * 92);
+        c.lineTo(540 + Math.cos(ra) * 116, abot + Math.sin(ra) * 116);
+        c.stroke();
+      }
+      c.restore();
+      c.save();
+      c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 26; c.shadowOffsetY = 8;
+      var mg = c.createRadialGradient(512, abot - 34, 10, 540, abot, 92);
+      mg.addColorStop(0, "#F6E3AC"); mg.addColorStop(0.6, "#D9B45C"); mg.addColorStop(1, "#9A7422");
+      c.fillStyle = mg; c.beginPath(); c.arc(540, abot, 84, 0, Math.PI * 2); c.fill();
+      c.restore();
+      c.strokeStyle = "rgba(122,90,18,0.9)"; c.lineWidth = 3;
+      c.beginPath(); c.arc(540, abot, 84, 0, Math.PI * 2); c.stroke();
+      var mg2 = c.createRadialGradient(540, abot - 30, 8, 540, abot, 72);
+      mg2.addColorStop(0, "#1F6656"); mg2.addColorStop(1, "#0B2E2A");
+      c.fillStyle = mg2; c.beginPath(); c.arc(540, abot, 68, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(233,206,138,0.85)"; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(540, abot, 68, 0, Math.PI * 2); c.stroke();
       c.font = "72px sans-serif"; c.fillText(o.icon, 540, abot + 4);
+      posterStar8(c, 452, abot - 62, 15, GOLD);
+      posterStar8(c, 628, abot - 62, 15, GOLD);
     }
     // gold plaque
     var py = 1304;
@@ -4482,28 +4858,58 @@
     c.fillStyle = pg; posterRR(c, 110, py, 860, 138, 40); c.fill(); c.restore();
     c.strokeStyle = "rgba(122,90,18,0.85)"; c.lineWidth = 3;
     posterRR(c, 126, py + 13, 828, 102, 30); c.stroke();
+    // top shine streak + bevel light/shade edges
+    c.save(); posterRR(c, 110, py, 860, 138, 40); c.clip();
+    var shine = c.createLinearGradient(110, py, 700, py + 138);
+    shine.addColorStop(0, "rgba(255,255,255,0.4)");
+    shine.addColorStop(0.45, "rgba(255,255,255,0.06)");
+    shine.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = shine;
+    c.beginPath(); c.moveTo(110, py + 138); c.lineTo(430, py);
+    c.lineTo(640, py); c.lineTo(320, py + 138); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,249,232,0.55)"; c.fillRect(110, py, 860, 5);
+    c.fillStyle = "rgba(90,58,10,0.4)"; c.fillRect(110, py + 133, 860, 5);
+    c.restore();
     posterDiamond(c, 168, py + 64, 15, "#7A5A12");
     posterDiamond(c, 912, py + 64, 15, "#7A5A12");
+    posterStar8(c, 540, py - 2, 17, GOLD);
+    c.save();
+    c.shadowColor = "rgba(255,249,232,0.55)"; c.shadowBlur = 2; c.shadowOffsetY = 2;
     c.fillStyle = "#123F3B";
     posterFit(c, o.plaque || "", 700, 80, "800", "Tajawal, sans-serif");
     c.fillText(o.plaque || "", 540, py + 67);
+    c.restore();
     // detail lines (fixed slots above the footer reserve)
     var ly = py + 182;
     (o.lines || []).slice(0, 2).forEach(function (l) {
       if (!l) return;
       c.fillStyle = CREAM;
-      posterFit(c, l, 880, 48, "700", "Tajawal, sans-serif");
-      c.fillText(l, 540, ly); ly += 58;
+      posterFit(c, l, 800, 48, "700", "Tajawal, sans-serif");
+      c.save();
+      c.shadowColor = "rgba(0,0,0,0.45)"; c.shadowBlur = 10; c.shadowOffsetY = 3;
+      c.fillText(l, 540, ly);
+      c.restore();
+      var lw = c.measureText(l).width;
+      posterDiamond(c, 540 - lw / 2 - 44, ly, 10, GOLD);
+      posterDiamond(c, 540 + lw / 2 + 44, ly, 10, GOLD);
+      ly += 58;
     });
     // XP chip
     if (o.xp) {
       var chip = "⭐ +" + o.xp + " XP";
       c.font = "800 46px Tajawal, sans-serif";
       var cw = c.measureText(chip).width + 80;
-      c.fillStyle = "rgba(247,238,216,0.12)";
+      c.save();
+      c.shadowColor = "rgba(217,180,92,0.45)"; c.shadowBlur = 22;
+      var chipG = c.createLinearGradient(540 - cw / 2, ly - 16, 540 + cw / 2, ly + 56);
+      chipG.addColorStop(0, "#E9CE8A"); chipG.addColorStop(0.5, "#D9B45C");
+      chipG.addColorStop(1, "#B98A2E");
+      c.fillStyle = chipG;
       posterRR(c, 540 - cw / 2, ly - 16, cw, 72, 36); c.fill();
-      c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke();
-      c.fillStyle = "#FFE9A8"; c.fillText(chip, 540, ly + 22);
+      c.restore();
+      c.strokeStyle = "rgba(122,90,18,0.9)"; c.lineWidth = 3;
+      posterRR(c, 540 - cw / 2, ly - 16, cw, 72, 36); c.stroke();
+      c.fillStyle = "#123F3B"; c.fillText(chip, 540, ly + 22);
       ly += 84;
     }
     // Footer stacked from the bottom up with guaranteed gaps:
@@ -4514,9 +4920,20 @@
     var codeY = o.code ? (linkY || userY) - 56 : null;
     var ctaY = (codeY || linkY || userY) - 68;
     if (o.cta) {
-      c.fillStyle = GOLD;
-      posterFit(c, o.cta, 860, 56, "700", "Amiri, serif");
+      var ctaSize = posterFit(c, o.cta, 720, 58, "700", "Amiri, serif");
+      var ctaW = c.measureText(o.cta).width;
+      c.strokeStyle = "rgba(217,180,92,0.75)"; c.lineWidth = 2.5;
+      c.beginPath();
+      c.moveTo(540 - ctaW / 2 - 118, ctaY); c.lineTo(540 - ctaW / 2 - 34, ctaY);
+      c.moveTo(540 + ctaW / 2 + 34, ctaY); c.lineTo(540 + ctaW / 2 + 118, ctaY);
+      c.stroke();
+      posterDiamond(c, 540 - ctaW / 2 - 136, ctaY, 10, GOLD);
+      posterDiamond(c, 540 + ctaW / 2 + 136, ctaY, 10, GOLD);
+      c.save();
+      c.shadowColor = "rgba(217,180,92,0.4)"; c.shadowBlur = 16;
+      c.fillStyle = "#E9CE8A"; c.font = "700 " + ctaSize + "px Amiri, serif";
       c.fillText(o.cta, 540, ctaY);
+      c.restore();
     }
     if (o.code) {
       c.fillStyle = CREAM;
@@ -4524,12 +4941,20 @@
       c.fillText(o.code, 540, codeY);
     }
     if (o.link) {
-      c.fillStyle = "#E9D9AE";
-      posterFit(c, o.link, 880, 40, "600", "Tajawal, sans-serif");
-      c.fillText(o.link, 540, linkY);
+      var linkSize = posterFit(c, o.link, 820, 40, "600", "Tajawal, sans-serif");
+      var linkW = c.measureText(o.link).width + 76;
+      c.fillStyle = "rgba(247,238,216,0.1)";
+      posterRR(c, 540 - linkW / 2, linkY - 31, linkW, 62, 31); c.fill();
+      c.strokeStyle = "rgba(233,217,174,0.4)"; c.lineWidth = 2;
+      posterRR(c, 540 - linkW / 2, linkY - 31, linkW, 62, 31); c.stroke();
+      c.fillStyle = "#E9D9AE"; c.font = "600 " + linkSize + "px Tajawal, sans-serif";
+      c.fillText(o.link, 540, linkY + 2);
     }
     c.fillStyle = GOLD; c.font = "700 44px Tajawal, sans-serif";
     c.fillText("@nooralawwaleen", 540, userY);
+    var userW = c.measureText("@nooralawwaleen").width;
+    posterStar8(c, 540 - userW / 2 - 46, userY, 15, GOLD);
+    posterStar8(c, 540 + userW / 2 + 46, userY, 15, GOLD);
     return cv;
   }
   function downloadPosterBlob(blob, name) {
