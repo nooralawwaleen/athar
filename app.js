@@ -271,11 +271,11 @@
         "أمر النبي ﷺ زيد بن ثابت رضي الله عنه أن يتعلم كتاب يهود ليقرأ له كتبهم ويكتب إليهم، فتعلمه في نصف شهر. (سنن أبي داود 3645؛ سنن الترمذي 2715)"],
       nav_village: "قرية أَثَر", bn_village: "قرية أَثَر", cta_village: "🏜️ قرية أَثَر",
       nav_atlas: "الأطلس", bn_atlas: "الأطلس", tile_atlas_sub: "مدن صنعت التاريخ الإسلامي",
-      nav_assistant: "راشد — مساعد أَثَر", bn_assistant: "راشد", tile_assistant: "اسأل راشد", tile_assistant_sub: "اسأل عن دينك… بإجابة موثقة بالمصدر",
+      nav_assistant: "راشد — مساعد أَثَر", tile_assistant: "اسأل راشد", tile_assistant_sub: "اسأل عن دينك… بإجابة موثقة بالمصدر",
       assistant_h: "🤖 راشد — مساعد أَثَر", assistant_sub: "مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.",
       assistant_name: "راشد — مساعد أَثَر", assistant_status: "مصادر سنية موثوقة · مع ذكر المصدر",
       assistant_welcome: "السلام عليكم 🌙 أنا راشد، مساعد أَثَر. اسألني عن القرآن والسنة والسيرة والفقه، وأجيبك من مصادر سنية موثوقة مع ذكر المصدر. جرّب أحد الأسئلة تحت أو اكتب سؤالك.",
-      assistant_ph: "اكتب سؤالك الديني… (500 حرف كحد أقصى)", assistant_send: "إرسال",
+      assistant_ph: "اكتب سؤالك الديني… (500 حرف كحد أقصى)", assistant_send: "إرسال", assistant_close: "إغلاق",
       assistant_suggested: ["ما فضل صلاة الفجر؟", "من هو سلمان الفارسي رضي الله عنه؟", "ما أركان الإسلام؟", "حدّثني عن غزوة بدر"],
       assistant_typing: "راشد يبحث في المصادر…",
       assistant_preparing: "🛠️ المساعد قيد التجهيز — نفعّله قريبًا إن شاء الله. جرّب بعد قليل، وبانتظارك تحقيقات ومكتبة أَثَر.",
@@ -685,11 +685,11 @@
         "The Prophet ﷺ ordered Zayd ibn Thabit (may Allah be pleased with him) to learn the writing of the Jews so he could read their letters and write to them, and he learned it in half a month. (Sunan Abi Dawud 3645; Sunan al-Tirmidhi 2715)"],
       nav_village: "Athar Village", bn_village: "Village", cta_village: "🏜️ Athar Village",
       nav_atlas: "Atlas", bn_atlas: "Atlas", tile_atlas_sub: "Cities that made Islamic history",
-      nav_assistant: "Rashed — Athar Assistant", bn_assistant: "Rashed", tile_assistant: "Ask Rashed", tile_assistant_sub: "Ask about your faith… sourced answers",
+      nav_assistant: "Rashed — Athar Assistant", tile_assistant: "Ask Rashed", tile_assistant_sub: "Ask about your faith… sourced answers",
       assistant_h: "🤖 Rashed — Athar Assistant", assistant_sub: "An assistant for religious questions only, answering from reliable Sunni sources with citations.",
       assistant_name: "Rashed — Athar Assistant", assistant_status: "Reliable Sunni sources · cited",
       assistant_welcome: "Assalamu alaikum 🌙 I am Rashed, the Athar Assistant. Ask me about the Qur'an, Sunnah, Seerah and fiqh, and I will answer from reliable Sunni sources with citations. Try a question below or write your own.",
-      assistant_ph: "Write your religious question… (500 characters max)", assistant_send: "Send",
+      assistant_ph: "Write your religious question… (500 characters max)", assistant_send: "Send", assistant_close: "Close",
       assistant_suggested: ["What is the virtue of Fajr prayer?", "Who was Salman al-Farsi?", "What are the pillars of Islam?", "Tell me about the Battle of Badr"],
       assistant_typing: "Rashed is checking the sources…",
       assistant_preparing: "🛠️ The assistant is being set up — we will enable it soon, in shaa Allah. Try again shortly; meanwhile the investigations and library await you.",
@@ -5984,27 +5984,86 @@
     return row;
   }
   function assistantScroll() {
-    var box = $("#assistantMsgs");
-    if (box) box.scrollTop = box.scrollHeight;
+    document.querySelectorAll("[data-assistant-msgs]").forEach(function (box) {
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+  var assistantPanelOpen = false;
+  function setAssistantPanel(open, focusInput) {
+    assistantPanelOpen = !!open;
+    var panel = $("#assistantPanel"), fab = $("#assistantFab");
+    if (panel) panel.classList.toggle("hidden", !assistantPanelOpen);
+    if (fab) {
+      fab.classList.toggle("open", assistantPanelOpen);
+      fab.setAttribute("aria-expanded", assistantPanelOpen ? "true" : "false");
+      fab.setAttribute("aria-label", t("nav_assistant"));
+      fab.title = t("nav_assistant");
+      var badge = fab.querySelector(".assistant-fab-badge");
+      if (badge) badge.textContent = assistantPanelOpen ? "✕" : "🤖";
+    }
+    if (assistantPanelOpen) {
+      renderAssistant();
+      if (focusInput && panel) {
+        var input = panel.querySelector("[data-assistant-input]");
+        if (input) input.focus();
+      }
+    }
+  }
+  function bindAssistantPanel() {
+    var fab = $("#assistantFab"), close = $("#assistantClose");
+    if (fab && !fab.dataset.bound) {
+      fab.dataset.bound = "1";
+      fab.onclick = function () { setAssistantPanel(!assistantPanelOpen, true); };
+    }
+    if (close && !close.dataset.bound) {
+      close.dataset.bound = "1";
+      close.onclick = function () {
+        setAssistantPanel(false);
+        if (fab) fab.focus();
+      };
+    }
+    // Top-nav / home-tile links open the popup instead of a full page;
+    // a direct #/assistant link is handled in applyRoute (opens panel).
+    document.querySelectorAll('a[href="#/assistant"]').forEach(function (a) {
+      if (a.dataset.assistantBound) return;
+      a.dataset.assistantBound = "1";
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        setAssistantPanel(true, true);
+      });
+    });
+    if (!document.body.dataset.assistantEsc) {
+      document.body.dataset.assistantEsc = "1";
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && assistantPanelOpen) {
+          setAssistantPanel(false);
+          var f = $("#assistantFab"); if (f) f.focus();
+        }
+      });
+    }
   }
   function renderAssistant() {
-    var box = $("#assistantMsgs");
-    if (!box) return;
-    box.innerHTML = "";
-    if (!assistantMsgs.length)
-      box.appendChild(assistantBubble("assistant", t("assistant_welcome")));
-    assistantMsgs.forEach(function (m) {
-      box.appendChild(assistantBubble(m.role, m.text));
+    bindAssistantPanel();
+    var close = $("#assistantClose");
+    if (close) { close.setAttribute("aria-label", t("assistant_close")); close.title = t("assistant_close"); }
+    var fab = $("#assistantFab");
+    if (fab) { fab.setAttribute("aria-label", t("nav_assistant")); fab.title = t("nav_assistant"); }
+    document.querySelectorAll("[data-assistant-msgs]").forEach(function (box) {
+      box.innerHTML = "";
+      if (!assistantMsgs.length)
+        box.appendChild(assistantBubble("assistant", t("assistant_welcome")));
+      assistantMsgs.forEach(function (m) {
+        box.appendChild(assistantBubble(m.role, m.text));
+      });
+      if (assistantBusy) {
+        var typing = assistantBubble("assistant", "", "assistant-typing-row");
+        typing.querySelector(".assistant-bubble").innerHTML =
+          '<span class="assistant-typing" role="status" aria-label="' + esc(t("assistant_typing")) +
+          '"><i></i><i></i><i></i></span> ' + esc(t("assistant_typing"));
+        box.appendChild(typing);
+      }
     });
-    if (assistantBusy) {
-      var typing = assistantBubble("assistant", "", "assistant-typing-row");
-      typing.querySelector(".assistant-bubble").innerHTML =
-        '<span class="assistant-typing" role="status" aria-label="' + esc(t("assistant_typing")) +
-        '"><i></i><i></i><i></i></span> ' + esc(t("assistant_typing"));
-      box.appendChild(typing);
-    }
-    var sug = $("#assistantSuggested");
-    if (sug) {
+    document.querySelectorAll("[data-assistant-suggested]").forEach(function (sug) {
       sug.innerHTML = "";
       (t("assistant_suggested") || []).forEach(function (q) {
         var b = document.createElement("button");
@@ -6013,18 +6072,23 @@
         b.onclick = function () { sendAssistant(q); };
         sug.appendChild(b);
       });
-    }
-    var input = $("#assistantInput"), send = $("#assistantSend");
-    if (input) input.placeholder = t("assistant_ph");
-    if (send) { send.textContent = t("assistant_send"); send.disabled = assistantBusy; }
+    });
+    document.querySelectorAll("[data-assistant-input]").forEach(function (input) {
+      input.placeholder = t("assistant_ph"); input.setAttribute("aria-label", t("assistant_ph"));
+    });
+    document.querySelectorAll("[data-assistant-send]").forEach(function (send) {
+      send.textContent = t("assistant_send"); send.disabled = assistantBusy;
+    });
     if (!assistantBound) {
       assistantBound = true;
-      var form = $("#assistantForm");
-      if (form) form.onsubmit = function (e) {
-        e.preventDefault();
-        var v = ($("#assistantInput").value || "").trim();
-        if (v) { $("#assistantInput").value = ""; sendAssistant(v); }
-      };
+      document.querySelectorAll("[data-assistant-form]").forEach(function (form) {
+        form.onsubmit = function (e) {
+          e.preventDefault();
+          var input = form.querySelector("[data-assistant-input]");
+          var v = (input.value || "").trim();
+          if (v) { input.value = ""; sendAssistant(v); }
+        };
+      });
     }
     assistantScroll();
   }
@@ -6141,8 +6205,10 @@
     if (r.page !== "village" && village3D) village3D.stop();
     var changed = r.page !== currentPage;
     currentPage = r.page;
+    // #/assistant is a popup, not a full page: show home behind the panel.
+    var displayPage = r.page === "assistant" ? "home" : r.page;
     document.querySelectorAll("[data-page]").forEach(function (el) {
-      el.classList.toggle("active", el.getAttribute("data-page") === r.page);
+      el.classList.toggle("active", el.getAttribute("data-page") === displayPage);
     });
     document.querySelectorAll("[data-page-link]").forEach(function (a) {
       var on = a.getAttribute("data-page-link") === r.page;
@@ -6161,13 +6227,10 @@
     if (r.page === "reel") renderReel(r.sub);
     if (r.page === "village") enterVillage(r.sub);
     if (r.page === "atlas") renderAtlas(r.sub);
-    var fab = $("#assistantFab");
-    if (fab) {
-      fab.classList.toggle("hidden", r.page === "assistant");
-      fab.setAttribute("aria-label", t("nav_assistant"));
-      fab.title = t("nav_assistant");
-    }
-    if (r.page === "assistant") renderAssistant();
+    bindAssistantPanel();
+    if (r.page === "assistant") setAssistantPanel(true);
+    else if (assistantPanelOpen) setAssistantPanel(false);
+    renderAssistant();
     if (r.page === "games" && r.sub && games[r.sub]) {
       if (r.sub !== "battle") stopBattle();
       if (r.sub !== currentGame || r.sub === "battle") {

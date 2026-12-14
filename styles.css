@@ -1230,10 +1230,7 @@ tr.me td{color:var(--teal)}
 /* --- مساعد أَثَر AI assistant (2026-12-14) --- */
 .home-tile-assistant{grid-column:span 6;border:2px solid var(--gold2);background:linear-gradient(160deg,#FFF9EA,#F1E3C4)}
 @media(min-width:760px){.home-tiles{grid-template-columns:repeat(6,1fr)}.home-tile-assistant{grid-column:auto}}
-/* 9 bottom-nav items now: keep labels on one line */
-.bottom-nav a{min-width:0;padding-inline:0}
-.bottom-nav a small{font-size:9px}
-@media(max-width:760px){.bottom-nav a span{font-size:18px}.bottom-nav a small{font-size:8.8px}}
+/* Bottom nav back to 8 items (assistant lives on FAB/tile/top nav only) */
 .assistant-page .sub{max-width:620px}
 .assistant-card{max-width:720px;margin:14px auto 0;padding:14px}
 .assistant-head{display:flex;align-items:center;gap:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
@@ -1287,3 +1284,26 @@ tr.me td{color:var(--teal)}
   .assistant-fab{width:56px;height:56px;right:calc(14px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.assistant-fab:hover{transform:none}}
+
+/* Assistant popup panel: FAB toggles it open/closed (not a full page).
+   Desktop = card bottom-right; mobile = bottom sheet ~75dvh above nav.
+   FAB stays on top of the panel corner so the same button closes it. */
+.assistant-panel{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:94;width:min(400px,calc(100vw - 32px));height:min(640px,75dvh);display:flex;flex-direction:column;background:linear-gradient(180deg,#FFF9EA,#F7EED8);border:2px solid var(--gold2,#C79A3B);border-radius:22px;box-shadow:0 22px 55px #26362F66;padding:14px 14px 78px;animation:assistantPanelIn .22s ease-out}
+.assistant-panel.hidden{display:none}
+@keyframes assistantPanelIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.assistant-panel-head{flex:0 0 auto}
+.assistant-close{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold2,#C79A3B);background:#FFFDF6;color:var(--brown,#6B3F24);font:inherit;font-size:17px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.assistant-close:hover{border-color:var(--teal);color:var(--teal)}
+.assistant-close:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:2px}
+.assistant-panel .assistant-msgs{flex:1 1 auto;min-height:0;max-height:none}
+.assistant-panel .assistant-suggested{flex:0 0 auto;max-height:96px;overflow-y:auto}
+.assistant-panel .assistant-form{flex:0 0 auto}
+.assistant-panel .assistant-disclaimer{flex:0 0 auto;font-size:11.5px}
+.assistant-fab{z-index:96;cursor:pointer;padding:0;font:inherit}
+.assistant-fab.open{border-color:var(--teal,#174F4A)}
+.assistant-fab.open .assistant-fab-badge{background:var(--teal,#174F4A);color:#FFF6DE;font-size:13px;font-weight:800}
+@media(max-width:760px){
+  .assistant-panel{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));width:auto;height:75dvh;border-radius:22px;padding:12px 12px 72px}
+  .assistant-panel .assistant-msgs{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){.assistant-panel{animation:none}}
