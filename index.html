@@ -203,11 +203,13 @@
     <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
     <div id="village3dLoading" class="village-3d-loading hidden" role="status"></div>
     <div class="village-controls">
+      <button class="village-ctl village-guide-btn" id="villageGuideBtn" type="button" aria-label="دليل القرية" aria-expanded="false" aria-controls="villageGuideMenu">🧭</button>
       <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير">＋</button>
       <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير">－</button>
       <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية">⌂</button>
       <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة">⛶</button>
     </div>
+    <div class="village-guide-menu hidden" id="villageGuideMenu" role="menu" aria-label="دليل القرية"></div>
     <div class="village-tour-panel" id="villageTourPanel">
       <button class="village-tour-btn" id="villageTour" type="button" aria-pressed="false">🎬 شغّل الجولة</button>
       <div class="village-dn-row" role="group" aria-label="وضع الليل والنهار">

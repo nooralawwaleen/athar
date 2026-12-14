@@ -1437,3 +1437,33 @@ tr.me td{color:var(--teal)}
  .village-map-wrap.village-expanded .village-3d-loading,
  .village-map-wrap:fullscreen .village-3d-loading{top:calc(var(--vfs-top) + 140px)}
 }
+
+/* Village guide menu (2026-12-15): compact fly-to famous places.
+   Button lives in the zoom-controls column; menu opens beside it,
+   clear of counter/phase (start side) and tour panel (bottom). */
+.village-guide-btn{font-size:22px}
+.village-guide-menu{position:absolute;top:12px;inset-inline-end:66px;z-index:9;
+ width:min(252px,calc(100% - 82px));max-height:calc(100% - 24px);overflow-y:auto;
+ background:rgba(23,42,36,.94);border:1px solid rgba(217,168,92,.8);
+ border-radius:18px;padding:10px;box-shadow:0 14px 34px #26362F66;
+ backdrop-filter:blur(4px);color:#F7EED8}
+.village-guide-title{margin:0 2px 6px;font-weight:900;font-size:16px;color:#F2D492}
+.village-guide-h{margin:8px 2px 5px;font-size:12.5px;font-weight:800;opacity:.85}
+.village-guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.village-guide-item{display:flex;align-items:center;gap:6px;min-height:44px;
+ padding:7px 9px;border-radius:12px;cursor:pointer;text-align:start;
+ border:1px solid rgba(217,168,92,.55);background:rgba(255,249,234,.08);
+ color:#F7EED8;font-family:inherit;font-size:13.5px;font-weight:800;line-height:1.25}
+.village-guide-item:active,.village-guide-item:hover{background:rgba(227,185,92,.28)}
+.village-guide-item:focus-visible,.village-guide-btn:focus-visible{
+ outline:3px solid #F2D492;outline-offset:2px}
+.village-map-wrap.village-expanded .village-guide-menu,
+.village-map-wrap:fullscreen .village-guide-menu{
+ top:var(--vfs-top);inset-inline-end:calc(var(--vfs-side) + 58px);
+ max-height:calc(100dvh - var(--vfs-top) - 132px)}
+@media(max-width:760px){
+ .village-map-wrap.village-expanded .village-guide-menu,
+ .village-map-wrap:fullscreen .village-guide-menu{
+  top:calc(var(--vfs-top) + 58px);
+  max-height:calc(100dvh - var(--vfs-top) - 196px)}
+}

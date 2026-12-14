@@ -420,6 +420,15 @@
       village_dn_auto: "تلقائي", village_dn_day: "نهار", village_dn_night: "ليل",
       village_dn_sunset_lbl: "غروب",
       village_tour: "🎬 شغّل الجولة", village_tour_stop: "⏹ أوقف الجولة",
+      village_guide: "🧭 دليل القرية", village_guide_landmarks: "الأماكن المشهورة",
+      village_guide_districts: "الأحياء",
+      village_well_name: "بئر أَثَر",
+      village_well_p: "بئر الحي التاريخي في حي بئر أَثَر، عند تقاطع الشوارع الترابية بين البيوت الطينية.",
+      village_plaza_name: "الساحة",
+      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت راشد والأراضي البريميوم.",
+      village_premium_all: "الأراضي البريميوم",
+      village_district_p: "حي مربع مرتب بصفوف بيوت طينية وشوارع ترابية. اضغط أي بيت لترى صاحبه.",
+      village_district_houses: "{n} بيت في هذا الحي",
       village_dn_dawn: "🌅 فجر القرية — بتوقيتك",
       village_dn_daytime: "☀️ نهار القرية — بتوقيتك",
       village_dn_sunset: "🌇 غروب القرية — بتوقيتك",
@@ -865,6 +874,15 @@
       village_dn_auto: "Auto", village_dn_day: "Day", village_dn_night: "Night",
       village_dn_sunset_lbl: "Sunset",
       village_tour: "🎬 Start the tour", village_tour_stop: "⏹ Stop the tour",
+      village_guide: "🧭 Village guide", village_guide_landmarks: "Famous places",
+      village_guide_districts: "Districts",
+      village_well_name: "Athar Well",
+      village_well_p: "The historic neighbourhood well in the Athar Well district, at a dirt-street crossing between the mud houses.",
+      village_plaza_name: "The Plaza",
+      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the house of Rashed and the premium plots.",
+      village_premium_all: "Premium plots",
+      village_district_p: "A tidy square district of mud-house rows and dirt streets. Tap any house to see its owner.",
+      village_district_houses: "{n} houses in this district",
       village_dn_dawn: "🌅 Village dawn — your time",
       village_dn_daytime: "☀️ Village daytime — your time",
       village_dn_sunset: "🌇 Village sunset — your time",
@@ -3580,6 +3598,7 @@
   }
   var villageHouses = [], villageLoaded = false, villageLoading = null;
   var villageOffline = false, villageSelected = null, villageSelectedPremium = null, villageBound = false;
+  var villageGuidePlace = null; // guide sheet id, re-rendered on language switch
   var villageCam = { x: 1200, y: 860, scale: 0.42 };
   var villageAnim = null, villageRaf = 0, villagePendingUser = null;
   var villageSearchState = null; // {kind:'found'|'notfound'|'invalid', u}
@@ -5089,7 +5108,7 @@
   }
   function downloadStoryPoster(blob, name) { downloadPosterBlob(blob, name); }
   function openVillageSheet(house) {
-    villageSelected = house; villageSelectedPremium = null;
+    villageSelected = house; villageSelectedPremium = null; villageGuidePlace = null;
     var sheet = $("#villageSheet"); if (!sheet) return;
     var isRashed = house.username === "nooralawwaleen";
     var title = isRashed ? t("village_rashed_house")
@@ -5185,7 +5204,7 @@
     $("#villageStory").onclick = function () { shareStoryPoster(house); };
   }
   function openMosqueSheet() {
-    villageSelected = null; villageSelectedPremium = null;
+    villageSelected = null; villageSelectedPremium = null; villageGuidePlace = "mosque";
     var sheet = $("#villageSheet"); if (!sheet) return;
     sheet.innerHTML =
       '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
@@ -5196,14 +5215,14 @@
         fmt(t("village_count"), null, null, null, villageHouses.length) + "</span></p>";
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
-      sheet.classList.add("hidden");
+      sheet.classList.add("hidden"); villageGuidePlace = null;
       history.replaceState(null, "", "#/village");
       drawVillage(0);
     };
     drawVillage(0);
   }
   function openPremiumSheet(plot) {
-    villageSelected = null;
+    villageSelected = null; villageGuidePlace = null;
     villageSelectedPremium = plot;
     var sheet = $("#villageSheet"); if (!sheet) return;
     sheet.innerHTML =
@@ -5235,6 +5254,105 @@
     flyVillageTo(pos.x, pos.y, Math.max(villageCam.scale, 1.1));
     openVillageSheet(house);
     history.replaceState(null, "", "#/village/" + encodeURIComponent(house.username));
+  }
+
+  // ----- Village guide: fly to famous places -----
+  function closeVillageGuide() {
+    var menu = $("#villageGuideMenu"), btn = $("#villageGuideBtn");
+    if (menu) menu.classList.add("hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function villageGuideItems() {
+    var landmarks = [
+      { id: "mosque", icon: "🕌", label: t("village_mosque_name") },
+      { id: "rashed", icon: "🏠", label: t("village_rashed_house") },
+      { id: "well", icon: "💧", label: t("village_well_name") },
+      { id: "plaza", icon: "🏺", label: t("village_plaza_name") },
+      { id: "premium", icon: "⭐", label: t("village_premium_all") }
+    ];
+    var districts = VILLAGE.districts.map(function (d) {
+      var n = villageHouses.filter(function (h) { return h.district === d.id; }).length;
+      return { id: "district:" + d.id, icon: "🏘️",
+        label: districtLabel(d.id) + " · " + n };
+    });
+    return { landmarks: landmarks, districts: districts };
+  }
+  function renderVillageGuide() {
+    var btn = $("#villageGuideBtn"), menu = $("#villageGuideMenu");
+    if (btn) btn.setAttribute("aria-label", t("village_guide"));
+    if (!menu) return;
+    menu.setAttribute("aria-label", t("village_guide"));
+    var items = villageGuideItems();
+    function group(title, list) {
+      return '<p class="village-guide-h">' + esc(title) + "</p>" +
+        '<div class="village-guide-grid">' + list.map(function (it) {
+          return '<button class="village-guide-item" type="button" role="menuitem" data-guide="' +
+            esc(it.id) + '"><span aria-hidden="true">' + it.icon + "</span>" +
+            esc(it.label) + "</button>";
+        }).join("") + "</div>";
+    }
+    menu.innerHTML = '<p class="village-guide-title">' + esc(t("village_guide")) + "</p>" +
+      group(t("village_guide_landmarks"), items.landmarks) +
+      group(t("village_guide_districts"), items.districts);
+    menu.querySelectorAll("[data-guide]").forEach(function (el) {
+      el.onclick = function () { gotoGuidePlace(el.dataset.guide); };
+    });
+  }
+  function openGuideSheet(id) {
+    if (id === "mosque") { openMosqueSheet(); return; }
+    villageSelected = null; villageSelectedPremium = null;
+    villageGuidePlace = id;
+    var sheet = $("#villageSheet"); if (!sheet) return;
+    var icon = "🧭", title = "", body = "", badge = "";
+    if (id === "well") {
+      icon = "💧"; title = t("village_well_name"); body = t("village_well_p");
+      badge = districtLabel("bir");
+    } else if (id === "plaza") {
+      icon = "🏺"; title = t("village_plaza_name"); body = t("village_plaza_p");
+      badge = fmt(t("village_count"), null, null, null, villageHouses.length);
+    } else if (id === "premium") {
+      icon = "⭐"; title = t("village_premium_all"); body = t("village_premium_line");
+      badge = t("village_premium_perks");
+    } else if (id.indexOf("district:") === 0) {
+      var d = villageDistrict(id.slice(9));
+      var n = villageHouses.filter(function (h) { return h.district === d.id; }).length;
+      icon = "🏘️"; title = districtLabel(d.id); body = t("village_district_p");
+      badge = fmt(t("village_district_houses"), null, null, null, n);
+    } else return;
+    sheet.innerHTML =
+      '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
+        esc(t("close_label")) + '">✕</button>' +
+      "<h3>" + icon + " " + esc(title) + "</h3>" +
+      "<p>" + esc(body) + "</p>" +
+      (badge ? '<p><span class="badge">' + esc(badge) + "</span></p>" : "");
+    sheet.classList.remove("hidden");
+    $("#villageSheetClose").onclick = function () {
+      sheet.classList.add("hidden"); villageGuidePlace = null;
+      history.replaceState(null, "", "#/village");
+      drawVillage(0);
+    };
+    drawVillage(0);
+  }
+  function gotoGuidePlace(id) {
+    closeVillageGuide();
+    track("village_guide", id);
+    if (id === "mosque") {
+      flyVillageTo(1200, 690, Math.max(villageCam.scale, 1.05));
+      openMosqueSheet(); return;
+    }
+    if (id === "rashed") {
+      gotoHouse(findHouse("nooralawwaleen") ||
+        { username: "nooralawwaleen", district: "ansar", plot_index: 0, founding: true });
+      return;
+    }
+    if (id === "well") flyVillageTo(658, 1320, Math.max(villageCam.scale, 1.1));
+    else if (id === "plaza") flyVillageTo(1200, 860, 0.78);
+    else if (id === "premium") flyVillageTo(1200, 860, 0.6);
+    else if (id.indexOf("district:") === 0) {
+      var d = villageDistrict(id.slice(9));
+      flyVillageTo(d.x, d.y, 0.8);
+    } else return;
+    openGuideSheet(id);
   }
   function renderVillageSearchMsg() {
     var box = $("#villageSearchMsg"); if (!box) return;
@@ -5535,8 +5653,10 @@
     renderVillageMilestones(); renderVillageEvents(); renderProfileVillage();
     var premiumLine = $("#villagePremiumLine");
     if (premiumLine) premiumLine.textContent = t("village_premium_line");
+    renderVillageGuide();
     if (villageSelected) openVillageSheet(findHouse(villageSelected.username) || villageSelected);
     else if (villageSelectedPremium) openPremiumSheet(villageSelectedPremium);
+    else if (villageGuidePlace) openGuideSheet(villageGuidePlace);
     drawVillage(0);
   }
   function bindVillage() {
@@ -5576,6 +5696,20 @@
       setVillageTour(!villageTouring);
       track("village_tour", villageTouring ? "on" : "off");
     };
+    var guideBtn = $("#villageGuideBtn"), guideMenu = $("#villageGuideMenu");
+    if (guideBtn && guideMenu) guideBtn.onclick = function () {
+      var open = guideMenu.classList.toggle("hidden") === false;
+      guideBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) track("village_guide", "open");
+    };
+    document.addEventListener("click", function (e) {
+      if (!guideMenu || guideMenu.classList.contains("hidden")) return;
+      if (guideMenu.contains(e.target) || (guideBtn && guideBtn.contains(e.target))) return;
+      closeVillageGuide();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeVillageGuide();
+    });
     var fsBtn = $("#villageFullscreen"), mapWrap = $("#villageMapWrap");
     var fsForm = $("#villageFsSearchForm");
     if (fsForm) fsForm.onsubmit = function (e) {
@@ -5583,6 +5717,7 @@
     };
     function setVillageExpanded(on) {
       if (!mapWrap) return;
+      closeVillageGuide();
       mapWrap.classList.toggle("village-expanded", on);
       if (fsBtn) {
         fsBtn.textContent = on ? "✕" : "⛶";
@@ -6367,7 +6502,7 @@
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // wells: district well + great well milestone ghost
-    drawWell(ctx, 442, 1320, 1, false); // street intersection, bir
+    drawWell(ctx, 658, 1320, 1, false); // street intersection, bir (same as 3D)
     drawWell(ctx, 330, 1480, 1.6, count < 500);
     if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
