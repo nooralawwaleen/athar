@@ -5211,8 +5211,8 @@
         esc(t("close_label")) + '">✕</button>' +
       "<h3>🕌 " + esc(t("village_mosque_name")) + "</h3>" +
       "<p>" + esc(t("village_mosque_p")) + "</p>" +
-      '<p><span class="badge">🏠 ' +
-        fmt(t("village_count"), null, null, null, villageHouses.length) + "</span></p>";
+      '<p><span class="badge">' +
+        fmt(t("village_count"), null, null, villageHouses.length) + "</span></p>";
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
       sheet.classList.add("hidden"); villageGuidePlace = null;
@@ -5309,7 +5309,7 @@
       badge = districtLabel("bir");
     } else if (id === "plaza") {
       icon = "🏺"; title = t("village_plaza_name"); body = t("village_plaza_p");
-      badge = fmt(t("village_count"), null, null, null, villageHouses.length);
+      badge = fmt(t("village_count"), null, null, villageHouses.length);
     } else if (id === "premium") {
       icon = "⭐"; title = t("village_premium_all"); body = t("village_premium_line");
       badge = t("village_premium_perks");
@@ -5317,7 +5317,7 @@
       var d = villageDistrict(id.slice(9));
       var n = villageHouses.filter(function (h) { return h.district === d.id; }).length;
       icon = "🏘️"; title = districtLabel(d.id); body = t("village_district_p");
-      badge = fmt(t("village_district_houses"), null, null, null, n);
+      badge = fmt(t("village_district_houses"), null, null, n);
     } else return;
     sheet.innerHTML =
       '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
