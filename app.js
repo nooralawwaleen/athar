@@ -5158,6 +5158,16 @@
       t("village_share_text") + " " + villageUrl(house.username), "village");
   }
   function downloadStoryPoster(blob, name) { downloadPosterBlob(blob, name); }
+  function closeVillageSheet() {
+    var sheet = $("#villageSheet"); if (!sheet) return;
+    sheet.classList.add("hidden"); sheet.classList.remove("mosque-sheet");
+    villageSelected = null; villageSelectedPremium = null; villageGuidePlace = null;
+    if (typeof mosqueTimer !== "undefined" && mosqueTimer) {
+      clearInterval(mosqueTimer); mosqueTimer = null;
+    }
+    history.replaceState(null, "", "#/village");
+    drawVillage(0);
+  }
   function openVillageSheet(house) {
     villageSelected = house; villageSelectedPremium = null; villageGuidePlace = null;
     var sheet = $("#villageSheet"); if (!sheet) return;
@@ -5193,12 +5203,8 @@
       villageOwnerHtml(house) +
       '<p class="village-msg ok hidden" id="villageFlagMsg" role="status"></p>';
     sheet.classList.remove("mosque-sheet");
-    sheet.classList.remove("hidden");
-    $("#villageSheetClose").onclick = function () {
-      sheet.classList.add("hidden"); villageSelected = null;
-      history.replaceState(null, "", "#/village");
-      drawVillage(0);
-    };
+    sheet.classList.remove("hidden"); sheet.scrollTop = 0;
+    $("#villageSheetClose").onclick = closeVillageSheet;
     var flagBtn = $("#villageFlagBtn");
     if (flagBtn) flagBtn.onclick = function () {
       var code = $("#villageSheetCountry").value || null;
@@ -5260,7 +5266,7 @@
   // 18.2 degrees, Asr standard (Shafi'i) shadow, Dubai coordinates
   // 25.2048/55.2708, UTC+4, official-style minute offsets
   // (sunrise -3, dhuhr/asr/maghrib +3). No external service/key.
-  var mosqueTimer = null;
+  var mosqueTimer = null, mosqueAdhkarOpen = false;
   function dubaiNow() {
     var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai",
       year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",
@@ -5415,17 +5421,15 @@
     return '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
       esc(t("close_label")) + '">✕</button>' +
       "<h3>🕌 " + esc(t("village_mosque_name")) + "</h3>" +
-      "<p>" + esc(t("village_mosque_p")) + "</p>" +
-      '<p><span class="badge">' +
-        fmt(t("village_count"), null, null, villageHouses.length) + "</span></p>" +
-      '<h4 class="mosque-h">' + esc(t("mosque_prayer_h")) + "</h4>" +
       '<p class="mosque-status">' + esc(status) + "</p>" +
-      '<div class="mosque-grid">' + grid + "</div>" +
+      '<div class="mosque-grid" aria-label="' + esc(t("mosque_prayer_h")) + '">' + grid + "</div>" +
       '<p class="muted mosque-note">' + esc(t("mosque_prayer_note")) + "</p>" +
-      '<h4 class="mosque-h">' + esc(day.friday ? t("mosque_friday_h") :
-        fmt(t("mosque_day_h"), null, null, null, t("day_names")[day.now.weekday])) + "</h4>" +
-      items +
-      '<div class="share-row"><button class="btn gold" id="mosqueStory" type="button">' +
+      '<details class="mosque-adhkar" id="mosqueAdhkar"' +
+        (mosqueAdhkarOpen ? " open" : "") + "><summary>" +
+        esc(day.friday ? t("mosque_friday_h") :
+          fmt(t("mosque_day_h"), null, null, null, t("day_names")[day.now.weekday])) +
+        "</summary>" + items + "</details>" +
+      '<div class="share-row mosque-story-row"><button class="btn gold" id="mosqueStory" type="button">' +
       esc(t("mosque_story")) + "</button></div>";
   }
   function shareMosquePoster() {
@@ -5454,16 +5458,10 @@
     var sheet = $("#villageSheet"); if (!sheet) return;
     sheet.classList.add("mosque-sheet");
     sheet.innerHTML = mosqueSheetHtml();
-    sheet.classList.remove("hidden");
+    sheet.classList.remove("hidden"); sheet.scrollTop = 0;
     function bind() {
       var close = $("#villageSheetClose");
-      if (close) close.onclick = function () {
-        sheet.classList.add("hidden"); sheet.classList.remove("mosque-sheet");
-        villageGuidePlace = null;
-        if (mosqueTimer) { clearInterval(mosqueTimer); mosqueTimer = null; }
-        history.replaceState(null, "", "#/village");
-        drawVillage(0);
-      };
+      if (close) close.onclick = closeVillageSheet;
       sheet.querySelectorAll("[data-mosque-count]").forEach(function (btn) {
         btn.onclick = function () {
           var day = mosqueDay(), i = +btn.dataset.mosqueCount;
@@ -5471,9 +5469,12 @@
           counts[i] = Math.min((counts[i] || 0) + 1, day.items[i].n);
           try { localStorage.setItem(mosqueCountsKey(day.now), JSON.stringify(counts)); } catch (e) {}
           track("mosque_dhikr", String(day.now.weekday));
-          sheet.innerHTML = mosqueSheetHtml(); bind();
+          var stp = sheet.scrollTop;
+          sheet.innerHTML = mosqueSheetHtml(); bind(); sheet.scrollTop = stp;
         };
       });
+      var adh = $("#mosqueAdhkar");
+      if (adh) adh.ontoggle = function () { mosqueAdhkarOpen = adh.open; };
       var story = $("#mosqueStory");
       if (story) story.onclick = shareMosquePoster;
     }
@@ -5483,7 +5484,8 @@
       if (sheet.classList.contains("hidden") || villageGuidePlace !== "mosque") {
         clearInterval(mosqueTimer); mosqueTimer = null; return;
       }
-      sheet.innerHTML = mosqueSheetHtml(); bind();
+      var stp2 = sheet.scrollTop;
+      sheet.innerHTML = mosqueSheetHtml(); bind(); sheet.scrollTop = stp2;
     }, 30000);
     drawVillage(0);
   }
@@ -5501,12 +5503,8 @@
         VILLAGE.instagram + '">' + esc(t("village_premium_cta")) + "</a></div>" +
       '<p class="muted">' + esc(t("village_premium_note")) + "</p>";
     sheet.classList.remove("mosque-sheet");
-    sheet.classList.remove("hidden");
-    $("#villageSheetClose").onclick = function () {
-      sheet.classList.add("hidden"); villageSelectedPremium = null;
-      history.replaceState(null, "", "#/village");
-      drawVillage(0);
-    };
+    sheet.classList.remove("hidden"); sheet.scrollTop = 0;
+    $("#villageSheetClose").onclick = closeVillageSheet;
     var cta = $("#villagePremiumCta");
     if (cta) cta.onclick = function () { track("village_premium_interest", String(plot.n)); };
     drawVillage(0);
@@ -5593,12 +5591,8 @@
       "<p>" + esc(body) + "</p>" +
       (badge ? '<p><span class="badge">' + esc(badge) + "</span></p>" : "");
     sheet.classList.remove("mosque-sheet");
-    sheet.classList.remove("hidden");
-    $("#villageSheetClose").onclick = function () {
-      sheet.classList.add("hidden"); villageGuidePlace = null;
-      history.replaceState(null, "", "#/village");
-      drawVillage(0);
-    };
+    sheet.classList.remove("hidden"); sheet.scrollTop = 0;
+    $("#villageSheetClose").onclick = closeVillageSheet;
     drawVillage(0);
   }
   function gotoGuidePlace(id) {
@@ -5978,6 +5972,38 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeVillageGuide();
     });
+    var vSheet = $("#villageSheet"), vMapWrap = $("#villageMapWrap"),
+      vCanvas = $("#villageCanvas");
+    if (vMapWrap && vSheet && !vSheet.dataset.dismissBound) {
+      vSheet.dataset.dismissBound = "1";
+      // Tap the map outside the sheet closes it (house/premium/mosque
+      // taps reopen their own sheet right after, as before).
+      vMapWrap.addEventListener("pointerdown", function (e) {
+        if (vSheet.classList.contains("hidden")) return;
+        if (vSheet.contains(e.target)) return;
+        var tg = e.target;
+        if (tg === vCanvas || tg.id === "village3d" ||
+            (tg.closest && tg.closest("#village3d"))) closeVillageSheet();
+      });
+      // Swipe down from the top of the sheet closes it.
+      var swipeY = null;
+      vSheet.addEventListener("touchstart", function (e) {
+        swipeY = vSheet.scrollTop <= 0 && e.touches.length === 1
+          ? e.touches[0].clientY : null;
+      }, { passive: true });
+      vSheet.addEventListener("touchmove", function (e) {
+        if (swipeY == null || !e.touches.length) return;
+        if (e.touches[0].clientY - swipeY > 90) {
+          swipeY = null; closeVillageSheet();
+        }
+      }, { passive: true });
+      vSheet.addEventListener("touchend", function () { swipeY = null; },
+        { passive: true });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !vSheet.classList.contains("hidden") &&
+            !document.fullscreenElement) closeVillageSheet();
+      });
+    }
     var fsBtn = $("#villageFullscreen"), mapWrap = $("#villageMapWrap");
     var fsForm = $("#villageFsSearchForm");
     if (fsForm) fsForm.onsubmit = function (e) {
