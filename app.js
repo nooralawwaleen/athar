@@ -18,6 +18,8 @@
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "ابدأ أول تحقيق", cta_games: "ساحة الألعاب",
+      tile_inv_sub: "ملفات موثقة بالمصادر", tile_games_sub: "تحديات ومعركة أصدقاء",
+      tile_lib_sub: "كتب حقيقية وخطة قراءة", tile_village_sub: "ابحث عن بيتك باليوزر",
       guest_play: "العب كضيف فورًا، بدون تسجيل",
       step1: "افتح الدليل", step2: "أجب عن السؤال", step3: "اجمع XP وارتقِ بلقبك",
       bn_home: "الرئيسية", bn_inv: "التحقيقات", bn_games: "الألعاب", bn_lib: "المكتبة", bn_leaders: "المتصدرون", bn_profile: "ملفي",
@@ -354,6 +356,8 @@
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Discover History. Solve the Mystery. Leave an أثر.",
       cta_start: "Start your first investigation", cta_games: "Gaming Arena",
+      tile_inv_sub: "Source-backed case files", tile_games_sub: "Challenges & friend battles",
+      tile_lib_sub: "Real books & a reading plan", tile_village_sub: "Find your house by username",
       guest_play: "Play as a guest right away — no sign-up needed",
       step1: "Open the clue", step2: "Answer the question", step3: "Earn XP and rise in title",
       bn_home: "Home", bn_inv: "Investigations", bn_games: "Games", bn_lib: "Library", bn_leaders: "Leaders", bn_profile: "My Profile",
@@ -2161,11 +2165,13 @@
     else if (deferredInstall) install = '<button class="btn gold" id="installBtn" type="button">' + t("install_btn") + "</button>";
     else if (/iPhone|iPad|iPod/.test(navigator.userAgent || "")) install = "<p>" + t("install_ios") + "</p>";
     else install = "<p>" + t("install_generic") + "</p>";
-    return '<div class="card reminder-card"><h3>' + t("reminder_h") + "</h3><p>" + t("reminder_p") + "</p>" +
+    return '<details class="card reminder-card home-acc"><summary><span>' + t("reminder_h") +
+      '</span><span class="home-acc-chev" aria-hidden="true">▾</span></summary>' +
+      '<div class="home-acc-body"><p>' + t("reminder_p") + "</p>" +
       '<label class="prog-label">' + t("reminder_time") +
       ' <input type="time" id="reminderTime" class="reminder-time" value="' + esc(state.reminderTime) + '"></label>' +
       '<div class="share-row"><button class="btn gold" id="icsBtn" type="button">' + t("reminder_ics_btn") +
-      "</button></div>" + install + "</div>";
+      "</button></div>" + install + "</div></details>";
   }
   function renderRetention() {
     var box = $("#retentionCard"); if (!box || !D.benefits) return;
@@ -2218,11 +2224,11 @@
       '<div class="greet-row"><img class="greet-rashed" src="rashed.jpg" alt="" width="54" height="54">' +
       '<div><p class="greet-text">' + esc(greet) + '</p>' +
       '<p class="rashed-bubble">' + esc(rashedLine(doneCount, chestOpened)) + "</p></div></div>" +
-      "<h3>" + t("missions_h") + "</h3><p>" + t("missions_sub") + "</p>" +
-      '<p><strong>' + fmt(t("missions_progress"), doneCount, 4) + '</strong></p>' +
+      '<div class="missions-head"><div class="missions-head-text"><h3>' + t("missions_h") + "</h3><p>" +
+      t("missions_sub") + '</p><p class="missions-count"><strong>' +
+      fmt(t("missions_progress"), doneCount, 4) + "</strong></p></div>" +
       '<div class="progress-ring" role="img" aria-label="' + fmt(t("missions_progress"), doneCount, 4) +
-      '" style="--pct:' + (doneCount * 25) + '"><span>' + doneCount + "/4</span></div>" +
-      '<div class="progress-bar"><i style="width:' + (doneCount * 25) + '%"></i></div>' +
+      '" style="--pct:' + (doneCount * 25) + '"><span>' + doneCount + "/4</span></div></div>" +
       levelSummaryHtml() +
       '<div class="missions">' + missions.map(function (m) {
         return '<button type="button" class="mission' + (m.done ? " done" : "") + '" data-mission="' + m.id + '">' +

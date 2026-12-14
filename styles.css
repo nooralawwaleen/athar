@@ -519,3 +519,95 @@ tr.me td{color:var(--teal)}
  .village-acc summary{font-size:18px;padding:12px 16px}
  .village-acc-body{padding:2px 16px 16px}
 }
+
+/* --- Compact homepage (2026-12-14): smaller boxes, less scroll --- */
+.home-compact .hero{padding:20px 16px 14px}
+.home-compact .hero-rashed{margin-bottom:2px}
+.home-compact .hero-rashed img{width:104px;border-width:3px;border-radius:999px 999px 18px 18px}
+.home-compact .rashed-badge{margin-top:8px;padding:4px 13px;font-size:13px}
+.home-compact .eyebrow{margin:8px 0 0;font-size:13px}
+.home-compact .hero h1{font-size:clamp(27px,6vw,42px);line-height:1.35;margin:4px 0}
+.home-compact .tagline{font-size:15px;margin:2px 0}
+.home-compact .hero-cta{margin:14px 0 6px}
+.home-compact .hero-cta .btn.big{min-height:52px;min-width:min(300px,100%);padding:12px 26px;font-size:17px}
+.home-compact .guest-note{margin:0 0 12px;font-size:14px}
+.home-compact .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:560px;margin:0 auto}
+.home-compact .stat{min-width:0;padding:7px 4px;border-radius:12px;font-size:11.5px;line-height:1.45}
+.home-compact .stat b{font-size:18px;line-height:1.3}
+.home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:880px;
+ margin:12px auto 0;padding:0 16px}
+.home-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+ min-height:84px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;
+ background:linear-gradient(160deg,#FFFDF4,#F3E5C3);color:var(--ink);
+ box-shadow:0 6px 18px #6B3F2412}
+.home-tile:hover{border-color:var(--teal)}
+.home-tile-ic{font-size:24px;line-height:1.25}
+.home-tile strong{font-size:17px;color:var(--teal);line-height:1.35}
+.home-tile small{font-size:12.5px;opacity:.75;line-height:1.45}
+.home-tile .badge{margin-top:5px;font-size:12px}
+.home-tile-village{border:2px solid var(--gold2);
+ background:linear-gradient(160deg,#FFF6DE,#F1DFB4)}
+@media(min-width:760px){.home-tiles{grid-template-columns:repeat(4,1fr);padding:0 20px}}
+.home-compact .section{padding:16px 16px 8px}
+.home-compact .section h2{font-size:24px;text-align:start;margin:0 0 8px}
+.home-compact .card{padding:15px 16px;margin-top:10px;border-radius:16px}
+.home-compact .card h3{font-size:20px;margin-bottom:6px}
+.home-compact .card p{margin:6px 0}
+.home-compact .greet-row{gap:10px;margin-bottom:4px}
+.home-compact .greet-rashed{width:44px;height:44px}
+.home-compact .greet-text{font-size:17px}
+.home-compact .rashed-bubble{padding:5px 11px;font-size:14px}
+.missions-head{display:flex;align-items:center;gap:14px}
+.missions-head-text{flex:1;min-width:0}
+.missions-head-text h3{text-align:start!important;margin:0}
+.missions-head-text p{margin:2px 0;font-size:14.5px}
+.missions-count{color:var(--teal)}
+.home-compact .progress-ring{width:60px;height:60px;flex:0 0 auto;margin:0;font-size:16px}
+.home-compact .level-summary{padding:10px 13px;margin:10px 0}
+.home-compact .level-summary .progress-bar{height:8px;margin:6px 0}
+.home-compact .missions{gap:8px;margin:10px 0}
+.home-compact .mission{min-height:52px;padding:10px 14px;font-size:15.5px;border-radius:12px}
+.home-compact .chest{padding:13px 14px;margin-top:10px;border-radius:14px}
+.home-compact .chest-emoji{font-size:34px;line-height:1.25}
+.home-compact .chest h3{margin:2px 0}
+.home-compact .chest .btn.big{min-height:50px;min-width:0;padding:11px 22px;font-size:16px}
+.home-compact .retention-grid{gap:10px;margin-top:10px}
+.home-compact .retention-grid .card{margin-top:0}
+.home-compact .week-dots{gap:5px;margin:8px 0}
+.home-compact .week-dot{padding:5px 1px;border-radius:10px}
+.home-compact .week-dot b{font-size:15px}
+.home-compact .teaser-theme{font-size:16px}
+.home-acc{padding:0!important;overflow:hidden}
+.home-acc summary{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ min-height:54px;padding:12px 16px;cursor:pointer;list-style:none;
+ font-size:18px;font-weight:800;color:var(--teal)}
+.home-acc summary::-webkit-details-marker{display:none}
+.home-acc-chev{transition:transform .2s;color:var(--gold);font-size:17px}
+.home-acc[open] .home-acc-chev{transform:rotate(180deg)}
+.home-acc-body{padding:0 16px 15px}
+.home-duo{display:grid;grid-template-columns:1fr;gap:10px}
+.home-duo .card{margin-top:0}
+@media(min-width:760px){
+ .home-duo{grid-template-columns:1fr 1fr}
+ .home-compact .retention-grid{grid-template-columns:1fr 1fr}
+ .home-compact .reminder-card{grid-column:1/-1}
+}
+.home-compact .benefit-text{font-size:20px;line-height:1.75}
+.home-compact .feedback{margin-top:10px;padding:10px 12px}
+.home-compact .share-row{margin-top:11px;gap:8px}
+.home-compact .share-row .btn{min-height:48px;padding:9px 14px;font-size:14.5px;
+ display:inline-flex;align-items:center}
+.home-compact .home-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.home-compact .home-links .btn{min-height:52px;padding:11px 8px;font-size:15.5px;
+ display:flex;align-items:center;justify-content:center;text-align:center}
+.home-compact #dailyCard .options{gap:8px;margin-top:10px}
+.home-compact #dailyCard .option{min-height:52px;padding:11px 14px;font-size:16px}
+.home-compact #dailyCard .tomorrow{margin-top:10px;padding:9px 12px}
+.home-compact #dailySection{padding-bottom:26px}
+@media(max-width:760px){
+ .home-compact .hero{padding:16px 14px 12px}
+ .home-compact .hero-rashed img{width:92px}
+ .home-compact .hero-cta .btn{width:auto;max-width:none}
+ .home-compact .section{padding:14px 14px 6px}
+ .home-tiles{padding:0 14px}
+}

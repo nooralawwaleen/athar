@@ -50,7 +50,7 @@
 </div>
 
 <main>
-<section id="home" class="page" data-page="home">
+<section id="home" class="page home-compact" data-page="home">
 <div class="hero">
   <figure class="hero-rashed"><img src="rashed.jpg" alt="راشد — راوي نور الأولين" width="218" height="311"><figcaption><span class="rashed-badge" data-i18n="rashed_badge">راشد يرويها | بلا موسيقى</span></figcaption></figure>
   <p class="eyebrow" data-i18n="eyebrow">نور الأولين يقدّم</p>
@@ -58,35 +58,28 @@
   <p class="tagline" data-i18n="tagline">Discover History. Solve the Mystery. Leave an أثر.</p>
   <div class="hero-cta">
     <button class="btn gold big" id="startBtn" type="button" data-i18n="cta_start">ابدأ أول تحقيق</button>
-    <a class="btn ghost big" href="#/games" data-i18n="cta_games">ساحة الألعاب</a>
-    <a class="btn ghost big" href="#/village" data-i18n="cta_village">🏜️ قرية أَثَر</a>
   </div>
   <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
-  <ol class="steps">
-    <li><b>1</b><span data-i18n="step1">افتح الدليل</span></li>
-    <li><b>2</b><span data-i18n="step2">أجب عن السؤال</span></li>
-    <li><b>3</b><span data-i18n="step3">اجمع XP وارتقِ بلقبك</span></li>
-  </ol>
   <div class="stats" id="homeStats"></div>
 </div>
-<div class="section daily-wrap" id="villageHomeSection">
-  <div class="card village-entry">
-    <h2 data-i18n="village_entry_h">🏜️ قرية أَثَر</h2>
-    <p data-i18n="village_entry_p">قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!</p>
-    <p><span class="badge" id="villageHomeCount"></span></p>
-    <a class="btn gold big" href="#/village" data-i18n="village_entry_btn">ادخل القرية وابحث عن بيتك</a>
-  </div>
-</div>
+<nav class="home-tiles" aria-label="أقسام أَثَر">
+  <a class="home-tile" href="#/investigations"><span class="home-tile-ic">🔍</span><strong data-i18n="nav_inv">التحقيقات</strong><small data-i18n="tile_inv_sub">ملفات موثقة بالمصادر</small></a>
+  <a class="home-tile" href="#/games"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_games">الألعاب</strong><small data-i18n="tile_games_sub">تحديات ومعركة أصدقاء</small></a>
+  <a class="home-tile" href="#/library"><span class="home-tile-ic">📚</span><strong data-i18n="nav_lib">المكتبة</strong><small data-i18n="tile_lib_sub">كتب حقيقية وخطة قراءة</small></a>
+  <a class="home-tile home-tile-village" href="#/village"><span class="home-tile-ic">🏜️</span><strong data-i18n="nav_village">قرية أَثَر</strong><small data-i18n="tile_village_sub">ابحث عن بيتك باليوزر</small><span class="badge" id="villageHomeCount"></span></a>
+</nav>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
 </div>
 <div class="section daily-wrap" id="benefitSection">
   <h2 data-i18n="benefit_h">🌿 فائدة اليوم</h2>
-  <div class="card" id="benefitCard"></div>
-  <div class="card" id="wirdCard"></div>
+  <div class="home-duo">
+    <div class="card" id="benefitCard"></div>
+    <div class="card" id="wirdCard"></div>
+  </div>
   <div class="home-links">
-    <a class="btn gold big" href="#/path" data-i18n="path_cta">🗓️ مسار 7 أيام للمبتدئ</a>
-    <a class="btn ghost big" href="#/verify" data-i18n="verify_cta">🔎 تحقق من معلومة</a>
+    <a class="btn gold" href="#/path" data-i18n="path_cta">🗓️ مسار 7 أيام للمبتدئ</a>
+    <a class="btn ghost" href="#/verify" data-i18n="verify_cta">🔎 تحقق من معلومة</a>
   </div>
 </div>
 <div class="section daily-wrap" id="dailySection">
