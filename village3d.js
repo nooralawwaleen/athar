@@ -257,9 +257,9 @@
     var touring = false, tourStart = 0, tourBlend = null;
     var TOUR_MS = 46000;
     var TOUR_KEYS = [ // target x,y,z, radius, phi, theta (theta keeps rising)
-      [0, 0.8, 0, 46, 0.78, 0.55], [-9, 1.0, -5, 27, 1.04, 1.75],
+      [0, 0.8, 0, 52, 0.78, 0.55], [-11, 1.0, -6, 30, 1.04, 1.75],
       [7, 1.0, 7, 18, 1.14, 3.05], [0, 1.3, 0, 31, 0.64, 4.35],
-      [11, 1.0, -9, 25, 1.00, 5.55], [0, 0.8, 0, 46, 0.78, 0.55 + Math.PI * 2]
+      [13, 1.0, -10, 28, 1.00, 5.55], [0, 0.8, 0, 52, 0.78, 0.55 + Math.PI * 2]
     ];
     function setTour(on) {
       on = !!on && ready && !disposed;
@@ -308,7 +308,7 @@
     function fitRadius() {
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       var aspect = w / h;
-      return aspect < 0.8 ? 54 : aspect < 1.15 ? 45 : 37;
+      return aspect < 0.8 ? 60 : aspect < 1.15 ? 50 : 42;
     }
     function applyCamera() {
       if (!camera) return;
@@ -438,17 +438,17 @@
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, z);
         m.receiveShadow = true; scene.add(m);
       }
-      var GSX = 150 / WORLD_SCALE, GSZ = 140 / WORLD_SCALE;
+      var GSX = 215 / WORLD_SCALE, GSZ = 200 / WORLD_SCALE; // wider spacing
       opts.districts.forEach(function (d) {
         var p = to3D(d);
-        var tint = new THREE.Mesh(new THREE.PlaneGeometry(GSX * 5, GSZ * 5),
+        var tint = new THREE.Mesh(new THREE.PlaneGeometry(GSX * 4.2, GSZ * 4.2),
           new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.015, p.z);
         tint.receiveShadow = true; scene.add(tint);
         for (var gi = -2; gi <= 2; gi++) {
-          street(p.x + (gi + 0.5) * GSX, p.z, 0.62, GSZ * 5, true);
-          street(p.x, p.z + (gi + 0.5) * GSZ, 0.62, GSX * 5, false);
+          street(p.x + (gi + 0.5) * GSX, p.z, 0.85, GSZ * 4.2, true);
+          street(p.x, p.z + (gi + 0.5) * GSZ, 0.85, GSX * 4.2, false);
         }
       });
       street(0, 0, 1.5, 47, true);   // north-south avenue
@@ -468,11 +468,15 @@
       // palm grove (nakhil) on street intersections + avenue palms
       var nak = to3D(opts.districts[1]);
       for (var pI = 0; pI < 20; pI++) {
-        buildPalm(nak.x + ((pI % 5) - 2 + 0.5) * GSX,
-          nak.z + (Math.floor(pI / 5) - 2 + 0.5) * GSZ, 0.9);
+        var palmX = nak.x + ((pI % 5) - 2 + 0.5) * GSX;
+        var palmZ = nak.z + (Math.floor(pI / 5) - 2 + 0.5) * GSZ;
+        var mapX = palmX * WORLD_SCALE + 1200, mapY = palmZ * WORLD_SCALE + 860;
+        var onPrem = (opts.premiumPlots || []).some(function (pp) {
+          return Math.abs(mapX - pp.x) < 170 && Math.abs(mapY - pp.y) < 140; });
+        if (!onPrem) buildPalm(palmX, palmZ, 0.9);
       }
-      [[-13.36, -7.82], [-10.64, -7.82], [11.18, -7.82], [13.91, -7.82],
-       [-13.36, 4.91], [13.91, 4.91], [-4.09, 0], [4.09, 0],
+      [[-13.78, -8.36], [-13.78, -4.73], [13.78, -8.36], [13.78, -4.73],
+       [-13.78, 4.73], [13.78, 4.73], [-4.09, 0], [4.09, 0],
        [0, -9.82], [0, 9.82]
       ].forEach(function (pt, i4) { buildPalm(pt[0], pt[1], 0.9 + (i4 % 3) * 0.12); });
       // rocks + grass tufts (instanced)
@@ -662,10 +666,16 @@
         var p = to3D(d);
         var cx = Math.floor(hashStr(key + i) * 5) - 2;
         var cz = Math.floor(hashStr(key + "r" + i) * 5) - 2;
-        return { x: p.x + (cx + 0.5) * (150 / WORLD_SCALE) +
-            (hashStr(key + "jx" + i) - 0.5) * 0.5,
-          z: p.z + (cz + 0.5) * (140 / WORLD_SCALE) +
-            (hashStr(key + "jz" + i) - 0.5) * 0.5 };
+        var sx = p.x + (cx + 0.5) * (215 / WORLD_SCALE) +
+            (hashStr(key + "jx" + i) - 0.5) * 0.5;
+        var sz = p.z + (cz + 0.5) * (200 / WORLD_SCALE) +
+            (hashStr(key + "jz" + i) - 0.5) * 0.5;
+        var mx = sx * WORLD_SCALE + 1200, my = sz * WORLD_SCALE + 860;
+        (opts.premiumPlots || []).forEach(function (pp) {
+          if (Math.abs(mx - pp.x) < 165 && Math.abs(my - pp.y) < 135)
+            sx += (mx < 1200 ? -3.4 : 3.4); // nudge off the plot
+        });
+        return { x: sx, z: sz };
       }
       var color = new THREE.Color();
       // garden patches
@@ -854,11 +864,10 @@
       premiumGroup = new THREE.Group();
       premiumHitMeshes = []; premiumSigns = [];
       var style = opts.premiumStyle || {};
-      // Enlarged plots (176x112 map units -> ~3.2x2.04 in 3D): room
-      // for the ghost grander house at the back, a paved courtyard
-      // (حوش) in front and garden beds with palms either side.
-      var PW = (style.plotW || 176) / WORLD_SCALE;
-      var PH = (style.plotH || 112) / WORLD_SCALE;
+      // Premium plots 260x200 map units; ghost house footprint
+      // 2.76x2.38 = 2x a normal house (~1.95x1.68) by area.
+      var PW = (style.plotW || 260) / WORLD_SCALE;
+      var PH = (style.plotH || 200) / WORLD_SCALE;
       var ghostWall = new THREE.MeshStandardMaterial({ color: 0xe3b45e,
         transparent: true, opacity: 0.55, roughness: 0.7, depthWrite: false });
       var ghostTeal = new THREE.MeshStandardMaterial({ color: 0x14524b,
@@ -883,51 +892,51 @@
         });
         // garden beds + small palms in the front corners
         [-1, 1].forEach(function (side) {
-          var bed = new THREE.Mesh(new THREE.CircleGeometry(0.52, 20), gardenMat);
+          var bed = new THREE.Mesh(new THREE.CircleGeometry(0.68, 20), gardenMat);
           bed.rotation.x = -Math.PI / 2;
-          bed.position.set(side * (PW / 2 - 0.55), 0.06, PH / 2 - 0.5);
+          bed.position.set(side * (PW / 2 - 0.8), 0.06, PH / 2 - 0.7);
           bed.scale.y = 0.72; g.add(bed);
-          var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.85, 7), M.brown);
-          trunk.position.set(side * (PW / 2 - 0.55), 0.45, PH / 2 - 0.5); g.add(trunk);
+          var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.05, 7), M.brown);
+          trunk.position.set(side * (PW / 2 - 0.8), 0.55, PH / 2 - 0.7); g.add(trunk);
           for (var i = 0; i < 5; i++) {
             var a = i / 5 * Math.PI * 2;
-            var frond = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.72, 5), gardenMat);
-            frond.position.set(side * (PW / 2 - 0.55) + Math.cos(a) * 0.3, 1.0,
-              PH / 2 - 0.5 + Math.sin(a) * 0.3);
+            var frond = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.9, 5), gardenMat);
+            frond.position.set(side * (PW / 2 - 0.8) + Math.cos(a) * 0.38, 1.22,
+              PH / 2 - 0.7 + Math.sin(a) * 0.38);
             frond.rotation.set(Math.sin(a) * 1.05, 0, -Math.cos(a) * 1.05);
             g.add(frond);
           }
-          [-0.25, 0.05, 0.28].forEach(function (o) {
+          [-0.32, 0.06, 0.36].forEach(function (o) {
             var flower = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), M.gold);
-            flower.position.set(side * (PW / 2 - 0.55) + o, 0.13, PH / 2 - 0.32);
+            flower.position.set(side * (PW / 2 - 0.8) + o, 0.13, PH / 2 - 0.42);
             g.add(flower);
           });
         });
         // ghost grander house at the back of the plot
-        var hz = -PH / 2 + 0.78;
+        var hz = -PH / 2 + 1.32;
         var body = new THREE.Mesh(shared.boxGeo, ghostWall);
-        body.scale.set(1.95, 1.55, 1.45); body.position.set(-0.15, 0.78, hz); g.add(body);
+        body.scale.set(2.76, 1.9, 2.38); body.position.set(-0.25, 0.95, hz); g.add(body);
         var roof = new THREE.Mesh(shared.boxGeo, ghostTeal);
-        roof.scale.set(2.13, 0.16, 1.62); roof.position.set(-0.15, 1.62, hz); g.add(roof);
+        roof.scale.set(2.96, 0.18, 2.58); roof.position.set(-0.25, 1.98, hz); g.add(roof);
         var dome = new THREE.Mesh(shared.domeGeo, ghostTeal);
-        dome.scale.set(0.72, 0.78, 0.72); dome.position.set(-0.32, 1.68, hz); g.add(dome);
+        dome.scale.set(1.0, 1.05, 1.0); dome.position.set(-0.45, 2.06, hz); g.add(dome);
         var finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), M.gold);
-        finial.position.set(-0.32, 2.62, hz); g.add(finial);
-        var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 2.5, 10), ghostWall);
-        tower.position.set(0.92, 1.25, hz - 0.18); g.add(tower);
-        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.85, 10), ghostTeal);
-        cone.position.set(0.92, 2.92, hz - 0.18); g.add(cone);
+        finial.position.set(-0.45, 3.28, hz); g.add(finial);
+        var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 3.1, 10), ghostWall);
+        tower.position.set(1.3, 1.55, hz - 0.25); g.add(tower);
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.05, 10), ghostTeal);
+        cone.position.set(1.3, 3.62, hz - 0.25); g.add(cone);
         var door = new THREE.Mesh(shared.boxGeo, ghostTeal);
-        door.scale.set(0.5, 0.95, 0.08); door.position.set(-0.32, 0.48, hz + 0.76); g.add(door);
-        [-0.82, 0.2].forEach(function (wx) {
+        door.scale.set(0.65, 1.2, 0.08); door.position.set(-0.45, 0.6, hz + 1.23); g.add(door);
+        [-1.18, 0.28].forEach(function (wx) {
           var win = new THREE.Mesh(shared.boxGeo, M.warmWin);
-          win.scale.set(0.3, 0.38, 0.07); win.position.set(wx, 1.08, hz + 0.76); g.add(win);
+          win.scale.set(0.38, 0.48, 0.07); win.position.set(wx, 1.35, hz + 1.23); g.add(win);
         });
         // gold sign, always visible
         var sign = makeSign(opts.premiumLabel ? opts.premiumLabel(plot) : "⭐ Premium " + plot.n,
           { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.6);
         if (sign) {
-          sign.position.set(p.x, 4.1, p.z);
+          sign.position.set(p.x, 4.9, p.z);
           sign.renderOrder = 26;
           premiumSigns.push({ sprite: sign, plot: plot });
           scene.add(sign);
@@ -935,7 +944,7 @@
         // invisible tap target over the whole enlarged plot
         var hit = new THREE.Mesh(shared.boxGeo,
           new THREE.MeshBasicMaterial({ visible: false }));
-        hit.scale.set(PW + 0.3, 3.4, PH + 0.3); hit.position.set(p.x, 1.5, p.z);
+        hit.scale.set(PW + 0.3, 4.2, PH + 0.3); hit.position.set(p.x, 1.8, p.z);
         hit.userData.premiumPlot = plot;
         premiumHitMeshes.push(hit); scene.add(hit);
         premiumGroup.add(g);

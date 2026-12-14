@@ -1391,3 +1391,49 @@ tr.me td{color:var(--teal)}
 .village-sheet{z-index:7}
 @media(max-width:640px){.village-tour-panel{width:min(320px,calc(100% - 16px));padding:7px}
  .village-tour-btn{min-height:40px;font-size:15px}.village-dn-btn{min-height:38px;font-size:13.5px}}
+
+/* Village fullscreen layout fix (2026-12-15): search gets its own
+   top row; counter/phase and zoom controls sit below it, all with
+   safe-area insets, so nothing overlaps on mobile fullscreen. */
+.village-map-wrap.village-expanded,.village-map-wrap:fullscreen{
+ --vfs-top:calc(10px + env(safe-area-inset-top,0px));
+ --vfs-side:calc(10px + max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)));
+ --vfs-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.village-map-wrap.village-expanded .village-fs-search,
+.village-map-wrap:fullscreen .village-fs-search{
+ top:var(--vfs-top);inset-inline:0;margin-inline:auto;
+ width:min(520px,calc(100% - 360px));z-index:8}
+.village-map-wrap.village-expanded .village-fs-search input,
+.village-map-wrap:fullscreen .village-fs-search input{min-height:48px}
+.village-map-wrap.village-expanded .village-count,
+.village-map-wrap:fullscreen .village-count{
+ top:var(--vfs-top);inset-inline-start:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-daynight-ind,
+.village-map-wrap:fullscreen .village-daynight-ind{
+ top:calc(var(--vfs-top) + 46px);inset-inline-start:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-controls,
+.village-map-wrap:fullscreen .village-controls{
+ top:var(--vfs-top);inset-inline-end:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-3d-loading,
+.village-map-wrap:fullscreen .village-3d-loading{top:calc(var(--vfs-top) + 58px)}
+.village-map-wrap.village-expanded .village-sheet,
+.village-map-wrap:fullscreen .village-sheet{
+ bottom:calc(var(--vfs-bottom) + 112px);inset-inline:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-tour-panel,
+.village-map-wrap:fullscreen .village-tour-panel{bottom:var(--vfs-bottom)}
+@media(max-width:760px){
+ /* Stacked: search row, then counter/phase (start) + zoom (end) */
+ .village-map-wrap.village-expanded .village-fs-search,
+ .village-map-wrap:fullscreen .village-fs-search{
+  top:var(--vfs-top);inset-inline:var(--vfs-side);width:auto;margin-inline:0}
+ .village-map-wrap.village-expanded .village-fs-search .btn,
+ .village-map-wrap:fullscreen .village-fs-search .btn{padding-inline:14px}
+ .village-map-wrap.village-expanded .village-count,
+ .village-map-wrap:fullscreen .village-count{top:calc(var(--vfs-top) + 58px)}
+ .village-map-wrap.village-expanded .village-daynight-ind,
+ .village-map-wrap:fullscreen .village-daynight-ind{top:calc(var(--vfs-top) + 100px)}
+ .village-map-wrap.village-expanded .village-controls,
+ .village-map-wrap:fullscreen .village-controls{top:calc(var(--vfs-top) + 58px)}
+ .village-map-wrap.village-expanded .village-3d-loading,
+ .village-map-wrap:fullscreen .village-3d-loading{top:calc(var(--vfs-top) + 140px)}
+}

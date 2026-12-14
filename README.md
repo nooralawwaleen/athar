@@ -399,3 +399,8 @@ Compact panel inside the village map (works fullscreen): 🎬 شغّل الجو�
 
 ## Square grid village (2026-12-15)
 Districts reorganized from circular spiral to square grid neighbourhoods: tidy rows/columns (150x140 cells, square rings per quadrant district, straight dirt streets + cross avenues, square plaza/ground/wall, premium plots in two straight columns x=840/1560). Houses keep identity/name/flag/district/plot; reserved centre/premium/milestone cells are skipped in sequence. Verified in simulation: plots 0-2000, zero collisions, zero reserved-cell hits, min spacing 140.
+
+## Village spacing + premium + fullscreen layout (2026-12-15)
+- House grid widened 150x140 -> 215x200 map units (min house distance 200, simulated 0 collisions / 0 premium overlaps up to plot 2000); wider dirt streets, square districts kept.
+- Premium plots 260x200 in two columns x=800/1600, rows 235 apart; premium ghost house footprint 2.76x2.38 = 2x normal house area (2D ghost 98x76 vs normal ~69x54).
+- Fullscreen mobile: search own top row, counter/phase and zoom controls below it, safe-area insets, sheet above tour panel — no overlap.
