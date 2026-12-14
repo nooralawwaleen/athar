@@ -5928,6 +5928,23 @@
     library: "nav_lib", leaders: "nav_leaders", profile: "nav_profile",
     path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas" };
   var currentPage = "home";
+  // Detail routes render at the top of their page while the visitor may be
+  // scrolled far down a list (e.g. tapping «تفاصيل الكتاب» in the library),
+  // which looked frozen. Pull the view to the detail/top on those routes.
+  function scrollRouteIntoView(r) {
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var behavior = reduced ? "instant" : "smooth";
+    function go() {
+      var detail = r.page === "library" && r.sub ? $("#bookDetail") : null;
+      if (detail && !detail.classList.contains("hidden"))
+        detail.scrollIntoView({ behavior: behavior, block: "start" });
+      else window.scrollTo({ top: 0, left: 0, behavior: behavior });
+    }
+    // Wait a frame so the freshly rendered detail has its final layout.
+    if (window.requestAnimationFrame) window.requestAnimationFrame(go);
+    else go();
+  }
   function parseRoute() {
     var h = (location.hash || "").replace(/^#\/?/, "");
     var queryUser = null;
@@ -5988,9 +6005,11 @@
         if (r.sub === "battle") battleGame(r.sub2); else games[currentGame]();
       }
     }
-    if (scroll && changed) window.scrollTo(0, 0);
-    if (scroll && r.page === "investigations" && r.sub) window.scrollTo(0, 0);
-    if (scroll && r.page === "atlas") window.scrollTo(0, 0);
+    var detailRoute = (r.page === "library" && r.sub) ||
+      (r.page === "atlas" && r.sub) || r.page === "reel" ||
+      (r.page === "investigations" && r.sub);
+    if (scroll && (changed || detailRoute || r.page === "atlas"))
+      scrollRouteIntoView(r);
   }
   window.addEventListener("hashchange", function () { applyRoute(true); });
   // game tabs update the shareable hash too

@@ -262,3 +262,12 @@
 
 ## Games arena upgrade (2026-12-14)
 Quiz, ordering, guess-the-figure, 60-second challenge and the daily challenge now share the battle arena identity: night-teal/gold hero, progress dots + bar, score/streak-flame chips, lettered options with animated ✓/✕ reveal, ordering timeline with per-slot marks, locked clue cards, speed timer/delta chips (+3s/−2s), and confetti results screens keeping the luxury story-poster buttons. Logic, questions, no-repeat tracking and XP are unchanged; friend battle untouched. Library paid badge now uses each book's `price` field ($5 singles, $12 three-book bundle).
+
+## Detail-route scroll fix (2026-12-14)
+Tapping «تفاصيل الكتاب» rendered the book detail at the top of the library
+while the page stayed scrolled down, so it looked frozen. `applyRoute` now
+smooth-scrolls to the opened detail (`#bookDetail`, with `scroll-margin-top`
+clearing the sticky header) and to the top on other detail routes
+(`#/atlas/<slug>`, `#/reel/<slug>`, `#/investigations/<id>`) as well as page
+changes; `prefers-reduced-motion` gets an instant jump (JS `behavior:"instant"`
+plus `html{scroll-behavior:auto}` under the media query).

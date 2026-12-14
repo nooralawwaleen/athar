@@ -1166,3 +1166,8 @@ tr.me td{color:var(--teal)}
  .arena-progress i,.arena-option{transition:none}
  .arena-order-item.order-wrong,.arena-delta{animation:none!important}
 }
+
+/* Detail-route scroll: keep the opened detail clear of the sticky header,
+   and never smooth-scroll for reduced-motion visitors. */
+#bookDetail{scroll-margin-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
