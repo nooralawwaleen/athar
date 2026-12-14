@@ -261,7 +261,7 @@
       village_sub: "في صحراء المدينة، بيوت المؤسسين جاهزة من الإطلاق. وكل من يعلّق على مقطع القرية يُبنى له بيت باسمه — اكتب يوزر إنستغرام وتأخذك الخريطة إلى بيتك مباشرة.",
       village_search_btn: "🔎 خذني لبيتي",
       village_search_ph: "يوزرك في إنستغرام… مثال: @username",
-      village_hint: "اسحب لتحريك الخريطة، كبّر بإصبعين، واضغط أي بيت لترى صاحبه.",
+      village_hint: "اسحب لتدوير القرية، كبّر بإصبعين، واضغط أي بيت لترى صاحبه. الأسماء ظاهرة فوق كل بيت.",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
@@ -297,6 +297,12 @@
         "🕌 جمعة القرية: تجمّع أسبوعي عند المسجد",
         "🏺 كنز الصحراء: أثر مخفي في الخريطة يبحث عنه أهل القرية"],
       village_events_note: "نجهّزها الآن، وستُفتح داخل الخريطة نفسها. لا جوائز وهمية — كل فعالية تُعلن بقواعدها عند إطلاقها.",
+      village_3d_loading: "نبني القرية ثلاثية الأبعاد… 🏜️",
+      village_3d_fallback: "تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز، نعرض الخريطة العادية.",
+      village_country_none: "🚩 بلا علم (اختر بلدك)",
+      village_flag_h: "🚩 علم بلدك فوق بيتك:",
+      village_flag_btn: "ارفع العلم",
+      village_flag_set: "🚩 صار علم {t} فوق بيتك!",
       village_loading: "جارٍ تحميل بيوت القرية…",
       village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك."
     },
@@ -552,7 +558,7 @@
       village_sub: "In the Madinah desert, the founding villagers' houses are ready from launch. Everyone who comments on the village clip gets a house built with their name — type your Instagram username and the map takes you straight to your house.",
       village_search_btn: "🔎 Take me to my house",
       village_search_ph: "Your Instagram username… e.g. @username",
-      village_hint: "Drag to move the map, pinch to zoom, and tap any house to see its owner.",
+      village_hint: "Drag to rotate the village, pinch to zoom, and tap any house to see its owner. Names show over every house.",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
@@ -588,6 +594,12 @@
         "🕌 Village Friday: a weekly gathering at the mosque",
         "🏺 Desert treasure: a hidden Athar in the map for villagers to find"],
       village_events_note: "We are preparing these now; they will open inside the map itself. No fake prizes — every event will be announced with its rules at launch.",
+      village_3d_loading: "Building the 3D village… 🏜️",
+      village_3d_fallback: "3D could not start on this device; showing the regular map.",
+      village_country_none: "🚩 No flag (choose your country)",
+      village_flag_h: "🚩 Your country flag over your house:",
+      village_flag_btn: "Raise the flag",
+      village_flag_set: "🚩 The {t} flag now flies over your house!",
       village_loading: "Loading the village houses…",
       village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device."
     }
@@ -2205,10 +2217,10 @@
   var VILLAGE = {
     center: { x: 1200, y: 860 },
     districts: [
-      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(95,107,58,0.13)" },
-      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(29,90,82,0.13)" },
-      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(199,154,59,0.16)" },
-      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(107,63,36,0.12)" }
+      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(95,107,58,0.13)", tint3d: 0x5f6b3a },
+      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(29,90,82,0.13)", tint3d: 0x1d5a52 },
+      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(199,154,59,0.16)", tint3d: 0xc79a3b },
+      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(107,63,36,0.12)", tint3d: 0x6b3f24 }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen"
@@ -2225,6 +2237,55 @@
       return { username: u, display_name: null, plot_index: plot,
         district: VILLAGE.districts[plot % 4].id, created_at: null, founding: true };
     }));
+  // Country flags villagers can raise over their house.
+  var VILLAGE_COUNTRIES = [
+    ["SA","السعودية","Saudi Arabia","🇸🇦"],["AE","الإمارات","UAE","🇦🇪"],
+    ["EG","مصر","Egypt","🇪🇬"],["JO","الأردن","Jordan","🇯🇴"],
+    ["SY","سوريا","Syria","🇸🇾"],["IQ","العراق","Iraq","🇮🇶"],
+    ["YE","اليمن","Yemen","🇾🇪"],["PS","فلسطين","Palestine","🇵🇸"],
+    ["LB","لبنان","Lebanon","🇱🇧"],["KW","الكويت","Kuwait","🇰🇼"],
+    ["QA","قطر","Qatar","🇶🇦"],["OM","عُمان","Oman","🇴🇲"],
+    ["BH","البحرين","Bahrain","🇧🇭"],["MA","المغرب","Morocco","🇲🇦"],
+    ["DZ","الجزائر","Algeria","🇩🇿"],["TN","تونس","Tunisia","🇹🇳"],
+    ["LY","ليبيا","Libya","🇱🇾"],["SD","السودان","Sudan","🇸🇩"],
+    ["TJ","طاجيكستان","Tajikistan","🇹🇯"],["TR","تركيا","Türkiye","🇹🇷"],
+    ["PK","باكستان","Pakistan","🇵🇰"],["IN","الهند","India","🇮🇳"],
+    ["ID","إندونيسيا","Indonesia","🇮🇩"],["MY","ماليزيا","Malaysia","🇲🇾"],
+    ["GB","بريطانيا","United Kingdom","🇬🇧"],["US","أمريكا","United States","🇺🇸"],
+    ["CA","كندا","Canada","🇨🇦"],["DE","ألمانيا","Germany","🇩🇪"],
+    ["FR","فرنسا","France","🇫🇷"],["ES","إسبانيا","Spain","🇪🇸"],
+    ["IT","إيطاليا","Italy","🇮🇹"],["NL","هولندا","Netherlands","🇳🇱"],
+    ["SE","السويد","Sweden","🇸🇪"],["RU","روسيا","Russia","🇷🇺"],
+    ["AU","أستراليا","Australia","🇦🇺"],["BR","البرازيل","Brazil","🇧🇷"]
+  ].map(function (c) { return { code: c[0], ar: c[1], en: c[2], flag: c[3] }; });
+  function countryByCode(code) {
+    return VILLAGE_COUNTRIES.filter(function (c) { return c.code === code; })[0] || null;
+  }
+  function flagEmoji(code) { var c = countryByCode(code); return c ? c.flag : null; }
+  function countryLabel(code) {
+    var c = countryByCode(code); return c ? c.flag + " " + (LANG === "en" ? c.en : c.ar) : "";
+  }
+  function countryOptionsHtml(selectedCode) {
+    return '<option value="">' + esc(t("village_country_none")) + "</option>" +
+      VILLAGE_COUNTRIES.map(function (c) {
+        return '<option value="' + c.code + '"' +
+          (c.code === selectedCode ? " selected" : "") + ">" +
+          esc(c.flag + " " + (LANG === "en" ? c.en : c.ar)) + "</option>";
+      }).join("");
+  }
+  function localVillageFlags() {
+    try {
+      var v = JSON.parse(localStorage.getItem("athar-village-flags") || "{}");
+      return v && typeof v === "object" ? v : {};
+    } catch (e) { return {}; }
+  }
+  function saveLocalVillageFlag(username, code) {
+    try {
+      var flags = localVillageFlags();
+      if (code) flags[username] = code; else delete flags[username];
+      localStorage.setItem("athar-village-flags", JSON.stringify(flags));
+    } catch (e) {}
+  }
   var villageHouses = [], villageLoaded = false, villageLoading = null;
   var villageOffline = false, villageSelected = null, villageBound = false;
   var villageCam = { x: 1200, y: 860, scale: 0.42 };
@@ -2232,6 +2293,7 @@
   var villageSearchState = null; // {kind:'found'|'notfound'|'invalid', u}
   var villageClaimState = null;  // {kind:'built'|'local'|'exists'|'invalid'|'err'|'busy', u}
   var villageCelebrate = false;
+  var village3D = null, village3DFailed = false;
 
   function normUsername(raw) {
     return String(raw == null ? "" : raw).trim().replace(/^@+/, "").toLowerCase();
@@ -2293,7 +2355,9 @@
         district: h.district || VILLAGE.districts[(Number(h.plot_index) || 0) % 4].id,
         plot_index: Number(h.plot_index) || 0,
         created_at: h.created_at || (prev && prev.created_at) || null,
-        founding: !!((prev && prev.founding) || h.founding)
+        founding: !!((prev && prev.founding) || h.founding),
+        country_code: h.country_code || (prev && prev.country_code) ||
+          localVillageFlags()[key] || null
       };
     });
     villageHouses = Object.keys(byName).map(function (k) { return byName[k]; })
@@ -2318,10 +2382,16 @@
     if (villageLoaded) return Promise.resolve(villageHouses);
     if (villageLoading) return villageLoading;
     villageLoading = villageRest(
-      "village_houses?select=username,display_name,district,plot_index,created_at,founding&order=plot_index.asc&limit=5000")
+      "village_houses?select=username,display_name,district,plot_index,created_at,founding,country_code&order=plot_index.asc&limit=5000")
       .then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
+        if (r.ok) return r.json();
+        // country_code column not added yet: retry without it.
+        return villageRest(
+          "village_houses?select=username,display_name,district,plot_index,created_at,founding&order=plot_index.asc&limit=5000")
+          .then(function (r2) {
+            if (!r2.ok) throw new Error("http " + r2.status);
+            return r2.json();
+          });
       })
       .then(function (rows) {
         villageOffline = false; villageLoaded = true; villageLoading = null;
@@ -2350,6 +2420,12 @@
     villageCam.y = Math.min(1650, Math.max(80, villageCam.y));
   }
   function flyVillageTo(x, y, scale) {
+    if (village3D && village3D.isReady()) {
+      villageCam.x = x; villageCam.y = y;
+      villageCam.scale = scale || Math.max(villageCam.scale, 1.05); clampCam();
+      village3D.flyToWorld(x, y, villageCam.scale);
+      return;
+    }
     var from = { x: villageCam.x, y: villageCam.y, scale: villageCam.scale };
     var to = { x: x, y: y, scale: scale || Math.max(villageCam.scale, 1.05) };
     var start = null, dur = 950;
@@ -2390,15 +2466,35 @@
         esc(districtLabel(house.district)) + "</span>" +
       '<span class="badge">' + esc(t("village_level_soon")) + "</span>" +
       (house.founding ? '<span class="badge village-founding">' +
-        esc(t("village_founding")) + "</span>" : "") + "</p>" +
+        esc(t("village_founding")) + "</span>" : "") +
+      (house.country_code ? '<span class="badge">' +
+        esc(countryLabel(house.country_code)) + "</span>" : "") + "</p>" +
       (joined ? '<p class="muted">' + esc(t("village_joined")) + " " + esc(joined) + "</p>" : "") +
       '<div class="share-row"><a class="btn gold" id="villageWa" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(share) + '">💬 ' + t("share_wa") + "</a>" +
-      '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button></div>";
+      '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button></div>" +
+      '<div class="village-flag-row"><label for="villageSheetCountry">' +
+        esc(t("village_flag_h")) + '</label>' +
+        '<select id="villageSheetCountry" aria-label="Country flag">' +
+        countryOptionsHtml(house.country_code) + "</select>" +
+        '<button class="btn gold" id="villageFlagBtn" type="button">' +
+        esc(t("village_flag_btn")) + "</button></div>" +
+      '<p class="village-msg ok hidden" id="villageFlagMsg" role="status"></p>';
     sheet.classList.remove("hidden");
     $("#villageSheetClose").onclick = function () {
       sheet.classList.add("hidden"); villageSelected = null;
       history.replaceState(null, "", "#/village");
+      drawVillage(0);
+    };
+    $("#villageFlagBtn").onclick = function () {
+      var code = $("#villageSheetCountry").value || null;
+      setHouseFlag(house.username, code).then(function () {
+        var msg = $("#villageFlagMsg");
+        if (msg && code) {
+          msg.textContent = fmt(t("village_flag_set"), null, null, null, countryLabel(code));
+          msg.classList.remove("hidden");
+        }
+      });
     };
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
@@ -2447,6 +2543,23 @@
             return '<span style="--i:' + i + '">' + e + "</span>";
           }).join("") + "</div>" : "");
   }
+  // Raise/change a house's country flag: local immediately, Supabase
+  // via set_house_flag RPC when supabase-village-flag.sql is executed.
+  function setHouseFlag(username, code) {
+    var u = normUsername(username);
+    if (code && !countryByCode(code)) code = null;
+    saveLocalVillageFlag(u, code);
+    var house = findHouse(u);
+    if (house) {
+      house.country_code = code;
+      if (villageSelected && villageSelected.username === u) villageSelected = house;
+    }
+    renderVillage();
+    track("village_flag", code || "none");
+    return villageRest("rpc/set_house_flag", { method: "POST",
+      body: JSON.stringify({ p_username: u, p_country: code }) })
+      .then(function () {}, function () {});
+  }
   function claimVillageHouse(raw) {
     var u = normUsername(raw);
     villageCelebrate = false;
@@ -2468,6 +2581,8 @@
         saveLocalVillageHouse(house);
         mergeVillageHouses(villageHouses.concat([house]), true);
         villageClaimState = { kind: kind, u: u }; villageCelebrate = true;
+        var countrySel = $("#villageCountrySelect");
+        if (countrySel && countrySel.value) setHouseFlag(u, countrySel.value);
         renderVillage(); renderVillageClaimMsg();
         gotoHouse(findHouse(u));
         track("village_claim", kind);
@@ -2553,6 +2668,12 @@
     if (searchInp) searchInp.placeholder = t("village_search_ph");
     var claimInp = $("#villageClaimInput");
     if (claimInp) claimInp.placeholder = t("village_search_ph");
+    var countrySel = $("#villageCountrySelect");
+    if (countrySel) {
+      var prevCountry = countrySel.value;
+      countrySel.innerHTML = countryOptionsHtml(prevCountry || null);
+      countrySel.value = prevCountry || "";
+    }
     var chips = $("#villageDistricts");
     if (chips) {
       chips.innerHTML = VILLAGE.districts.map(function (d) {
@@ -2584,9 +2705,79 @@
       e.preventDefault(); claimVillageHouse($("#villageClaimInput").value);
     };
     var zi = $("#villageZoomIn"), zo = $("#villageZoomOut"), zc = $("#villageCenter");
-    if (zi) zi.onclick = function () { flyVillageTo(villageCam.x, villageCam.y, villageCam.scale * 1.45); };
-    if (zo) zo.onclick = function () { flyVillageTo(villageCam.x, villageCam.y, villageCam.scale / 1.45); };
+    if (zi) zi.onclick = function () {
+      if (village3D && village3D.isReady()) village3D.zoomBy(1.45);
+      else flyVillageTo(villageCam.x, villageCam.y, villageCam.scale * 1.45);
+    };
+    if (zo) zo.onclick = function () {
+      if (village3D && village3D.isReady()) village3D.zoomBy(1 / 1.45);
+      else flyVillageTo(villageCam.x, villageCam.y, villageCam.scale / 1.45);
+    };
     if (zc) zc.onclick = function () { flyVillageTo(VILLAGE.center.x, VILLAGE.center.y, fitVillageScale()); };
+    var fsBtn = $("#villageFullscreen"), mapWrap = $("#villageMapWrap");
+    var fsForm = $("#villageFsSearchForm");
+    if (fsForm) fsForm.onsubmit = function (e) {
+      e.preventDefault(); searchVillage($("#villageFsSearchInput").value);
+    };
+    function setVillageExpanded(on) {
+      if (!mapWrap) return;
+      mapWrap.classList.toggle("village-expanded", on);
+      if (fsBtn) {
+        fsBtn.textContent = on ? "✕" : "⛶";
+        fsBtn.setAttribute("aria-label", on
+          ? (LANG === "en" ? "Exit fullscreen" : "إغلاق الشاشة الكاملة")
+          : (LANG === "en" ? "Fullscreen" : "شاشة كاملة"));
+      }
+      if (fsForm) fsForm.classList.toggle("hidden", !on);
+      document.body.style.overflow = on ? "hidden" : "";
+      setTimeout(function () {
+        if (village3D && village3D.isReady()) village3D.resize();
+        drawVillage(0);
+      }, 60);
+    }
+    if (fsBtn && mapWrap) fsBtn.onclick = function () {
+      var expanded = mapWrap.classList.contains("village-expanded") ||
+        document.fullscreenElement === mapWrap;
+      if (expanded) {
+        setVillageExpanded(false);
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        track("village_fullscreen", "exit");
+        return;
+      }
+      // CSS-expanded first so it always works (incl. Instagram in-app
+      // browser); native Fullscreen API on top where supported.
+      setVillageExpanded(true);
+      track("village_fullscreen", "enter");
+      if (mapWrap.requestFullscreen) {
+        mapWrap.requestFullscreen().catch(function () { /* CSS fallback stays */ });
+      }
+    };
+    if (mapWrap && !mapWrap.dataset.fsBound) {
+      mapWrap.dataset.fsBound = "1";
+      document.addEventListener("fullscreenchange", function () {
+        if (!document.fullscreenElement &&
+            mapWrap.classList.contains("village-expanded") &&
+            !mapWrap.dataset.cssOnly) {
+          // User exited native fullscreen (Esc / swipe): collapse too,
+          // unless we are in CSS-only mode (no native ever engaged).
+          if (mapWrap.dataset.nativeFs) {
+            mapWrap.dataset.nativeFs = "";
+            setVillageExpanded(false);
+          }
+        }
+        if (document.fullscreenElement === mapWrap) mapWrap.dataset.nativeFs = "1";
+        setTimeout(function () {
+          if (village3D && village3D.isReady()) village3D.resize();
+          drawVillage(0);
+        }, 60);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && mapWrap.classList.contains("village-expanded") &&
+            !document.fullscreenElement) setVillageExpanded(false);
+      });
+    }
     var canvas = $("#villageCanvas");
     if (!canvas) return;
     var pointers = {}, pinchDist = 0, downAt = 0, downPos = null, moved = 0;
@@ -2638,7 +2829,10 @@
       villageCam.scale *= e.deltaY < 0 ? 1.12 : 0.89;
       clampCam(); drawVillage(0);
     }, { passive: false });
-    window.addEventListener("resize", function () { drawVillage(0); });
+    window.addEventListener("resize", function () {
+      if (village3D && village3D.isReady()) village3D.resize();
+      drawVillage(0);
+    });
   }
   function villageTap(clientX, clientY) {
     var canvas = $("#villageCanvas"); if (!canvas) return;
@@ -2665,6 +2859,7 @@
     return Math.min(0.62, Math.max(0.2, w / 2350));
   }
   function startVillageLoop() {
+    if (village3D && village3D.isReady()) { village3D.start(); return; }
     if (villageRaf) return;
     var loop = function (ts) {
       if (currentPage !== "village") { villageRaf = 0; return; }
@@ -2675,6 +2870,8 @@
   }
   function enterVillage(sub) {
     bindVillage();
+    ensureVillage3D();
+    if (village3D && village3D.isReady()) village3D.start();
     if (!villageLoaded && !villageLoading) {
       mergeVillageHouses([]);
       villageCam = { x: VILLAGE.center.x, y: VILLAGE.center.y, scale: fitVillageScale() };
@@ -2709,7 +2906,74 @@
       return ((r ^ r >>> 14) >>> 0) / 4294967296;
     };
   }
+  // ----- Village 3D layer (village3d.js + Three.js, lazy) -----
+  // Replaces only rendering; on any failure the 2D canvas stays.
+  function ensureVillage3D() {
+    if (village3D || village3DFailed) return;
+    var wrap = $("#village3d"), loading = $("#village3dLoading");
+    if (!wrap || !window.AtharVillage3D) { village3DFailed = true; return; }
+    if (loading) {
+      loading.textContent = t("village_3d_loading");
+      loading.classList.remove("hidden");
+    }
+    village3D = window.AtharVillage3D.create({
+      container: wrap,
+      districts: VILLAGE.districts,
+      milestones: VILLAGE.milestones,
+      housePos: housePos,
+      emptyPlots: function () {
+        var start = nextPlot(), out = [];
+        for (var e = 0; e < 16; e++) {
+          var plot = start + e;
+          out.push(housePos({ username: "plot" + plot, plot_index: plot,
+            district: VILLAGE.districts[plot % 4].id }));
+        }
+        return out;
+      },
+      districtLabel: districtLabel,
+      milestoneNames: function () { return t("village_milestone_names"); },
+      mosqueLabel: function () { return LANG === "en" ? "Village Mosque" : "مسجد القرية"; },
+      rashedLabel: function () { return t("village_rashed_house"); },
+      flagEmoji: flagEmoji,
+      lang: function () { return LANG; },
+      ariaLabel: function () {
+        return LANG === "en" ? "Interactive 3D Athar Village" : "قرية أَثَر ثلاثية الأبعاد التفاعلية";
+      },
+      isActive: function () { return currentPage === "village"; },
+      onHouseTap: function (house) {
+        villageSearchState = { kind: "found", u: house.username };
+        renderVillageSearchMsg(); gotoHouse(house);
+        track("village_house_tap", house.district);
+      },
+      onReady: function () {
+        wrap.classList.remove("hidden");
+        if (loading) loading.classList.add("hidden");
+        var canvas = $("#villageCanvas");
+        if (canvas) canvas.style.visibility = "hidden";
+        village3D.sync(villageHouses, villageSelected, LANG);
+        if (currentPage === "village") village3D.start();
+        track("village_3d", "ready");
+      },
+      onFail: function () {
+        village3DFailed = true; village3D = null;
+        wrap.classList.add("hidden");
+        if (loading) {
+          loading.textContent = t("village_3d_fallback");
+          loading.classList.remove("hidden");
+          setTimeout(function () { loading.classList.add("hidden"); }, 6000);
+        }
+        var canvas = $("#villageCanvas");
+        if (canvas) canvas.style.visibility = "";
+        drawVillage(0); startVillageLoop();
+        track("village_3d", "fallback");
+      }
+    });
+  }
   function drawVillage(time) {
+    if (village3D && village3D.isReady()) {
+      village3D.sync(villageHouses, villageSelected, LANG);
+      return;
+    }
     var canvas = $("#villageCanvas"); if (!canvas) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 520;
@@ -2842,9 +3106,17 @@
       rr(ctx, x + o[0] * w - 6, y + o[1] * h - 7, 12, 14, 5); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.4; ctx.stroke();
     });
+    if (house.country_code && flagEmoji(house.country_code)) {
+      var fx = x - w * 0.34, fy = y - h - lift - (dome ? w * 0.3 : 6);
+      ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 52); ctx.stroke();
+      ctx.font = "34px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(flagEmoji(house.country_code), fx + 3, fy - 40);
+    }
     if (big) pill(ctx, x, y - h - lift - w * 0.62, "🏠 " + t("village_rashed_house"),
       "700 25px Tajawal, sans-serif", "#174F4A", "#F7EED8");
-    else if (selected || villageCam.scale >= 0.78) {
+    else {
       var label = (house.founding ? "⭐ @" : "@") + (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username);
       pill(ctx, x, y - h - lift - 34, label, "700 21px Tajawal, sans-serif",
         selected ? "#C79A3B" : "rgba(255,249,234,0.94)", selected ? "#2E1F0E" : "#26362F");
@@ -3522,6 +3794,7 @@
   function applyRoute(scroll) {
     var r = parseRoute();
     if (r.page !== "games") { stopSpeed(); stopBattle(); }
+    if (r.page !== "village" && village3D) village3D.stop();
     var changed = r.page !== currentPage;
     currentPage = r.page;
     document.querySelectorAll("[data-page]").forEach(function (el) {

@@ -1,0 +1,985 @@
+/* قرية أَثَر 3D — Three.js low-poly diorama rendering layer.
+   Logic/data live in app.js; this file only renders + camera + picking.
+   Three.js is lazy-loaded from a pinned CDN when the village opens;
+   any failure calls onFail so app.js keeps the 2D canvas fallback. */
+(function () {
+  "use strict";
+  var THREE_CDN = "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js";
+  var WORLD_SCALE = 55; // 2D map units -> 3D units
+
+  function to3D(pos) {
+    return { x: (pos.x - 1200) / WORLD_SCALE, z: (pos.y - 860) / WORLD_SCALE };
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) / 4294967295;
+  }
+  function webglOk() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext &&
+        (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch (e) { return false; }
+  }
+  var threePromise = null;
+  function loadThree() {
+    if (window.THREE) return Promise.resolve(window.THREE);
+    if (threePromise) return threePromise;
+    threePromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      var timer = setTimeout(function () { reject(new Error("three timeout")); }, 9000);
+      s.src = THREE_CDN; s.async = true;
+      s.onload = function () {
+        clearTimeout(timer);
+        if (window.THREE) resolve(window.THREE); else reject(new Error("no THREE"));
+      };
+      s.onerror = function () { clearTimeout(timer); reject(new Error("three load")); };
+      document.head.appendChild(s);
+    });
+    return threePromise;
+  }
+
+  // Gold pill name label texture (guarded: returns null without canvas 2d).
+  function makeLabelTexture(THREE, text, opts) {
+    opts = opts || {};
+    try {
+      var c = document.createElement("canvas");
+      var ctx = c.getContext && c.getContext("2d");
+      if (!ctx) return null;
+      var font = "700 44px Tajawal, system-ui, sans-serif";
+      ctx.font = font;
+      var tw = Math.ceil(ctx.measureText(text).width);
+      c.width = Math.min(640, tw + 56); c.height = 84;
+      ctx = c.getContext("2d"); ctx.font = font;
+      var r = 40, w = c.width, h = c.height;
+      ctx.beginPath();
+      ctx.moveTo(r, 3); ctx.arcTo(w - 3, 3, w - 3, h - 3, r);
+      ctx.arcTo(w - 3, h - 3, 3, h - 3, r); ctx.arcTo(3, h - 3, 3, 3, r);
+      ctx.arcTo(3, 3, w - 3, 3, r); ctx.closePath();
+      ctx.fillStyle = opts.bg || "rgba(255,249,234,0.95)"; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = opts.border || "rgba(122,90,18,0.65)"; ctx.stroke();
+      ctx.fillStyle = opts.fg || "#26362F";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, w / 2, h / 2 + 2, w - 40);
+      var tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = 4;
+      return { tex: tex, aspect: w / h };
+    } catch (e) { return null; }
+  }
+  function makeFlagTexture(THREE, emoji) {
+    try {
+      var c = document.createElement("canvas"); c.width = 128; c.height = 96;
+      var ctx = c.getContext && c.getContext("2d");
+      if (!ctx) return null;
+      ctx.fillStyle = "rgba(255,253,244,0.96)";
+      ctx.fillRect(0, 0, 128, 96);
+      ctx.strokeStyle = "rgba(122,90,18,0.5)"; ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 124, 92);
+      ctx.font = "64px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(emoji, 64, 52);
+      var tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    } catch (e) { return null; }
+  }
+  function stripedTexture(THREE, a, b) {
+    var c = document.createElement("canvas"); c.width = 128; c.height = 64;
+    var ctx = c.getContext("2d");
+    for (var i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? a : b; ctx.fillRect(i * 16, 0, 16, 64); }
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+  function skyTexture(THREE) {
+    var c = document.createElement("canvas"); c.width = 16; c.height = 256;
+    var ctx = c.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "#BFE0D8"); g.addColorStop(0.45, "#F3E3BC");
+    g.addColorStop(0.72, "#F7EED8"); g.addColorStop(1, "#EFD9AC");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function create(opts) {
+    var container = opts.container;
+    var THREE = null, renderer = null, scene = null, camera = null;
+    var ready = false, failed = false, disposed = false, raf = 0, running = false;
+    var houses = [], selected = null, lang = opts.lang();
+    var houseGroup = null, labelGroup = null, flagGroup = null;
+    var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
+    var ring = null, palms = [], birds = [], fountain = null, flags = [];
+    var cam = { target: null, radius: 44, phi: 0.92, theta: 0.55 };
+    var fly = null, lastInteract = 0, lastLabelSort = 0;
+    var raycaster = null, pointerV = null;
+    var shared = {}; // geometries/materials reused across rebuilds
+
+    function fitRadius() {
+      var w = container.clientWidth || 800, h = container.clientHeight || 520;
+      var aspect = w / h;
+      return aspect < 0.8 ? 54 : aspect < 1.15 ? 45 : 37;
+    }
+    function applyCamera() {
+      if (!camera) return;
+      var sp = Math.sin(cam.phi), y = Math.cos(cam.phi);
+      camera.position.set(
+        cam.target.x + cam.radius * sp * Math.sin(cam.theta),
+        cam.target.y + cam.radius * y,
+        cam.target.z + cam.radius * sp * Math.cos(cam.theta));
+      camera.lookAt(cam.target);
+    }
+    function clampCam() {
+      cam.radius = Math.min(72, Math.max(7, cam.radius));
+      cam.phi = Math.min(1.32, Math.max(0.45, cam.phi));
+      var d = Math.hypot(cam.target.x, cam.target.z);
+      if (d > 27) { cam.target.x *= 27 / d; cam.target.z *= 27 / d; }
+      cam.target.y = Math.min(6, Math.max(0, cam.target.y));
+    }
+    function flyTo(target, radius, phi) {
+      if (!ready) return;
+      fly = {
+        fromT: cam.target.clone(), toT: target.clone(),
+        fromR: cam.radius, toR: radius || cam.radius,
+        fromP: cam.phi, toP: phi || cam.phi,
+        fromTh: cam.theta, start: performance.now(), dur: 1150
+      };
+      lastInteract = performance.now();
+    }
+    function mat(color, o) {
+      o = o || {};
+      return new THREE.MeshStandardMaterial(Object.assign(
+        { color: color, roughness: 0.92, metalness: 0.0, flatShading: true }, o));
+    }
+    function box(w, h, d, material, x, y, z, parent) {
+      var m = new THREE.Mesh(shared.boxGeo, material);
+      m.scale.set(w, h, d); m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      (parent || scene).add(m); return m;
+    }
+    function cyl(rt, rb, h, seg, material, x, y, z, parent) {
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material);
+      m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+      (parent || scene).add(m); return m;
+    }
+
+    function buildStatic() {
+      var M = shared.mats;
+      // sky dome + fog
+      var sky = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 14),
+        new THREE.MeshBasicMaterial({ map: skyTexture(THREE), side: THREE.BackSide, fog: false }));
+      scene.add(sky);
+      scene.fog = new THREE.Fog(0xf3e3bc, 85, 190);
+      // lights
+      scene.add(new THREE.HemisphereLight(0xfff6de, 0xc9a468, 0.75));
+      var sun = new THREE.DirectionalLight(0xffe9bd, 1.55);
+      sun.position.set(34, 46, 20); sun.castShadow = true;
+      sun.shadow.mapSize.set(container.clientWidth < 700 ? 1024 : 2048,
+        container.clientWidth < 700 ? 1024 : 2048);
+      sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
+      sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+      sun.shadow.camera.far = 130; sun.shadow.bias = -0.0006;
+      sun.shadow.radius = 3;
+      scene.add(sun);
+      var fill = new THREE.DirectionalLight(0xbfe0d8, 0.28);
+      fill.position.set(-30, 24, -26); scene.add(fill);
+
+      // ground: big outer sand + village disc
+      var outer = new THREE.Mesh(new THREE.CircleGeometry(210, 48), mat(0xe6cb96));
+      outer.rotation.x = -Math.PI / 2; outer.position.y = -0.06;
+      outer.receiveShadow = true; scene.add(outer);
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(31, 64), mat(0xefd9ac));
+      disc.rotation.x = -Math.PI / 2; disc.receiveShadow = true; scene.add(disc);
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(31, 0.32, 8, 72), mat(0xd9b878));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; rim.receiveShadow = true; scene.add(rim);
+
+      // dunes (flattened spheres) around the edge
+      var duneGeo = new THREE.SphereGeometry(1, 18, 10);
+      for (var i = 0; i < 26; i++) {
+        var a = (i / 26) * Math.PI * 2 + hashStr("dune" + i) * 0.2;
+        var rr = 36 + hashStr("duner" + i) * 26;
+        var dune = new THREE.Mesh(duneGeo, mat(i % 2 ? 0xe9d09e : 0xe2c48c));
+        dune.scale.set(7 + hashStr("dunew" + i) * 9, 1.1 + hashStr("duneh" + i) * 1.5, 3.4);
+        dune.position.set(Math.cos(a) * rr, -0.25, Math.sin(a) * rr);
+        dune.rotation.y = -a; dune.receiveShadow = true; scene.add(dune);
+      }
+      // mountains ring (Madinah hills)
+      var mtnGeo = new THREE.ConeGeometry(1, 1, 7);
+      for (var mI = 0; mI < 30; mI++) {
+        var ma = (mI / 30) * Math.PI * 2 + hashStr("mtn" + mI) * 0.14;
+        var mr = 74 + hashStr("mtnr" + mI) * 34;
+        var mh = 9 + hashStr("mtnh" + mI) * 13;
+        var mtn = new THREE.Mesh(mtnGeo,
+          mat([0xc9a468, 0xb98d4f, 0xa97e4f][mI % 3]));
+        mtn.scale.set(11 + hashStr("mtnw" + mI) * 10, mh, 8 + hashStr("mtnd" + mI) * 6);
+        mtn.position.set(Math.cos(ma) * mr, mh / 2 - 0.6, Math.sin(ma) * mr);
+        mtn.rotation.y = hashStr("mtnrot" + mI) * Math.PI;
+        scene.add(mtn);
+      }
+      // district ground tints
+      opts.districts.forEach(function (d) {
+        var p = to3D(d);
+        var tint = new THREE.Mesh(new THREE.CircleGeometry(9.2, 40),
+          new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
+            transparent: true, opacity: 0.32, depthWrite: false }));
+        tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.015, p.z);
+        tint.receiveShadow = true; scene.add(tint);
+      });
+      // paths plaza -> districts (ribbons along a quadratic curve)
+      opts.districts.forEach(function (d) {
+        var end = to3D(d);
+        var mid = { x: end.x / 2, z: end.z / 2 - 0.7 };
+        var pts = [], N = 22;
+        for (var i2 = 0; i2 <= N; i2++) {
+          var t2 = i2 / N, u = 1 - t2;
+          pts.push({ x: u * u * 0 + 2 * u * t2 * mid.x + t2 * t2 * end.x,
+                     z: 2 * u * t2 * mid.z + t2 * t2 * end.z });
+        }
+        var pos = [], idx = [];
+        pts.forEach(function (p, i3) {
+          var q = pts[Math.min(N, i3 + 1)], q0 = pts[Math.max(0, i3 - 1)];
+          var dx = q.x - q0.x, dz = q.z - q0.z, len = Math.hypot(dx, dz) || 1;
+          var nx = -dz / len * 0.85, nz = dx / len * 0.85;
+          pos.push(p.x - nx, 0.03, p.z - nz, p.x + nx, 0.03, p.z + nz);
+          if (i3 < N) { var b = i3 * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+        });
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx); g.computeVertexNormals();
+        var path = new THREE.Mesh(g, mat(0xe3c896));
+        path.receiveShadow = true; scene.add(path);
+      });
+      // plaza + fountain
+      var plaza = cyl(4.1, 4.3, 0.14, 40, mat(0xe9d6ac), 0, 0.07, 0);
+      plaza.castShadow = false;
+      var ringIn = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.07, 6, 44), mat(0xb98d4f));
+      ringIn.rotation.x = Math.PI / 2; ringIn.position.y = 0.16; scene.add(ringIn);
+      cyl(0.95, 1.1, 0.42, 24, mat(0xb9a27e), 0, 0.3, 0);
+      var water = new THREE.Mesh(new THREE.CircleGeometry(0.82, 24),
+        mat(0x2a6b62, { roughness: 0.25 }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.52; scene.add(water);
+      cyl(0.09, 0.13, 0.75, 10, M.brown, 0, 0.75, 0);
+      fountain = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.85, 14, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xdff2ec, transparent: true,
+          opacity: 0.55, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false }));
+      fountain.position.y = 1.35; scene.add(fountain);
+
+      buildMosque(M);
+      // market stalls in souq + well in bir district
+      var souq = to3D(opts.districts[2]), bir = to3D(opts.districts[3]);
+      buildStall(souq.x - 2.4, souq.z - 1.2, 1, "#174F4A", "#F7EED8", false);
+      buildStall(souq.x + 1.2, souq.z - 0.6, 1.08, "#C79A3B", "#F7EED8", false);
+      buildStall(souq.x - 0.5, souq.z + 1.7, 0.95, "#5F6B3A", "#F7EED8", false);
+      buildWell(bir.x, bir.z, 1, false);
+      // palm grove (nakhil) + scattered palms
+      var nak = to3D(opts.districts[1]);
+      for (var pI = 0; pI < 24; pI++) {
+        buildPalm(nak.x + (hashStr("gp" + pI) - 0.5) * 14,
+          nak.z + (hashStr("gpz" + pI) - 0.5) * 10, 0.8 + hashStr("gps" + pI) * 0.5);
+      }
+      [[-7, -7.6], [-0.5, -7.8], [5, -8.4], [17, -7.8], [-15.8, 0.7], [18.5, 0],
+       [-5.5, 8.5], [5.8, 9.8], [-14.2, 10.2], [0, 11.6], [-4.6, 3.4], [4.8, 3.2]
+      ].forEach(function (pt, i4) { buildPalm(pt[0], pt[1], 0.9 + (i4 % 3) * 0.12); });
+      // rocks + grass tufts (instanced)
+      var rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0),
+        mat(0x9aa5ad), 90);
+      var tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.2, 0.5, 6),
+        mat(0x5f6b3a), 130);
+      var dummy = new THREE.Object3D();
+      for (var rI = 0; rI < 90; rI++) {
+        var ra = hashStr("rock" + rI) * Math.PI * 2, rrad = 5 + hashStr("rockr" + rI) * 24;
+        dummy.position.set(Math.cos(ra) * rrad, 0.08, Math.sin(ra) * rrad);
+        dummy.rotation.set(0, hashStr("rockrot" + rI) * 3, 0);
+        var rs = 0.5 + hashStr("rocks" + rI) * 1.3;
+        dummy.scale.set(rs, rs * 0.6, rs); dummy.updateMatrix();
+        rock.setMatrixAt(rI, dummy.matrix);
+      }
+      for (var tI = 0; tI < 130; tI++) {
+        var ta = hashStr("tuft" + tI) * Math.PI * 2, trad = 4.6 + hashStr("tuftr" + tI) * 25;
+        dummy.position.set(Math.cos(ta) * trad, 0.22, Math.sin(ta) * trad);
+        dummy.rotation.set((hashStr("tuftx" + tI) - 0.5) * 0.5, 0,
+          (hashStr("tuftz" + tI) - 0.5) * 0.5);
+        var ts = 0.7 + hashStr("tufts" + tI);
+        dummy.scale.set(ts, ts, ts); dummy.updateMatrix();
+        tuft.setMatrixAt(tI, dummy.matrix);
+      }
+      rock.receiveShadow = tuft.receiveShadow = true;
+      scene.add(rock); scene.add(tuft);
+      // lamps around plaza + paths
+      var lampPost = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.06, 1.5, 8),
+        M.brown, 16);
+      var lampGlobe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 12, 10),
+        mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: 0.85 }), 16);
+      for (var lI = 0; lI < 16; lI++) {
+        var la = (lI / 16) * Math.PI * 2;
+        var lx = Math.cos(la) * (lI % 2 ? 7.5 : 4.9), lz = Math.sin(la) * (lI % 2 ? 7.5 : 4.9);
+        dummy.position.set(lx, 0.75, lz); dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+        lampPost.setMatrixAt(lI, dummy.matrix);
+        dummy.position.y = 1.62; dummy.updateMatrix();
+        lampGlobe.setMatrixAt(lI, dummy.matrix);
+      }
+      lampPost.castShadow = true;
+      scene.add(lampPost); scene.add(lampGlobe);
+      // birds (simple V shapes circling)
+      for (var bI = 0; bI < 5; bI++) {
+        var bird = new THREE.Group();
+        var wingGeo = new THREE.BoxGeometry(0.85, 0.045, 0.16);
+        var wingMat = mat(0x26362f);
+        var wl = new THREE.Mesh(wingGeo, wingMat); wl.position.x = -0.42;
+        var wr = new THREE.Mesh(wingGeo, wingMat); wr.position.x = 0.42;
+        bird.add(wl); bird.add(wr);
+        bird.userData = { wl: wl, wr: wr, phase: bI * 1.7, r: 17 + bI * 3.2, h: 12.5 + bI * 1.1 };
+        scene.add(bird); birds.push(bird);
+      }
+      buildMilestones(M);
+      // district signs (always readable)
+      opts.districts.forEach(function (d) {
+        var p = to3D(d);
+        var s = makeSign("🌴 " + opts.districtLabel(d.id),
+          { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.6);
+        if (s) { s.position.set(p.x, 5.4, p.z); scene.add(s); }
+        d._sign = s;
+      });
+    }
+    function makeSign(text, style, width) {
+      var made = makeLabelTexture(THREE, text, style);
+      if (!made) return null;
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: made.tex, transparent: true, depthWrite: false }));
+      sp.scale.set(width, width / made.aspect, 1);
+      sp.renderOrder = 20;
+      return sp;
+    }
+    function buildMosque(M) {
+      var g = new THREE.Group();
+      var p = to3D({ x: 1200, y: 690 }); g.position.set(p.x, 0, p.z);
+      var base = cyl(4.4, 4.7, 0.22, 36, mat(0xe9d6ac), 0, 0.11, 0, g);
+      base.castShadow = false;
+      box(5.2, 2.5, 4.0, mat(0xfff3d6), 0, 1.45, 0, g);
+      box(5.5, 0.28, 4.3, mat(0xd9b878), 0, 2.82, 0, g);
+      var dome = new THREE.Mesh(new THREE.SphereGeometry(1.95, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+        mat(0x174f4a, { roughness: 0.55 }));
+      dome.position.y = 2.95; dome.scale.y = 1.12; dome.castShadow = true; g.add(dome);
+      var domeRing = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.09, 8, 36), M.gold);
+      domeRing.rotation.x = Math.PI / 2; domeRing.position.y = 2.97; g.add(domeRing);
+      cyl(0.05, 0.05, 0.85, 8, M.gold, 0, 5.35, 0, g);
+      var crescent = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.075, 8, 24, Math.PI * 1.45), M.gold);
+      crescent.position.y = 5.95; crescent.rotation.z = Math.PI * 0.78; g.add(crescent);
+      // arches front (south face)
+      for (var i = -2; i <= 2; i++) {
+        var arch = box(0.62, 1.35, 0.1, i === 0 ? M.teal : M.warmWin, i * 0.98, 0.95, 2.03, g);
+        arch.castShadow = false;
+        var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.1, 14, 1, false, 0, Math.PI),
+          i === 0 ? M.teal : M.warmWin);
+        cap.rotation.x = Math.PI / 2; cap.rotation.z = Math.PI / 2;
+        cap.position.set(i * 0.98, 1.62, 2.03); g.add(cap);
+      }
+      // minaret
+      var mx = 3.15;
+      cyl(0.52, 0.66, 5.4, 12, mat(0xefd9ac), mx, 2.7, -0.7, g);
+      cyl(0.78, 0.78, 0.24, 12, mat(0xd9b878), mx, 4.55, -0.7, g);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.5, 12), M.teal);
+      cone.position.set(mx, 6.05, -0.7); cone.castShadow = true; g.add(cone);
+      box(0.3, 0.62, 0.08, M.warmWin, mx, 3.9, -0.05, g);
+      var finial = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), M.gold);
+      finial.position.set(mx, 6.92, -0.7); g.add(finial);
+      // corner domes
+      [[-2.25, -1.55], [2.25, -1.55], [-2.25, 1.55]].forEach(function (c) {
+        var d2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.teal);
+        d2.position.set(c[0], 2.95, c[1]); d2.castShadow = true; g.add(d2);
+      });
+      scene.add(g);
+      var sign = makeSign("🕌 " + opts.mosqueLabel(),
+        { bg: "rgba(255,249,234,0.95)", fg: "#174F4A" }, 4.2);
+      if (sign) { sign.position.set(p.x, 7.6, p.z); scene.add(sign); }
+      shared.mosqueSign = sign;
+    }
+    function buildStall(x, z, s, colorA, colorB, ghost) {
+      var g = new THREE.Group(); g.position.set(x, 0, z);
+      g.rotation.y = hashStr("stall" + x + z) * 0.7 - 0.35;
+      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0x9aa5ad,
+        transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
+      box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xe8cf9f), 0, 0.48 * s, 0, g);
+      if (!ghost) {
+        ["#C79A3B", "#5F6B3A", "#B4654A", "#D9B45C"].forEach(function (c, i) {
+          var goods = new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 10, 8),
+            mat(parseInt(c.slice(1), 16)));
+          goods.position.set((-0.66 + i * 0.44) * s, 1.05 * s, 0.28 * s);
+          goods.castShadow = true; g.add(goods);
+        });
+      }
+      [[-1, -0.6], [1, -0.6], [-1, 0.6], [1, 0.6]].forEach(function (c) {
+        cyl(0.045 * s, 0.045 * s, 1.85 * s, 8, ghostMat || shared.mats.brown,
+          c[0] * s, 0.92 * s, c[1] * s, g);
+      });
+      var awningMat = ghost ? ghostMat : new THREE.MeshStandardMaterial({
+        map: stripedTexture(THREE, colorA, colorB), roughness: 0.9,
+        side: THREE.DoubleSide, flatShading: true });
+      var awning = new THREE.Mesh(new THREE.BoxGeometry(2.5 * s, 0.09 * s, 1.8 * s), awningMat);
+      awning.position.y = 1.95 * s; awning.rotation.x = 0.16;
+      awning.castShadow = !ghost; g.add(awning);
+      scene.add(g); return g;
+    }
+    function buildWell(x, z, s, ghost) {
+      var g = new THREE.Group(); g.position.set(x, 0, z);
+      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0x9aa5ad,
+        transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
+      cyl(1.05 * s, 1.2 * s, 0.62 * s, 18, ghostMat || mat(0xb9a27e), 0, 0.31 * s, 0, g);
+      var water = new THREE.Mesh(new THREE.CircleGeometry(0.82 * s, 18),
+        ghostMat || mat(0x2a6b62, { roughness: 0.25 }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.6 * s; g.add(water);
+      cyl(0.07 * s, 0.07 * s, 1.9 * s, 8, ghostMat || shared.mats.brown, -0.95 * s, 0.95 * s, 0, g);
+      cyl(0.07 * s, 0.07 * s, 1.9 * s, 8, ghostMat || shared.mats.brown, 0.95 * s, 0.95 * s, 0, g);
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(1.55 * s, 0.8 * s, 4),
+        ghostMat || mat(0xa97e22));
+      roof.position.y = 2.25 * s; roof.rotation.y = Math.PI / 4;
+      roof.castShadow = !ghost; g.add(roof);
+      if (!ghost) box(0.34 * s, 0.34 * s, 0.34 * s, shared.mats.brown, 0, 0.95 * s, 0, g);
+      scene.add(g); return g;
+    }
+    function buildPalm(x, z, s) {
+      var g = new THREE.Group(); g.position.set(x, 0, z);
+      var lean = (hashStr("palmlean" + x + z) - 0.5) * 0.22;
+      var trunk = cyl(0.09 * s, 0.15 * s, 2.5 * s, 8, mat(0x8a5a2b), 0, 1.25 * s, 0, g);
+      trunk.rotation.z = lean;
+      var crown = new THREE.Group();
+      crown.position.set(Math.sin(-lean) * 2.4 * s * -1, 2.55 * s, 0);
+      var frondGeo = shared.frondGeo;
+      for (var i = 0; i < 8; i++) {
+        var frond = new THREE.Mesh(frondGeo, shared.mats.palmLeaf);
+        var a = (i / 8) * Math.PI * 2;
+        frond.position.set(Math.cos(a) * 0.75 * s, 0.12 * s, Math.sin(a) * 0.75 * s);
+        frond.rotation.set(Math.sin(a) * 0.85, -a, -Math.cos(a) * 0.85);
+        frond.scale.setScalar(s); frond.castShadow = true;
+        crown.add(frond);
+      }
+      for (var dI = 0; dI < 3; dI++) {
+        var date = new THREE.Mesh(new THREE.SphereGeometry(0.13 * s, 8, 8), shared.mats.gold);
+        date.position.set((dI - 1) * 0.22 * s, -0.22 * s, 0.12 * s);
+        crown.add(date);
+      }
+      g.add(crown); scene.add(g);
+      palms.push({ crown: crown, phase: hashStr("palm" + x + z) * 6.28 });
+      return g;
+    }
+    function ghostSign(text, x, y, z) {
+      var s = makeSign(text, { bg: "rgba(255,249,234,0.92)", fg: "#7A5A12" }, 4.4);
+      if (s) { s.position.set(x, y, z); scene.add(s); }
+      return s;
+    }
+    function buildMilestones(M) {
+      var count = houses.length, names = opts.milestoneNames();
+      shared.milestoneSigns = [];
+      // grand market (100)
+      var gm = to3D({ x: 2100, y: 920 });
+      buildStall(gm.x, gm.z, 1.7, "#174F4A", "#C79A3B", count < opts.milestones[0]);
+      if (count < opts.milestones[0]) shared.milestoneSigns.push(
+        ghostSign("🔒 " + names[0] + " · " + opts.milestones[0], gm.x, 4.6, gm.z));
+      // great well (500)
+      var gw = to3D({ x: 330, y: 1480 });
+      buildWell(gw.x, gw.z, 1.7, count < opts.milestones[1]);
+      if (count < opts.milestones[1]) shared.milestoneSigns.push(
+        ghostSign("🔒 " + names[1] + " · " + opts.milestones[1], gw.x, 5.2, gw.z));
+      // village wall (1000): ring of segments, ghost-dashed while locked
+      var wallLocked = count < opts.milestones[2];
+      var segCount = wallLocked ? 44 : 88;
+      var wall = new THREE.InstancedMesh(shared.boxGeo,
+        wallLocked ? new THREE.MeshStandardMaterial({ color: 0xa97e4f,
+          transparent: true, opacity: 0.4, roughness: 1, depthWrite: false })
+          : mat(0xc9a468), segCount);
+      var dummy = new THREE.Object3D();
+      for (var i = 0; i < segCount; i++) {
+        var a = (i / segCount) * Math.PI * 2;
+        var rx = Math.cos(a) * 24.5, rz = Math.sin(a) * 17.5;
+        dummy.position.set(rx, 0.85, rz);
+        dummy.rotation.set(0, -a + Math.PI / 2, 0);
+        dummy.scale.set(2.6, 1.7, 0.55); dummy.updateMatrix();
+        wall.setMatrixAt(i, dummy.matrix);
+      }
+      wall.castShadow = !wallLocked; wall.receiveShadow = true;
+      scene.add(wall);
+      if (wallLocked) shared.milestoneSigns.push(ghostSign(
+        "🔒 " + names[2] + " · " + opts.milestones[2], 0, 3.4, 17.5));
+      // oasis (5000)
+      var oa = to3D({ x: 2130, y: 1440 });
+      var pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 30),
+        new THREE.MeshStandardMaterial({ color: 0x2a6b62, roughness: 0.25,
+          transparent: true, opacity: count < opts.milestones[3] ? 0.42 : 0.92,
+          depthWrite: false }));
+      pond.rotation.x = -Math.PI / 2; pond.position.set(oa.x, 0.05, oa.z);
+      pond.scale.y = 0.62; scene.add(pond);
+      buildPalm(oa.x - 3.2, oa.z - 0.6, 1.15); buildPalm(oa.x + 3.3, oa.z - 0.4, 1.05);
+      if (count < opts.milestones[3]) shared.milestoneSigns.push(
+        ghostSign("🔒 " + names[3] + " · " + opts.milestones[3], oa.x, 4.2, oa.z));
+    }
+
+    function disposeGroup(group) {
+      if (!group) return;
+      group.traverse(function (o) {
+        if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose();
+        if (o.material && o.userData.ownMat) {
+          if (o.material.map && o.userData.ownTex) o.material.map.dispose();
+          o.material.dispose();
+        }
+      });
+      scene.remove(group);
+    }
+    function labelSprite(house, isSel) {
+      var text = house.username === "nooralawwaleen"
+        ? "🏠 " + opts.rashedLabel()
+        : (house.founding ? "⭐ @" : "@") + house.username;
+      var key = text + "|" + (isSel ? "sel" : "std");
+      var made = labelCache[key];
+      if (!made) {
+        made = makeLabelTexture(THREE, text, isSel
+          ? { bg: "#C79A3B", fg: "#2E1F0E", border: "rgba(107,63,36,0.7)" }
+          : house.username === "nooralawwaleen"
+            ? { bg: "#174F4A", fg: "#F7EED8", border: "rgba(199,154,59,0.85)" } : {});
+        if (!made) return null;
+        var keys = Object.keys(labelCache);
+        if (keys.length > 160) { // LRU-ish cap for hundreds of houses
+          var old = keys[0];
+          if (labelCache[old] && labelCache[old].tex) labelCache[old].tex.dispose();
+          delete labelCache[old];
+        }
+        labelCache[key] = made;
+      }
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: made.tex, transparent: true, depthWrite: false, depthTest: false }));
+      sp.userData.ownMat = true;
+      // Always readable at overview for the current village size; the
+      // per-frame label pass shrinks/fades the far ones as it grows.
+      var w = isSel ? 4.4 : 3.9;
+      sp.scale.set(w, w / made.aspect, 1);
+      sp.renderOrder = isSel ? 30 : 25;
+      return sp;
+    }
+    function buildHouses() {
+      disposeGroup(houseGroup); disposeGroup(labelGroup); disposeGroup(flagGroup);
+      houseGroup = new THREE.Group(); labelGroup = new THREE.Group();
+      flagGroup = new THREE.Group(); flags = []; labels = {};
+      var n = houses.length;
+      if (!n) { scene.add(houseGroup); return; }
+      var dummy = new THREE.Object3D();
+      var walls = [0xefd9ac, 0xe8cf9f, 0xe2c48c, 0xf2e2b8];
+      var doors = [0x174f4a, 0x6b3f24, 0x5f6b3a];
+      function inst(geo, material, count, shadow) {
+        var m = new THREE.InstancedMesh(geo, material, Math.max(1, count));
+        m.castShadow = shadow !== false; m.receiveShadow = true;
+        m.userData.sharedGeo = true;
+        houseGroup.add(m); return m;
+      }
+      var body = inst(shared.boxGeo, mat(0xffffff), n);
+      var roof = inst(shared.boxGeo, mat(0xb98d4f), n);
+      var dome = inst(shared.domeGeo, shared.mats.teal, n);
+      var door = inst(shared.boxGeo, mat(0xffffff), n, false);
+      var win = inst(shared.boxGeo, shared.mats.warmWin, n * 2, false);
+      var beam = inst(shared.boxGeo, shared.mats.brown, n * 4, false);
+      var court = inst(shared.boxGeo, mat(0xd9b878), n * 3);
+      var star = inst(new THREE.OctahedronGeometry(0.17),
+        mat(0xc79a3b, { emissive: 0x9a741f, emissiveIntensity: 0.55 }), n, false);
+      var plotRing = inst(new THREE.RingGeometry(1.15, 1.32, 28),
+        new THREE.MeshBasicMaterial({ color: 0x7a5a12, transparent: true, opacity: 0.4,
+          side: THREE.DoubleSide, depthWrite: false }), 16, false);
+      plotRing.receiveShadow = false;
+      var color = new THREE.Color();
+      houses.forEach(function (house, i) {
+        var p = to3D(opts.housePos(house));
+        var big = house.username === "nooralawwaleen";
+        var w = big ? 2.5 : 1.55 + hashStr(house.username + "#w") * 0.4;
+        var h = big ? 1.9 : 1.25 + hashStr(house.username + "#h") * 0.35;
+        var d = w * 0.88;
+        var yaw = big ? 0 : Math.round(hashStr(house.username + "#yaw") * 7) * Math.PI / 4 +
+          (hashStr(house.username + "#yaw2") - 0.5) * 0.24;
+        var isDome = big || hashStr(house.username + "#d") > 0.55;
+        house._p3 = { x: p.x, z: p.z, w: w, h: h, yaw: yaw };
+        function place(mesh, idx, lx, ly, lz, sx, sy, sz, extraYaw) {
+          var cos = Math.cos(yaw), sin = Math.sin(yaw);
+          dummy.position.set(p.x + lx * cos + lz * sin, ly, p.z - lx * sin + lz * cos);
+          dummy.rotation.set(0, yaw + (extraYaw || 0), 0);
+          dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
+          mesh.setMatrixAt(idx, dummy.matrix);
+        }
+        place(body, i, 0, h / 2, 0, w, h, d);
+        body.setColorAt(i, color.setHex(walls[Math.floor(hashStr(house.username) * walls.length)]));
+        place(roof, i, 0, h + 0.09, 0, w + 0.22, 0.18, d + 0.22);
+        if (isDome) place(dome, i, 0, h + 0.16, 0, w * 0.36, w * 0.4, w * 0.36);
+        else place(dome, i, 0, -5, 0, 0.001, 0.001, 0.001);
+        place(door, i, 0, h * 0.3, d / 2 + 0.03, w * 0.27, h * 0.6, 0.07);
+        door.setColorAt(i, color.setHex(big ? 0x174f4a :
+          doors[Math.floor(hashStr(house.username + "#door") * 3)]));
+        place(win, i * 2, -w * 0.32, h * 0.68, d / 2 + 0.03, 0.24, 0.3, 0.06);
+        place(win, i * 2 + 1, w * 0.32, h * 0.68, d / 2 + 0.03, 0.24, 0.3, 0.06);
+        for (var bI = 0; bI < 4; bI++) {
+          var bx = -w / 2 + 0.18 + bI * (w - 0.36) / 3;
+          if (isDome) place(beam, i * 4 + bI, 0, -5, 0, 0.001, 0.001, 0.001);
+          else place(beam, i * 4 + bI, bx, h - 0.04, d / 2 + 0.1, 0.09, 0.09, 0.34);
+        }
+        // courtyard low walls (front-left/right + side) for some houses
+        var hasCourt = hashStr(house.username + "#court") > 0.45;
+        var cw = w * 0.85, chh = 0.42;
+        if (hasCourt) {
+          place(court, i * 3, -cw / 2 - w * 0.12, chh / 2, d / 2 + cw * 0.42, 0.12, chh, cw * 0.85);
+          place(court, i * 3 + 1, cw / 2 + w * 0.12, chh / 2, d / 2 + cw * 0.42, 0.12, chh, cw * 0.85);
+          place(court, i * 3 + 2, -cw * 0.32, chh / 2, d / 2 + cw * 0.84, cw * 0.72, chh, 0.12);
+        } else {
+          for (var cI = 0; cI < 3; cI++) place(court, i * 3 + cI, 0, -5, 0, 0.001, 0.001, 0.001);
+        }
+        if (house.founding) place(star, i, w * 0.42, h + (isDome ? w * 0.34 : 0.34), d * 0.3, 1, 1, 1);
+        else place(star, i, 0, -5, 0, 0.001, 0.001, 0.001);
+        // name label — always visible (user request), faded only when huge
+        var isSel = selected && selected.username === house.username;
+        var sp = labelSprite(house, isSel);
+        if (sp) {
+          sp.position.set(p.x, h + (isDome ? w * 0.52 : 0.55) + 0.85, p.z);
+          labelGroup.add(sp);
+          labels[house.username] = sp;
+        }
+        // country flag on a pole above the roof
+        if (house.country_code && opts.flagEmoji) {
+          var emoji = opts.flagEmoji(house.country_code);
+          if (emoji) {
+            var poleH = 1.5;
+            var pole = new THREE.Mesh(shared.poleGeo, shared.mats.brown);
+            pole.position.set(p.x - w * 0.34, h + poleH / 2, p.z - d * 0.28);
+            pole.castShadow = true; flagGroup.add(pole);
+            var tex = flagTexCache[house.country_code];
+            if (!tex) { tex = makeFlagTexture(THREE, emoji); flagTexCache[house.country_code] = tex; }
+            if (tex) {
+              var flag = new THREE.Mesh(shared.flagGeo,
+                new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide,
+                  roughness: 0.85, transparent: true }));
+              flag.userData.ownMat = true;
+              flag.position.set(p.x - w * 0.34 + 0.42, h + poleH - 0.34, p.z - d * 0.28);
+              flag.castShadow = true;
+              flagGroup.add(flag);
+              flags.push({ mesh: flag, phase: hashStr(house.username + "#flag") * 6.28,
+                baseY: flag.position.y });
+            }
+          }
+        }
+      });
+      // empty plots awaiting neighbours (same positions as 2D)
+      opts.emptyPlots().forEach(function (pos, i) {
+        var p = to3D(pos);
+        dummy.position.set(p.x, 0.04, p.z);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+        if (i < 16) plotRing.setMatrixAt(i, dummy.matrix);
+      });
+      [body, roof, dome, door, win, beam, court, star, plotRing].forEach(function (m) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      });
+      bodyMesh = body;
+      scene.add(houseGroup); scene.add(labelGroup); scene.add(flagGroup);
+      updateRing();
+    }
+    function updateRing() {
+      if (!ring) return;
+      if (selected && selected._p3) {
+        ring.visible = true;
+        ring.position.set(selected._p3.x, 0.06, selected._p3.z);
+      } else ring.visible = false;
+    }
+    function updateLabels(now) {
+      // All names visible at current size. As the village grows to
+      // hundreds, keep the nearest ~64 fully visible and fade the rest.
+      var names = Object.keys(labels);
+      if (!names.length) return;
+      var showAll = names.length <= 64;
+      if (!showAll && now - lastLabelSort < 450) return;
+      lastLabelSort = now;
+      var sorted = names.map(function (name) {
+        var sp = labels[name];
+        return { name: name, sp: sp,
+          d: camera.position.distanceTo(sp.position) };
+      }).sort(function (a, b) { return a.d - b.d; });
+      sorted.forEach(function (item, i) {
+        var isSel = selected && selected.username === item.name;
+        var visible = showAll || isSel || i < 64;
+        item.sp.visible = visible;
+        if (visible) {
+          // Gentle distance compensation so overview names stay readable
+          // without ballooning when zoomed in.
+          var base = isSel ? 4.4 : 3.9;
+          var boost = Math.min(1.55, Math.max(0.82, cam.radius / 34));
+          var w = base * boost;
+          var aspect = item.sp.scale.x / Math.max(0.001, item.sp.scale.y);
+          item.sp.scale.set(w, w / aspect, 1);
+          item.sp.material.opacity = showAll || i < 48 ? 1 :
+            Math.max(0.25, 1 - (i - 48) / 22);
+        }
+      });
+    }
+    function resize() {
+      if (!renderer) return;
+      var w = container.clientWidth || 800, h = container.clientHeight || 520;
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setSize(w, h);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    function frame(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      if (document.hidden || !opts.isActive()) return;
+      var t = now / 1000;
+      if (fly) {
+        var k = Math.min(1, (now - fly.start) / fly.dur);
+        var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        cam.target.lerpVectors(fly.fromT, fly.toT, e);
+        cam.radius = fly.fromR + (fly.toR - fly.fromR) * e;
+        cam.phi = fly.fromP + (fly.toP - fly.fromP) * e;
+        if (k >= 1) fly = null;
+      } else if (now - lastInteract > 4500) {
+        cam.theta += 0.00045 * 16.7; // slow idle auto-rotate
+      }
+      clampCam(); applyCamera();
+      palms.forEach(function (p) {
+        p.crown.rotation.z = Math.sin(t * 0.9 + p.phase) * 0.045;
+        p.crown.rotation.x = Math.cos(t * 0.7 + p.phase) * 0.03;
+      });
+      flags.forEach(function (f) {
+        f.mesh.rotation.y = Math.sin(t * 2.6 + f.phase) * 0.38;
+        f.mesh.rotation.z = Math.sin(t * 3.4 + f.phase) * 0.07;
+        f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.03;
+      });
+      birds.forEach(function (b, i) {
+        var a = t * 0.045 + b.userData.phase;
+        b.position.set(Math.cos(a) * b.userData.r,
+          b.userData.h + Math.sin(t * 0.8 + i) * 0.5, Math.sin(a) * b.userData.r);
+        b.rotation.y = -a;
+        var flap = Math.sin(t * 7 + b.userData.phase) * 0.55;
+        b.userData.wl.rotation.z = flap; b.userData.wr.rotation.z = -flap;
+      });
+      if (fountain) {
+        var fs = 1 + Math.sin(t * 5) * 0.1;
+        fountain.scale.set(fs, 1 + Math.sin(t * 6.2) * 0.14, fs);
+      }
+      if (ring && ring.visible) {
+        var pulse = 1 + Math.sin(now / 260) * 0.09;
+        ring.scale.set(pulse, pulse, 1);
+        ring.material.opacity = 0.75 + Math.sin(now / 260) * 0.2;
+      }
+      updateLabels(now);
+      renderer.render(scene, camera);
+    }
+    function pick(clientX, clientY) {
+      if (!ready || !bodyMesh) return null;
+      var rect = renderer.domElement.getBoundingClientRect();
+      pointerV.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerV.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerV, camera);
+      var hits = raycaster.intersectObject(bodyMesh);
+      if (hits.length && hits[0].instanceId != null) return houses[hits[0].instanceId] || null;
+      return null;
+    }
+    function bindPointer() {
+      var el = renderer.domElement;
+      var pointers = {}, pinchDist = 0, downAt = 0, downPos = null, moved = 0, lastMid = null;
+      el.style.touchAction = "none"; el.style.cursor = "grab";
+      el.addEventListener("pointerdown", function (e) {
+        el.setPointerCapture && e.pointerId != null && el.setPointerCapture(e.pointerId);
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button };
+        downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY }; moved = 0;
+        fly = null; lastInteract = performance.now();
+        var ids = Object.keys(pointers);
+        if (ids.length === 2) {
+          var a = pointers[ids[0]], b = pointers[ids[1]];
+          pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+          lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        }
+        el.style.cursor = "grabbing";
+      });
+      el.addEventListener("pointermove", function (e) {
+        var prev = pointers[e.pointerId];
+        if (!prev) { // hover (desktop)
+          if (e.pointerType === "mouse") {
+            el.style.cursor = pick(e.clientX, e.clientY) ? "pointer" : "grab";
+          }
+          return;
+        }
+        var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: prev.button };
+        moved += Math.abs(dx) + Math.abs(dy);
+        lastInteract = performance.now();
+        var ids = Object.keys(pointers);
+        if (ids.length === 2) {
+          var a = pointers[ids[0]], b = pointers[ids[1]];
+          var dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinchDist > 0 && dist > 0) cam.radius *= pinchDist / dist;
+          pinchDist = dist;
+          var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          if (lastMid) panBy(mid.x - lastMid.x, mid.y - lastMid.y);
+          lastMid = mid;
+        } else if (ids.length === 1) {
+          if (prev.button === 2 || e.shiftKey) panBy(dx, dy);
+          else {
+            cam.theta -= dx * 0.0052;
+            cam.phi -= dy * 0.0042;
+          }
+        }
+        clampCam();
+      });
+      function panBy(dx, dy) {
+        var scale = cam.radius / 620;
+        var sin = Math.sin(cam.theta), cos = Math.cos(cam.theta);
+        cam.target.x -= (dx * cos) * scale;
+        cam.target.z += (dx * sin) * scale;
+        cam.target.x -= (dy * sin) * scale * 0.7;
+        cam.target.z -= (dy * cos) * scale * 0.7;
+        clampCam();
+      }
+      function endPointer(e) {
+        var wasTap = downPos && moved < 9 && Date.now() - downAt < 500 &&
+          Object.keys(pointers).length === 1;
+        delete pointers[e.pointerId]; pinchDist = 0; lastMid = null;
+        el.style.cursor = "grab";
+        lastInteract = performance.now();
+        if (wasTap) {
+          var house = pick(e.clientX, e.clientY);
+          if (house) opts.onHouseTap(house);
+        }
+        downPos = null;
+      }
+      el.addEventListener("pointerup", endPointer);
+      el.addEventListener("pointercancel", endPointer);
+      el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      el.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        fly = null; lastInteract = performance.now();
+        cam.radius *= e.deltaY < 0 ? 0.9 : 1.11;
+        clampCam();
+      }, { passive: false });
+    }
+    function init(THREE_) {
+      THREE = THREE_;
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.domElement.setAttribute("aria-label", opts.ariaLabel());
+      container.appendChild(renderer.domElement);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 420);
+      cam.target = new THREE.Vector3(0, 0.8, 0);
+      cam.radius = fitRadius();
+      raycaster = new THREE.Raycaster();
+      pointerV = new THREE.Vector2();
+      shared.boxGeo = new THREE.BoxGeometry(1, 1, 1);
+      shared.domeGeo = new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+      shared.poleGeo = new THREE.CylinderGeometry(0.035, 0.045, 1.5, 8);
+      shared.flagGeo = new THREE.PlaneGeometry(0.84, 0.6, 6, 1);
+      shared.frondGeo = new THREE.ConeGeometry(0.34, 1.9, 6);
+      shared.frondGeo.translate(0, 0.95, 0);
+      shared.frondGeo.scale(1, 1, 0.28);
+      shared.mats = {
+        teal: mat(0x174f4a, { roughness: 0.6 }),
+        gold: mat(0xc79a3b, { roughness: 0.45, metalness: 0.35 }),
+        brown: mat(0x6b3f24),
+        warmWin: mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: 0.55 }),
+        palmLeaf: mat(0x4e6b35)
+      };
+      ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.85, 40),
+        new THREE.MeshBasicMaterial({ color: 0xc79a3b, transparent: true, opacity: 0.85,
+          side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 10;
+      scene.add(ring);
+      buildStatic();
+      buildHouses();
+      resize(); applyCamera(); bindPointer();
+      ready = true;
+      opts.onReady();
+      start();
+    }
+    function start() {
+      if (!ready || running || disposed) return;
+      running = true; lastInteract = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    var controller = {
+      isReady: function () { return ready; },
+      isFailed: function () { return failed; },
+      sync: function (newHouses, newSelected, newLang) {
+        var sig = (newLang || lang) + "|" +
+          (newSelected ? newSelected.username : "") + "|" +
+          (newHouses || []).map(function (h) {
+            return h.username + ":" + (h.country_code || "") + ":" + (h.founding ? 1 : 0);
+          }).join(",");
+        if (ready && sig === controller._sig) return;
+        controller._sig = sig;
+        var langChanged = newLang && newLang !== lang;
+        lang = newLang || lang;
+        houses = newHouses || [];
+        selected = newSelected || null;
+        if (!ready) return;
+        if (langChanged) { // rebuild text signs in the new language
+          opts.districts.forEach(function (d) {
+            if (d._sign) { scene.remove(d._sign); d._sign = null; }
+            var p = to3D(d);
+            var s = makeSign("🌴 " + opts.districtLabel(d.id),
+              { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.6);
+            if (s) { s.position.set(p.x, 5.4, p.z); scene.add(s); d._sign = s; }
+          });
+          if (shared.mosqueSign) {
+            var mp = shared.mosqueSign.position.clone();
+            scene.remove(shared.mosqueSign);
+            shared.mosqueSign = makeSign("🕌 " + opts.mosqueLabel(),
+              { bg: "rgba(255,249,234,0.95)", fg: "#174F4A" }, 4.2);
+            if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
+          }
+          labelCache = {}; // rashed label text changes with language
+        }
+        buildHouses();
+      },
+      flyToWorld: function (x, y, scale2d) {
+        if (!ready) return;
+        var p = to3D({ x: x, y: y });
+        var radius = scale2d >= 1.0 ? 13.5 : scale2d >= 0.8 ? 24 : fitRadius();
+        flyTo(new THREE.Vector3(p.x, 0.9, p.z), radius, scale2d >= 1.0 ? 1.02 : 0.92);
+      },
+      zoomBy: function (factor) {
+        if (!ready) return;
+        fly = null; lastInteract = performance.now();
+        cam.radius /= factor; clampCam();
+      },
+      start: start, stop: stop, resize: resize,
+      dispose: function () {
+        disposed = true; stop();
+        if (renderer) {
+          renderer.dispose();
+          if (renderer.domElement.parentNode) {
+            renderer.domElement.parentNode.removeChild(renderer.domElement);
+          }
+        }
+      }
+    };
+    if (!webglOk()) {
+      failed = true;
+      setTimeout(function () { opts.onFail(new Error("webgl")); }, 0);
+      return controller;
+    }
+    loadThree().then(init, function (err) {
+      failed = true; opts.onFail(err);
+    });
+    return controller;
+  }
+
+  window.AtharVillage3D = {
+    create: create,
+    to3D: to3D,
+    _test: { hashStr: hashStr, makeLabelTexture: makeLabelTexture, webglOk: webglOk }
+  };
+})();

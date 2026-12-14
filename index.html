@@ -167,12 +167,19 @@
   </div>
   <div class="village-map-wrap" id="villageMapWrap">
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
+    <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
+    <div id="village3dLoading" class="village-3d-loading hidden" role="status"></div>
     <div class="village-controls">
       <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير">＋</button>
       <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير">－</button>
       <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية">⌂</button>
+      <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة">⛶</button>
     </div>
     <div class="village-count" id="villageCount"></div>
+    <form id="villageFsSearchForm" class="village-fs-search hidden">
+      <input id="villageFsSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+      <button class="btn gold" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
+    </form>
     <div class="village-sheet hidden" id="villageSheet"></div>
   </div>
   <p class="muted village-hint" data-i18n="village_hint">اسحب لتحريك الخريطة، كبّر بإصبعين، واضغط أي بيت لترى صاحبه.</p>
@@ -182,6 +189,7 @@
     <p data-i18n="village_claim_p">علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.</p>
     <form id="villageClaimForm" class="village-form">
       <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+      <select id="villageCountrySelect" class="village-country" aria-label="Country flag"></select>
       <button class="btn gold" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
     </form>
     <div id="villageClaimMsg" role="status"></div>
@@ -237,6 +245,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="village3d.js"></script>
 <script src="app.js"></script>
 <script src="analytics.js"></script>
 </body>
