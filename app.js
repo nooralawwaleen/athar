@@ -312,6 +312,13 @@
       village_bound_ok: "🔑 صار البيت مرتبطًا بجهازك، أنت وحدك تقدر تعدّل عليه.",
       village_bind_taken: "🔒 هذا البيت مرتبط بجهاز صاحبه، ما تقدر تعدّل عليه.",
       village_flag_denied: "🔒 ما انحفظ: هذا البيت مو مرتبط بجهازك.",
+      village_dn_auto: "تلقائي", village_dn_day: "نهار", village_dn_night: "ليل",
+      village_dn_dawn: "🌅 فجر القرية — بتوقيتك",
+      village_dn_daytime: "☀️ نهار القرية — بتوقيتك",
+      village_dn_sunset: "🌇 غروب القرية — بتوقيتك",
+      village_dn_nighttime: "🌙 ليل القرية — بتوقيتك",
+      village_dn_manual: " (يدوي)",
+      village_dn_btn_label: "وضع الليل والنهار: {t} — اضغط للتبديل",
       village_loading: "جارٍ تحميل بيوت القرية…",
       village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك."
     },
@@ -618,6 +625,13 @@
       village_bound_ok: "🔑 The house is now linked to your device; only you can edit it.",
       village_bind_taken: "🔒 This house is linked to its owner's device; you cannot edit it.",
       village_flag_denied: "🔒 Not saved: this house is not linked to your device.",
+      village_dn_auto: "Auto", village_dn_day: "Day", village_dn_night: "Night",
+      village_dn_dawn: "🌅 Village dawn — your time",
+      village_dn_daytime: "☀️ Village daytime — your time",
+      village_dn_sunset: "🌇 Village sunset — your time",
+      village_dn_nighttime: "🌙 Village night — your time",
+      village_dn_manual: " (manual)",
+      village_dn_btn_label: "Day/night mode: {t} — tap to switch",
       village_loading: "Loading the village houses…",
       village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device."
     }
@@ -2388,6 +2402,58 @@
   var villageClaimState = null;  // {kind:'built'|'local'|'exists'|'invalid'|'err'|'busy', u}
   var villageCelebrate = false;
   var village3D = null, village3DFailed = false;
+  // Day/night synced to the visitor's local time (auto default);
+  // manual toggle cycles auto -> day -> night, persisted per device.
+  var villageDnMode = (function () {
+    try {
+      var m = localStorage.getItem("athar-village-daynight");
+      return m === "day" || m === "night" ? m : "auto";
+    } catch (e) { return "auto"; }
+  })();
+  var villageDn = null, villageDnStamp = "";
+  function villageDayNight() {
+    if (window.AtharVillage3D && window.AtharVillage3D.dayNightAt)
+      return window.AtharVillage3D.dayNightAt(new Date(), villageDnMode);
+    return { mode: villageDnMode, phase: "day", daylight: 1, night: 0,
+      skyTop: "#c9a86a", skyMid: "#e8b96a", skyHorizon: "#f0b35e",
+      fog: "#e8a856", starOpacity: 0, sunT: 0.5, moonT: 0.5,
+      sunElevation: 1, moonElevation: 0 };
+  }
+  function refreshVillageDayNight(force) {
+    var now = new Date();
+    var stamp = villageDnMode + "|" + LANG + "|" +
+      now.getFullYear() + "-" + now.getMonth() + "-" + now.getDate() +
+      " " + now.getHours() + ":" + now.getMinutes();
+    if (!force && stamp === villageDnStamp && villageDn) return villageDn;
+    villageDnStamp = stamp;
+    villageDn = villageDayNight();
+    var btn = $("#villageDayNight");
+    if (btn) {
+      var icon = villageDnMode === "auto" ? "🕐" : villageDnMode === "day" ? "☀️" : "🌙";
+      btn.textContent = icon + " " + t("village_dn_" + villageDnMode);
+      btn.setAttribute("aria-label",
+        fmt(t("village_dn_btn_label"), null, null, null, t("village_dn_" + villageDnMode)));
+      btn.setAttribute("aria-pressed", villageDnMode !== "auto" ? "true" : "false");
+    }
+    var ind = $("#villageDayNightInd");
+    if (ind) {
+      var key = { dawn: "village_dn_dawn", day: "village_dn_daytime",
+        sunset: "village_dn_sunset", night: "village_dn_nighttime" }[villageDn.phase];
+      ind.textContent = t(key) + (villageDnMode === "auto" ? "" : t("village_dn_manual"));
+      ind.dataset.phase = villageDn.phase;
+    }
+    var wrap = $("#villageMapWrap");
+    if (wrap) wrap.dataset.phase = villageDn.phase;
+    if (village3D && village3D.isReady() && village3D.setDayNight)
+      village3D.setDayNight(villageDn);
+    return villageDn;
+  }
+  // Re-check every 30s; applies only when the local minute changes.
+  setInterval(function () {
+    var before = villageDnStamp;
+    refreshVillageDayNight(false);
+    if (villageDnStamp !== before && currentPage === "village") drawVillage(0);
+  }, 30000);
 
   function normUsername(raw) {
     return String(raw == null ? "" : raw).trim().replace(/^@+/, "").toLowerCase();
@@ -2924,6 +2990,7 @@
         };
       });
     }
+    refreshVillageDayNight(true);
     renderVillageSearchMsg(); renderVillageClaimMsg();
     renderVillageMilestones(); renderVillageEvents();
     if (villageSelected) openVillageSheet(findHouse(villageSelected.username) || villageSelected);
@@ -2950,6 +3017,15 @@
       else flyVillageTo(villageCam.x, villageCam.y, villageCam.scale / 1.45);
     };
     if (zc) zc.onclick = function () { flyVillageTo(VILLAGE.center.x, VILLAGE.center.y, fitVillageScale()); };
+    var dnBtn = $("#villageDayNight");
+    if (dnBtn) dnBtn.onclick = function () {
+      villageDnMode = villageDnMode === "auto" ? "day"
+        : villageDnMode === "day" ? "night" : "auto";
+      try { localStorage.setItem("athar-village-daynight", villageDnMode); } catch (e) {}
+      refreshVillageDayNight(true);
+      drawVillage(0);
+      track("village_daynight", villageDnMode);
+    };
     var fsBtn = $("#villageFullscreen"), mapWrap = $("#villageMapWrap");
     var fsForm = $("#villageFsSearchForm");
     if (fsForm) fsForm.onsubmit = function (e) {
@@ -3177,6 +3253,7 @@
       mosqueLabel: function () { return t("village_mosque_name"); },
       rashedLabel: function () { return t("village_rashed_house"); },
       flagEmoji: flagEmoji,
+      dayNight: function () { return refreshVillageDayNight(false); },
       lang: function () { return LANG; },
       ariaLabel: function () {
         return LANG === "en" ? "Interactive 3D Athar Village" : "قرية أَثَر ثلاثية الأبعاد التفاعلية";
@@ -3198,6 +3275,7 @@
         var canvas = $("#villageCanvas");
         if (canvas) canvas.style.visibility = "hidden";
         village3D.sync(villageHouses, villageSelected, LANG);
+        refreshVillageDayNight(true);
         if (currentPage === "village") village3D.start();
         track("village_3d", "ready");
       },
@@ -3216,6 +3294,16 @@
       }
     });
   }
+  function dnMix(a, b, k) {
+    function rgb(h) { var n = parseInt(h.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    var A = rgb(a), B = rgb(b), out = "#";
+    for (var i = 0; i < 3; i++) {
+      var v = Math.round(A[i] + (B[i] - A[i]) * k).toString(16);
+      out += v.length < 2 ? "0" + v : v;
+    }
+    return out;
+  }
   function drawVillage(time) {
     if (village3D && village3D.isReady()) {
       village3D.sync(villageHouses, villageSelected, LANG);
@@ -3230,11 +3318,12 @@
     var ctx = canvas.getContext && canvas.getContext("2d");
     if (!ctx) return;
     var tNow = time || 0;
+    var dn = refreshVillageDayNight(false);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // sky glow behind the desert (screen space)
+    // sky glow behind the desert (screen space), by local-time phase
     var sky = ctx.createLinearGradient(0, 0, 0, ch);
-    sky.addColorStop(0, "#c9a86a"); sky.addColorStop(0.4, "#e8b96a");
-    sky.addColorStop(0.75, "#f0b35e"); sky.addColorStop(1, "#e09a3e");
+    sky.addColorStop(0, dn.skyTop); sky.addColorStop(0.4, dn.skyMid);
+    sky.addColorStop(0.75, dn.skyHorizon); sky.addColorStop(1, dn.fog);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch);
     ctx.save();
     ctx.translate(cw / 2, ch / 2);
@@ -3242,6 +3331,43 @@
     ctx.translate(-villageCam.x, -villageCam.y);
     drawDesert(ctx, tNow);
     ctx.restore();
+    // dusk/night veil over the sand (labels stay readable: dark pills)
+    if (dn.night > 0.02) {
+      ctx.fillStyle = "rgba(18,20,58," + (dn.night * 0.34).toFixed(3) + ")";
+      ctx.fillRect(0, 0, cw, ch);
+    }
+    // stars + moon / sun in screen space
+    if (dn.starOpacity > 0.02) {
+      var sr = seededRand(2026);
+      for (var si = 0; si < 170; si++) {
+        var sx = sr() * cw, sy = sr() * ch * 0.52, sr2 = 0.6 + sr() * 1.5;
+        ctx.globalAlpha = dn.starOpacity *
+          (0.45 + 0.55 * Math.abs(Math.sin(tNow / 900 + si * 1.37)));
+        ctx.fillStyle = "#f7eed8";
+        ctx.beginPath(); ctx.arc(sx, sy, sr2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    var bodyT = dn.phase === "night" ? dn.moonT : dn.sunT;
+    var bodyElev = dn.phase === "night" ? dn.moonElevation : dn.sunElevation;
+    var bx = cw * (0.12 + bodyT * 0.76), by = ch * (0.34 - Math.max(0.04, bodyElev) * 0.24);
+    if (dn.phase === "night") {
+      ctx.save();
+      ctx.shadowColor = "rgba(242,234,210,0.9)"; ctx.shadowBlur = 26;
+      ctx.fillStyle = "#f2ead2";
+      ctx.beginPath(); ctx.arc(bx, by, 21, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(180,172,150,0.55)";
+      [[-6, -4, 4], [7, 5, 3], [2, -10, 2.6]].forEach(function (c) {
+        ctx.beginPath(); ctx.arc(bx + c[0], by + c[1], c[2], 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    } else if (dn.daylight > 0.03) {
+      ctx.save();
+      ctx.shadowColor = "rgba(255,184,77,0.95)"; ctx.shadowBlur = 34;
+      ctx.fillStyle = dn.phase === "day" ? "#ffd98a" : "#ffab52";
+      ctx.beginPath(); ctx.arc(bx, by, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
   }
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -3347,12 +3473,19 @@
     ctx.lineTo(x + dw / 2, y); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#D9B45C";
     ctx.beginPath(); ctx.arc(x + dw * 0.28, y - dh * 0.45, 2.6, 0, Math.PI * 2); ctx.fill();
-    // warm windows
-    ctx.fillStyle = "#FFE9A8";
+    // warm windows (glow after dark)
+    var dnH = villageDn || refreshVillageDayNight(false);
+    ctx.save();
+    if (dnH.night > 0.05) {
+      ctx.shadowColor = "rgba(255,184,77,0.95)";
+      ctx.shadowBlur = 16 * dnH.night;
+    }
+    ctx.fillStyle = dnH.night > 0.05 ? "#ffd98a" : "#FFE9A8";
     [[-0.32, -0.68], [0.32, -0.68]].forEach(function (o) {
       rr(ctx, x + o[0] * w - 6, y + o[1] * h - 7, 12, 14, 5); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.4; ctx.stroke();
     });
+    ctx.restore();
     if (house.country_code && flagEmoji(house.country_code)) {
       var fx = x - w * 0.34, fy = y - h - lift - (dome ? w * 0.3 : 6);
       ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
@@ -3396,16 +3529,23 @@
     ctx.beginPath(); ctx.arc(x, y - 212, 7, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#C79A3B"; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(x + 4, y - 228, 13, Math.PI * 0.35, Math.PI * 1.65); ctx.stroke();
-    // arches
+    // arches (lit warm at night)
+    var dnM = villageDn || refreshVillageDayNight(false);
+    ctx.save();
+    if (dnM.night > 0.05) {
+      ctx.shadowColor = "rgba(255,184,77,0.95)";
+      ctx.shadowBlur = 20 * dnM.night;
+    }
     for (var i = -2; i <= 2; i++) {
       var ax = x + i * 46;
-      ctx.fillStyle = i === 0 ? "#174F4A" : "#FFE9A8";
+      ctx.fillStyle = i === 0 ? "#174F4A" : (dnM.night > 0.05 ? "#ffd98a" : "#FFE9A8");
       ctx.beginPath();
       ctx.moveTo(ax - 14, y); ctx.lineTo(ax - 14, y - 52);
       ctx.arc(ax, y - 52, 14, Math.PI, 0); ctx.lineTo(ax + 14, y);
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.6; ctx.stroke();
     }
+    ctx.restore();
     pill(ctx, x, y - 282, "🕌 " + t("village_mosque_name"),
       "800 26px Tajawal, sans-serif", "rgba(46,31,14,0.94)", "#f0b35e");
   }
@@ -3448,10 +3588,12 @@
   }
   function drawDesert(ctx, time) {
     var sway = Math.sin(time / 1400) * 0.03;
-    // sand base
+    var dn = villageDn || refreshVillageDayNight(false), nk = dn.night;
+    // sand base: sandy gold by day, deep blue-purple desert at night
     var sand = ctx.createLinearGradient(0, -200, 0, 1800);
-    sand.addColorStop(0, "#e09a3e"); sand.addColorStop(0.5, "#d98e35");
-    sand.addColorStop(1, "#cf7f2a");
+    sand.addColorStop(0, dnMix("#e09a3e", "#3a3358", nk));
+    sand.addColorStop(0.5, dnMix("#d98e35", "#322b4e", nk));
+    sand.addColorStop(1, dnMix("#cf7f2a", "#2a2444", nk));
     ctx.fillStyle = sand; ctx.fillRect(-500, -300, 3400, 2200);
     // dunes
     ctx.strokeStyle = "rgba(166,111,53,0.45)"; ctx.lineWidth = 5; ctx.lineCap = "round";
@@ -3462,7 +3604,9 @@
       ctx.quadraticCurveTo(dx + dw / 2, dy - 34 - rand() * 30, dx + dw, dy); ctx.stroke();
     }
     // mountains of Madinah on the horizon
-    [[-500, 300, "#b0622f", 0.55], [-500, 240, "#8f4520", 0.78], [-500, 185, "#6e3318", 0.95]]
+    [[-500, 300, dnMix("#b0622f", "#2e2a4e", nk), 0.55],
+     [-500, 240, dnMix("#8f4520", "#262142", nk), 0.78],
+     [-500, 185, dnMix("#6e3318", "#1d1936", nk), 0.95]]
       .forEach(function (layer, li) {
         var r2 = seededRand(7 + li * 13);
         ctx.fillStyle = layer[2]; ctx.globalAlpha = layer[3];
@@ -3481,7 +3625,7 @@
     // paths from plaza to districts
     ctx.lineCap = "round";
     VILLAGE.districts.forEach(function (d) {
-      ctx.strokeStyle = "rgba(198,139,69,0.95)"; ctx.lineWidth = 52;
+      ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk); ctx.lineWidth = 52;
       ctx.beginPath(); ctx.moveTo(VILLAGE.center.x, VILLAGE.center.y);
       ctx.quadraticCurveTo((VILLAGE.center.x + d.x) / 2, (VILLAGE.center.y + d.y) / 2 - 40, d.x, d.y);
       ctx.stroke();
@@ -3499,7 +3643,23 @@
       " · " + VILLAGE.milestones[2], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // plaza
-    ctx.fillStyle = "#d98e3f"; ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
+    ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);
+    ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
+    // plaza lamps: globes by day, warm halos at night
+    for (var li = 0; li < 12; li++) {
+      var la = (li / 12) * Math.PI * 2;
+      var lx = 1200 + Math.cos(la) * (li % 2 ? 235 : 150);
+      var ly = 860 + Math.sin(la) * (li % 2 ? 140 : 92);
+      ctx.strokeStyle = "#5f3a20"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly - 44); ctx.stroke();
+      ctx.save();
+      if (nk > 0.05) {
+        ctx.shadowColor = "rgba(255,184,77,0.95)"; ctx.shadowBlur = 30 * nk;
+      }
+      ctx.fillStyle = nk > 0.05 ? "#ffd98a" : "#ffe9a8";
+      ctx.beginPath(); ctx.arc(lx, ly - 52, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
     ellipse(ctx, 1200, 860, 205, 118); ctx.stroke();
     ellipse(ctx, 1200, 860, 130, 74); ctx.stroke();
@@ -3581,7 +3741,8 @@
       pill(ctx, d.x, d.y - 300, "🌴 " + districtLabel(d.id),
         "800 30px Tajawal, sans-serif", "rgba(23,79,74,0.92)", "#F7EED8");
     });
-    // birds
+    // birds (daytime only)
+    if (dn.daylight <= 0.22) return;
     ctx.strokeStyle = "rgba(74,50,32,0.6)"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
     for (var b = 0; b < 5; b++) {
       var bx = ((time / 60 + b * 430) % 2900) - 250;

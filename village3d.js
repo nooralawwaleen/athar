@@ -15,6 +15,79 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) / 4294967295;
   }
+  // ---- Day/night cycle synced to the visitor's local time ----
+  // Keyframes by local hour; everything between is smooth interpolation.
+  // dawn ~5-7, day 7-17, sunset 17-19, night 19-5.
+  var DN_KEYS = [
+    // hour, daylight, skyTop, skyMid, skyHorizon, fog, hemiSky, hemiGround,
+    // hemiI, sun, sunI, fill, fillI, exposure, windowGlow, lampGlow
+    [0,    0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60],
+    [5,    0.00, "#0d1230", "#23204a", "#4a3358", "#2c2444", "#3a4678", "#2e2438", 0.36, "#b8c4ff", 0.44, "#6272b2", 0.11, 1.00, 2.30, 2.60],
+    [6,    0.38, "#5a6cae", "#c97e5e", "#f0a35e", "#c98a5e", "#e8a878", "#7a4a30", 0.48, "#ffb066", 1.05, "#d98e5e", 0.16, 1.06, 1.55, 1.70],
+    [7,    1.00, "#c9a86a", "#e8b96a", "#f0b35e", "#e8a856", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.85, "#e8b878", 0.22, 1.12, 0.55, 0.85],
+    [12,   1.00, "#b8c4b8", "#e0bd78", "#f2c06a", "#eab060", "#fff0c0", "#a85a20", 0.66, "#ffc266", 1.95, "#e8b878", 0.24, 1.12, 0.45, 0.70],
+    [17,   1.00, "#c9a86a", "#e8b96a", "#f0b35e", "#e8a856", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.80, "#e8b878", 0.22, 1.12, 0.60, 0.90],
+    [18,   0.42, "#4a4a7e", "#c96a4e", "#f08a3e", "#b8704e", "#e89a6a", "#6e3f2c", 0.47, "#ff8a3d", 1.00, "#c97e5e", 0.15, 1.06, 1.65, 1.85],
+    [19,   0.00, "#0d1230", "#201d48", "#453058", "#2a2242", "#38446e", "#2c2236", 0.35, "#b0bcff", 0.43, "#5e6eb0", 0.11, 1.00, 2.30, 2.60],
+    [24,   0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60]
+  ];
+  function hexRgb(hex) {
+    var n = parseInt(String(hex).slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixHex(a, b, k) {
+    var A = hexRgb(a), B = hexRgb(b), out = "#";
+    for (var i = 0; i < 3; i++) {
+      var v = Math.round(A[i] + (B[i] - A[i]) * k).toString(16);
+      out += v.length < 2 ? "0" + v : v;
+    }
+    return out;
+  }
+  function smooth(k) { return k * k * (3 - 2 * k); }
+  // mode: "auto" (visitor local time) | "day" | "night".
+  // input: Date, or fractional local hour (for tests).
+  function dayNightAt(input, mode) {
+    var hour;
+    if (mode === "day") hour = 12;
+    else if (mode === "night") hour = 22.5;
+    else if (input && typeof input.getHours === "function")
+      hour = input.getHours() + input.getMinutes() / 60 + input.getSeconds() / 3600;
+    else hour = typeof input === "number" ? input : new Date().getHours();
+    hour = ((hour % 24) + 24) % 24;
+    var a = DN_KEYS[0], b = DN_KEYS[DN_KEYS.length - 1];
+    for (var i = 0; i < DN_KEYS.length - 1; i++) {
+      if (hour >= DN_KEYS[i][0] && hour <= DN_KEYS[i + 1][0]) {
+        a = DN_KEYS[i]; b = DN_KEYS[i + 1]; break;
+      }
+    }
+    var span = b[0] - a[0] || 1;
+    var k = smooth(Math.min(1, Math.max(0, (hour - a[0]) / span)));
+    function num(idx) { return a[idx] + (b[idx] - a[idx]) * k; }
+    function col(idx) { return mixHex(a[idx], b[idx], k); }
+    var daylight = num(1);
+    var phase = hour >= 5 && hour < 7 ? "dawn"
+      : hour >= 7 && hour < 17 ? "day"
+      : hour >= 17 && hour < 19 ? "sunset" : "night";
+    // Sun arc 5h->19h, moon arc through the night (for light position).
+    var sunT = Math.min(1, Math.max(0, (hour - 5) / 14));
+    var moonHour = hour >= 19 ? hour - 19 : hour + 5;
+    var moonT = Math.min(1, Math.max(0, moonHour / 10));
+    return {
+      mode: mode || "auto", hour: hour, phase: phase,
+      daylight: daylight, night: 1 - daylight,
+      skyTop: col(2), skyMid: col(3), skyHorizon: col(4), fog: col(5),
+      fogNear: 80 - (1 - daylight) * 26, fogFar: 185 - (1 - daylight) * 55,
+      hemiSky: col(6), hemiGround: col(7), hemiIntensity: num(8),
+      sunColor: col(9), sunIntensity: num(10),
+      fillColor: col(11), fillIntensity: num(12),
+      exposure: num(13), windowGlow: num(14), lampGlow: num(15),
+      starOpacity: Math.max(0, (1 - daylight - 0.25) / 0.75),
+      sunT: sunT, moonT: moonT,
+      sunElevation: Math.sin(sunT * Math.PI),
+      moonElevation: Math.sin(moonT * Math.PI)
+    };
+  }
+
   function webglOk() {
     try {
       var c = document.createElement("canvas");
@@ -94,15 +167,20 @@
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     return tex;
   }
-  function skyTexture(THREE) {
-    var c = document.createElement("canvas"); c.width = 16; c.height = 256;
-    var ctx = c.getContext("2d");
+  function paintSky(canvas, dn) {
+    var ctx = canvas.getContext("2d");
     var g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#c9a86a"); g.addColorStop(0.42, "#e8b96a");
-    g.addColorStop(0.72, "#f0b35e"); g.addColorStop(1, "#e09a3e");
+    g.addColorStop(0, dn.skyTop); g.addColorStop(0.42, dn.skyMid);
+    g.addColorStop(0.72, dn.skyHorizon);
+    g.addColorStop(1, mixHex(dn.skyHorizon, dn.fog, 0.45));
     ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 256);
+  }
+  function skyTexture(THREE, dn) {
+    var c = document.createElement("canvas"); c.width = 16; c.height = 256;
+    paintSky(c, dn || dayNightAt(12, "day"));
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
+    tex.userData = { canvas: c };
     return tex;
   }
 
@@ -115,6 +193,9 @@
     var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
     var ring = null, palms = [], birds = [], fountain = null, flags = [];
     var cam = { target: null, radius: 44, phi: 0.92, theta: 0.55 };
+    var dn = (opts.dayNight && opts.dayNight()) || dayNightAt(new Date(), "auto");
+    var skyTex = null, hemiLight = null, sunLight = null, fillLight = null;
+    var stars = null, moonMesh = null, sunMesh = null, nightLights = [];
     var fly = null, lastInteract = 0, lastLabelSort = 0;
     var raycaster = null, pointerV = null;
     var shared = {}; // geometries/materials reused across rebuilds
@@ -169,14 +250,19 @@
 
     function buildStatic() {
       var M = shared.mats;
-      // sky dome + fog
+      // sky dome + fog (day/night palette, updated per minute)
+      skyTex = skyTexture(THREE, dn);
       var sky = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 14),
-        new THREE.MeshBasicMaterial({ map: skyTexture(THREE), side: THREE.BackSide, fog: false }));
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
       scene.add(sky);
-      scene.fog = new THREE.Fog(0xe8a856, 80, 185);
+      scene.fog = new THREE.Fog(new THREE.Color(dn.fog), dn.fogNear, dn.fogFar);
+      buildCelestial();
       // lights
-      scene.add(new THREE.HemisphereLight(0xffe0b0, 0xa85a20, 0.62));
-      var sun = new THREE.DirectionalLight(0xffb84d, 1.85);
+      hemiLight = new THREE.HemisphereLight(
+        new THREE.Color(dn.hemiSky), new THREE.Color(dn.hemiGround), dn.hemiIntensity);
+      scene.add(hemiLight);
+      var sun = new THREE.DirectionalLight(new THREE.Color(dn.sunColor), dn.sunIntensity);
+      sunLight = sun;
       sun.position.set(34, 46, 20); sun.castShadow = true;
       sun.shadow.mapSize.set(container.clientWidth < 700 ? 1024 : 2048,
         container.clientWidth < 700 ? 1024 : 2048);
@@ -185,8 +271,15 @@
       sun.shadow.camera.far = 130; sun.shadow.bias = -0.0006;
       sun.shadow.radius = 3;
       scene.add(sun);
-      var fill = new THREE.DirectionalLight(0xe8b878, 0.22);
+      var fill = new THREE.DirectionalLight(new THREE.Color(dn.fillColor), dn.fillIntensity);
+      fillLight = fill;
       fill.position.set(-30, 24, -26); scene.add(fill);
+      // warm point lights that wake at night: mosque front + plaza
+      [[0, 3.2, -1.5], [0, 2.6, 4.6]].forEach(function (pt) {
+        var pl = new THREE.PointLight(0xffb84d, 0, 26, 1.6);
+        pl.position.set(pt[0], pt[1], pt[2]);
+        scene.add(pl); nightLights.push(pl);
+      });
 
       // ground: big outer sand + village disc
       var outer = new THREE.Mesh(new THREE.CircleGeometry(210, 48), mat(0xcf7f2a));
@@ -312,8 +405,9 @@
       // lamps around plaza + paths
       var lampPost = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.06, 1.5, 8),
         M.brown, 16);
+      shared.lampMat = mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: dn.lampGlow });
       var lampGlobe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 12, 10),
-        mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: 0.85 }), 16);
+        shared.lampMat, 16);
       for (var lI = 0; lI < 16; lI++) {
         var la = (lI / 16) * Math.PI * 2;
         var lx = Math.cos(la) * (lI % 2 ? 7.5 : 4.9), lz = Math.sin(la) * (lI % 2 ? 7.5 : 4.9);
@@ -354,6 +448,93 @@
       sp.scale.set(width, width / made.aspect, 1);
       sp.renderOrder = 20;
       return sp;
+    }
+    function buildCelestial() {
+      // stars on the upper dome
+      var N = 750, pos = new Float32Array(N * 3);
+      for (var i = 0; i < N; i++) {
+        var a = hashStr("star-a" + i) * Math.PI * 2;
+        var y = 0.14 + hashStr("star-y" + i) * 0.84;
+        var r = Math.sqrt(Math.max(0, 1 - y * y)) * 198;
+        pos[i * 3] = Math.cos(a) * r;
+        pos[i * 3 + 1] = y * 198;
+        pos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      stars = new THREE.Points(g, new THREE.PointsMaterial({
+        color: 0xf7eed8, size: 1.7, sizeAttenuation: false, transparent: true,
+        opacity: 0, depthWrite: false, fog: false }));
+      stars.renderOrder = 1;
+      scene.add(stars);
+      moonMesh = new THREE.Mesh(new THREE.SphereGeometry(6.5, 20, 16),
+        new THREE.MeshBasicMaterial({ color: 0xf2ead2, fog: false, transparent: true }));
+      scene.add(moonMesh);
+      sunMesh = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffd98a, fog: false, transparent: true }));
+      scene.add(sunMesh);
+    }
+    function celestialPos(t, elevation, dist) {
+      var ang = Math.PI * (1 - t); // east -> west
+      return {
+        x: Math.cos(ang) * dist,
+        y: 14 + elevation * 105,
+        z: -dist * 0.55
+      };
+    }
+    function applyDayNight(next) {
+      dn = next || dn;
+      if (!scene) return;
+      if (skyTex && skyTex.userData.canvas) {
+        paintSky(skyTex.userData.canvas, dn);
+        skyTex.needsUpdate = true;
+      }
+      if (scene.fog) {
+        scene.fog.color.set(dn.fog);
+        scene.fog.near = dn.fogNear; scene.fog.far = dn.fogFar;
+      }
+      if (hemiLight) {
+        hemiLight.color.set(dn.hemiSky);
+        hemiLight.groundColor.set(dn.hemiGround);
+        hemiLight.intensity = dn.hemiIntensity;
+      }
+      // directional light = sun by day, moon by night (long warm
+      // shadows at dawn/sunset, cool moonlight after dark)
+      var body = dn.daylight > 0.03
+        ? celestialPos(dn.sunT, Math.max(0.06, dn.sunElevation), 120)
+        : celestialPos(dn.moonT, Math.max(0.12, dn.moonElevation), 120);
+      if (sunLight) {
+        sunLight.color.set(dn.sunColor);
+        sunLight.intensity = dn.sunIntensity;
+        var s = 62;
+        sunLight.position.set(body.x / 120 * s, Math.max(9, body.y / 120 * s),
+          body.z / 120 * s + 18);
+      }
+      if (fillLight) {
+        fillLight.color.set(dn.fillColor);
+        fillLight.intensity = dn.fillIntensity;
+      }
+      if (renderer) renderer.toneMappingExposure = dn.exposure;
+      if (shared.mats && shared.mats.warmWin)
+        shared.mats.warmWin.emissiveIntensity = dn.windowGlow;
+      if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow;
+      nightLights.forEach(function (pl) { pl.intensity = dn.night * 1.15; });
+      if (stars) stars.material.opacity = dn.starOpacity * 0.95;
+      if (moonMesh) {
+        var mp = celestialPos(dn.moonT, Math.max(0.1, dn.moonElevation), 185);
+        moonMesh.position.set(mp.x, mp.y, mp.z);
+        moonMesh.material.opacity = Math.min(1, dn.night + 0.25) *
+          (dn.phase === "day" ? 0 : 1);
+        moonMesh.visible = moonMesh.material.opacity > 0.02;
+      }
+      if (sunMesh) {
+        var sp2 = celestialPos(dn.sunT, Math.max(0.02, dn.sunElevation), 190);
+        sunMesh.position.set(sp2.x, sp2.y, sp2.z);
+        sunMesh.material.color.set(dn.sunColor);
+        sunMesh.material.opacity = dn.phase === "night" ? 0 : 0.55 + dn.daylight * 0.45;
+        sunMesh.visible = sunMesh.material.opacity > 0.02;
+      }
+      birds.forEach(function (b) { b.visible = dn.daylight > 0.22; });
     }
     function buildMosque(M) {
       var g = new THREE.Group();
@@ -766,6 +947,8 @@
         ring.scale.set(pulse, pulse, 1);
         ring.material.opacity = 0.75 + Math.sin(now / 260) * 0.2;
       }
+      if (stars && dn.starOpacity > 0)
+        stars.material.opacity = dn.starOpacity * (0.82 + Math.sin(now / 700) * 0.13);
       updateLabels(now);
       renderer.render(scene, camera);
     }
@@ -874,7 +1057,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = dn.exposure;
       renderer.domElement.setAttribute("aria-label", opts.ariaLabel());
       container.appendChild(renderer.domElement);
       scene = new THREE.Scene();
@@ -894,7 +1077,7 @@
         teal: mat(0x174f4a, { roughness: 0.6 }),
         gold: mat(0xc79a3b, { roughness: 0.45, metalness: 0.35 }),
         brown: mat(0x5f3a20),
-        warmWin: mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: 0.55 }),
+        warmWin: mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: dn.windowGlow }),
         palmLeaf: mat(0x556b2f)
       };
       ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.85, 40),
@@ -904,6 +1087,7 @@
       scene.add(ring);
       buildStatic();
       buildHouses();
+      applyDayNight(dn);
       resize(); applyCamera(); bindPointer();
       ready = true;
       opts.onReady();
@@ -960,6 +1144,8 @@
         var radius = scale2d >= 1.0 ? 13.5 : scale2d >= 0.8 ? 24 : fitRadius();
         flyTo(new THREE.Vector3(p.x, 0.9, p.z), radius, scale2d >= 1.0 ? 1.02 : 0.92);
       },
+      setDayNight: function (next) { applyDayNight(next); },
+      getDayNight: function () { return dn; },
       zoomBy: function (factor) {
         if (!ready) return;
         fly = null; lastInteract = performance.now();
@@ -990,6 +1176,8 @@
   window.AtharVillage3D = {
     create: create,
     to3D: to3D,
-    _test: { hashStr: hashStr, makeLabelTexture: makeLabelTexture, webglOk: webglOk }
+    dayNightAt: dayNightAt,
+    _test: { hashStr: hashStr, makeLabelTexture: makeLabelTexture, webglOk: webglOk,
+      dayNightAt: dayNightAt, mixHex: mixHex }
   };
 })();
