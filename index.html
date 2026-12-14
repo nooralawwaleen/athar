@@ -185,8 +185,10 @@
   <p class="muted village-hint" data-i18n="village_hint">اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.</p>
 
   <details class="card village-acc village-claim-card" id="villageClaimAcc" open>
-    <summary><span data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <summary><span id="villageClaimTitle" data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body">
+      <div id="villageClaimOwned" class="hidden"></div>
+      <div id="villageClaimFields">
       <p data-i18n="village_claim_p">علّق على مقطع القرية، وخذ كلمة السر منه، وابنِ بيتك.</p>
       <form id="villageClaimForm" class="village-form village-claim-form">
         <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
@@ -196,6 +198,7 @@
       </form>
       <p class="muted village-code-hint" data-i18n="village_code_hint">🔑 كلمة السر تلقاها بمقطع القرية على إنستغرام — علّق هناك وخذها.</p>
       <div id="villageClaimMsg" role="status"></div>
+      </div>
     </div>
   </details>
 

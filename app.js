@@ -271,6 +271,7 @@
       village_build_btn: "🏠 ابنِ بيتي الآن",
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
       village_claim_h: "🏠 ابنِ بيتي",
+      village_owned_h: "🏠 عندك بيت في قرية أَثَر",
       village_claim_p: "علّق على مقطع القرية عند @nooralawwaleen، وخذ كلمة السر منه، وابنِ بيتك. بيتك يرتبط بجهازك وأنت وحدك تعدّل عليه.",
       village_code_ph: "كلمة سر القرية 🔑",
       village_code_hint: "🔑 كلمة السر تلقاها بمقطع القرية على إنستغرام — علّق هناك وخذها.",
@@ -606,6 +607,7 @@
       village_build_btn: "🏠 Build my house now",
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
       village_claim_h: "🏠 Build my house",
+      village_owned_h: "🏠 You have a house in Athar Village",
       village_claim_p: "Comment on the village clip at @nooralawwaleen, get the secret code from it, and build your house. Your house links to your device and only you can edit it.",
       village_code_ph: "Village secret code 🔑",
       village_code_hint: "🔑 The secret code is in the village clip on Instagram — comment there and get it.",
@@ -2989,6 +2991,39 @@
       return null;
     });
   }
+  function renderVillageClaimSection() {
+    var fields = $("#villageClaimFields"), owned = $("#villageClaimOwned"),
+      title = $("#villageClaimTitle");
+    if (!fields || !owned) return;
+    var mine = boundHouse();
+    if (title) title.textContent = t(mine ? "village_owned_h" : "village_claim_h");
+    fields.classList.toggle("hidden", !!mine);
+    owned.classList.toggle("hidden", !mine);
+    if (!mine) { owned.innerHTML = ""; return; }
+    var house = findHouse(mine.username);
+    var share = t("village_share_text") + " " + villageUrl(mine.username);
+    owned.innerHTML =
+      '<p class="profile-village-house">🏠 <span dir="ltr">@' +
+      esc(mine.username) + "</span></p><p>" +
+      (house ? '<span class="badge">' + esc(t("village_district")) + " " +
+        esc(districtLabel(house.district)) + "</span>" : "") +
+      (house && house.founding ? '<span class="badge village-founding">' +
+        esc(t("village_founding")) + "</span>" : "") +
+      (house && house.country_code ? '<span class="badge">' +
+        esc(countryLabel(house.country_code)) + "</span>" : "") + "</p>" +
+      '<div class="share-row"><a class="btn gold big" href="#/village/' +
+      encodeURIComponent(mine.username) + '">' +
+      esc(t("profile_village_go")) + "</a>" +
+      '<a class="btn" id="villageOwnedWa" target="_blank" rel="noopener" ' +
+      'href="https://wa.me/?text=' + encodeURIComponent(share) + '">💬 ' +
+      esc(t("share_wa")) + "</a>" +
+      '<button class="btn" id="villageOwnedCopy" type="button">🔗 ' +
+      esc(t("copy_link")) + "</button></div>";
+    var wa = $("#villageOwnedWa");
+    if (wa) wa.onclick = function () { track("share_click", "whatsapp:village-owned"); };
+    var cp = $("#villageOwnedCopy");
+    if (cp) cp.onclick = function () { copyText(share, "copy:village-owned"); };
+  }
   function renderVillageMilestones() {
     var box = $("#villageMilestones"); if (!box) return;
     var count = villageHouses.length, names = t("village_milestone_names");
@@ -3049,6 +3084,7 @@
       });
     }
     refreshVillageDayNight(true);
+    renderVillageClaimSection();
     renderVillageSearchMsg(); renderVillageClaimMsg();
     renderVillageMilestones(); renderVillageEvents(); renderProfileVillage();
     if (villageSelected) openVillageSheet(findHouse(villageSelected.username) || villageSelected);
