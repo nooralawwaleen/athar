@@ -297,6 +297,8 @@
         "🕌 جمعة القرية: تجمّع أسبوعي عند المسجد",
         "🏺 كنز الصحراء: أثر مخفي في الخريطة يبحث عنه أهل القرية"],
       village_events_note: "نجهّزها الآن، وستُفتح داخل الخريطة نفسها. لا جوائز وهمية — كل فعالية تُعلن بقواعدها عند إطلاقها.",
+      village_mosque_name: "مسجد أَثَر",
+      village_mosque_p: "قلب قرية أَثَر ومكان تجمّع أهلها، خصوصًا في جمعة القرية. كل بيت جديد يُبنى حوله.",
       village_3d_loading: "نبني القرية ثلاثية الأبعاد… 🏜️",
       village_3d_fallback: "تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز، نعرض الخريطة العادية.",
       village_country_none: "🚩 بلا علم (اختر بلدك)",
@@ -594,6 +596,8 @@
         "🕌 Village Friday: a weekly gathering at the mosque",
         "🏺 Desert treasure: a hidden Athar in the map for villagers to find"],
       village_events_note: "We are preparing these now; they will open inside the map itself. No fake prizes — every event will be announced with its rules at launch.",
+      village_mosque_name: "Athar Mosque",
+      village_mosque_p: "The heart of Athar Village and its gathering place, especially on Village Friday. Every new house is built around it.",
       village_3d_loading: "Building the 3D village… 🏜️",
       village_3d_fallback: "3D could not start on this device; showing the regular map.",
       village_country_none: "🚩 No flag (choose your country)",
@@ -2217,10 +2221,10 @@
   var VILLAGE = {
     center: { x: 1200, y: 860 },
     districts: [
-      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(95,107,58,0.13)", tint3d: 0x5f6b3a },
-      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(29,90,82,0.13)", tint3d: 0x1d5a52 },
-      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(199,154,59,0.16)", tint3d: 0xc79a3b },
-      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(107,63,36,0.12)", tint3d: 0x6b3f24 }
+      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(198,139,69,0.16)", tint3d: 0xc68b45 },
+      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(62,95,46,0.14)", tint3d: 0x3e5f2e },
+      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(180,101,63,0.15)", tint3d: 0xb4653f },
+      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(169,111,53,0.15)", tint3d: 0xa96f35 }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen"
@@ -2498,6 +2502,24 @@
     };
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
+  }
+  function openMosqueSheet() {
+    villageSelected = null;
+    var sheet = $("#villageSheet"); if (!sheet) return;
+    sheet.innerHTML =
+      '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
+        esc(t("close_label")) + '">✕</button>' +
+      "<h3>🕌 " + esc(t("village_mosque_name")) + "</h3>" +
+      "<p>" + esc(t("village_mosque_p")) + "</p>" +
+      '<p><span class="badge">🏠 ' +
+        fmt(t("village_count"), null, null, null, villageHouses.length) + "</span></p>";
+    sheet.classList.remove("hidden");
+    $("#villageSheetClose").onclick = function () {
+      sheet.classList.add("hidden");
+      history.replaceState(null, "", "#/village");
+      drawVillage(0);
+    };
+    drawVillage(0);
   }
   function gotoHouse(house) {
     if (!house) return;
@@ -2852,6 +2874,12 @@
         return;
       }
     }
+    // Athar Mosque (centre, drawn at 1200,690 with sign above)
+    if (wx >= 1060 && wx <= 1345 && wy >= 395 && wy <= 712) {
+      openMosqueSheet();
+      flyVillageTo(1200, 690, Math.max(villageCam.scale, 1.05));
+      track("village_mosque_tap", "mosque");
+    }
   }
   function fitVillageScale() {
     var canvas = $("#villageCanvas");
@@ -2932,7 +2960,7 @@
       },
       districtLabel: districtLabel,
       milestoneNames: function () { return t("village_milestone_names"); },
-      mosqueLabel: function () { return LANG === "en" ? "Village Mosque" : "مسجد القرية"; },
+      mosqueLabel: function () { return t("village_mosque_name"); },
       rashedLabel: function () { return t("village_rashed_house"); },
       flagEmoji: flagEmoji,
       lang: function () { return LANG; },
@@ -2940,6 +2968,11 @@
         return LANG === "en" ? "Interactive 3D Athar Village" : "قرية أَثَر ثلاثية الأبعاد التفاعلية";
       },
       isActive: function () { return currentPage === "village"; },
+      onMosqueTap: function () {
+        openMosqueSheet();
+        flyVillageTo(1200, 690, Math.max(villageCam.scale, 1.05));
+        track("village_mosque_tap", "mosque");
+      },
       onHouseTap: function (house) {
         villageSearchState = { kind: "found", u: house.username };
         renderVillageSearchMsg(); gotoHouse(house);
@@ -2986,8 +3019,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // sky glow behind the desert (screen space)
     var sky = ctx.createLinearGradient(0, 0, 0, ch);
-    sky.addColorStop(0, "#F3DFAE"); sky.addColorStop(0.35, "#EFD9AC");
-    sky.addColorStop(1, "#E4C88F");
+    sky.addColorStop(0, "#8FC3D4"); sky.addColorStop(0.4, "#E3D9AC");
+    sky.addColorStop(0.75, "#F2D492"); sky.addColorStop(1, "#E8C98A");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, cw, ch);
     ctx.save();
     ctx.translate(cw / 2, ch / 2);
@@ -3009,21 +3042,21 @@
   function pill(ctx, x, y, text, font, bg, fg) {
     ctx.font = font;
     var w = ctx.measureText(text).width + 26, h = 34;
-    ctx.fillStyle = "rgba(38,54,47,0.18)";
+    ctx.fillStyle = "rgba(74,50,32,0.28)";
     rr(ctx, x - w / 2, y - h / 2 + 3, w, h, 17); ctx.fill();
     ctx.fillStyle = bg; rr(ctx, x - w / 2, y - h / 2, w, h, 17); ctx.fill();
-    ctx.strokeStyle = "rgba(122,90,18,0.55)"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = "rgba(217,168,92,0.8)"; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(text, x, y + 1);
   }
   function palm(ctx, x, y, s, sway) {
     ctx.strokeStyle = "rgba(107,63,36,0.25)"; ctx.lineWidth = 7 * s;
     ctx.beginPath(); ctx.moveTo(x + 8 * s, y + 4 * s); ctx.lineTo(x + 34 * s, y + 10 * s); ctx.stroke();
-    ctx.strokeStyle = "#8A5A2B"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
+    ctx.strokeStyle = "#7A4A26"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.quadraticCurveTo(x + 6 * s, y - 44 * s, x + 16 * s, y - 78 * s); ctx.stroke();
     var tx = x + 16 * s, ty = y - 78 * s;
-    ctx.strokeStyle = "#4E6B35"; ctx.lineWidth = 5 * s;
+    ctx.strokeStyle = "#3E5F2E"; ctx.lineWidth = 5 * s;
     for (var i = 0; i < 7; i++) {
       var a = -Math.PI * 0.95 + i * (Math.PI * 0.95 / 6) + sway;
       ctx.beginPath(); ctx.moveTo(tx, ty);
@@ -3041,7 +3074,7 @@
     var big = house.username === "nooralawwaleen";
     var w = big ? 96 : 62 + hashStr(house.username + "#w") * 14;
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
-    var walls = ["#EFD9AC", "#E8CF9F", "#E2C48C", "#F2E2B8"];
+    var walls = ["#E0B878", "#D9A85C", "#C98F52", "#CD9257"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
     var dome = hashStr(house.username + "#d") > 0.55 || big;
     var selected = villageSelected && villageSelected.username === house.username;
@@ -3056,19 +3089,19 @@
       ellipse(ctx, x, y + 6, w * 0.95 * pulse, w * 0.36 * pulse); ctx.stroke();
     }
     // side wall (oblique depth)
-    ctx.fillStyle = "#C9A468";
+    ctx.fillStyle = "#B98A5E";
     ctx.beginPath();
     ctx.moveTo(x + w / 2, y - h); ctx.lineTo(x + w / 2 + skew, y - h - lift);
     ctx.lineTo(x + w / 2 + skew, y - lift); ctx.lineTo(x + w / 2, y);
     ctx.closePath(); ctx.fill();
     // front wall with soft gradient
     var g = ctx.createLinearGradient(x, y - h, x, y);
-    g.addColorStop(0, wall); g.addColorStop(1, "#D9B878");
+    g.addColorStop(0, wall); g.addColorStop(1, "#C98F52");
     ctx.fillStyle = g;
     rr(ctx, x - w / 2, y - h, w, h, 5); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.6; ctx.stroke();
     // roof slab / parapet
-    ctx.fillStyle = "#B98D4F";
+    ctx.fillStyle = "#A96F35";
     ctx.beginPath();
     ctx.moveTo(x - w / 2 - 4, y - h); ctx.lineTo(x - w / 2 + skew - 4, y - h - lift);
     ctx.lineTo(x + w / 2 + skew + 4, y - h - lift); ctx.lineTo(x + w / 2 + 4, y - h);
@@ -3076,7 +3109,7 @@
     ctx.strokeStyle = "rgba(107,63,36,0.4)"; ctx.stroke();
     if (dome) {
       var dg = ctx.createLinearGradient(x, y - h - lift - w * 0.42, x, y - h - lift);
-      dg.addColorStop(0, "#2A6B62"); dg.addColorStop(1, "#174F4A");
+      dg.addColorStop(0, "#1F6B5E"); dg.addColorStop(1, "#14524B");
       ctx.fillStyle = dg;
       ctx.beginPath();
       ctx.arc(x + skew / 2, y - h - lift + 2, w * 0.34, Math.PI, 0);
@@ -3093,7 +3126,7 @@
     }
     // arched door
     var dw = w * 0.26, dh = h * 0.58;
-    ctx.fillStyle = big ? "#174F4A" : ["#174F4A", "#6B3F24", "#5F6B3A"][Math.floor(hashStr(house.username + "#door") * 3)];
+    ctx.fillStyle = big ? "#174F4A" : ["#174F4A", "#5F3A20", "#44582C"][Math.floor(hashStr(house.username + "#door") * 3)];
     ctx.beginPath();
     ctx.moveTo(x - dw / 2, y); ctx.lineTo(x - dw / 2, y - dh + dw / 2);
     ctx.arc(x, y - dh + dw / 2, dw / 2, Math.PI, 0);
@@ -3119,15 +3152,15 @@
     else {
       var label = (house.founding ? "⭐ @" : "@") + (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username);
       pill(ctx, x, y - h - lift - 34, label, "700 21px Tajawal, sans-serif",
-        selected ? "#C79A3B" : "rgba(255,249,234,0.94)", selected ? "#2E1F0E" : "#26362F");
+        selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#F2D492");
     }
   }
   function drawMosque(ctx) {
     var x = 1200, y = 690;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 16, y + 14, 190, 42); ctx.fill();
-    ctx.fillStyle = "#E9D6AC"; ellipse(ctx, x, y + 8, 205, 48); ctx.fill();
+    ctx.fillStyle = "#DFB877"; ellipse(ctx, x, y + 8, 205, 48); ctx.fill();
     // minaret
-    ctx.fillStyle = "#EFD9AC"; rr(ctx, x + 128, y - 215, 34, 215, 6); ctx.fill();
+    ctx.fillStyle = "#E3BC7E"; rr(ctx, x + 128, y - 215, 34, 215, 6); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.4)"; ctx.stroke();
     ctx.fillStyle = "#174F4A";
     ctx.beginPath(); ctx.moveTo(x + 120, y - 215); ctx.lineTo(x + 145, y - 268);
@@ -3135,12 +3168,12 @@
     ctx.fillStyle = "#FFE9A8"; rr(ctx, x + 138, y - 190, 14, 26, 7); ctx.fill();
     // prayer hall
     var g = ctx.createLinearGradient(x, y - 120, x, y);
-    g.addColorStop(0, "#FFF3D6"); g.addColorStop(1, "#E2C48C");
+    g.addColorStop(0, "#EBCB96"); g.addColorStop(1, "#D9A85C");
     ctx.fillStyle = g; rr(ctx, x - 125, y - 118, 250, 118, 8); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 2; ctx.stroke();
     // great dome
     var dg = ctx.createLinearGradient(x, y - 230, x, y - 118);
-    dg.addColorStop(0, "#2A6B62"); dg.addColorStop(1, "#123F3B");
+    dg.addColorStop(0, "#1F6B5E"); dg.addColorStop(1, "#14524B");
     ctx.fillStyle = dg;
     ctx.beginPath(); ctx.arc(x, y - 116, 86, Math.PI, 0); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "#C79A3B"; ctx.lineWidth = 4;
@@ -3159,18 +3192,18 @@
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.6; ctx.stroke();
     }
-    pill(ctx, x, y + 52, "🕌 " + (LANG === "en" ? "Village Mosque" : "مسجد القرية"),
-      "700 24px Tajawal, sans-serif", "rgba(255,249,234,0.95)", "#174F4A");
+    pill(ctx, x, y - 282, "🕌 " + t("village_mosque_name"),
+      "800 26px Tajawal, sans-serif", "rgba(46,31,14,0.94)", "#F2D492");
   }
   function drawWell(ctx, x, y, s, ghost) {
     ctx.save(); if (ghost) ctx.globalAlpha = 0.45;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 8 * s, y + 8 * s, 58 * s, 17 * s); ctx.fill();
-    ctx.fillStyle = "#B9A27E"; ellipse(ctx, x, y, 52 * s, 22 * s); ctx.fill();
-    ctx.fillStyle = ghost ? "#9AA5AD" : "#2A6B62"; ellipse(ctx, x, y - 4 * s, 38 * s, 15 * s); ctx.fill();
-    ctx.strokeStyle = "#8A5A2B"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
+    ctx.fillStyle = "#A98A5F"; ellipse(ctx, x, y, 52 * s, 22 * s); ctx.fill();
+    ctx.fillStyle = ghost ? "#B98A5E" : "#1F6B5E"; ellipse(ctx, x, y - 4 * s, 38 * s, 15 * s); ctx.fill();
+    ctx.strokeStyle = "#7A4A26"; ctx.lineWidth = 7 * s; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(x - 46 * s, y); ctx.lineTo(x - 46 * s, y - 86 * s);
     ctx.moveTo(x + 46 * s, y); ctx.lineTo(x + 46 * s, y - 86 * s); ctx.stroke();
-    ctx.fillStyle = ghost ? "#8B93A0" : "#A97E22";
+    ctx.fillStyle = ghost ? "#A98A5F" : "#B4653F";
     ctx.beginPath(); ctx.moveTo(x - 62 * s, y - 82 * s); ctx.lineTo(x, y - 122 * s);
     ctx.lineTo(x + 62 * s, y - 82 * s); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.7)"; ctx.lineWidth = 2.4 * s;
@@ -3181,16 +3214,16 @@
   function drawStall(ctx, x, y, s, colorA, colorB, ghost) {
     ctx.save(); if (ghost) ctx.globalAlpha = 0.45;
     ctx.fillStyle = "rgba(107,63,36,0.25)"; ellipse(ctx, x + 8 * s, y + 6 * s, 62 * s, 16 * s); ctx.fill();
-    ctx.fillStyle = "#E8CF9F"; rr(ctx, x - 48 * s, y - 46 * s, 96 * s, 46 * s, 5 * s); ctx.fill();
+    ctx.fillStyle = "#D9A85C"; rr(ctx, x - 48 * s, y - 46 * s, 96 * s, 46 * s, 5 * s); ctx.fill();
     ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 1.8 * s; ctx.stroke();
     // goods
-    ["#C79A3B", "#5F6B3A", "#B4654A", "#D9B45C"].forEach(function (c, i) {
-      ctx.fillStyle = ghost ? "#9AA5AD" : c;
+    ["#C79A3B", "#7A4A26", "#B4653F", "#D9A85C"].forEach(function (c, i) {
+      ctx.fillStyle = ghost ? "#B98A5E" : c;
       ctx.beginPath(); ctx.arc(x - 32 * s + i * 21 * s, y - 30 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
     });
     // striped awning
     for (var i = 0; i < 6; i++) {
-      ctx.fillStyle = ghost ? (i % 2 ? "#AEB6BE" : "#8B93A0") : (i % 2 ? colorA : colorB);
+      ctx.fillStyle = ghost ? (i % 2 ? "#C9A878" : "#A98A5F") : (i % 2 ? colorA : colorB);
       ctx.beginPath();
       var ax = x - 58 * s + i * 19.4 * s;
       ctx.moveTo(ax, y - 52 * s); ctx.lineTo(ax + 12 * s, y - 84 * s);
@@ -3203,11 +3236,11 @@
     var sway = Math.sin(time / 1400) * 0.03;
     // sand base
     var sand = ctx.createLinearGradient(0, -200, 0, 1800);
-    sand.addColorStop(0, "#F0DCAE"); sand.addColorStop(0.5, "#EAD09A");
-    sand.addColorStop(1, "#DFBE85");
+    sand.addColorStop(0, "#E8C98A"); sand.addColorStop(0.5, "#DFAF66");
+    sand.addColorStop(1, "#D9A85C");
     ctx.fillStyle = sand; ctx.fillRect(-500, -300, 3400, 2200);
     // dunes
-    ctx.strokeStyle = "rgba(185,141,79,0.35)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(166,111,53,0.45)"; ctx.lineWidth = 5; ctx.lineCap = "round";
     var rand = seededRand(42);
     for (var i = 0; i < 26; i++) {
       var dx = -300 + rand() * 3000, dy = 120 + rand() * 1550, dw = 160 + rand() * 320;
@@ -3215,7 +3248,7 @@
       ctx.quadraticCurveTo(dx + dw / 2, dy - 34 - rand() * 30, dx + dw, dy); ctx.stroke();
     }
     // mountains of Madinah on the horizon
-    [[-500, 300, "#C9A468", 0.55], [-500, 240, "#A97E4F", 0.75], [-500, 185, "#8A5A2B", 0.95]]
+    [[-500, 300, "#C98A52", 0.55], [-500, 240, "#B4653F", 0.78], [-500, 185, "#8F4F30", 0.95]]
       .forEach(function (layer, li) {
         var r2 = seededRand(7 + li * 13);
         ctx.fillStyle = layer[2]; ctx.globalAlpha = layer[3];
@@ -3234,29 +3267,29 @@
     // paths from plaza to districts
     ctx.lineCap = "round";
     VILLAGE.districts.forEach(function (d) {
-      ctx.strokeStyle = "rgba(227,200,150,0.95)"; ctx.lineWidth = 52;
+      ctx.strokeStyle = "rgba(198,139,69,0.95)"; ctx.lineWidth = 52;
       ctx.beginPath(); ctx.moveTo(VILLAGE.center.x, VILLAGE.center.y);
       ctx.quadraticCurveTo((VILLAGE.center.x + d.x) / 2, (VILLAGE.center.y + d.y) / 2 - 40, d.x, d.y);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(185,141,79,0.5)"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
       ctx.setLineDash([16, 20]); ctx.stroke(); ctx.setLineDash([]);
     });
     // village wall milestone (ghost until 1000 houses)
     var count = villageHouses.length;
     ctx.save();
-    ctx.strokeStyle = count >= 1000 ? "#A97E4F" : "rgba(122,90,18,0.4)";
+    ctx.strokeStyle = count >= 1000 ? "#B98A5E" : "rgba(143,79,48,0.45)";
     ctx.lineWidth = count >= 1000 ? 20 : 5;
     if (count < 1000) ctx.setLineDash([22, 18]);
     ellipse(ctx, 1200, 880, 1080, 700); ctx.stroke(); ctx.restore();
     if (count < 1000) pill(ctx, 1200, 1605, "🔒 " + t("village_milestone_names")[2] +
       " · " + VILLAGE.milestones[2], "700 23px Tajawal, sans-serif",
-      "rgba(255,249,234,0.9)", "#7A5A12");
+      "rgba(46,31,14,0.9)", "#F2D492");
     // plaza
-    ctx.fillStyle = "#E9D6AC"; ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
-    ctx.strokeStyle = "rgba(185,141,79,0.65)"; ctx.lineWidth = 4;
+    ctx.fillStyle = "#DFB877"; ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
+    ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
     ellipse(ctx, 1200, 860, 205, 118); ctx.stroke();
     ellipse(ctx, 1200, 860, 130, 74); ctx.stroke();
-    ctx.fillStyle = "#2A6B62"; ellipse(ctx, 1200, 860, 44, 26); ctx.fill();
+    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 860, 44, 26); ctx.fill();
     ctx.fillStyle = "rgba(255,249,234,0.85)";
     ctx.beginPath(); ctx.arc(1200, 838, 7 + Math.sin(time / 300) * 1.6, 0, Math.PI * 2); ctx.fill();
     // scattered rocks / tufts / flowers (deterministic)
@@ -3264,10 +3297,10 @@
     for (var j = 0; j < 130; j++) {
       var px = -100 + r3() * 2600, py = 260 + r3() * 1400;
       if (j % 3 === 0) {
-        ctx.fillStyle = "rgba(154,165,173,0.7)";
+        ctx.fillStyle = "rgba(154,122,86,0.75)";
         ellipse(ctx, px, py, 7 + r3() * 10, 4 + r3() * 5); ctx.fill();
       } else {
-        ctx.strokeStyle = "rgba(95,107,58,0.75)"; ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(122,122,63,0.8)"; ctx.lineWidth = 3;
         for (var k = -1; k <= 1; k++) {
           ctx.beginPath(); ctx.moveTo(px, py);
           ctx.quadraticCurveTo(px + k * 6, py - 12, px + k * 10, py - 20); ctx.stroke();
@@ -3289,28 +3322,28 @@
       palm(ctx, pt[0], pt[1], 0.9, sway + i * 0.02);
     });
     // market stalls (souq district) + grand market milestone ghost
-    drawStall(ctx, 1630, 1090, 1, "#174F4A", "#F7EED8", false);
-    drawStall(ctx, 1830, 1120, 1.05, "#C79A3B", "#F7EED8", false);
-    drawStall(ctx, 1730, 1230, 0.95, "#5F6B3A", "#F7EED8", false);
+    drawStall(ctx, 1630, 1090, 1, "#174F4A", "#F2D492", false);
+    drawStall(ctx, 1830, 1120, 1.05, "#B4653F", "#F2D492", false);
+    drawStall(ctx, 1730, 1230, 0.95, "#C79A3B", "#F2D492", false);
     drawStall(ctx, 2100, 920, 1.5, "#174F4A", "#C79A3B", count < 100);
     if (count < 100) pill(ctx, 2100, 790, "🔒 " + t("village_milestone_names")[0] +
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
-      "rgba(255,249,234,0.9)", "#7A5A12");
+      "rgba(46,31,14,0.9)", "#F2D492");
     // wells: district well + great well milestone ghost
     drawWell(ctx, 620, 1170, 1, false);
     drawWell(ctx, 330, 1480, 1.6, count < 500);
     if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
-      "rgba(255,249,234,0.9)", "#7A5A12");
+      "rgba(46,31,14,0.9)", "#F2D492");
     // oasis milestone ghost
     ctx.save(); if (count < 5000) ctx.globalAlpha = 0.45;
-    ctx.fillStyle = "#2A6B62"; ellipse(ctx, 2130, 1440, 190, 82); ctx.fill();
+    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 2130, 1440, 190, 82); ctx.fill();
     ctx.fillStyle = "rgba(255,249,234,0.5)"; ellipse(ctx, 2080, 1422, 90, 30); ctx.fill();
     ctx.restore();
     palm(ctx, 1980, 1400, 1.1, sway); palm(ctx, 2280, 1410, 1, sway + 0.02);
     if (count < 5000) pill(ctx, 2130, 1300, "🔒 " + t("village_milestone_names")[3] +
       " · " + VILLAGE.milestones[3], "700 23px Tajawal, sans-serif",
-      "rgba(255,249,234,0.9)", "#7A5A12");
+      "rgba(46,31,14,0.9)", "#F2D492");
     drawMosque(ctx);
     // empty plots awaiting new neighbours
     var start = nextPlot();
@@ -3319,9 +3352,9 @@
       var plot = start + e;
       var pos = housePos({ username: "plot" + plot, plot_index: plot,
         district: VILLAGE.districts[plot % 4].id });
-      ctx.strokeStyle = "rgba(122,90,18,0.45)"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
       ellipse(ctx, pos.x, pos.y + 4, 46, 20); ctx.stroke();
-      ctx.fillStyle = "rgba(185,141,79,0.35)";
+      ctx.fillStyle = "rgba(169,111,53,0.45)";
       ctx.beginPath(); ctx.arc(pos.x, pos.y - 8, 5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -3335,7 +3368,7 @@
         "800 30px Tajawal, sans-serif", "rgba(23,79,74,0.92)", "#F7EED8");
     });
     // birds
-    ctx.strokeStyle = "rgba(38,54,47,0.55)"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(74,50,32,0.6)"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
     for (var b = 0; b < 5; b++) {
       var bx = ((time / 60 + b * 430) % 2900) - 250;
       var by = 150 + b * 34 + Math.sin(time / 500 + b) * 10;

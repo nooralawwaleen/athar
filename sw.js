@@ -1,6 +1,6 @@
 /* ATHAR service worker: network-first shell so updates always win,
    cache fallback only when offline. Bump CACHE on each release. */
-var CACHE = "athar-v2026-12-14-village3d";
+var CACHE = "athar-v2026-12-14-desert";
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "config.js",
   "site.webmanifest", "village3d.js", "rashed.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {

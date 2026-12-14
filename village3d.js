@@ -57,9 +57,9 @@
       ctx.moveTo(r, 3); ctx.arcTo(w - 3, 3, w - 3, h - 3, r);
       ctx.arcTo(w - 3, h - 3, 3, h - 3, r); ctx.arcTo(3, h - 3, 3, 3, r);
       ctx.arcTo(3, 3, w - 3, 3, r); ctx.closePath();
-      ctx.fillStyle = opts.bg || "rgba(255,249,234,0.95)"; ctx.fill();
-      ctx.lineWidth = 4; ctx.strokeStyle = opts.border || "rgba(122,90,18,0.65)"; ctx.stroke();
-      ctx.fillStyle = opts.fg || "#26362F";
+      ctx.fillStyle = opts.bg || "rgba(46,31,14,0.92)"; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = opts.border || "rgba(217,168,92,0.85)"; ctx.stroke();
+      ctx.fillStyle = opts.fg || "#F2D492";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(text, w / 2, h / 2 + 2, w - 40);
       var tex = new THREE.CanvasTexture(c);
@@ -98,8 +98,8 @@
     var c = document.createElement("canvas"); c.width = 16; c.height = 256;
     var ctx = c.getContext("2d");
     var g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, "#BFE0D8"); g.addColorStop(0.45, "#F3E3BC");
-    g.addColorStop(0.72, "#F7EED8"); g.addColorStop(1, "#EFD9AC");
+    g.addColorStop(0, "#8FC3D4"); g.addColorStop(0.42, "#E3D9AC");
+    g.addColorStop(0.72, "#F2D492"); g.addColorStop(1, "#E8C98A");
     ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 256);
     var tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
@@ -111,7 +111,7 @@
     var THREE = null, renderer = null, scene = null, camera = null;
     var ready = false, failed = false, disposed = false, raf = 0, running = false;
     var houses = [], selected = null, lang = opts.lang();
-    var houseGroup = null, labelGroup = null, flagGroup = null;
+    var houseGroup = null, labelGroup = null, flagGroup = null, mosqueGroup = null;
     var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
     var ring = null, palms = [], birds = [], fountain = null, flags = [];
     var cam = { target: null, radius: 44, phi: 0.92, theta: 0.55 };
@@ -173,10 +173,10 @@
       var sky = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 14),
         new THREE.MeshBasicMaterial({ map: skyTexture(THREE), side: THREE.BackSide, fog: false }));
       scene.add(sky);
-      scene.fog = new THREE.Fog(0xf3e3bc, 85, 190);
+      scene.fog = new THREE.Fog(0xe9cd96, 80, 185);
       // lights
-      scene.add(new THREE.HemisphereLight(0xfff6de, 0xc9a468, 0.75));
-      var sun = new THREE.DirectionalLight(0xffe9bd, 1.55);
+      scene.add(new THREE.HemisphereLight(0xfff2d0, 0xb97f3f, 0.68));
+      var sun = new THREE.DirectionalLight(0xffd98a, 1.72);
       sun.position.set(34, 46, 20); sun.castShadow = true;
       sun.shadow.mapSize.set(container.clientWidth < 700 ? 1024 : 2048,
         container.clientWidth < 700 ? 1024 : 2048);
@@ -185,16 +185,16 @@
       sun.shadow.camera.far = 130; sun.shadow.bias = -0.0006;
       sun.shadow.radius = 3;
       scene.add(sun);
-      var fill = new THREE.DirectionalLight(0xbfe0d8, 0.28);
+      var fill = new THREE.DirectionalLight(0xe8b878, 0.22);
       fill.position.set(-30, 24, -26); scene.add(fill);
 
       // ground: big outer sand + village disc
-      var outer = new THREE.Mesh(new THREE.CircleGeometry(210, 48), mat(0xe6cb96));
+      var outer = new THREE.Mesh(new THREE.CircleGeometry(210, 48), mat(0xd9a85c));
       outer.rotation.x = -Math.PI / 2; outer.position.y = -0.06;
       outer.receiveShadow = true; scene.add(outer);
-      var disc = new THREE.Mesh(new THREE.CircleGeometry(31, 64), mat(0xefd9ac));
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(31, 64), mat(0xe8c98a));
       disc.rotation.x = -Math.PI / 2; disc.receiveShadow = true; scene.add(disc);
-      var rim = new THREE.Mesh(new THREE.TorusGeometry(31, 0.32, 8, 72), mat(0xd9b878));
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(31, 0.32, 8, 72), mat(0xc68b45));
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; rim.receiveShadow = true; scene.add(rim);
 
       // dunes (flattened spheres) around the edge
@@ -202,7 +202,7 @@
       for (var i = 0; i < 26; i++) {
         var a = (i / 26) * Math.PI * 2 + hashStr("dune" + i) * 0.2;
         var rr = 36 + hashStr("duner" + i) * 26;
-        var dune = new THREE.Mesh(duneGeo, mat(i % 2 ? 0xe9d09e : 0xe2c48c));
+        var dune = new THREE.Mesh(duneGeo, mat(i % 2 ? 0xe8c98a : 0xd9a85c));
         dune.scale.set(7 + hashStr("dunew" + i) * 9, 1.1 + hashStr("duneh" + i) * 1.5, 3.4);
         dune.position.set(Math.cos(a) * rr, -0.25, Math.sin(a) * rr);
         dune.rotation.y = -a; dune.receiveShadow = true; scene.add(dune);
@@ -214,7 +214,7 @@
         var mr = 74 + hashStr("mtnr" + mI) * 34;
         var mh = 9 + hashStr("mtnh" + mI) * 13;
         var mtn = new THREE.Mesh(mtnGeo,
-          mat([0xc9a468, 0xb98d4f, 0xa97e4f][mI % 3]));
+          mat([0xc07a45, 0xb4653f, 0x9c5636][mI % 3]));
         mtn.scale.set(11 + hashStr("mtnw" + mI) * 10, mh, 8 + hashStr("mtnd" + mI) * 6);
         mtn.position.set(Math.cos(ma) * mr, mh / 2 - 0.6, Math.sin(ma) * mr);
         mtn.rotation.y = hashStr("mtnrot" + mI) * Math.PI;
@@ -225,7 +225,7 @@
         var p = to3D(d);
         var tint = new THREE.Mesh(new THREE.CircleGeometry(9.2, 40),
           new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
-            transparent: true, opacity: 0.32, depthWrite: false }));
+            transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.015, p.z);
         tint.receiveShadow = true; scene.add(tint);
       });
@@ -250,30 +250,30 @@
         var g = new THREE.BufferGeometry();
         g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
         g.setIndex(idx); g.computeVertexNormals();
-        var path = new THREE.Mesh(g, mat(0xe3c896));
+        var path = new THREE.Mesh(g, mat(0xc68b45));
         path.receiveShadow = true; scene.add(path);
       });
       // plaza + fountain
-      var plaza = cyl(4.1, 4.3, 0.14, 40, mat(0xe9d6ac), 0, 0.07, 0);
+      var plaza = cyl(4.1, 4.3, 0.14, 40, mat(0xdfb877), 0, 0.07, 0);
       plaza.castShadow = false;
-      var ringIn = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.07, 6, 44), mat(0xb98d4f));
+      var ringIn = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.07, 6, 44), mat(0xa96f35));
       ringIn.rotation.x = Math.PI / 2; ringIn.position.y = 0.16; scene.add(ringIn);
-      cyl(0.95, 1.1, 0.42, 24, mat(0xb9a27e), 0, 0.3, 0);
+      cyl(0.95, 1.1, 0.42, 24, mat(0xa98a5f), 0, 0.3, 0);
       var water = new THREE.Mesh(new THREE.CircleGeometry(0.82, 24),
-        mat(0x2a6b62, { roughness: 0.25 }));
+        mat(0x1f6b5e, { roughness: 0.25 }));
       water.rotation.x = -Math.PI / 2; water.position.y = 0.52; scene.add(water);
       cyl(0.09, 0.13, 0.75, 10, M.brown, 0, 0.75, 0);
       fountain = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.85, 14, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0xdff2ec, transparent: true,
+        new THREE.MeshStandardMaterial({ color: 0xeaf6ef, transparent: true,
           opacity: 0.55, roughness: 0.2, side: THREE.DoubleSide, depthWrite: false }));
       fountain.position.y = 1.35; scene.add(fountain);
 
       buildMosque(M);
       // market stalls in souq + well in bir district
       var souq = to3D(opts.districts[2]), bir = to3D(opts.districts[3]);
-      buildStall(souq.x - 2.4, souq.z - 1.2, 1, "#174F4A", "#F7EED8", false);
-      buildStall(souq.x + 1.2, souq.z - 0.6, 1.08, "#C79A3B", "#F7EED8", false);
-      buildStall(souq.x - 0.5, souq.z + 1.7, 0.95, "#5F6B3A", "#F7EED8", false);
+      buildStall(souq.x - 2.4, souq.z - 1.2, 1, "#174F4A", "#F2D492", false);
+      buildStall(souq.x + 1.2, souq.z - 0.6, 1.08, "#B4653F", "#F2D492", false);
+      buildStall(souq.x - 0.5, souq.z + 1.7, 0.95, "#C79A3B", "#F2D492", false);
       buildWell(bir.x, bir.z, 1, false);
       // palm grove (nakhil) + scattered palms
       var nak = to3D(opts.districts[1]);
@@ -286,9 +286,9 @@
       ].forEach(function (pt, i4) { buildPalm(pt[0], pt[1], 0.9 + (i4 % 3) * 0.12); });
       // rocks + grass tufts (instanced)
       var rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0),
-        mat(0x9aa5ad), 90);
+        mat(0x9a7a56), 90);
       var tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.2, 0.5, 6),
-        mat(0x5f6b3a), 130);
+        mat(0x7a7a3f), 130);
       var dummy = new THREE.Object3D();
       for (var rI = 0; rI < 90; rI++) {
         var ra = hashStr("rock" + rI) * Math.PI * 2, rrad = 5 + hashStr("rockr" + rI) * 24;
@@ -329,7 +329,7 @@
       for (var bI = 0; bI < 5; bI++) {
         var bird = new THREE.Group();
         var wingGeo = new THREE.BoxGeometry(0.85, 0.045, 0.16);
-        var wingMat = mat(0x26362f);
+        var wingMat = mat(0x4a3220);
         var wl = new THREE.Mesh(wingGeo, wingMat); wl.position.x = -0.42;
         var wr = new THREE.Mesh(wingGeo, wingMat); wr.position.x = 0.42;
         bird.add(wl); bird.add(wr);
@@ -358,10 +358,10 @@
     function buildMosque(M) {
       var g = new THREE.Group();
       var p = to3D({ x: 1200, y: 690 }); g.position.set(p.x, 0, p.z);
-      var base = cyl(4.4, 4.7, 0.22, 36, mat(0xe9d6ac), 0, 0.11, 0, g);
+      var base = cyl(4.4, 4.7, 0.22, 36, mat(0xdfb877), 0, 0.11, 0, g);
       base.castShadow = false;
-      box(5.2, 2.5, 4.0, mat(0xfff3d6), 0, 1.45, 0, g);
-      box(5.5, 0.28, 4.3, mat(0xd9b878), 0, 2.82, 0, g);
+      box(5.2, 2.5, 4.0, mat(0xebcb96), 0, 1.45, 0, g);
+      box(5.5, 0.28, 4.3, mat(0xc68b45), 0, 2.82, 0, g);
       var dome = new THREE.Mesh(new THREE.SphereGeometry(1.95, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2),
         mat(0x174f4a, { roughness: 0.55 }));
       dome.position.y = 2.95; dome.scale.y = 1.12; dome.castShadow = true; g.add(dome);
@@ -381,8 +381,8 @@
       }
       // minaret
       var mx = 3.15;
-      cyl(0.52, 0.66, 5.4, 12, mat(0xefd9ac), mx, 2.7, -0.7, g);
-      cyl(0.78, 0.78, 0.24, 12, mat(0xd9b878), mx, 4.55, -0.7, g);
+      cyl(0.52, 0.66, 5.4, 12, mat(0xe3bc7e), mx, 2.7, -0.7, g);
+      cyl(0.78, 0.78, 0.24, 12, mat(0xc68b45), mx, 4.55, -0.7, g);
       var cone = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.5, 12), M.teal);
       cone.position.set(mx, 6.05, -0.7); cone.castShadow = true; g.add(cone);
       box(0.3, 0.62, 0.08, M.warmWin, mx, 3.9, -0.05, g);
@@ -393,20 +393,20 @@
         var d2 = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.teal);
         d2.position.set(c[0], 2.95, c[1]); d2.castShadow = true; g.add(d2);
       });
-      scene.add(g);
+      scene.add(g); mosqueGroup = g;
       var sign = makeSign("🕌 " + opts.mosqueLabel(),
-        { bg: "rgba(255,249,234,0.95)", fg: "#174F4A" }, 4.2);
-      if (sign) { sign.position.set(p.x, 7.6, p.z); scene.add(sign); }
+        { bg: "rgba(46,31,14,0.94)", fg: "#F2D492", border: "rgba(217,168,92,0.9)" }, 4.2);
+      if (sign) { sign.position.set(p.x, 7.9, p.z); scene.add(sign); }
       shared.mosqueSign = sign;
     }
     function buildStall(x, z, s, colorA, colorB, ghost) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
       g.rotation.y = hashStr("stall" + x + z) * 0.7 - 0.35;
-      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0x9aa5ad,
+      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0xb98a5e,
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
-      box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xe8cf9f), 0, 0.48 * s, 0, g);
+      box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xd9a85c), 0, 0.48 * s, 0, g);
       if (!ghost) {
-        ["#C79A3B", "#5F6B3A", "#B4654A", "#D9B45C"].forEach(function (c, i) {
+        ["#C79A3B", "#7A4A26", "#B4653F", "#D9A85C"].forEach(function (c, i) {
           var goods = new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 10, 8),
             mat(parseInt(c.slice(1), 16)));
           goods.position.set((-0.66 + i * 0.44) * s, 1.05 * s, 0.28 * s);
@@ -427,16 +427,16 @@
     }
     function buildWell(x, z, s, ghost) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
-      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0x9aa5ad,
+      var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0xb98a5e,
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
-      cyl(1.05 * s, 1.2 * s, 0.62 * s, 18, ghostMat || mat(0xb9a27e), 0, 0.31 * s, 0, g);
+      cyl(1.05 * s, 1.2 * s, 0.62 * s, 18, ghostMat || mat(0xa98a5f), 0, 0.31 * s, 0, g);
       var water = new THREE.Mesh(new THREE.CircleGeometry(0.82 * s, 18),
-        ghostMat || mat(0x2a6b62, { roughness: 0.25 }));
+        ghostMat || mat(0x1f6b5e, { roughness: 0.25 }));
       water.rotation.x = -Math.PI / 2; water.position.y = 0.6 * s; g.add(water);
       cyl(0.07 * s, 0.07 * s, 1.9 * s, 8, ghostMat || shared.mats.brown, -0.95 * s, 0.95 * s, 0, g);
       cyl(0.07 * s, 0.07 * s, 1.9 * s, 8, ghostMat || shared.mats.brown, 0.95 * s, 0.95 * s, 0, g);
       var roof = new THREE.Mesh(new THREE.ConeGeometry(1.55 * s, 0.8 * s, 4),
-        ghostMat || mat(0xa97e22));
+        ghostMat || mat(0xb4653f));
       roof.position.y = 2.25 * s; roof.rotation.y = Math.PI / 4;
       roof.castShadow = !ghost; g.add(roof);
       if (!ghost) box(0.34 * s, 0.34 * s, 0.34 * s, shared.mats.brown, 0, 0.95 * s, 0, g);
@@ -445,7 +445,7 @@
     function buildPalm(x, z, s) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
       var lean = (hashStr("palmlean" + x + z) - 0.5) * 0.22;
-      var trunk = cyl(0.09 * s, 0.15 * s, 2.5 * s, 8, mat(0x8a5a2b), 0, 1.25 * s, 0, g);
+      var trunk = cyl(0.09 * s, 0.15 * s, 2.5 * s, 8, mat(0x7a4a26), 0, 1.25 * s, 0, g);
       trunk.rotation.z = lean;
       var crown = new THREE.Group();
       crown.position.set(Math.sin(-lean) * 2.4 * s * -1, 2.55 * s, 0);
@@ -468,7 +468,7 @@
       return g;
     }
     function ghostSign(text, x, y, z) {
-      var s = makeSign(text, { bg: "rgba(255,249,234,0.92)", fg: "#7A5A12" }, 4.4);
+      var s = makeSign(text, { bg: "rgba(46,31,14,0.9)", fg: "#F2D492", border: "rgba(217,168,92,0.8)" }, 4.4);
       if (s) { s.position.set(x, y, z); scene.add(s); }
       return s;
     }
@@ -489,9 +489,9 @@
       var wallLocked = count < opts.milestones[2];
       var segCount = wallLocked ? 44 : 88;
       var wall = new THREE.InstancedMesh(shared.boxGeo,
-        wallLocked ? new THREE.MeshStandardMaterial({ color: 0xa97e4f,
+        wallLocked ? new THREE.MeshStandardMaterial({ color: 0xb98a5e,
           transparent: true, opacity: 0.4, roughness: 1, depthWrite: false })
-          : mat(0xc9a468), segCount);
+          : mat(0xc68b45), segCount);
       var dummy = new THREE.Object3D();
       for (var i = 0; i < segCount; i++) {
         var a = (i / segCount) * Math.PI * 2;
@@ -508,7 +508,7 @@
       // oasis (5000)
       var oa = to3D({ x: 2130, y: 1440 });
       var pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 30),
-        new THREE.MeshStandardMaterial({ color: 0x2a6b62, roughness: 0.25,
+        new THREE.MeshStandardMaterial({ color: 0x1f6b5e, roughness: 0.25,
           transparent: true, opacity: count < opts.milestones[3] ? 0.42 : 0.92,
           depthWrite: false }));
       pond.rotation.x = -Math.PI / 2; pond.position.set(oa.x, 0.05, oa.z);
@@ -566,8 +566,8 @@
       var n = houses.length;
       if (!n) { scene.add(houseGroup); return; }
       var dummy = new THREE.Object3D();
-      var walls = [0xefd9ac, 0xe8cf9f, 0xe2c48c, 0xf2e2b8];
-      var doors = [0x174f4a, 0x6b3f24, 0x5f6b3a];
+      var walls = [0xe0b878, 0xd9a85c, 0xc98f52, 0xcd9257];
+      var doors = [0x174f4a, 0x5f3a20, 0x44582c];
       function inst(geo, material, count, shadow) {
         var m = new THREE.InstancedMesh(geo, material, Math.max(1, count));
         m.castShadow = shadow !== false; m.receiveShadow = true;
@@ -575,16 +575,16 @@
         houseGroup.add(m); return m;
       }
       var body = inst(shared.boxGeo, mat(0xffffff), n);
-      var roof = inst(shared.boxGeo, mat(0xb98d4f), n);
+      var roof = inst(shared.boxGeo, mat(0xa96f35), n);
       var dome = inst(shared.domeGeo, shared.mats.teal, n);
       var door = inst(shared.boxGeo, mat(0xffffff), n, false);
       var win = inst(shared.boxGeo, shared.mats.warmWin, n * 2, false);
       var beam = inst(shared.boxGeo, shared.mats.brown, n * 4, false);
-      var court = inst(shared.boxGeo, mat(0xd9b878), n * 3);
+      var court = inst(shared.boxGeo, mat(0xc68b45), n * 3);
       var star = inst(new THREE.OctahedronGeometry(0.17),
         mat(0xc79a3b, { emissive: 0x9a741f, emissiveIntensity: 0.55 }), n, false);
       var plotRing = inst(new THREE.RingGeometry(1.15, 1.32, 28),
-        new THREE.MeshBasicMaterial({ color: 0x7a5a12, transparent: true, opacity: 0.4,
+        new THREE.MeshBasicMaterial({ color: 0x8a5a2b, transparent: true, opacity: 0.5,
           side: THREE.DoubleSide, depthWrite: false }), 16, false);
       plotRing.receiveShadow = false;
       var color = new THREE.Color();
@@ -770,14 +770,23 @@
       renderer.render(scene, camera);
     }
     function pick(clientX, clientY) {
-      if (!ready || !bodyMesh) return null;
+      if (!ready) return null;
       var rect = renderer.domElement.getBoundingClientRect();
       pointerV.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointerV.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerV, camera);
-      var hits = raycaster.intersectObject(bodyMesh);
-      if (hits.length && hits[0].instanceId != null) return houses[hits[0].instanceId] || null;
-      return null;
+      var houseHit = null, mosqueHit = null;
+      if (bodyMesh) {
+        var hits = raycaster.intersectObject(bodyMesh);
+        if (hits.length && hits[0].instanceId != null && houses[hits[0].instanceId])
+          houseHit = { house: houses[hits[0].instanceId], dist: hits[0].distance };
+      }
+      if (mosqueGroup) {
+        var mh = raycaster.intersectObject(mosqueGroup, true);
+        if (mh.length) mosqueHit = { mosque: true, dist: mh[0].distance };
+      }
+      if (houseHit && mosqueHit) return houseHit.dist <= mosqueHit.dist ? houseHit : mosqueHit;
+      return houseHit || mosqueHit;
     }
     function bindPointer() {
       var el = renderer.domElement;
@@ -842,8 +851,9 @@
         el.style.cursor = "grab";
         lastInteract = performance.now();
         if (wasTap) {
-          var house = pick(e.clientX, e.clientY);
-          if (house) opts.onHouseTap(house);
+          var hit = pick(e.clientX, e.clientY);
+          if (hit && hit.mosque && opts.onMosqueTap) opts.onMosqueTap();
+          else if (hit && hit.house) opts.onHouseTap(hit.house);
         }
         downPos = null;
       }
@@ -864,7 +874,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.12;
       renderer.domElement.setAttribute("aria-label", opts.ariaLabel());
       container.appendChild(renderer.domElement);
       scene = new THREE.Scene();
@@ -883,9 +893,9 @@
       shared.mats = {
         teal: mat(0x174f4a, { roughness: 0.6 }),
         gold: mat(0xc79a3b, { roughness: 0.45, metalness: 0.35 }),
-        brown: mat(0x6b3f24),
+        brown: mat(0x5f3a20),
         warmWin: mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: 0.55 }),
-        palmLeaf: mat(0x4e6b35)
+        palmLeaf: mat(0x3e5f2e)
       };
       ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.85, 40),
         new THREE.MeshBasicMaterial({ color: 0xc79a3b, transparent: true, opacity: 0.85,
@@ -937,7 +947,7 @@
             var mp = shared.mosqueSign.position.clone();
             scene.remove(shared.mosqueSign);
             shared.mosqueSign = makeSign("🕌 " + opts.mosqueLabel(),
-              { bg: "rgba(255,249,234,0.95)", fg: "#174F4A" }, 4.2);
+              { bg: "rgba(46,31,14,0.94)", fg: "#F2D492", border: "rgba(217,168,92,0.9)" }, 4.2);
             if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
           }
           labelCache = {}; // rashed label text changes with language
