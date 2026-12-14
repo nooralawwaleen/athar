@@ -271,10 +271,10 @@
         "أمر النبي ﷺ زيد بن ثابت رضي الله عنه أن يتعلم كتاب يهود ليقرأ له كتبهم ويكتب إليهم، فتعلمه في نصف شهر. (سنن أبي داود 3645؛ سنن الترمذي 2715)"],
       nav_village: "قرية أَثَر", bn_village: "قرية أَثَر", cta_village: "🏜️ قرية أَثَر",
       nav_atlas: "الأطلس", bn_atlas: "الأطلس", tile_atlas_sub: "مدن صنعت التاريخ الإسلامي",
-      nav_assistant: "مساعد أَثَر", bn_assistant: "المساعد", tile_assistant_sub: "اسأل عن دينك… بإجابة موثقة بالمصدر",
-      assistant_h: "🤖 مساعد أَثَر", assistant_sub: "مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.",
-      assistant_name: "مساعد أَثَر", assistant_status: "مصادر سنية موثوقة · مع ذكر المصدر",
-      assistant_welcome: "السلام عليكم 🌙 أنا مساعد أَثَر. اسألني عن القرآن والسنة والسيرة والفقه، وأجيبك من مصادر سنية موثوقة مع ذكر المصدر. جرّب أحد الأسئلة تحت أو اكتب سؤالك.",
+      nav_assistant: "راشد — مساعد أَثَر", bn_assistant: "راشد", tile_assistant: "اسأل راشد", tile_assistant_sub: "اسأل عن دينك… بإجابة موثقة بالمصدر",
+      assistant_h: "🤖 راشد — مساعد أَثَر", assistant_sub: "مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.",
+      assistant_name: "راشد — مساعد أَثَر", assistant_status: "مصادر سنية موثوقة · مع ذكر المصدر",
+      assistant_welcome: "السلام عليكم 🌙 أنا راشد، مساعد أَثَر. اسألني عن القرآن والسنة والسيرة والفقه، وأجيبك من مصادر سنية موثوقة مع ذكر المصدر. جرّب أحد الأسئلة تحت أو اكتب سؤالك.",
       assistant_ph: "اكتب سؤالك الديني… (500 حرف كحد أقصى)", assistant_send: "إرسال",
       assistant_suggested: ["ما فضل صلاة الفجر؟", "من هو سلمان الفارسي رضي الله عنه؟", "ما أركان الإسلام؟", "حدّثني عن غزوة بدر"],
       assistant_typing: "راشد يبحث في المصادر…",
@@ -685,10 +685,10 @@
         "The Prophet ﷺ ordered Zayd ibn Thabit (may Allah be pleased with him) to learn the writing of the Jews so he could read their letters and write to them, and he learned it in half a month. (Sunan Abi Dawud 3645; Sunan al-Tirmidhi 2715)"],
       nav_village: "Athar Village", bn_village: "Village", cta_village: "🏜️ Athar Village",
       nav_atlas: "Atlas", bn_atlas: "Atlas", tile_atlas_sub: "Cities that made Islamic history",
-      nav_assistant: "Athar Assistant", bn_assistant: "Assistant", tile_assistant_sub: "Ask about your faith… sourced answers",
-      assistant_h: "🤖 Athar Assistant", assistant_sub: "An assistant for religious questions only, answering from reliable Sunni sources with citations.",
-      assistant_name: "Athar Assistant", assistant_status: "Reliable Sunni sources · cited",
-      assistant_welcome: "Assalamu alaikum 🌙 I am the Athar Assistant. Ask me about the Qur'an, Sunnah, Seerah and fiqh, and I will answer from reliable Sunni sources with citations. Try a question below or write your own.",
+      nav_assistant: "Rashed — Athar Assistant", bn_assistant: "Rashed", tile_assistant: "Ask Rashed", tile_assistant_sub: "Ask about your faith… sourced answers",
+      assistant_h: "🤖 Rashed — Athar Assistant", assistant_sub: "An assistant for religious questions only, answering from reliable Sunni sources with citations.",
+      assistant_name: "Rashed — Athar Assistant", assistant_status: "Reliable Sunni sources · cited",
+      assistant_welcome: "Assalamu alaikum 🌙 I am Rashed, the Athar Assistant. Ask me about the Qur'an, Sunnah, Seerah and fiqh, and I will answer from reliable Sunni sources with citations. Try a question below or write your own.",
       assistant_ph: "Write your religious question… (500 characters max)", assistant_send: "Send",
       assistant_suggested: ["What is the virtue of Fajr prayer?", "Who was Salman al-Farsi?", "What are the pillars of Islam?", "Tell me about the Battle of Badr"],
       assistant_typing: "Rashed is checking the sources…",
@@ -5948,7 +5948,7 @@
   }
 
 
-  // ---------- مساعد أَثَر (AI assistant, religious questions only) ----------
+  // ---------- راشد — مساعد أَثَر (AI assistant, religious questions only) ----------
   // The browser never sees the Gemini key: it calls the Supabase Edge
   // Function `athar-assistant`, which reads GEMINI_API_KEY from Supabase
   // secrets (see supabase/functions/athar-assistant/index.ts + README).

@@ -288,7 +288,7 @@ Village/atlas wide home tiles fixed (2026-12-14): same column layout as
 the top three tiles (icon, one-line title, subtitle), house-count pill
 inside the village tile below the text (no overlap), equal heights.
 
-## مساعد أَثَر — AI assistant (2026-12-14)
+## راشد — مساعد أَثَر (Rashed — Athar Assistant) (2026-12-14)
 صفحة محادثة `#/assistant` (تنقل علوي + سفلي 9 عناصر + بلاطة عريضة
 بالرئيسية + زر دائري عائم بصورة راشد أسفل اليمين بكل الصفحات فوق
 التنقل السفلي، يختفي بصفحة المساعد نفسها)، عربي/إنجليزي، أفاتار راشد، 4 أسئلة مقترحة، مؤشر كتابة
