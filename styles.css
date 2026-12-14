@@ -314,3 +314,17 @@ tr.me td{color:var(--teal)}
 .frame-royal{border:2px solid var(--gold);background:linear-gradient(135deg,#FFF3D6,#EAD9B8);font-weight:800;color:var(--brown)}
 #streakPill{color:#8A4630}
 @media(max-width:760px){.mission{font-size:16px;padding:14px}.week-dot small{font-size:10px}}
+
+/* Library: 3 books per row for easy browsing (2026-12-14, his request) */
+#libGrid{grid-template-columns:repeat(3,1fr);gap:10px}
+#libGrid .book-card{flex-direction:column;gap:8px;padding:10px}
+#libGrid .book-cover{flex-basis:auto;min-height:110px;padding:10px 6px}
+#libGrid .book-cover span{font-size:14px}
+#libGrid .book-cover small{font-size:10px}
+#libGrid .book-meta h3{font-size:14px;margin:4px 0 0;line-height:1.4}
+#libGrid .book-meta p{font-size:11px;margin:2px 0}
+#libGrid .book-meta p:not(.muted){display:none}
+#libGrid .book-meta .badge{display:none}
+#libGrid .book-actions{gap:6px;margin-top:6px}
+#libGrid .book-actions .btn{padding:6px 8px;font-size:11px;flex:1}
+@media(min-width:900px){#libGrid{gap:16px}#libGrid .book-cover{min-height:150px}#libGrid .book-cover span{font-size:18px}#libGrid .book-meta h3{font-size:17px}#libGrid .book-meta p:not(.muted){display:block;font-size:13px}}
