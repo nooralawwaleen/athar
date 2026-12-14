@@ -193,6 +193,13 @@
       battle_rematch: "🔁 جولة أخرى",
       battle_invite_text: "⚔️ تحدّيتك في معركة الأصدقاء في أَثَر! رمز الغرفة {n} — انضم من هنا:",
       battle_share_text: "⚔️ انتهت معركة الأصدقاء في أَثَر: فريق النور {a} — فريق الأثر {b}. العب معنا:",
+      battle_vs: "ضد", battle_get_ready: "استعدّوا…", battle_go: "انطلق! ⚔️",
+      battle_answered_tick: "أجاب", battle_your_team: "فريقك", battle_host_chip: "المضيف",
+      battle_final: "النتيجة النهائية", battle_leading: "متقدّم",
+      battle_correct_pick: "🎉 أحسنت! إجابة صحيحة",
+      battle_wrong_pick: "ليست هذه… الإجابة الصحيحة مظلّلة بالأخضر",
+      battle_invite_hint: "شارك الرمز أو الرابط وخلّ أصحابك يدخلون الغرفة",
+      battle_slots: "{a} من {b}", battle_points: "نقطة",
       missions_h: "🎯 مهام اليوم", missions_sub: "أربع مهام صغيرة كل يوم… أكملها وافتح صندوق اليوم!",
       missions_progress: "أنجزت {a} من {b} مهام",
       mission_benefit: "🌿 فائدة اليوم", mission_wird: "📖 ورد القراءة",
@@ -581,6 +588,13 @@
       battle_rematch: "🔁 Rematch",
       battle_invite_text: "⚔️ I challenge you to a Friends Battle on ATHAR! Room code {n} — join here:",
       battle_share_text: "⚔️ Friends Battle on ATHAR finished: Team Noor {a} — Team Athar {b}. Play with us:",
+      battle_vs: "vs", battle_get_ready: "Get ready…", battle_go: "Go! ⚔️",
+      battle_answered_tick: "Answered", battle_your_team: "Your team", battle_host_chip: "Host",
+      battle_final: "Final score", battle_leading: "Leading",
+      battle_correct_pick: "🎉 Well done! Correct answer",
+      battle_wrong_pick: "Not that one… the correct answer is highlighted in green",
+      battle_invite_hint: "Share the code or link and let your friends into the room",
+      battle_slots: "{a} of {b}", battle_points: "pts",
       missions_h: "🎯 Today's Missions", missions_sub: "Four small missions every day… finish them and open today's chest!",
       missions_progress: "You finished {a} of {b} missions",
       mission_benefit: "🌿 Benefit of the Day", mission_wird: "📖 Reading portion",
@@ -1690,6 +1704,33 @@
     return siteUrl(null).replace("#/investigations", "#/games/battle/" + code);
   }
   function battleTeamName(team) { return team === 0 ? t("battle_team0") : t("battle_team1"); }
+  function battleAvatarHtml(p) {
+    if (p.id === B.me.id) return '<span class="battle-av me">' + avatarHtml("battle-av-img") + "</span>";
+    var initial = esc(String(p.name || "?").trim().charAt(0) || "?");
+    return '<span class="battle-av team-' + p.team + '" aria-hidden="true">' + initial + "</span>";
+  }
+  function battleCodeTiles(code) {
+    return '<span class="battle-code-tiles" dir="ltr" aria-label="' + esc(code) + '">' +
+      String(code).split("").map(function (c) { return "<i>" + esc(c) + "</i>"; }).join("") + "</span>";
+  }
+  function battleVsBar(totals) {
+    var sum = totals[0] + totals[1];
+    var pct = sum ? Math.round(100 * totals[0] / sum) : 50;
+    return '<div class="battle-vsbar" aria-hidden="true"><i class="vs0" style="width:' + pct +
+      '%"></i><i class="vs1" style="width:' + (100 - pct) + '%"></i>' +
+      '<b class="battle-vs-badge">' + t("battle_vs") + "</b></div>";
+  }
+  function battlePlayerRow(p) {
+    var answered = B.answered[B.q] && B.answered[B.q][p.id] != null;
+    var chips = (p.host ? '<em class="battle-chip host">👑 ' + t("battle_host_chip") + "</em>" : "") +
+      (p.id === B.me.id ? '<em class="battle-chip you">' + t("you") + "</em>" : "") +
+      (answered && B.phase === "match" ? '<em class="battle-chip done">✓ ' + t("battle_answered_tick") + "</em>" : "");
+    return '<div class="battle-player' + (p.left ? " left" : "") +
+      (p.id === B.me.id ? " me" : "") + (answered && B.phase === "match" ? " answered" : "") + '">' +
+      battleAvatarHtml(p) +
+      '<span class="battle-pname">' + esc(battleDisplayName(p)) + chips + "</span>" +
+      '<b class="battle-pscore">' + p.score + "</b></div>";
+  }
   function battlePlayers() {
     if (!B) return [];
     return Object.keys(B.players).map(function (id) {
@@ -1737,22 +1778,28 @@
   }
   function renderBattleHome() {
     var name = displayName || state.battleName || "";
-    gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_intro") + "</p>" +
-      '<label class="prog-label">' + t("battle_name_label") +
-      ' <input id="battleName" class="battle-input" maxlength="20" value="' + esc(name) +
+    gameArea.innerHTML = '<div class="battle-shell">' +
+      '<div class="battle-hero"><div class="battle-emblem" aria-hidden="true">⚔️</div>' +
+      "<h3>" + t("battle_h") + "</h3><p>" + t("battle_intro") + "</p>" +
+      '<div class="battle-hero-teams"><span class="team-0">' + t("battle_team0") + '</span>' +
+      '<b>' + t("battle_vs") + '</b><span class="team-1">' + t("battle_team1") + "</span></div></div>" +
+      '<label class="battle-field"><span>' + t("battle_name_label") + "</span>" +
+      '<input id="battleName" class="battle-input" maxlength="20" value="' + esc(name) +
       '" placeholder="' + esc(t("battle_name_ph")) + '"></label>' +
-      '<p class="battle-err hidden" id="battleErr"></p>' +
-      "<h4>" + t("battle_create_h") + "</h4>" +
-      '<div class="tabs" id="battleSizes">' + [1, 2, 3, 4].map(function (n) {
-        return '<button class="tab' + (battleSizeSel === n ? " active" : "") +
-          '" type="button" data-size="' + n + '">' + n + " ضد " + n + "</button>";
+      '<p class="battle-err hidden" id="battleErr" role="alert"></p>' +
+      '<section class="battle-card"><h4>🏰 ' + t("battle_create_h") + "</h4>" +
+      '<div class="battle-sizes" id="battleSizes" role="group">' + [1, 2, 3, 4].map(function (n) {
+        return '<button class="battle-size' + (battleSizeSel === n ? " active" : "") +
+          '" type="button" data-size="' + n + '" aria-pressed="' + (battleSizeSel === n) + '">' +
+          n + "<small>" + t("battle_vs") + "</small>" + n + "</button>";
       }).join("") + "</div>" +
-      '<button class="btn gold big" id="battleCreate" type="button">' + t("battle_create_btn") + "</button>" +
-      "<h4>" + t("battle_join_h") + "</h4>" +
-      '<label class="prog-label">' + t("battle_code_label") +
-      ' <input id="battleCode" class="battle-input battle-code-input" maxlength="6" value="' +
-      esc(battleJoinCode) + '" placeholder="ABC123" autocomplete="off"></label> ' +
-      '<button class="btn big" id="battleJoin" type="button">' + t("battle_join_btn") + "</button>";
+      '<button class="btn gold big battle-cta" id="battleCreate" type="button">' + t("battle_create_btn") + "</button></section>" +
+      '<div class="battle-or" aria-hidden="true"><span>⚔️</span></div>' +
+      '<section class="battle-card"><h4>🚪 ' + t("battle_join_h") + "</h4>" +
+      '<label class="battle-field"><span>' + t("battle_code_label") + "</span>" +
+      '<input id="battleCode" class="battle-input battle-code-input" maxlength="6" value="' +
+      esc(battleJoinCode) + '" placeholder="ABC123" autocomplete="off" dir="ltr"></label>' +
+      '<button class="btn big battle-cta" id="battleJoin" type="button">' + t("battle_join_btn") + "</button></section></div>";
     gameArea.querySelectorAll("[data-size]").forEach(function (b) {
       b.onclick = function () { battleSizeSel = +b.dataset.size; renderBattleHome(); };
     });
@@ -1760,7 +1807,7 @@
       var v = ($("#battleName").value || "").trim().slice(0, 20);
       if (v.length < 2) {
         var err = $("#battleErr"); err.textContent = t("battle_name_err");
-        err.classList.remove("hidden"); return null;
+        err.classList.remove("hidden"); $("#battleName").focus(); return null;
       }
       state.battleName = v; store.set(state);
       return v;
@@ -1774,7 +1821,7 @@
       var code = ($("#battleCode").value || "").trim().toUpperCase();
       if (!battleValidCode(code)) {
         var err = $("#battleErr"); err.textContent = t("battle_code_err");
-        err.classList.remove("hidden"); return;
+        err.classList.remove("hidden"); $("#battleCode").focus(); return;
       }
       joinBattleRoom(code, n, false, null);
     };
@@ -1785,7 +1832,7 @@
     B = { phase: "connecting", code: code, size: size, me: { id: battleUid(), name: name },
           isHost: isHost, myTeam: isHost ? 0 : null, players: {}, scores: {}, answered: {},
           indices: [], orders: [], q: 0, deadline: 0, myAnswer: null, snapshot: null,
-          channel: null, timers: [], xpGot: null, hostLeft: false, spectator: false,
+          channel: null, timers: [], xpGot: null, hostLeft: false, spectator: false, countdown: 0,
           subscribed: false };
     B.players[B.me.id] = { name: name, team: B.myTeam, host: isHost, left: false };
     history.replaceState(null, "", "#/games/battle/" + code);
@@ -1826,9 +1873,9 @@
   }
   function renderBattleError(code, name, isHost, size) {
     stopBattle();
-    gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_conn_err") + "</p>" +
+    gameArea.innerHTML = '<div class="battle-shell"><div class="battle-hero"><div class="battle-emblem" aria-hidden="true">⚔️</div><h3>' + t("battle_h") + "</h3><p>" + t("battle_conn_err") + "</p></div>" +
       '<button class="btn gold big" id="battleRetry" type="button">' + t("battle_retry") + "</button> " +
-      '<button class="btn big" id="battleBack" type="button">' + t("battle_leave") + "</button>";
+      '<button class="btn big" id="battleBack" type="button">' + t("battle_leave") + "</button></div>";
     $("#battleRetry").onclick = function () { joinBattleRoom(code, name, isHost, size); };
     $("#battleBack").onclick = function () { renderBattleHome(); };
   }
@@ -1935,7 +1982,10 @@
           roster: battlePlayers() });
         renderBattle();
       }
+    } else if (m.type === "countdown") {
+      if (B.phase === "lobby" && !B.countdown) battleRunCountdown(false);
     } else if (m.type === "start") {
+      B.countdown = 0;
       B.indices = m.indices; B.orders = m.orders; B.size = m.size || B.size;
       B.snapshot = m.snapshot; B.scores = {}; B.answered = {}; B.q = 0;
       B.deadline = m.deadline; B.myAnswer = null; B.xpGot = null; B.hostLeft = false;
@@ -1962,7 +2012,7 @@
       battleFinish();
     } else if (m.type === "reset") {
       battleClearTimers();
-      B.phase = "lobby"; B.scores = {}; B.answered = {}; B.snapshot = null;
+      B.phase = "lobby"; B.scores = {}; B.answered = {}; B.snapshot = null; B.countdown = 0;
       B.myAnswer = null; B.xpGot = null; B.hostLeft = false;
       if (B.spectator && B.myTeam === -1) {
         // A spectator may claim a freed slot in the new lobby via hello.
@@ -1992,7 +2042,8 @@
       if (!B || (B.phase !== "match" && B.phase !== "reveal")) { clearInterval(tick); return; }
       var el = $("#battleTimer"), bar = $("#battleBar");
       var left = Math.max(0, B.deadline - Date.now());
-      if (el) el.textContent = fmt(t("battle_time"), null, null, Math.ceil(left / 1000));
+      if (el) { el.textContent = fmt(t("battle_time"), null, null, Math.ceil(left / 1000));
+        el.classList.toggle("low", left < 5000); }
       if (bar) {
         bar.style.width = Math.min(100, left / 150) + "%";
         bar.classList.toggle("low", left < 5000);
@@ -2027,6 +2078,29 @@
     battleApplyAnswer(msg);
     battleSend("answer", msg);
     renderBattle();
+  }
+  function battleRunCountdown(isHostStart) {
+    if (!B || B.countdown) return;
+    B.countdown = 3; renderBattle();
+    var iv = setInterval(function () {
+      if (!B || B.phase !== "lobby") { clearInterval(iv); return; }
+      B.countdown--;
+      if (B.countdown <= 0) {
+        clearInterval(iv); B.countdown = 0;
+        if (isHostStart) battleStartMatch(); else renderBattle();
+      } else renderBattle();
+    }, 800);
+    B.timers.push(iv);
+  }
+  function battleStartCountdown() {
+    if (!B || !B.isHost || B.countdown) return;
+    var counts = [0, 0];
+    battlePlayers().forEach(function (p) {
+      if (!p.left && (p.team === 0 || p.team === 1)) counts[p.team]++; });
+    if (!counts[0] || !counts[1]) return;
+    if (!freshCount("speed", D.speed.length)) { toast(t("q_waiting")); renderBattle(); return; }
+    battleSend("countdown", {});
+    battleRunCountdown(true);
   }
   function battleStartMatch() {
     if (!B || !B.isHost) return;
@@ -2068,25 +2142,38 @@
   }
   function battleScoreboard() {
     var totals = battleTeamTotals();
-    return '<div class="battle-board">' + [0, 1].map(function (team) {
+    var leader = totals[0] === totals[1] ? -1 : (totals[0] > totals[1] ? 0 : 1);
+    var cards = [0, 1].map(function (team) {
       var members = battlePlayers().filter(function (p) { return p.team === team; })
         .sort(function (a, b) { return b.score - a.score; });
-      return '<div class="battle-team team-' + team + '"><h4>' + battleTeamName(team) +
-        ' · <span class="battle-total">' + totals[team] + "</span></h4>" +
-        (members.length ? members.map(function (p) {
-          var answered = B.answered[B.q] && B.answered[B.q][p.id] != null;
-          return '<div class="battle-player' + (p.left ? " left" : "") + '"><span>' +
-            esc(battleDisplayName(p)) + (p.host ? " 👑" : "") +
-            (p.id === B.me.id ? " (" + t("you") + ")" : "") +
-            (answered && B.phase === "match" ? " ✓" : "") +
-            '</span><b>' + p.score + "</b></div>";
-        }).join("") : '<p class="muted">' + t("battle_empty_slot") + "</p>") + "</div>";
-    }).join("") + "</div>";
+      var active = members.filter(function (p) { return !p.left; }).length;
+      var slots = "";
+      if (B.phase === "lobby" && B.size) {
+        for (var i = members.length; i < B.size; i++)
+          slots += '<div class="battle-player slot"><span class="battle-av empty" aria-hidden="true">?</span>' +
+            '<span class="battle-pname muted">' + t("battle_empty_slot") + "</span></div>";
+      }
+      return '<section class="battle-team team-' + team +
+        (leader === team && B.phase !== "lobby" ? " leading" : "") +
+        (B.myTeam === team ? " mine" : "") + '">' +
+        '<header><span class="battle-team-ic" aria-hidden="true">' + (team === 0 ? "🌙" : "🏺") + "</span>" +
+        '<span class="battle-team-name">' + battleTeamName(team).replace(/^\S+\s/, "") +
+        (B.myTeam === team ? '<em class="battle-chip you">' + t("battle_your_team") + "</em>" : "") +
+        (leader === team && B.phase !== "lobby" ? '<em class="battle-chip lead">🔥 ' + t("battle_leading") + "</em>" : "") +
+        '</span><b class="battle-total">' + totals[team] + "</b></header>" +
+        (B.phase === "lobby" && B.size
+          ? '<p class="battle-slots">' + fmt(t("battle_slots"), active, B.size) + "</p>" : "") +
+        (members.length ? members.map(battlePlayerRow).join("") : "") + slots + "</section>";
+    }).join("");
+    return battleVsBar(totals) + '<div class="battle-board">' + cards + "</div>";
   }
   function renderBattle() {
     if (!B) { renderBattleHome(); return; }
     if (B.phase === "connecting") {
-      gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_connecting") + "</p>";
+      gameArea.innerHTML = '<div class="battle-shell"><div class="battle-hero">' +
+        '<div class="battle-emblem pulse" aria-hidden="true">⚔️</div><h3>' + t("battle_h") +
+        '</h3><p class="battle-connecting">' + t("battle_connecting") +
+        '<span class="battle-dots" aria-hidden="true"><i></i><i></i><i></i></span></p></div></div>';
       return;
     }
     if (B.phase === "lobby") {
@@ -2097,29 +2184,41 @@
       var inviteText = fmt(t("battle_invite_text"), null, null, B.code) + " " + invite;
       var canSwitch = !B.spectator && B.myTeam != null &&
         counts[B.myTeam === 0 ? 1 : 0] < (B.size || 1);
-      gameArea.innerHTML = "<h3>" + t("battle_h") + " · " + (B.size || "?") + " ضد " +
-        (B.size || "?") + "</h3>" +
-        '<p>' + t("battle_room_code") + ' <strong class="battle-code">' + esc(B.code) + "</strong></p>" +
+      var ready = counts[0] && counts[1];
+      gameArea.innerHTML = '<div class="battle-shell">' +
+        '<div class="battle-hero compact"><div class="battle-emblem" aria-hidden="true">⚔️</div>' +
+        "<h3>" + t("battle_h") + ' <span class="battle-size-tag">' + (B.size || "?") + " " +
+        t("battle_vs") + " " + (B.size || "?") + "</span></h3>" +
+        '<p class="battle-room-label">' + t("battle_room_code") + "</p>" + battleCodeTiles(B.code) +
+        '<p class="battle-invite-hint">' + t("battle_invite_hint") + "</p>" +
         '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
           encodeURIComponent(inviteText) + '">💬 ' + t("share_wa") + "</a>" +
-        '<button class="btn" id="battleCopyInvite" type="button">🔗 ' + t("copy_link") + "</button></div>" +
-        (B.hostLeft && !B.isHost ? '<p class="battle-err">' + t("battle_host_left_lobby") + "</p>" : "") +
-        (B.spectator ? '<p class="badge">' + t("battle_spectator") + "</p>" : "") +
+        '<button class="btn" id="battleCopyInvite" type="button">🔗 ' + t("copy_link") + "</button></div></div>" +
+        (B.hostLeft && !B.isHost ? '<p class="battle-alert">' + t("battle_host_left_lobby") + "</p>" : "") +
+        (B.spectator ? '<p class="battle-alert spectator">' + t("battle_spectator") + "</p>" : "") +
         battleScoreboard() +
-        (canSwitch ? '<button class="btn" id="battleSwitch" type="button">' +
-          t("battle_switch") + "</button> " : "") +
+        '<div class="battle-actions">' +
+        (canSwitch ? '<button class="btn" id="battleSwitch" type="button">🔁 ' +
+          t("battle_switch") + "</button>" : "") +
         (B.isHost
           ? (function () {
               var freshN = freshCount("speed", D.speed.length);
               if (!freshN) return waitingHtml();
-              return '<button class="btn gold big" id="battleStart" type="button"' +
-                ((!counts[0] || !counts[1]) ? " disabled" : "") + ">" + t("battle_start_btn") +
-                "</button><p class=\"muted\">" +
-                ((!counts[0] || !counts[1]) ? t("battle_waiting") : t("battle_ready")) + "</p>" +
+              return '<button class="btn gold big battle-cta' + (ready ? " ready-pulse" : "") +
+                '" id="battleStart" type="button"' + ((!ready || B.countdown) ? " disabled" : "") + ">" +
+                t("battle_start_btn") + '</button><p class="battle-status' + (ready ? " ok" : "") + '">' +
+                (!ready ? t("battle_waiting") : t("battle_ready")) + "</p>" +
                 (freshN < 10 ? '<p class="muted">' + esc(fmt(t("q_battle_few"), null, null, freshN)) + "</p>" : "");
             })()
-          : '<p class="muted">' + t("battle_wait_host") + "</p>") +
-        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
+          : '<p class="battle-status waiting">' + t("battle_wait_host") +
+            '<span class="battle-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>') +
+        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button></div>" +
+        (B.countdown ? '<div class="battle-countdown" role="alert" aria-live="assertive">' +
+           '<span class="battle-count-label">' + (B.countdown === 1 ? t("battle_go") : t("battle_get_ready")) + "</span>" +
+          '<b class="battle-count-num" key="' + B.countdown + '">' + B.countdown + "</b>" +
+          '<span class="battle-count-teams">' + t("battle_team0") + " " + t("battle_vs") + " " +
+          t("battle_team1") + "</span></div>" : "") +
+        "</div>";
       $("#battleCopyInvite").onclick = function () { copyText(inviteText, "copy:battle-invite"); };
       var sw = $("#battleSwitch");
       if (sw) sw.onclick = function () {
@@ -2133,7 +2232,7 @@
         } else battleSend("switch", {});
       };
       var st = $("#battleStart");
-      if (st) st.onclick = battleStartMatch;
+      if (st) st.onclick = battleStartCountdown;
       $("#battleLeave").onclick = function () {
         stopBattle(); history.replaceState(null, "", "#/games/battle"); renderBattleHome();
       };
@@ -2144,28 +2243,47 @@
       var order = B.orders[B.q];
       var correctChoice = order.indexOf(item.answer);
       var left = Math.max(0, B.deadline - Date.now());
-      gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3>" +
-        (B.spectator ? '<p class="badge">' + t("battle_spectator") + "</p>" : "") +
-        '<div class="speed-hud"><span class="badge">' +
-          fmt(t("question_of"), B.q + 1, B.indices.length) + '</span>' +
-          '<span class="badge" id="battleTimer">' +
-          fmt(t("battle_time"), null, null, Math.ceil(left / 1000)) + "</span></div>" +
-        '<div class="speed-bar-wrap" aria-hidden="true"><div class="speed-bar" id="battleBar" style="width:' +
+      var letters = LANG === "ar" ? ["أ", "ب", "ج", "د"] : ["A", "B", "C", "D"];
+      var dots = B.indices.map(function (_, i) {
+        return '<i class="' + (i < B.q ? "done" : i === B.q ? "now" : "") + '"></i>';
+      }).join("");
+      var mineRight = B.myAnswer != null && B.myAnswer === correctChoice;
+      gameArea.innerHTML = '<div class="battle-shell battle-live">' +
+        (B.spectator ? '<p class="battle-alert spectator">' + t("battle_spectator") + "</p>" : "") +
+        '<div class="battle-hud"><span class="badge">' +
+          fmt(t("question_of"), B.q + 1, B.indices.length) + "</span>" +
+          '<span class="battle-qdots" aria-hidden="true">' + dots + "</span>" +
+          '<span class="battle-timer' + (left < 5000 && B.phase === "match" ? " low" : "") +
+          '" id="battleTimer">⏱ ' + fmt(t("battle_time"), null, null, Math.ceil(left / 1000)) + "</span></div>" +
+        '<div class="battle-timerbar" aria-hidden="true"><div class="battle-timerfill' +
+          (left < 5000 ? " low" : "") + '" id="battleBar" style="width:' +
           Math.min(100, left / 150) + '%"></div></div>' +
         battleScoreboard() +
-        "<h3>" + esc(item.q) + '</h3><div class="options">' + order.map(function (orig, pos) {
-          var cls = "option speed-option";
-          if (B.phase === "reveal" && pos === correctChoice) cls += " correct";
-          else if (B.myAnswer === pos) cls += (pos === correctChoice ? " correct" : " wrong");
+        '<section class="battle-question"><span class="battle-qmark" aria-hidden="true">؟</span>' +
+        "<h3>" + esc(item.q) + '</h3><div class="options battle-options">' +
+        order.map(function (orig, pos) {
+          var cls = "option battle-option";
+          var mark = "";
+          if (B.phase === "reveal") {
+            if (pos === correctChoice) { cls += " correct reveal-pop"; mark = "✓"; }
+            else if (B.myAnswer === pos) { cls += " wrong reveal-shake"; mark = "✕"; }
+            else cls += " dim";
+          } else if (B.myAnswer === pos) cls += " picked";
           var dis = (B.spectator || B.myAnswer != null || B.phase === "reveal") ? " disabled" : "";
           return '<button class="' + cls + '" data-i="' + pos + '"' + dis + ">" +
-            esc(item.options[orig]) + "</button>";
-        }).join("") + "</div>" +
+            '<span class="battle-letter" aria-hidden="true">' + letters[pos] + "</span>" +
+            '<span class="battle-opt-text">' + esc(item.options[orig]) + "</span>" +
+            (mark ? '<span class="battle-mark" aria-hidden="true">' + mark + "</span>" : "") +
+            "</button>";
+        }).join("") + "</div></section>" +
         (B.phase === "reveal"
-          ? '<div class="feedback">' + t("speed_correct_answer") + " " +
-            esc(item.options[item.answer]) + '<p class="source">' + t("source") + ": " +
-            esc(item.source) + "</p></div>"
-          : (B.myAnswer != null ? '<p class="muted">' + t("battle_answered") + "</p>" : ""));
+          ? '<div class="battle-feedback ' + (B.spectator || B.myAnswer == null ? "" : mineRight ? "good" : "bad") + '">' +
+            (!B.spectator && B.myAnswer != null
+              ? "<strong>" + (mineRight ? t("battle_correct_pick") : t("battle_wrong_pick")) + "</strong>" : "") +
+            "<p>" + t("speed_correct_answer") + " <b>" + esc(item.options[item.answer]) + "</b></p>" +
+            '<p class="source">' + t("source") + ": " + esc(item.source) + "</p></div>"
+          : (B.myAnswer != null ? '<p class="battle-status ok">✓ ' + t("battle_answered") + "</p>" : "")) +
+        "</div>";
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () { battleAnswer(+btn.dataset.i); };
       });
@@ -2178,27 +2296,45 @@
       var ranking = battlePlayers().filter(function (p) { return p.team === 0 || p.team === 1; })
         .sort(function (a, b) { return b.score - a.score; });
       var resultText = fmt(t("battle_share_text"), totals2[0], totals2[1]) + " " + battleUrl(B.code);
-      gameArea.innerHTML = "<h3>" + (B.hostLeft ? t("battle_host_left") :
+      var medals = ["🥇", "🥈", "🥉"];
+      var confetti = winner === -1 ? "" : '<div class="battle-confetti" aria-hidden="true">' +
+        Array.from({ length: 18 }, function (_, i) { return "<i></i>"; }).join("") + "</div>";
+      gameArea.innerHTML = '<div class="battle-shell">' +
+        '<div class="battle-victory winner-' + winner + '">' + confetti +
+        '<div class="battle-trophy" aria-hidden="true">' + (winner === -1 ? "🤝" : "🏆") + "</div>" +
+        "<h3>" + (B.hostLeft ? t("battle_host_left") :
           winner === -1 ? t("battle_tie") :
           fmt(t("battle_winner"), null, null, null, battleTeamName(winner))) + "</h3>" +
-        battleScoreboard() +
-        "<h4>" + t("battle_ranking") + "</h4>" + ranking.map(function (p, i) {
-          return '<div class="battle-player"><span>' + (i + 1) + ". " +
-            esc(battleDisplayName(p)) + " · " + battleTeamName(p.team) +
-            '</span><b>' + p.score + "</b></div>";
-        }).join("") +
-        (B.xpGot ? '<p><span class="badge">+' + B.xpGot + " XP</span></p>"
+        '<p class="battle-final-label">' + t("battle_final") + "</p>" +
+        '<div class="battle-final-score"><span class="team-0"><small>' + t("battle_team0") +
+        "</small><b>" + totals2[0] + '</b></span><em>' + t("battle_vs") + '</em>' +
+        '<span class="team-1"><small>' + t("battle_team1") + "</small><b>" + totals2[1] +
+        "</b></span></div>" +
+        (B.xpGot ? '<p><span class="badge battle-xp-badge">+' + B.xpGot + " XP ⭐</span></p>"
           : B.xpGot === 0 ? '<p class="muted">' + t("battle_xp_taken") + "</p>" : "") +
-        '<div class="share-row">' + (B.spectator ? "" : storyBtnHtml("battleStory")) +
-        '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        "</div>" +
+        battleScoreboard() +
+        '<section class="battle-ranking"><h4>🏅 ' + t("battle_ranking") + "</h4>" +
+        ranking.map(function (p, i) {
+          return '<div class="battle-player rank' + (i === 0 ? " first" : "") +
+            (p.id === B.me.id ? " me" : "") + '">' +
+            '<span class="battle-rank">' + (medals[i] || (i + 1)) + "</span>" +
+            battleAvatarHtml(p) +
+            '<span class="battle-pname">' + esc(battleDisplayName(p)) +
+            '<em class="battle-chip team-' + p.team + '">' + battleTeamName(p.team) + "</em></span>" +
+            '<b class="battle-pscore">' + p.score + "</b></div>";
+        }).join("") + "</section>" +
+        '<div class="battle-actions">' +
+        (B.spectator ? "" : storyBtnHtml("battleStory")) +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
           encodeURIComponent(resultText) + '">💬 ' + t("share_wa") + "</a>" +
         '<button class="btn" id="battleCopyResult" type="button">🔗 ' + t("copy_link") + "</button></div>" +
         (B.isHost && !B.hostLeft
           ? (freshCount("speed", D.speed.length) === 0 ? waitingHtml()
-            : '<button class="btn gold big" id="battleRematch" type="button">' +
-              t("battle_rematch") + "</button> ")
-          : '<p class="muted">' + t("battle_wait_host") + "</p>") +
-        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
+            : '<button class="btn gold big battle-cta" id="battleRematch" type="button">' +
+              t("battle_rematch") + "</button>")
+          : '<p class="battle-status waiting">' + t("battle_wait_host") + "</p>") +
+        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button></div></div>";
       $("#battleCopyResult").onclick = function () { copyText(resultText, "copy:battle-result"); };
       var bs = $("#battleStory");
       if (bs) bs.onclick = function () {
