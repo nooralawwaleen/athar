@@ -207,7 +207,15 @@
       <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير">－</button>
       <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية">⌂</button>
       <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة">⛶</button>
-      <button class="village-ctl village-ctl-wide" id="villageDayNight" type="button" aria-label="وضع الليل والنهار">🕐 تلقائي</button>
+    </div>
+    <div class="village-tour-panel" id="villageTourPanel">
+      <button class="village-tour-btn" id="villageTour" type="button" aria-pressed="false">🎬 شغّل الجولة</button>
+      <div class="village-dn-row" role="group" aria-label="وضع الليل والنهار">
+        <button class="village-dn-btn" type="button" data-dn-mode="day" aria-pressed="false">☀️ نهار</button>
+        <button class="village-dn-btn" type="button" data-dn-mode="sunset" aria-pressed="false">🌇 غروب</button>
+        <button class="village-dn-btn" type="button" data-dn-mode="night" aria-pressed="false">🌙 ليل</button>
+        <button class="village-dn-btn" type="button" data-dn-mode="auto" aria-pressed="true">🕐 تلقائي</button>
+      </div>
     </div>
     <div class="village-count" id="villageCount"></div>
     <div class="village-daynight-ind" id="villageDayNightInd" role="status"></div>

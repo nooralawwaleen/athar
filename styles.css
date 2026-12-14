@@ -1372,3 +1372,22 @@ tr.me td{color:var(--teal)}
  background:var(--teal);color:#FFF6DE;font-size:19px;font-weight:800;cursor:pointer;padding:8px 16px}
 .adhkar-count:active{transform:scale(.96)}
 .adhkar-count:disabled{background:var(--olive,#5F6B3A);cursor:default;transform:none}
+
+/* Village cinematic tour + day/sunset/night/auto panel (2026-12-15) */
+.village-tour-panel{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+ inset-inline:0;margin-inline:auto;width:min(330px,calc(100% - 20px));z-index:5;
+ background:rgba(23,42,36,.88);border:1px solid rgba(217,168,92,.75);border-radius:18px;
+ padding:8px;box-shadow:0 8px 22px #26362F55;backdrop-filter:blur(4px)}
+.village-tour-btn{display:block;width:100%;min-height:42px;border-radius:999px;cursor:pointer;
+ border:1px solid rgba(217,168,92,.8);background:rgba(255,249,234,.10);color:#F7EED8;
+ font-family:inherit;font-size:16px;font-weight:800;padding:8px 14px}
+.village-tour-btn.on{background:linear-gradient(160deg,#E3B95C,#C79A3B);color:#2E1F0E}
+.village-dn-row{display:flex;gap:6px;margin-top:7px}
+.village-dn-btn{flex:1;min-height:40px;border-radius:999px;cursor:pointer;padding:6px 2px;
+ border:1px solid rgba(217,168,92,.65);background:rgba(255,249,234,.08);color:#F7EED8;
+ font-family:inherit;font-size:14px;font-weight:800;white-space:nowrap}
+.village-dn-btn.on{background:linear-gradient(160deg,#E3B95C,#C79A3B);color:#2E1F0E}
+.village-tour-btn:focus-visible,.village-dn-btn:focus-visible{outline:3px solid #F2D492;outline-offset:2px}
+.village-sheet{z-index:7}
+@media(max-width:640px){.village-tour-panel{width:min(320px,calc(100% - 16px));padding:7px}
+ .village-tour-btn{min-height:40px;font-size:15px}.village-dn-btn{min-height:38px;font-size:13.5px}}

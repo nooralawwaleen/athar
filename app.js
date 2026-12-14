@@ -418,6 +418,8 @@
       village_bind_taken: "🔒 هذا البيت مرتبط بجهاز صاحبه، ما تقدر تعدّل عليه.",
       village_flag_denied: "🔒 ما انحفظ: هذا البيت مو مرتبط بجهازك.",
       village_dn_auto: "تلقائي", village_dn_day: "نهار", village_dn_night: "ليل",
+      village_dn_sunset_lbl: "غروب",
+      village_tour: "🎬 شغّل الجولة", village_tour_stop: "⏹ أوقف الجولة",
       village_dn_dawn: "🌅 فجر القرية — بتوقيتك",
       village_dn_daytime: "☀️ نهار القرية — بتوقيتك",
       village_dn_sunset: "🌇 غروب القرية — بتوقيتك",
@@ -861,6 +863,8 @@
       village_bind_taken: "🔒 This house is linked to its owner's device; you cannot edit it.",
       village_flag_denied: "🔒 Not saved: this house is not linked to your device.",
       village_dn_auto: "Auto", village_dn_day: "Day", village_dn_night: "Night",
+      village_dn_sunset_lbl: "Sunset",
+      village_tour: "🎬 Start the tour", village_tour_stop: "⏹ Stop the tour",
       village_dn_dawn: "🌅 Village dawn — your time",
       village_dn_daytime: "☀️ Village daytime — your time",
       village_dn_sunset: "🌇 Village sunset — your time",
@@ -3391,21 +3395,24 @@
   // (ar/en) — ids below stay stable in the database.
   var VILLAGE = {
     center: { x: 1200, y: 860 },
+    // Square grid neighbourhoods (2026-12-15): four square districts
+    // in the quadrants, houses in tidy rows/columns (see housePos).
     districts: [
-      { id: "ansar", x: 600, y: 590, phase: 0.4, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
-      { id: "nakhil", x: 1800, y: 560, phase: 2.1, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
-      { id: "souq", x: 1760, y: 1160, phase: 4.0, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
-      { id: "bir", x: 620, y: 1170, phase: 5.5, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
+      { id: "ansar", x: 540, y: 500, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
+      { id: "nakhil", x: 1890, y: 500, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
+      { id: "souq", x: 1890, y: 1200, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
+      { id: "bir", x: 540, y: 1200, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen",
-    // Reserved premium ring around the plaza/mosque: no normal claim
-    // may land inside this ellipse (housePos pushes houses out of it).
+    // Reserved centre (mosque/plaza/Rashed/premium columns): grid
+    // cells inside it are skipped by housePos, never assigned.
     premiumZone: { x: 1200, y: 860, rx: 580, ry: 340 }
   };
   // 10 premium empty plots in the village centre (Saidmuhsin's idea,
-  // 2026-12-14): two arcs of five flanking the plaza east/west, clear
-  // of the mosque (north) and Rashed's house (south). Client-defined
+  // 2026-12-14): two straight columns of five flanking the plaza
+  // east/west (square layout 2026-12-15), clear of the mosque
+  // (north) and Rashed's house (south). Client-defined
   // only — NOT rows in village_houses, NOT claimable via claim_house4.
   // When one is sold later, activate by giving that house row
   // premium=true + style="premium" (future SQL column) and rendering
@@ -3419,11 +3426,11 @@
   };
   // Enlarged 2026-12-14: each plot is 176x112 map units (~2x the old
   // 124x78 area, far bigger than a normal ~70-wide house) so the owner
-  // has room for a garden + spacious courtyard (حوش). Arcs widened and
-  // staggered to clear founders, mosque, plaza and Rashed's house.
+  // has room for a garden + spacious courtyard (حوش). Straight rows
+  // at x=840/1560, clear of founders, mosque, plaza and Rashed.
   var VILLAGE_PREMIUM_PLOTS = [
-    [1450, 660], [1655, 735], [1720, 850], [1670, 965], [1450, 1055],
-    [960, 1042], [782, 974], [770, 860], [782, 746], [960, 678]
+    [1560, 570], [1560, 715], [1560, 860], [1560, 1005], [1560, 1150],
+    [840, 1150], [840, 1005], [840, 860], [840, 715], [840, 570]
   ].map(function (xy, i) {
     return { n: i + 1, x: xy[0], y: xy[1], premium: true,
       status: "reserved", style: PREMIUM_HOUSE_STYLE.id };
@@ -3579,13 +3586,14 @@
   var villageCelebrate = false;
   var village3D = null, village3DFailed = false;
   // Day/night synced to the visitor's local time (auto default);
-  // manual toggle cycles auto -> day -> night, persisted per device.
+  // panel buttons pick day / sunset / night / auto, persisted per device.
   var villageDnMode = (function () {
     try {
       var m = localStorage.getItem("athar-village-daynight");
-      return m === "day" || m === "night" ? m : "auto";
+      return m === "day" || m === "sunset" || m === "night" ? m : "auto";
     } catch (e) { return "auto"; }
   })();
+  var villageTouring = false, villageTourRaf = 0, villageTourStart = 0;
   var villageDn = null, villageDnStamp = "";
   function villageDayNight() {
     if (window.AtharVillage3D && window.AtharVillage3D.dayNightAt)
@@ -3603,13 +3611,22 @@
     if (!force && stamp === villageDnStamp && villageDn) return villageDn;
     villageDnStamp = stamp;
     villageDn = villageDayNight();
-    var btn = $("#villageDayNight");
-    if (btn) {
-      var icon = villageDnMode === "auto" ? "🕐" : villageDnMode === "day" ? "☀️" : "🌙";
-      btn.textContent = icon + " " + t("village_dn_" + villageDnMode);
+    var dnIcons = { day: "☀️", sunset: "🌇", night: "🌙", auto: "🕐" };
+    document.querySelectorAll("[data-dn-mode]").forEach(function (btn) {
+      var mode = btn.dataset.dnMode;
+      var lbl = mode === "sunset" ? t("village_dn_sunset_lbl")
+        : t("village_dn_" + mode);
+      btn.textContent = dnIcons[mode] + " " + lbl;
+      btn.classList.toggle("on", mode === villageDnMode);
+      btn.setAttribute("aria-pressed", mode === villageDnMode ? "true" : "false");
       btn.setAttribute("aria-label",
-        fmt(t("village_dn_btn_label"), null, null, null, t("village_dn_" + villageDnMode)));
-      btn.setAttribute("aria-pressed", villageDnMode !== "auto" ? "true" : "false");
+        fmt(t("village_dn_btn_label"), null, null, null, lbl));
+    });
+    var tourBtn = $("#villageTour");
+    if (tourBtn) {
+      tourBtn.textContent = villageTouring ? t("village_tour_stop") : t("village_tour");
+      tourBtn.classList.toggle("on", villageTouring);
+      tourBtn.setAttribute("aria-pressed", villageTouring ? "true" : "false");
     }
     var ind = $("#villageDayNightInd");
     if (ind) {
@@ -3630,6 +3647,41 @@
     refreshVillageDayNight(false);
     if (villageDnStamp !== before && currentPage === "village") drawVillage(0);
   }, 30000);
+  // Cinematic tour: 3D camera loop in village3d.js; 2D fallback pans
+  // the canvas map through the same idea. Dragging stops it.
+  function setVillageTour(on) {
+    on = !!on;
+    if (village3D && village3D.isReady() && village3D.setTour) {
+      village3D.setTour(on); // onTourChange syncs villageTouring + button
+      if (villageTouring !== on) { villageTouring = on; refreshVillageDayNight(true); }
+      return;
+    }
+    villageTouring = on;
+    refreshVillageDayNight(true);
+    if (villageTourRaf) { cancelAnimationFrame(villageTourRaf); villageTourRaf = 0; }
+    if (!on) return;
+    villageTourStart = performance.now();
+    var keys = [[1200, 860, 0.42], [760, 640, 0.72], [1500, 1050, 0.9],
+      [1200, 700, 0.6], [1650, 600, 0.75], [1200, 860, 0.42]];
+    var step = function (now) {
+      if (!villageTouring) { villageTourRaf = 0; return; }
+      if (currentPage !== "village") {
+        villageTouring = false; villageTourRaf = 0;
+        refreshVillageDayNight(true); return;
+      }
+      var k = ((now - villageTourStart) % 46000) / 46000;
+      var seg = Math.min(keys.length - 2, Math.floor(k * (keys.length - 1)));
+      var local = k * (keys.length - 1) - seg;
+      var e = local * local * (3 - 2 * local);
+      var a = keys[seg], b = keys[seg + 1];
+      villageCam.x = a[0] + (b[0] - a[0]) * e;
+      villageCam.y = a[1] + (b[1] - a[1]) * e;
+      villageCam.scale = a[2] + (b[2] - a[2]) * e;
+      clampCam(); drawVillage(now);
+      villageTourRaf = requestAnimationFrame(step);
+    };
+    villageTourRaf = requestAnimationFrame(step);
+  }
 
   function normUsername(raw) {
     return String(raw == null ? "" : raw).trim().replace(/^@+/, "").toLowerCase();
@@ -3644,43 +3696,64 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) / 4294967295;
   }
-  // Deterministic plot -> position: golden-angle spiral inside the
-  // house's district, so plot_index alone fixes where a house stands
-  // on every device. Rashed's founding house sits by the plaza.
+  // Deterministic plot -> position: square grid neighbourhoods
+  // (2026-12-15, replaces the circular golden spiral). Each district
+  // fills tidy rows/columns in square rings around its centre
+  // (150x140 map-unit cells, dirt streets between rows), so
+  // plot_index + district alone fix where a house stands on every
+  // device. Cells that would land on the reserved centre (mosque /
+  // plaza / Rashed), a premium plot or a milestone feature are
+  // skipped in sequence — no house is lost or moved onto them, and
+  // identities/names/flags/districts are untouched. Rashed's
+  // founding house stays by the plaza.
+  var VILLAGE_GRID = { dx: 150, dy: 140 };
+  var villageGridCache = {};
+  function villageCellReserved(x, y, district) {
+    // each district stays in its quadrant (avenues at x=1200/y=860),
+    // so growing districts can never collide with each other
+    if (district) {
+      var west = district.id === "ansar" || district.id === "bir";
+      var north = district.id === "ansar" || district.id === "nakhil";
+      if (west ? x > 900 : x < 1500) return true;
+      if (north ? y > 780 : y < 920) return true;
+    }
+    if (x > 985 && x < 1415 && y > 500 && y < 1180) return true; // centre
+    for (var i = 0; i < VILLAGE_PREMIUM_PLOTS.length; i++) {
+      var pp = VILLAGE_PREMIUM_PLOTS[i];
+      if (Math.abs(x - pp.x) < 150 && Math.abs(y - pp.y) < 105) return true;
+    }
+    if (Math.abs(x - 2100) < 135 && Math.abs(y - 920) < 115) return true; // grand market
+    if (Math.abs(x - 330) < 135 && Math.abs(y - 1480) < 115) return true; // great well
+    if (Math.abs(x - 2130) < 225 && Math.abs(y - 1440) < 135) return true; // oasis
+    return false;
+  }
+  function villageGridPos(district, local) {
+    var cache = villageGridCache[district.id];
+    if (cache && local < cache.length) return cache[local];
+    var out = [];
+    function take(cx, cy) {
+      var x = district.x + cx * VILLAGE_GRID.dx;
+      var y = district.y + cy * VILLAGE_GRID.dy;
+      if (!villageCellReserved(x, y, district)) out.push({ x: x, y: y });
+    }
+    take(0, 0);
+    for (var r = 1; out.length <= local; r++) {
+      var cx, cy;
+      for (cx = -r; cx <= r; cx++) take(cx, -r);        // top row
+      for (cy = -r + 1; cy <= r; cy++) take(r, cy);     // right column
+      for (cx = r - 1; cx >= -r; cx--) take(cx, r);     // bottom row
+      for (cy = r - 1; cy >= -r + 1; cy--) take(-r, cy); // left column
+    }
+    villageGridCache[district.id] = out;
+    return out[local];
+  }
   function housePos(house) {
     if (house.username === "nooralawwaleen") return { x: 1200, y: 1035 };
     var plot = Math.max(1, Number(house.plot_index) || 1);
     var d = villageDistrict(house.district || VILLAGE.districts[plot % 4].id);
     var local = Math.floor(plot / 4);
-    var r = 105 + 54 * Math.sqrt(local);
-    var a = local * 2.399963 + d.phase;
-    var jx = (hashStr(house.username) - 0.5) * 26;
-    var jy = (hashStr(house.username + "#y") - 0.5) * 18;
-    var x = d.x + Math.cos(a) * r * 1.22 + jx;
-    var y = d.y + Math.sin(a) * r * 0.8 + jy;
-    // Premium centre is reserved: spiral houses that would land in
-    // the premium zone (or on a premium plot) are pushed just outside
-    // it, deterministically, so new claims never take a premium plot.
-    // Existing founding houses all sit outside the zone (unchanged).
-    var z = VILLAGE.premiumZone;
-    // Founding houses (plots 0-19) never move; only new claims are
-    // pushed out of the enlarged premium plots / zone.
-    if (plot < 20) return { x: x, y: y };
-    for (var pass = 0; pass < 3; pass++) {
-      var q = Math.pow((x - z.x) / z.rx, 2) + Math.pow((y - z.y) / z.ry, 2);
-      if (q < 1) {
-        var k = (q > 0.0001 ? 1 / Math.sqrt(q) : 1) * 1.05;
-        x = z.x + (x - z.x) * k; y = z.y + (y - z.y) * k;
-      }
-      VILLAGE_PREMIUM_PLOTS.forEach(function (pp) {
-        var dx = x - pp.x, dy = y - pp.y, dist = Math.hypot(dx, dy);
-        if (dist < 175) {
-          if (dist < 0.001) { dx = 1; dy = 0; dist = 1; }
-          x = pp.x + dx / dist * 175; y = pp.y + dy / dist * 175;
-        }
-      });
-    }
-    return { x: x, y: y };
+    var pos = villageGridPos(d, local);
+    return { x: pos.x, y: pos.y };
   }
   function nextPlot() {
     return villageHouses.reduce(function (m, h) {
@@ -3789,6 +3862,7 @@
     villageCam.y = Math.min(1650, Math.max(80, villageCam.y));
   }
   function flyVillageTo(x, y, scale) {
+    if (villageTouring) setVillageTour(false);
     if (village3D && village3D.isReady()) {
       villageCam.x = x; villageCam.y = y;
       villageCam.scale = scale || Math.max(villageCam.scale, 1.05); clampCam();
@@ -5487,14 +5561,19 @@
       else flyVillageTo(villageCam.x, villageCam.y, villageCam.scale / 1.45);
     };
     if (zc) zc.onclick = function () { flyVillageTo(VILLAGE.center.x, VILLAGE.center.y, fitVillageScale()); };
-    var dnBtn = $("#villageDayNight");
-    if (dnBtn) dnBtn.onclick = function () {
-      villageDnMode = villageDnMode === "auto" ? "day"
-        : villageDnMode === "day" ? "night" : "auto";
-      try { localStorage.setItem("athar-village-daynight", villageDnMode); } catch (e) {}
-      refreshVillageDayNight(true);
-      drawVillage(0);
-      track("village_daynight", villageDnMode);
+    document.querySelectorAll("[data-dn-mode]").forEach(function (btn) {
+      btn.onclick = function () {
+        villageDnMode = btn.dataset.dnMode;
+        try { localStorage.setItem("athar-village-daynight", villageDnMode); } catch (e) {}
+        refreshVillageDayNight(true);
+        drawVillage(0);
+        track("village_daynight", villageDnMode);
+      };
+    });
+    var tourBtn = $("#villageTour");
+    if (tourBtn) tourBtn.onclick = function () {
+      setVillageTour(!villageTouring);
+      track("village_tour", villageTouring ? "on" : "off");
     };
     var fsBtn = $("#villageFullscreen"), mapWrap = $("#villageMapWrap");
     var fsForm = $("#villageFsSearchForm");
@@ -5574,6 +5653,7 @@
         pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
       }
       if (villageAnim) { cancelAnimationFrame(villageAnim); villageAnim = null; }
+      if (villageTouring) setVillageTour(false);
     });
     canvas.addEventListener("pointermove", function (e) {
       var prev = pointers[e.pointerId];
@@ -5608,6 +5688,7 @@
     canvas.addEventListener("pointercancel", endPointer);
     canvas.addEventListener("wheel", function (e) {
       e.preventDefault();
+      if (villageTouring) setVillageTour(false);
       villageCam.scale *= e.deltaY < 0 ? 1.12 : 0.89;
       clampCam(); drawVillage(0);
     }, { passive: false });
@@ -5739,6 +5820,10 @@
       rashedLabel: function () { return t("village_rashed_house"); },
       flagEmoji: flagEmoji,
       dayNight: function () { return refreshVillageDayNight(false); },
+      onTourChange: function (on) {
+        villageTouring = !!on;
+        refreshVillageDayNight(true);
+      },
       lang: function () { return LANG; },
       ariaLabel: function () {
         return LANG === "en" ? "Interactive 3D Athar Village" : "قرية أَثَر ثلاثية الأبعاد التفاعلية";
@@ -5761,6 +5846,10 @@
         if (canvas) canvas.style.visibility = "hidden";
         village3D.sync(villageHouses, villageSelected, LANG);
         refreshVillageDayNight(true);
+        if (villageTouring && village3D.setTour) {
+          if (villageTourRaf) { cancelAnimationFrame(villageTourRaf); villageTourRaf = 0; }
+          village3D.setTour(true);
+        }
         if (currentPage === "village") village3D.start();
         track("village_3d", "ready");
       },
@@ -6172,19 +6261,30 @@
         ctx.lineTo(2900, layer[1] + 160); ctx.lineTo(layer[0], layer[1] + 160);
         ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
       });
-    // district ground tints
+    // square district ground tints (grid neighbourhoods)
     VILLAGE.districts.forEach(function (d) {
-      ctx.fillStyle = d.tint; ellipse(ctx, d.x, d.y, 470, 330); ctx.fill();
+      ctx.fillStyle = d.tint;
+      ctx.fillRect(d.x - 375, d.y - 350, 750, 700);
     });
-    // paths from plaza to districts
-    ctx.lineCap = "round";
+    // tidy dirt streets: main cross avenues + grid streets between
+    // the house rows/columns of every district (straight, not curved)
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk);
+    ctx.lineWidth = 64;
+    ctx.beginPath();
+    ctx.moveTo(60, VILLAGE.center.y); ctx.lineTo(2340, VILLAGE.center.y);
+    ctx.moveTo(VILLAGE.center.x, 120); ctx.lineTo(VILLAGE.center.x, 1600);
+    ctx.stroke();
+    ctx.lineWidth = 34;
     VILLAGE.districts.forEach(function (d) {
-      ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk); ctx.lineWidth = 52;
-      ctx.beginPath(); ctx.moveTo(VILLAGE.center.x, VILLAGE.center.y);
-      ctx.quadraticCurveTo((VILLAGE.center.x + d.x) / 2, (VILLAGE.center.y + d.y) / 2 - 40, d.x, d.y);
+      ctx.beginPath();
+      for (var gi = -2; gi <= 2; gi++) {
+        var gx = d.x + (gi + 0.5) * VILLAGE_GRID.dx;
+        var gy = d.y + (gi + 0.5) * VILLAGE_GRID.dy;
+        ctx.moveTo(gx, d.y - 350); ctx.lineTo(gx, d.y + 350);
+        ctx.moveTo(d.x - 375, gy); ctx.lineTo(d.x + 375, gy);
+      }
       ctx.stroke();
-      ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
-      ctx.setLineDash([16, 20]); ctx.stroke(); ctx.setLineDash([]);
     });
     // village wall milestone (ghost until 1000 houses)
     var count = villageHouses.length;
@@ -6192,18 +6292,20 @@
     ctx.strokeStyle = count >= 1000 ? "#a8662e" : "rgba(143,79,48,0.45)";
     ctx.lineWidth = count >= 1000 ? 20 : 5;
     if (count < 1000) ctx.setLineDash([22, 18]);
-    ellipse(ctx, 1200, 880, 1080, 700); ctx.stroke(); ctx.restore();
+    ctx.strokeRect(120, 180, 2160, 1400); ctx.restore(); // square wall
     if (count < 1000) pill(ctx, 1200, 1605, "🔒 " + t("village_milestone_names")[2] +
       " · " + VILLAGE.milestones[2], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
-    // plaza
+    // square plaza
     ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);
-    ellipse(ctx, 1200, 860, 205, 118); ctx.fill();
-    // plaza lamps: globes by day, warm halos at night
-    for (var li = 0; li < 12; li++) {
-      var la = (li / 12) * Math.PI * 2;
-      var lx = 1200 + Math.cos(la) * (li % 2 ? 235 : 150);
-      var ly = 860 + Math.sin(la) * (li % 2 ? 140 : 92);
+    ctx.fillRect(1200 - 205, 860 - 150, 410, 300);
+    // plaza lamps at the square's corners/edges: globes by day,
+    // warm halos at night
+    var lampPts = [[-235, -170], [0, -185], [235, -170], [250, 0],
+      [235, 170], [0, 185], [-235, 170], [-250, 0]];
+    for (var li = 0; li < lampPts.length; li++) {
+      var lx = 1200 + lampPts[li][0];
+      var ly = 860 + lampPts[li][1];
       ctx.strokeStyle = "#5f3a20"; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly - 44); ctx.stroke();
       ctx.save();
@@ -6215,8 +6317,8 @@
       ctx.restore();
     }
     ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
-    ellipse(ctx, 1200, 860, 205, 118); ctx.stroke();
-    ellipse(ctx, 1200, 860, 130, 74); ctx.stroke();
+    ctx.strokeRect(1200 - 205, 860 - 150, 410, 300);
+    ctx.strokeRect(1200 - 130, 860 - 95, 260, 190);
     ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 860, 44, 26); ctx.fill();
     ctx.fillStyle = "rgba(255,249,234,0.85)";
     ctx.beginPath(); ctx.arc(1200, 838, 7 + Math.sin(time / 300) * 1.6, 0, Math.PI * 2); ctx.fill();
@@ -6239,26 +6341,28 @@
         }
       }
     }
-    // palm grove + scattered palms
-    var r4 = seededRand(7);
-    for (var p = 0; p < 26; p++) {
-      palm(ctx, 1800 + (r4() - 0.5) * 760, 560 + (r4() - 0.5) * 520,
-        0.75 + r4() * 0.55, sway + p * 0.01);
+    // palm grove on street intersections (nakhil) + avenue palms
+    var nakD = VILLAGE.districts[1];
+    for (var p = 0; p < 20; p++) {
+      var pcx = (p % 5) - 2, pcy = Math.floor(p / 5) - 2;
+      palm(ctx, nakD.x + (pcx + 0.5) * VILLAGE_GRID.dx,
+        nakD.y + (pcy + 0.5) * VILLAGE_GRID.dy, 0.85, sway + p * 0.01);
     }
-    [[420, 420], [980, 430], [1460, 400], [2140, 430], [330, 900], [2220, 860],
-     [900, 1330], [1520, 1400], [420, 1420], [1200, 1500]].forEach(function (pt, i) {
+    [[465, 430], [615, 430], [1815, 430], [1965, 430], [465, 1130],
+     [1965, 1130], [975, 860], [1425, 860], [1200, 320], [1200, 1400]
+    ].forEach(function (pt, i) {
       palm(ctx, pt[0], pt[1], 0.9, sway + i * 0.02);
     });
     // market stalls (souq district) + grand market milestone ghost
-    drawStall(ctx, 1630, 1090, 1, "#174F4A", "#f0b35e", false);
-    drawStall(ctx, 1830, 1120, 1.05, "#8f4520", "#f0b35e", false);
-    drawStall(ctx, 1730, 1230, 0.95, "#C79A3B", "#f0b35e", false);
+    drawStall(ctx, 1815, 1130, 1, "#174F4A", "#f0b35e", false);
+    drawStall(ctx, 1965, 1130, 1.05, "#8f4520", "#f0b35e", false);
+    drawStall(ctx, 1890, 1270, 0.95, "#C79A3B", "#f0b35e", false);
     drawStall(ctx, 2100, 920, 1.5, "#8F4520", "#E09A3E", count < 100);
     if (count < 100) pill(ctx, 2100, 790, "🔒 " + t("village_milestone_names")[0] +
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // wells: district well + great well milestone ghost
-    drawWell(ctx, 620, 1170, 1, false);
+    drawWell(ctx, 615, 1270, 1, false); // street intersection, bir
     drawWell(ctx, 330, 1480, 1.6, count < 500);
     if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
@@ -6282,7 +6386,7 @@
       var pos = housePos({ username: "plot" + plot, plot_index: plot,
         district: VILLAGE.districts[plot % 4].id });
       ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
-      ellipse(ctx, pos.x, pos.y + 4, 46, 20); ctx.stroke();
+      ctx.strokeRect(pos.x - 52, pos.y - 34, 104, 68); // square plot
       ctx.fillStyle = "rgba(169,111,53,0.45)";
       ctx.beginPath(); ctx.arc(pos.x, pos.y - 8, 5, 0, Math.PI * 2); ctx.fill();
     }

@@ -46,11 +46,12 @@
     return out;
   }
   function smooth(k) { return k * k * (3 - 2 * k); }
-  // mode: "auto" (visitor local time) | "day" | "night".
+  // mode: "auto" (visitor local time) | "day" | "sunset" | "night".
   // input: Date, or fractional local hour (for tests).
   function dayNightAt(input, mode) {
     var hour;
     if (mode === "day") hour = 12;
+    else if (mode === "sunset") hour = 18;
     else if (mode === "night") hour = 22.5;
     else if (input && typeof input.getHours === "function")
       hour = input.getHours() + input.getMinutes() / 60 + input.getSeconds() / 3600;
@@ -251,6 +252,56 @@
     var skyTex = null, hemiLight = null, sunLight = null, fillLight = null;
     var stars = null, moonMesh = null, sunMesh = null, nightLights = [];
     var fly = null, lastInteract = 0, lastLabelSort = 0;
+    // Cinematic tour (demo): smooth 46s loop through village viewpoints;
+    // any drag / wheel / zoom / fly-to stops it and notifies the UI.
+    var touring = false, tourStart = 0, tourBlend = null;
+    var TOUR_MS = 46000;
+    var TOUR_KEYS = [ // target x,y,z, radius, phi, theta (theta keeps rising)
+      [0, 0.8, 0, 46, 0.78, 0.55], [-9, 1.0, -5, 27, 1.04, 1.75],
+      [7, 1.0, 7, 18, 1.14, 3.05], [0, 1.3, 0, 31, 0.64, 4.35],
+      [11, 1.0, -9, 25, 1.00, 5.55], [0, 0.8, 0, 46, 0.78, 0.55 + Math.PI * 2]
+    ];
+    function setTour(on) {
+      on = !!on && ready && !disposed;
+      if (on === touring) return touring;
+      touring = on;
+      if (touring) {
+        fly = null;
+        tourStart = performance.now();
+        tourBlend = { fromT: cam.target.clone(), fromR: cam.radius,
+          fromP: cam.phi, fromTh: cam.theta, start: tourStart };
+      } else tourBlend = null;
+      lastInteract = performance.now();
+      if (opts.onTourChange) opts.onTourChange(touring);
+      return touring;
+    }
+    function tourCamAt(now) {
+      var k = ((now - tourStart) % TOUR_MS) / TOUR_MS;
+      var seg = Math.min(TOUR_KEYS.length - 2,
+        Math.floor(k * (TOUR_KEYS.length - 1)));
+      var local = k * (TOUR_KEYS.length - 1) - seg;
+      var e = local * local * (3 - 2 * local);
+      var a = TOUR_KEYS[seg], b = TOUR_KEYS[seg + 1];
+      function mix(i) { return a[i] + (b[i] - a[i]) * e; }
+      var pos = { x: mix(0), y: mix(1), z: mix(2),
+        radius: mix(3), phi: mix(4), theta: mix(5) };
+      if (tourBlend) { // ease in from wherever the camera was
+        var bk = Math.min(1, (now - tourBlend.start) / 1400);
+        var be = bk * bk * (3 - 2 * bk);
+        // shortest theta path from current angle to tour angle
+        var dTh = ((pos.theta - tourBlend.fromTh) % (Math.PI * 2) +
+          Math.PI * 3) % (Math.PI * 2) - Math.PI;
+        pos.x = tourBlend.fromT.x + (pos.x - tourBlend.fromT.x) * be;
+        pos.y = tourBlend.fromT.y + (pos.y - tourBlend.fromT.y) * be;
+        pos.z = tourBlend.fromT.z + (pos.z - tourBlend.fromT.z) * be;
+        pos.radius = tourBlend.fromR + (pos.radius - tourBlend.fromR) * be;
+        pos.phi = tourBlend.fromP + (pos.phi - tourBlend.fromP) * be;
+        pos.theta = tourBlend.fromTh + dTh * be;
+        if (bk >= 1) tourBlend = null;
+      }
+      cam.target.set(pos.x, pos.y, pos.z);
+      cam.radius = pos.radius; cam.phi = pos.phi; cam.theta = pos.theta;
+    }
     var raycaster = null, pointerV = null;
     var shared = {}; // geometries/materials reused across rebuilds
 
@@ -277,6 +328,7 @@
     }
     function flyTo(target, radius, phi) {
       if (!ready) return;
+      if (touring) setTour(false);
       fly = {
         fromT: cam.target.clone(), toT: target.clone(),
         fromR: cam.radius, toR: radius || cam.radius,
@@ -340,12 +392,17 @@
       outer.rotation.x = -Math.PI / 2; outer.position.y = -0.06;
       outer.receiveShadow = true; scene.add(outer);
       var sandTex = sandTexture(THREE);
-      var disc = new THREE.Mesh(new THREE.CircleGeometry(31, 64),
+      // square village ground (grid layout, not a disc)
+      var disc = new THREE.Mesh(new THREE.PlaneGeometry(63, 47),
         sandTex ? new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 })
                 : mat(0xe09a3e));
       disc.rotation.x = -Math.PI / 2; disc.receiveShadow = true; scene.add(disc);
-      var rim = new THREE.Mesh(new THREE.TorusGeometry(31, 0.32, 8, 72), mat(0xb45f26));
-      rim.rotation.x = Math.PI / 2; rim.position.y = 0.02; rim.receiveShadow = true; scene.add(rim);
+      [[0, -23.5, 63, 0.55], [0, 23.5, 63, 0.55],
+       [-31.5, 0, 0.55, 47], [31.5, 0, 0.55, 47]].forEach(function (e) {
+        var rim = new THREE.Mesh(shared.boxGeo, mat(0xb45f26));
+        rim.scale.set(e[2], 0.3, e[3]); rim.position.set(e[0], 0.02, e[1]);
+        rim.receiveShadow = true; scene.add(rim);
+      });
 
       // dunes (flattened spheres) around the edge
       var duneGeo = new THREE.SphereGeometry(1, 18, 10);
@@ -370,42 +427,34 @@
         mtn.rotation.y = hashStr("mtnrot" + mI) * Math.PI;
         scene.add(mtn);
       }
-      // district ground tints
+      // square district tints + tidy straight dirt streets:
+      // main cross avenues and grid streets between house rows.
+      var streetMat = new THREE.MeshStandardMaterial({
+        color: 0xb97e3e, roughness: 1, transparent: true, opacity: 0.62,
+        depthWrite: false });
+      function street(x, z, w, len, vertical) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(
+          vertical ? w : len, vertical ? len : w), streetMat);
+        m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, z);
+        m.receiveShadow = true; scene.add(m);
+      }
+      var GSX = 150 / WORLD_SCALE, GSZ = 140 / WORLD_SCALE;
       opts.districts.forEach(function (d) {
         var p = to3D(d);
-        var tint = new THREE.Mesh(new THREE.CircleGeometry(9.2, 40),
+        var tint = new THREE.Mesh(new THREE.PlaneGeometry(GSX * 5, GSZ * 5),
           new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.015, p.z);
         tint.receiveShadow = true; scene.add(tint);
-      });
-      // paths plaza -> districts (ribbons along a quadratic curve)
-      opts.districts.forEach(function (d) {
-        var end = to3D(d);
-        var mid = { x: end.x / 2, z: end.z / 2 - 0.7 };
-        var pts = [], N = 22;
-        for (var i2 = 0; i2 <= N; i2++) {
-          var t2 = i2 / N, u = 1 - t2;
-          pts.push({ x: u * u * 0 + 2 * u * t2 * mid.x + t2 * t2 * end.x,
-                     z: 2 * u * t2 * mid.z + t2 * t2 * end.z });
+        for (var gi = -2; gi <= 2; gi++) {
+          street(p.x + (gi + 0.5) * GSX, p.z, 0.62, GSZ * 5, true);
+          street(p.x, p.z + (gi + 0.5) * GSZ, 0.62, GSX * 5, false);
         }
-        var pos = [], idx = [];
-        pts.forEach(function (p, i3) {
-          var q = pts[Math.min(N, i3 + 1)], q0 = pts[Math.max(0, i3 - 1)];
-          var dx = q.x - q0.x, dz = q.z - q0.z, len = Math.hypot(dx, dz) || 1;
-          var nx = -dz / len * 0.85, nz = dx / len * 0.85;
-          pos.push(p.x - nx, 0.03, p.z - nz, p.x + nx, 0.03, p.z + nz);
-          if (i3 < N) { var b = i3 * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
-        });
-        var g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-        g.setIndex(idx); g.computeVertexNormals();
-        var path = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-          color: 0xb97e3e, roughness: 1, transparent: true, opacity: 0.62 }));
-        path.receiveShadow = true; scene.add(path);
       });
-      // packed-earth village square (dirt only, no paving/fountain)
-      var plaza = new THREE.Mesh(new THREE.CircleGeometry(4.6, 44),
+      street(0, 0, 1.5, 47, true);   // north-south avenue
+      street(0, 0, 1.5, 63, false);  // east-west avenue
+      // packed-earth square plaza (dirt only, no paving/fountain)
+      var plaza = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.5),
         new THREE.MeshStandardMaterial({ color: 0xb97e3e, roughness: 1,
           transparent: true, opacity: 0.55, depthWrite: false }));
       plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.028;
@@ -415,15 +464,16 @@
       buildPremiumPlots(M);
       // well in bir district; market stalls arrive later via events
       var bir = to3D(opts.districts[3]);
-      buildWell(bir.x, bir.z, 1, false);
-      // palm grove (nakhil) + scattered palms
+      buildWell(bir.x + GSX / 2, bir.z + GSZ / 2, 1, false); // intersection
+      // palm grove (nakhil) on street intersections + avenue palms
       var nak = to3D(opts.districts[1]);
-      for (var pI = 0; pI < 24; pI++) {
-        buildPalm(nak.x + (hashStr("gp" + pI) - 0.5) * 14,
-          nak.z + (hashStr("gpz" + pI) - 0.5) * 10, 0.8 + hashStr("gps" + pI) * 0.5);
+      for (var pI = 0; pI < 20; pI++) {
+        buildPalm(nak.x + ((pI % 5) - 2 + 0.5) * GSX,
+          nak.z + (Math.floor(pI / 5) - 2 + 0.5) * GSZ, 0.9);
       }
-      [[-7, -7.6], [-0.5, -7.8], [5, -8.4], [17, -7.8], [-15.8, 0.7], [18.5, 0],
-       [-5.5, 8.5], [5.8, 9.8], [-14.2, 10.2], [0, 11.6], [-4.6, 3.4], [4.8, 3.2]
+      [[-13.36, -7.82], [-10.64, -7.82], [11.18, -7.82], [13.91, -7.82],
+       [-13.36, 4.91], [13.91, 4.91], [-4.09, 0], [4.09, 0],
+       [0, -9.82], [0, 9.82]
       ].forEach(function (pt, i4) { buildPalm(pt[0], pt[1], 0.9 + (i4 % 3) * 0.12); });
       // rocks + grass tufts (instanced)
       var rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.22, 0),
@@ -605,10 +655,17 @@
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
         scene.add(mesh);
       }
-      function spot(key, i, rMin, rMax) {
-        var a = hashStr(key + i) * Math.PI * 2;
-        var r = rMin + hashStr(key + "r" + i) * (rMax - rMin);
-        return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+      // snapped to street intersections of the square grid so the
+      // ground details never sit on a house plot or row
+      function spot(key, i) {
+        var d = opts.districts[i % opts.districts.length];
+        var p = to3D(d);
+        var cx = Math.floor(hashStr(key + i) * 5) - 2;
+        var cz = Math.floor(hashStr(key + "r" + i) * 5) - 2;
+        return { x: p.x + (cx + 0.5) * (150 / WORLD_SCALE) +
+            (hashStr(key + "jx" + i) - 0.5) * 0.5,
+          z: p.z + (cz + 0.5) * (140 / WORLD_SCALE) +
+            (hashStr(key + "jz" + i) - 0.5) * 0.5 };
       }
       var color = new THREE.Color();
       // garden patches
@@ -677,7 +734,7 @@
     function buildMosque(M) {
       var g = new THREE.Group();
       var p = to3D({ x: 1200, y: 690 }); g.position.set(p.x, 0, p.z);
-      var base = cyl(4.4, 4.7, 0.22, 36, mat(0xb97e3e), 0, 0.11, 0, g);
+      var base = box(8.6, 0.22, 7.2, mat(0xb97e3e), 0, 0.11, 0, g);
       base.castShadow = false;
       var mudWall = shared.mats.mud
         ? new THREE.MeshStandardMaterial({ map: shared.mats.mudTex, color: 0xf2e3c2, roughness: 1 })
@@ -916,26 +973,30 @@
       buildWell(gw.x, gw.z, 1.7, count < opts.milestones[1]);
       if (count < opts.milestones[1]) shared.milestoneSigns.push(
         ghostSign("🔒 " + names[1] + " · " + opts.milestones[1], gw.x, 5.2, gw.z));
-      // village wall (1000): ring of segments, ghost-dashed while locked
+      // village wall (1000): square perimeter, ghost-dashed while locked
       var wallLocked = count < opts.milestones[2];
-      var segCount = wallLocked ? 44 : 88;
+      var segCount = wallLocked ? 42 : 84;
       var wall = new THREE.InstancedMesh(shared.boxGeo,
         wallLocked ? new THREE.MeshStandardMaterial({ color: 0xa8662e,
           transparent: true, opacity: 0.4, roughness: 1, depthWrite: false })
           : mat(0xb45f26), segCount);
       var dummy = new THREE.Object3D();
+      var WX = 24.5, WZ = 17.5, per = 2 * (2 * WX + 2 * WZ);
       for (var i = 0; i < segCount; i++) {
-        var a = (i / segCount) * Math.PI * 2;
-        var rx = Math.cos(a) * 24.5, rz = Math.sin(a) * 17.5;
-        dummy.position.set(rx, 0.85, rz);
-        dummy.rotation.set(0, -a + Math.PI / 2, 0);
-        dummy.scale.set(2.6, 1.7, 0.55); dummy.updateMatrix();
+        var dist = (i / segCount) * per, wx, wz, wyaw;
+        if (dist < 2 * WX) { wx = -WX + dist; wz = -WZ; wyaw = 0; }
+        else if (dist < 2 * WX + 2 * WZ) { wx = WX; wz = -WZ + (dist - 2 * WX); wyaw = Math.PI / 2; }
+        else if (dist < 4 * WX + 2 * WZ) { wx = WX - (dist - 2 * WX - 2 * WZ); wz = WZ; wyaw = 0; }
+        else { wx = -WX; wz = WZ - (dist - 4 * WX - 2 * WZ); wyaw = Math.PI / 2; }
+        dummy.position.set(wx, 0.85, wz);
+        dummy.rotation.set(0, wyaw, 0);
+        dummy.scale.set(per / segCount + 0.15, 1.7, 0.55); dummy.updateMatrix();
         wall.setMatrixAt(i, dummy.matrix);
       }
       wall.castShadow = !wallLocked; wall.receiveShadow = true;
       scene.add(wall);
       if (wallLocked) shared.milestoneSigns.push(ghostSign(
-        "🔒 " + names[2] + " · " + opts.milestones[2], 0, 3.4, 17.5));
+        "🔒 " + names[2] + " · " + opts.milestones[2], 0, 3.4, WZ));
       // oasis (5000)
       var oa = to3D({ x: 2130, y: 1440 });
       var pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 30),
@@ -1026,7 +1087,7 @@
       var court = inst(shared.boxGeo, mat(0xffffff), n * 2);
       var star = inst(new THREE.OctahedronGeometry(0.17),
         mat(0xc79a3b, { emissive: 0x9a741f, emissiveIntensity: 0.55 }), n, false);
-      var plotRing = inst(new THREE.RingGeometry(1.15, 1.32, 28),
+      var plotRing = inst(new THREE.RingGeometry(1.15, 1.32, 4),
         new THREE.MeshBasicMaterial({ color: 0x8a5a2b, transparent: true, opacity: 0.5,
           side: THREE.DoubleSide, depthWrite: false }), 16, false);
       plotRing.receiveShadow = false;
@@ -1039,8 +1100,7 @@
         var w = big ? 2.6 : 1.78 + hashStr(house.username + "#w") * 0.34;
         var h = big ? 1.75 : 1.18 + hashStr(house.username + "#h") * 0.3;
         var d = w * (0.82 + hashStr(house.username + "#dep") * 0.1);
-        var yaw = big ? 0 : Math.round(hashStr(house.username + "#yaw") * 7) * Math.PI / 4 +
-          (hashStr(house.username + "#yaw2") - 0.5) * 0.24;
+        var yaw = 0; // square grid: every house faces its street
         var isDome = big || hashStr(house.username + "#d") > 0.58;
         house._p3 = { x: p.x, z: p.z, w: w, h: h, yaw: yaw };
         function place(mesh, idx, lx, ly, lz, sx, sy, sz, extraYaw) {
@@ -1162,7 +1222,7 @@
       opts.emptyPlots().forEach(function (pos, i) {
         var p = to3D(pos);
         dummy.position.set(p.x, 0.04, p.z);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.rotation.set(-Math.PI / 2, 0, Math.PI / 4); // square plot
         dummy.scale.set(1, 1, 1); dummy.updateMatrix();
         if (i < 16) plotRing.setMatrixAt(i, dummy.matrix);
       });
@@ -1237,7 +1297,9 @@
       raf = requestAnimationFrame(frame);
       if (document.hidden || !opts.isActive()) return;
       var t = now / 1000;
-      if (fly) {
+      if (touring) {
+        tourCamAt(now);
+      } else if (fly) {
         var k = Math.min(1, (now - fly.start) / fly.dur);
         var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         cam.target.lerpVectors(fly.fromT, fly.toT, e);
@@ -1329,7 +1391,8 @@
         el.setPointerCapture && e.pointerId != null && el.setPointerCapture(e.pointerId);
         pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button };
         downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY }; moved = 0;
-        fly = null; lastInteract = performance.now();
+        fly = null; if (touring) setTour(false);
+        lastInteract = performance.now();
         var ids = Object.keys(pointers);
         if (ids.length === 2) {
           var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -1396,7 +1459,8 @@
       el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       el.addEventListener("wheel", function (e) {
         e.preventDefault();
-        fly = null; lastInteract = performance.now();
+        fly = null; if (touring) setTour(false);
+        lastInteract = performance.now();
         cam.radius *= e.deltaY < 0 ? 0.9 : 1.11;
         clampCam();
       }, { passive: false });
@@ -1517,13 +1581,17 @@
       },
       setDayNight: function (next) { applyDayNight(next); },
       getDayNight: function () { return dn; },
+      setTour: function (on) { return setTour(on); },
+      isTouring: function () { return touring; },
       zoomBy: function (factor) {
         if (!ready) return;
-        fly = null; lastInteract = performance.now();
+        fly = null; if (touring) setTour(false);
+        lastInteract = performance.now();
         cam.radius /= factor; clampCam();
       },
       start: start, stop: stop, resize: resize,
       dispose: function () {
+        touring = false; tourBlend = null;
         disposed = true; stop();
         if (renderer) {
           renderer.dispose();

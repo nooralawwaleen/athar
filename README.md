@@ -393,3 +393,9 @@ User approved cinematic 3D production style (ليالي قرية أَثَر ep1 
 
 ## Mud historical village (2026-12-15)
 User approved the mud demo («رهيب طبقها ع القرية ف الموقع»): village3d.js now renders mud-brick houses with real house shapes (domes on drums or flat parapet roofs + upper rooms, arched wooden doors, arched glowing windows front/sides, palm-beam ends, stone plinths, courtyard mud walls), dirt paths/packed-earth square, mud mosque with square minaret, stone well with bucket, ground details (gardens/hedges/flowers/round trees), subtle clouds, adaptive quality tiers (pixel-ratio cap 1.75, auto drop under 42fps). No modern touches (lamps/fountain/stalls removed; additions via events). All features preserved: real houses, always-visible names, flags, search fly-to, claim code, ownership, premium plots, day/night by visitor time, fullscreen, districts, milestones.
+
+## Village tour controls (2026-12-15)
+Compact panel inside the village map (works fullscreen): 🎬 شغّل الجولة cinematic 46s camera tour (drag/wheel/zoom/search stops it; 2D fallback pans), plus نهار/غروب/ليل/تلقائي buttons (sunset = fixed 18:00 palette), persisted, ar/en. Cache `athar-v2026-12-15-village-tour-controls`.
+
+## Square grid village (2026-12-15)
+Districts reorganized from circular spiral to square grid neighbourhoods: tidy rows/columns (150x140 cells, square rings per quadrant district, straight dirt streets + cross avenues, square plaza/ground/wall, premium plots in two straight columns x=840/1560). Houses keep identity/name/flag/district/plot; reserved centre/premium/milestone cells are skipped in sequence. Verified in simulation: plots 0-2000, zero collisions, zero reserved-cell hits, min spacing 140.
