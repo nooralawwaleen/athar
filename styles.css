@@ -482,3 +482,40 @@ tr.me td{color:var(--teal)}
 .profile-acc-body{padding:2px 20px 20px}
 .profile-acc-body .share-row{justify-content:center}
 .profile-acc .badges{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+
+/* Simplified village page + secret-code gate (2026-12-14):
+   map + search first, everything else in accordions below. */
+.village-page h2{margin-bottom:2px}
+.village-sub{margin:0 0 12px;font-size:17px}
+.village-search-bar{display:flex;gap:10px}
+.village-search-bar input{flex:1;min-width:0;min-height:58px;padding:14px 18px;
+ border-radius:16px;border:2px solid var(--gold2);background:#FFFDF4;
+ color:var(--ink);font-family:inherit;font-size:18px;text-align:left}
+.village-search-bar .btn{min-height:58px;font-size:18px;padding-inline:22px;white-space:nowrap}
+.village-page .village-map-wrap{margin-top:14px}
+.village-page #villageCanvas{height:min(72dvh,640px);min-height:440px}
+.village-hint{font-size:14px}
+.village-acc{padding:0;overflow:hidden;margin-top:14px}
+.village-acc summary{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ min-height:62px;padding:14px 20px;cursor:pointer;list-style:none;
+ font-size:20px;font-weight:800;color:var(--teal)}
+.village-acc summary::-webkit-details-marker{display:none}
+.village-acc-chev{transition:transform .2s;color:var(--gold);font-size:18px}
+.village-acc[open] .village-acc-chev{transform:rotate(180deg)}
+.village-acc-body{padding:2px 20px 20px}
+.village-claim-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.village-claim-form input,.village-claim-form select{min-height:56px;font-size:17px;width:100%}
+.village-claim-form .btn{grid-column:1/-1;min-height:58px;font-size:19px}
+.village-code-hint{margin:10px 0 0;font-weight:700}
+.village-how{margin:6px 0;padding-inline-start:6px;list-style:none;display:grid;gap:12px;
+ font-size:17px;font-weight:700}
+.village-sheet .village-flag-row input{flex:1;min-width:160px;padding:10px 12px;
+ border-radius:12px;border:1px solid var(--gold2);background:#FFFDF4;
+ color:var(--ink);font-family:inherit;font-size:15px;text-align:left}
+@media(max-width:640px){
+ .village-page #villageCanvas{height:66dvh;min-height:420px}
+ .village-search-bar .btn{padding-inline:14px;font-size:16px}
+ .village-claim-form{grid-template-columns:1fr}
+ .village-acc summary{font-size:18px;padding:12px 16px}
+ .village-acc-body{padding:2px 16px 16px}
+}

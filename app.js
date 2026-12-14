@@ -258,20 +258,29 @@
       village_entry_p: "قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!",
       village_entry_btn: "ادخل القرية وابحث عن بيتك",
       village_h: "🏜️ قرية أَثَر",
-      village_sub: "في صحراء المدينة، بيوت المؤسسين جاهزة من الإطلاق. وكل من يعلّق على مقطع القرية يُبنى له بيت باسمه — اكتب يوزر إنستغرام وتأخذك الخريطة إلى بيتك مباشرة.",
+      village_sub: "اكتب يوزرك وخذ الخريطة لبيتك مباشرة 🏠",
       village_search_btn: "🔎 خذني لبيتي",
       village_search_ph: "يوزرك في إنستغرام… مثال: @username",
-      village_hint: "اسحب لتدوير القرية، كبّر بإصبعين، واضغط أي بيت لترى صاحبه. الأسماء ظاهرة فوق كل بيت.",
+      village_hint: "اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
       village_notfound_h: "بيتك ما انبنى بعد 🏜️",
-      village_notfound_p: "ما لقينا بيتًا باسم @{t}. علّق على مقطع القرية عندنا، ثم ابنِ بيتك من هنا:",
+      village_notfound_p: "ما لقينا بيتًا باسم @{t}. علّق على مقطع القرية وخذ كلمة السر، ثم ابنِ بيتك من هنا:",
       village_follow_btn: "📸 علّق على مقطع القرية في إنستغرام",
       village_build_btn: "🏠 ابنِ بيتي الآن",
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
       village_claim_h: "🏠 ابنِ بيتي",
-      village_claim_p: "علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. عند بناء بيتك يرتبط بجهازك، وأنت وحدك تقدر تعدّل عليه وترفع علمك. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.",
+      village_claim_p: "علّق على مقطع القرية عند @nooralawwaleen، وخذ كلمة السر منه، وابنِ بيتك. بيتك يرتبط بجهازك وأنت وحدك تعدّل عليه.",
+      village_code_ph: "كلمة سر القرية 🔑",
+      village_code_hint: "🔑 كلمة السر تلقاها بمقطع القرية على إنستغرام — علّق هناك وخذها.",
+      village_code_needed: "🔑 اكتب كلمة سر القرية — تلقاها بمقطع القرية على إنستغرام.",
+      village_code_wrong: "🔒 كلمة السر غلط. علّق على مقطع القرية وخذ الكلمة الصحيحة منه.",
+      village_districts_h: "🗺️ مناطق القرية",
+      village_how_h: "❓ كيف أبني بيتي؟",
+      village_how_steps: ["1️⃣ تابع @nooralawwaleen وعلّق على مقطع القرية",
+        "2️⃣ خذ كلمة سر القرية من المقطع 🔑",
+        "3️⃣ اكتب يوزرك وكلمة السر هنا، وينبني بيتك باسمك 🏠"],
       village_claim_btn: "ابنِ بيتي 🏠",
       village_claiming: "جارٍ بناء بيتك… 🧱",
       village_built: "🎉 انبنى بيتك يا @{t}! هذا هو، شاركه مع أصحابك ليبنوا بيوتهم جنبك.",
@@ -308,7 +317,7 @@
       village_my_house: "🔑 هذا بيتك — أنت وحدك تقدر تعدّل عليه من هذا الجهاز.",
       village_not_mine: "🔒 هذا بيت @{t} — صاحبه فقط يقدر يعدّل عليه ويرفع علمه.",
       village_bind_btn: "🔑 هذا بيتي — اربطه بجهازي",
-      village_bind_note: "البيت غير مرتبط بجهاز بعد. أول من يربطه يصير صاحبه بالموقع ويقدر يعدّل عليه وحده — فاربط بيتك أنت قبل غيرك، ولا تربط بيت غيرك.",
+      village_bind_note: "البيت غير مرتبط بجهاز بعد. اكتب كلمة سر القرية (من مقطع القرية) واربطه بجهازك — أول من يربطه يصير صاحبه بالموقع، فلا تربط بيت غيرك.",
       village_bound_ok: "🔑 صار البيت مرتبطًا بجهازك، أنت وحدك تقدر تعدّل عليه.",
       village_bind_taken: "🔒 هذا البيت مرتبط بجهاز صاحبه، ما تقدر تعدّل عليه.",
       village_flag_denied: "🔒 ما انحفظ: هذا البيت مو مرتبط بجهازك.",
@@ -584,20 +593,29 @@
       village_entry_p: "A village in the Madinah desert that grows with our followers: comment on the village clip and your house gets built with your name. Type your username and the map flies straight to your house!",
       village_entry_btn: "Enter the village and find your house",
       village_h: "🏜️ Athar Village",
-      village_sub: "In the Madinah desert, the founding villagers' houses are ready from launch. Everyone who comments on the village clip gets a house built with their name — type your Instagram username and the map takes you straight to your house.",
+      village_sub: "Type your username and the map takes you straight to your house 🏠",
       village_search_btn: "🔎 Take me to my house",
       village_search_ph: "Your Instagram username… e.g. @username",
-      village_hint: "Drag to rotate the village, pinch to zoom, and tap any house to see its owner. Names show over every house.",
+      village_hint: "Drag to rotate the village, and tap any house to see its owner.",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
       village_notfound_h: "Your house is not built yet 🏜️",
-      village_notfound_p: "We could not find a house for @{t}. Comment on our village clip, then build your house here:",
+      village_notfound_p: "We could not find a house for @{t}. Comment on the village clip, get the secret code, then build your house here:",
       village_follow_btn: "📸 Comment on the village clip on Instagram",
       village_build_btn: "🏠 Build my house now",
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
       village_claim_h: "🏠 Build my house",
-      village_claim_p: "Comment on the village clip on @nooralawwaleen, then type your username here to build your house in the village. Your house is linked to your device when built, and only you can edit it and raise your flag. Honest note: we cannot verify your comment automatically, so your house rests on your honesty.",
+      village_claim_p: "Comment on the village clip at @nooralawwaleen, get the secret code from it, and build your house. Your house links to your device and only you can edit it.",
+      village_code_ph: "Village secret code 🔑",
+      village_code_hint: "🔑 The secret code is in the village clip on Instagram — comment there and get it.",
+      village_code_needed: "🔑 Enter the village secret code — it is in the village clip on Instagram.",
+      village_code_wrong: "🔒 Wrong code. Comment on the village clip and get the right code from it.",
+      village_districts_h: "🗺️ Village districts",
+      village_how_h: "❓ How do I build my house?",
+      village_how_steps: ["1️⃣ Follow @nooralawwaleen and comment on the village clip",
+        "2️⃣ Get the village secret code from the clip 🔑",
+        "3️⃣ Enter your username and the code here, and your house is built 🏠"],
       village_claim_btn: "Build my house 🏠",
       village_claiming: "Building your house… 🧱",
       village_built: "🎉 Your house is built, @{t}! Here it is — share it so your friends build theirs beside you.",
@@ -634,7 +652,7 @@
       village_my_house: "🔑 This is your house — only you can edit it, from this device.",
       village_not_mine: "🔒 This is @{t}'s house — only its owner can edit it and raise their flag.",
       village_bind_btn: "🔑 This is my house — link it to my device",
-      village_bind_note: "This house is not linked to a device yet. The first person to link it becomes its owner on the site and the only one who can edit it — link your own house before someone else does, and never link another person's house.",
+      village_bind_note: "This house is not linked to a device yet. Enter the village secret code (from the village clip) to link it to your device — the first to link it becomes its owner on the site, so never link another person's house.",
       village_bound_ok: "🔑 The house is now linked to your device; only you can edit it.",
       village_bind_taken: "🔒 This house is linked to its owner's device; you cannot edit it.",
       village_flag_denied: "🔒 Not saved: this house is not linked to your device.",
@@ -2347,7 +2365,8 @@
 
   // ---- House ownership: secret token on the owner's device ----
   // The token never leaves the device; only its SHA-256 hash is sent
-  // to claim_house2 / set_house_flag2 (supabase-village-owner.sql).
+  // to claim_house3 / set_house_flag2 (supabase-village-owner.sql
+  // + supabase-village-code.sql secret-code gate).
   // myVillageHouse = {username, token} (primary); a map keeps tokens
   // if the same device legitimately bound more than one house.
   function villageOwners() {
@@ -2656,8 +2675,10 @@
         esc(fmt(t("village_not_mine"), null, null, null, house.username)) + "</p>";
     }
     return '<p class="muted">' + esc(t("village_bind_note")) + "</p>" +
-      '<div class="village-flag-row"><label for="villageSheetCountry">' +
-      esc(t("village_flag_h")) + '</label>' +
+      '<div class="village-flag-row">' +
+      '<input id="villageSheetCode" type="text" dir="ltr" autocomplete="off" ' +
+      'autocapitalize="characters" spellcheck="false" placeholder="' +
+      esc(t("village_code_ph")) + '" aria-label="Village secret code">' +
       '<select id="villageSheetCountry" aria-label="Country flag">' +
       countryOptionsHtml(house.country_code) + "</select>" +
       '<button class="btn gold" id="villageBindBtn" type="button">' +
@@ -2716,11 +2737,26 @@
     };
     var bindBtn = $("#villageBindBtn");
     if (bindBtn) bindBtn.onclick = function () {
+      var codeInp = $("#villageSheetCode");
+      var code = codeInp ? codeInp.value.trim() : "";
+      if (!code) {
+        var m0 = $("#villageFlagMsg");
+        if (m0) { m0.textContent = t("village_code_needed");
+          m0.classList.add("err"); m0.classList.remove("hidden"); }
+        if (codeInp) codeInp.focus();
+        return;
+      }
       bindBtn.disabled = true;
       var sel = $("#villageSheetCountry");
-      bindVillageHouse(house.username, sel ? sel.value || null : null)
+      bindVillageHouse(house.username, sel ? sel.value || null : null, code)
         .then(function (res) {
           var msg = $("#villageFlagMsg");
+          if (res && res.code_ok === false) {
+            bindBtn.disabled = false;
+            if (msg) { msg.textContent = t("village_code_wrong");
+              msg.classList.add("err"); msg.classList.remove("hidden"); }
+            return;
+          }
           if (res && res.owner_ok) {
             openVillageSheet(findHouse(house.username) || house);
             msg = $("#villageFlagMsg");
@@ -2784,6 +2820,7 @@
       '<button class="btn" id="villageNotfoundBuild" type="button">' +
       esc(t("village_build_btn")) + "</button></div></div>";
     $("#villageNotfoundBuild").onclick = function () {
+      var acc = $("#villageClaimAcc"); if (acc) acc.open = true;
       var inp = $("#villageClaimInput");
       if (inp) { inp.value = "@" + st.u; inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
     };
@@ -2793,7 +2830,8 @@
     var st = villageClaimState;
     if (!st) { box.innerHTML = ""; return; }
     var key = { built: "village_built", local: "village_built_local", exists: "village_exists",
-      invalid: "village_invalid", err: "village_claim_err", busy: "village_claiming" }[st.kind];
+      invalid: "village_invalid", err: "village_claim_err", busy: "village_claiming",
+      wrongcode: "village_code_wrong", codeneeded: "village_code_needed" }[st.kind];
     var ok = st.kind === "built" || st.kind === "local" || st.kind === "exists";
     box.innerHTML = '<p class="village-msg ' + (ok ? "ok" : st.kind === "busy" ? "" : "err") + '">' +
       esc(fmt(t(key), null, null, null, st.u || "")) + "</p>" +
@@ -2838,33 +2876,32 @@
     }, function () { return true; }); // offline: kept on device
   }
   // Bind an existing unbound house to this device (first binder wins),
-  // or build+bind a new one. Returns the RPC row or null.
-  function bindVillageHouse(username, country) {
+  // or build+bind a new one. BOTH require the village secret code from
+  // the village clip: claim_house3 verifies it on the server
+  // (supabase-village-code.sql), so a non-follower who never saw the
+  // clip cannot build or bind a house. No local fallback build: if the
+  // server/code check is unreachable, nothing is created.
+  // Returns the RPC row ({code_ok:false} on a wrong code) or
+  // {unavailable:true} when the check could not run.
+  function bindVillageHouse(username, country, code) {
     var u = normUsername(username);
     if (!validUsername(u)) return Promise.resolve(null);
     return ownerHashFor(u, true).then(function (own) {
-      return villageRest("rpc/claim_house2", { method: "POST",
+      return villageRest("rpc/claim_house3", { method: "POST",
         body: JSON.stringify({ p_username: u, p_country: country || null,
-          p_token_hash: own.hash }) })
+          p_token_hash: own.hash, p_code: String(code || "").trim() }) })
         .then(function (r) {
-          if (r.status === 404) return { local: true, own: own };
+          if (r.status === 404) return { unavailable: true };
           if (!r.ok) throw new Error("http " + r.status);
           return r.json().then(function (rows) {
             return { row: Array.isArray(rows) ? rows[0] : rows, own: own };
           });
-        }, function () { return { local: true, own: own }; });
+        }, function () { return { unavailable: true }; });
     }).then(function (res) {
-      if (res.local) {
-        // Owner SQL not live / offline: bind on this device only.
-        saveOwnerToken(u, res.own.token);
-        var h = findHouse(u);
-        if (h) { h.owner_bound = true; if (country) h.country_code = country; }
-        if (country) saveLocalVillageFlag(u, country);
-        renderVillage();
-        return { username: u, owner_ok: true, bound_now: true, local: true };
-      }
+      if (res.unavailable) return { unavailable: true, owner_ok: false };
       var row = res.row;
       if (!row || !row.username) return null;
+      if (row.code_ok === false) { track("village_code", "wrong"); return row; }
       if (row.owner_ok) {
         saveOwnerToken(u, res.own.token);
         saveLocalVillageHouse(row);
@@ -2876,46 +2913,48 @@
       return row;
     });
   }
-  // Houses claimed from this device before ownership existed: bind
-  // the most recent local claim automatically on the next visit.
+  // Houses claimed from this device before ownership existed used to
+  // auto-bind; binding now needs the village secret code, so the owner
+  // binds explicitly from the claim form / house card with the code.
   var villageAutoBindDone = false;
-  function autoBindLocalClaim() {
-    if (villageAutoBindDone) return;
-    villageAutoBindDone = true;
-    var local = localVillageHouses().filter(function (h) {
-      return h && validUsername(normUsername(h.username)) &&
-        !isMyHouse(h.username);
-    });
-    if (!local.length) return;
-    var last = local[local.length - 1];
-    var house = findHouse(last.username);
-    if (!house || house.owner_bound) return;
-    bindVillageHouse(last.username, localVillageFlags()[normUsername(last.username)] || null);
-  }
-  function claimVillageHouse(raw) {
+  function autoBindLocalClaim() { villageAutoBindDone = true; }
+  function claimVillageHouse(raw, rawCode) {
     var u = normUsername(raw);
     villageCelebrate = false;
     if (!validUsername(u)) {
       villageClaimState = { kind: "invalid", u: u }; renderVillageClaimMsg();
       return Promise.resolve(null);
     }
+    var code = String(rawCode == null
+      ? (($("#villageCodeInput") || {}).value || "") : rawCode).trim();
     return fetchVillageHouses().then(function () {
       var countrySel = $("#villageCountrySelect");
       var country = countrySel && countrySel.value ? countrySel.value : null;
       var existing = findHouse(u);
-      villageClaimState = { kind: "busy", u: u }; renderVillageClaimMsg();
-      var btn = $("#villageClaimBtn"); if (btn) btn.disabled = true;
-      function done() { if (btn) btn.disabled = false; }
-      if (existing && existing.owner_bound && !isMyHouse(u)) {
-        done();
+      // Already your house, or someone else's bound house: no code
+      // needed just to be taken to it; nothing is created or changed.
+      if (existing && existing.owner_bound) {
         villageClaimState = { kind: "exists", u: u }; renderVillageClaimMsg();
         gotoHouse(existing);
         return existing;
       }
-      return bindVillageHouse(u, country).then(function (row) {
+      if (!code) {
+        villageClaimState = { kind: "codeneeded", u: u }; renderVillageClaimMsg();
+        var ci = $("#villageCodeInput"); if (ci) ci.focus();
+        return null;
+      }
+      villageClaimState = { kind: "busy", u: u }; renderVillageClaimMsg();
+      var btn = $("#villageClaimBtn"); if (btn) btn.disabled = true;
+      function done() { if (btn) btn.disabled = false; }
+      return bindVillageHouse(u, country, code).then(function (row) {
         done();
-        if (!row) {
+        if (!row || row.unavailable) {
           villageClaimState = { kind: "err", u: u }; renderVillageClaimMsg();
+          return null;
+        }
+        if (row.code_ok === false) {
+          villageClaimState = { kind: "wrongcode", u: u }; renderVillageClaimMsg();
+          var ci2 = $("#villageCodeInput"); if (ci2) { ci2.focus(); ci2.select(); }
           return null;
         }
         if (row.owner_ok === false) {
@@ -2923,20 +2962,7 @@
           gotoHouse(findHouse(u));
           return findHouse(u);
         }
-        if (row.local && !existing) {
-          // Server unreachable / SQL pending: build on this device.
-          var plot = nextPlot();
-          var house = { username: u, display_name: null, plot_index: plot,
-            district: VILLAGE.districts[plot % 4].id,
-            created_at: new Date().toISOString(),
-            country_code: country, owner_bound: true };
-          saveLocalVillageHouse(house);
-          mergeVillageHouses(villageHouses.concat([house]), true);
-          villageClaimState = { kind: "local", u: u };
-        } else {
-          villageClaimState = {
-            kind: row.is_new ? "built" : "exists", u: u };
-        }
+        villageClaimState = { kind: row.is_new ? "built" : "exists", u: u };
         villageCelebrate = true;
         renderVillage(); renderVillageClaimMsg();
         gotoHouse(findHouse(u));
@@ -2966,7 +2992,7 @@
   function renderVillageMilestones() {
     var box = $("#villageMilestones"); if (!box) return;
     var count = villageHouses.length, names = t("village_milestone_names");
-    box.innerHTML = "<h3>" + t("village_milestones_h") + '</h3><p class="muted">' +
+    box.innerHTML = '<p class="muted">' +
       t("village_milestones_sub") + '</p><div class="village-milestones">' +
       VILLAGE.milestones.map(function (at, i) {
         var done = count >= at;
@@ -2981,7 +3007,7 @@
   }
   function renderVillageEvents() {
     var box = $("#villageEvents"); if (!box) return;
-    box.innerHTML = "<h3>" + t("village_events_h") + '</h3><ul class="village-events">' +
+    box.innerHTML = '<ul class="village-events">' +
       t("village_events").map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") +
       '</ul><p class="muted">' + t("village_events_note") + "</p>";
   }
@@ -2996,6 +3022,12 @@
     if (searchInp) searchInp.placeholder = t("village_search_ph");
     var claimInp = $("#villageClaimInput");
     if (claimInp) claimInp.placeholder = t("village_search_ph");
+    var codeInp = $("#villageCodeInput");
+    if (codeInp) codeInp.placeholder = t("village_code_ph");
+    var how = $("#villageHow");
+    if (how) how.innerHTML = '<ol class="village-how">' +
+      t("village_how_steps").map(function (x) {
+        return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>";
     var countrySel = $("#villageCountrySelect");
     if (countrySel) {
       var prevCountry = countrySel.value;
@@ -3031,7 +3063,9 @@
     };
     var cf = $("#villageClaimForm");
     if (cf) cf.onsubmit = function (e) {
-      e.preventDefault(); claimVillageHouse($("#villageClaimInput").value);
+      e.preventDefault();
+      claimVillageHouse($("#villageClaimInput").value,
+        ($("#villageCodeInput") || {}).value || "");
     };
     var zi = $("#villageZoomIn"), zo = $("#villageZoomOut"), zc = $("#villageCenter");
     if (zi) zi.onclick = function () {

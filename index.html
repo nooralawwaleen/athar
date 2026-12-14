@@ -157,14 +157,12 @@
 
 <section class="section page village-page" id="village" data-page="village">
   <h2 data-i18n="village_h">🏜️ قرية أَثَر</h2>
-  <p class="sub" data-i18n="village_sub">في صحراء المدينة، بيوت المؤسسين جاهزة من الإطلاق. وكل من يعلّق على مقطع القرية يُبنى له بيت باسمه — اكتب يوزر إنستغرام وتأخذك الخريطة إلى بيتك مباشرة.</p>
-  <div class="card village-search-card">
-    <form id="villageSearchForm" class="village-form">
-      <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
-      <button class="btn gold" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
-    </form>
-    <div id="villageSearchMsg" role="status"></div>
-  </div>
+  <p class="sub village-sub" data-i18n="village_sub">اكتب يوزرك وخذ الخريطة لبيتك مباشرة.</p>
+  <form id="villageSearchForm" class="village-search-bar">
+    <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+    <button class="btn gold big" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
+  </form>
+  <div id="villageSearchMsg" role="status"></div>
   <div class="village-map-wrap" id="villageMapWrap">
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
     <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
@@ -184,20 +182,42 @@
     </form>
     <div class="village-sheet hidden" id="villageSheet"></div>
   </div>
-  <p class="muted village-hint" data-i18n="village_hint">اسحب لتحريك الخريطة، كبّر بإصبعين، واضغط أي بيت لترى صاحبه.</p>
-  <div class="tabs village-districts" id="villageDistricts"></div>
-  <div class="card village-claim-card">
-    <h3 data-i18n="village_claim_h">🏠 ابنِ بيتي</h3>
-    <p data-i18n="village_claim_p">علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.</p>
-    <form id="villageClaimForm" class="village-form">
-      <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
-      <select id="villageCountrySelect" class="village-country" aria-label="Country flag"></select>
-      <button class="btn gold" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
-    </form>
-    <div id="villageClaimMsg" role="status"></div>
-  </div>
-  <div class="card" id="villageMilestones"></div>
-  <div class="card" id="villageEvents"></div>
+  <p class="muted village-hint" data-i18n="village_hint">اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.</p>
+
+  <details class="card village-acc village-claim-card" id="villageClaimAcc" open>
+    <summary><span data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body">
+      <p data-i18n="village_claim_p">علّق على مقطع القرية، وخذ كلمة السر منه، وابنِ بيتك.</p>
+      <form id="villageClaimForm" class="village-form village-claim-form">
+        <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+        <input id="villageCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="village_code_ph" placeholder="كلمة سر القرية 🔑" aria-label="Village secret code">
+        <select id="villageCountrySelect" class="village-country" aria-label="Country flag"></select>
+        <button class="btn gold big" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
+      </form>
+      <p class="muted village-code-hint" data-i18n="village_code_hint">🔑 كلمة السر تلقاها بمقطع القرية على إنستغرام — علّق هناك وخذها.</p>
+      <div id="villageClaimMsg" role="status"></div>
+    </div>
+  </details>
+
+  <details class="card village-acc">
+    <summary><span data-i18n="village_how_h">❓ كيف أبني بيتي؟</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body" id="villageHow"></div>
+  </details>
+
+  <details class="card village-acc">
+    <summary><span data-i18n="village_districts_h">🗺️ مناطق القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body"><div class="tabs village-districts" id="villageDistricts"></div></div>
+  </details>
+
+  <details class="card village-acc">
+    <summary><span data-i18n="village_milestones_h">🌟 مراحل نمو القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body" id="villageMilestones"></div>
+  </details>
+
+  <details class="card village-acc">
+    <summary><span data-i18n="village_events_h">🎪 فعاليات القرية — قريبًا</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body" id="villageEvents"></div>
+  </details>
 </section>
 
 <section class="section page" id="profile" data-page="profile">
