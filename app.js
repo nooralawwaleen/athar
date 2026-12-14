@@ -162,7 +162,35 @@
       speed_review_h: "راجع ما فاتك:",
       speed_review_none: "ما فاتك شيء — جولة نظيفة! 🌟",
       speed_correct_answer: "الإجابة الصحيحة:",
-      speed_share_text: "⏱️ جبت {n} نقطة في تحدي 60 ثانية في أَثَر! تقدر تتغلب عليّ؟ العب كضيف فورًا:"
+      speed_share_text: "⏱️ جبت {n} نقطة في تحدي 60 ثانية في أَثَر! تقدر تتغلب عليّ؟ العب كضيف فورًا:",
+      tab_battle: "⚔️ معركة الأصدقاء", r_battle: "معركة الأصدقاء",
+      battle_h: "⚔️ معركة الأصدقاء",
+      battle_intro: "العب مع أصدقائك مباشرة: 1 ضد 1 حتى 4 ضد 4، 10 أسئلة موثقة، والسرعة تفرق! أنشئ غرفة وشارك الرمز أو الرابط.",
+      battle_name_label: "اسمك في المعركة", battle_name_ph: "مثال: أبو سلمان",
+      battle_name_err: "اكتب اسمًا من حرفين إلى 20 حرفًا.",
+      battle_create_h: "أنشئ غرفة جديدة", battle_create_btn: "⚔️ أنشئ الغرفة",
+      battle_join_h: "انضم لغرفة صديق", battle_code_label: "رمز الغرفة",
+      battle_code_err: "رمز الغرفة 6 حروف أو أرقام.",
+      battle_join_btn: "انضم الآن",
+      battle_connecting: "جارٍ الاتصال بالغرفة…",
+      battle_conn_err: "تعذّر الاتصال بخادم اللعب المباشر. تحقق من الإنترنت وحاول مجددًا.",
+      battle_retry: "حاول مجددًا", battle_leave: "مغادرة",
+      battle_room_code: "رمز الغرفة:", battle_team0: "🌙 فريق النور", battle_team1: "🏺 فريق الأثر",
+      battle_empty_slot: "بانتظار لاعب…", battle_spectator: "👀 أنت متفرج في هذه الجولة",
+      battle_switch: "بدّل فريقي", battle_start_btn: "▶ ابدأ المعركة",
+      battle_waiting: "بانتظار لاعب واحد على الأقل في كل فريق…",
+      battle_ready: "الفريقان جاهزان! يمكنك البدء حتى لو العدد غير متساوٍ.",
+      battle_wait_host: "بانتظار المضيف ليبدأ…",
+      battle_host_left_lobby: "غادر المضيف الغرفة. انتظر عودته أو غادر وأنشئ غرفة جديدة.",
+      battle_time: "الوقت: {n} ثانية", battle_answered: "سُجّلت إجابتك — بانتظار بقية اللاعبين…",
+      battle_host_left: "غادر المضيف، انتهت المعركة عند هذه النتيجة",
+      battle_tie: "🤝 تعادل! لا غالب ولا مغلوب",
+      battle_winner: "🏆 الفائز: {t}",
+      battle_ranking: "ترتيب اللاعبين",
+      battle_xp_taken: "جائزة XP اليوم مأخوذة، هذه المعركة للمتعة فقط",
+      battle_rematch: "🔁 جولة أخرى",
+      battle_invite_text: "⚔️ تحدّيتك في معركة الأصدقاء في أَثَر! رمز الغرفة {n} — انضم من هنا:",
+      battle_share_text: "⚔️ انتهت معركة الأصدقاء في أَثَر: فريق النور {a} — فريق الأثر {b}. العب معنا:"
     },
     en: {
       doc_title: "ATHAR | أَثَر — Noor al-Awwaleen",
@@ -317,7 +345,35 @@
       speed_review_h: "Review what you missed:",
       speed_review_none: "You missed nothing — a clean run! 🌟",
       speed_correct_answer: "Correct answer:",
-      speed_share_text: "⏱️ I scored {n} points in the 60-Second Challenge on ATHAR! Can you beat me? Play as a guest right away:"
+      speed_share_text: "⏱️ I scored {n} points in the 60-Second Challenge on ATHAR! Can you beat me? Play as a guest right away:",
+      tab_battle: "⚔️ Friends Battle", r_battle: "Friends battle",
+      battle_h: "⚔️ Friends Battle",
+      battle_intro: "Play live with friends: 1v1 up to 4v4, 10 sourced questions, speed matters! Create a room and share the code or link.",
+      battle_name_label: "Your battle name", battle_name_ph: "e.g. Abu Salman",
+      battle_name_err: "Enter a name of 2–20 characters.",
+      battle_create_h: "Create a new room", battle_create_btn: "⚔️ Create room",
+      battle_join_h: "Join a friend's room", battle_code_label: "Room code",
+      battle_code_err: "The room code is 6 letters or digits.",
+      battle_join_btn: "Join now",
+      battle_connecting: "Connecting to the room…",
+      battle_conn_err: "Could not connect to the live game server. Check your connection and try again.",
+      battle_retry: "Try again", battle_leave: "Leave",
+      battle_room_code: "Room code:", battle_team0: "🌙 Team Noor", battle_team1: "🏺 Team Athar",
+      battle_empty_slot: "Waiting for a player…", battle_spectator: "👀 You are spectating this match",
+      battle_switch: "Switch my team", battle_start_btn: "▶ Start the battle",
+      battle_waiting: "Waiting for at least one player on each team…",
+      battle_ready: "Both teams are ready! You can start even with uneven numbers.",
+      battle_wait_host: "Waiting for the host to start…",
+      battle_host_left_lobby: "The host left the room. Wait for them or leave and create a new room.",
+      battle_time: "Time: {n}s", battle_answered: "Answer locked in — waiting for the others…",
+      battle_host_left: "The host left; the battle ended at this score",
+      battle_tie: "🤝 It's a tie!",
+      battle_winner: "🏆 Winner: {t}",
+      battle_ranking: "Player ranking",
+      battle_xp_taken: "Today's XP already claimed — this battle is just for fun",
+      battle_rematch: "🔁 Rematch",
+      battle_invite_text: "⚔️ I challenge you to a Friends Battle on ATHAR! Room code {n} — join here:",
+      battle_share_text: "⚔️ Friends Battle on ATHAR finished: Team Noor {a} — Team Athar {b}. Play with us:"
     }
   };
   function t(k) { return UI[LANG][k]; }
@@ -431,6 +487,7 @@
     if (key.indexOf("order-") === 0) return 30;
     if (key.indexOf("benefit-") === 0 || key.indexOf("wird-") === 0) return 5;
     if (key.indexOf("path-") === 0) return 10;
+    if (key.indexOf("battle-") === 0) return 15;
     return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
   }
 
@@ -545,7 +602,7 @@
   function renderHomeStats() {
     $("#homeStats").innerHTML =
       '<div class="stat"><b>' + D.investigations.length + "</b>" + t("stat_inv") + "</div>" +
-      '<div class="stat"><b>4</b>' + t("stat_games") + "</div>" +
+      '<div class="stat"><b>5</b>' + t("stat_games") + "</div>" +
       '<div class="stat"><b>' + (D.books ? D.books.length : D.library.length) + "</b>" + t("stat_lib") + "</div>" +
       '<div class="stat"><b>6</b>' + t("stat_titles") + "</div>";
   }
@@ -863,11 +920,545 @@
     renderQ();
     speedTimer = setInterval(function () { if (timeLeft() <= 0) end(); else hud(); }, 200);
   }
-  var games = { quiz: quizGame, order: orderGame, guess: guessGame, speed: speedGame };
+    // ---------- Friends battle: realtime team rooms (Supabase Realtime) ----------
+  // Broadcast + presence only, no DB tables: the host is authoritative for
+  // question order, deadlines and advancing; answers are broadcast and every
+  // client keeps the same scoreboard. Works with the anon key when Realtime
+  // is enabled on the project; subscribe failures show a retry state.
+  var B = null; // battle session state, null when not in a room
+  var battleSizeSel = 1, battleJoinCode = "";
+  function battleUid() {
+    return "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  }
+  function battleCodeGen() {
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+    for (var i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function battleValidCode(c) { return /^[A-Z0-9]{6}$/.test(c || ""); }
+  function battleUrl(code) {
+    return siteUrl(null).replace("#/investigations", "#/games/battle/" + code);
+  }
+  function battleTeamName(team) { return team === 0 ? t("battle_team0") : t("battle_team1"); }
+  function battlePlayers() {
+    if (!B) return [];
+    return Object.keys(B.players).map(function (id) {
+      var p = B.players[id];
+      return { id: id, name: p.name, team: p.team, host: !!p.host, left: !!p.left,
+               score: B.scores[id] || 0 };
+    });
+  }
+  function battleDisplayName(p) {
+    var dup = battlePlayers().filter(function (x) { return x.name === p.name; }).length > 1;
+    return p.name + (dup ? " #" + p.id.slice(-4) : "");
+  }
+  function battleTeamTotals() {
+    var totals = [0, 0];
+    battlePlayers().forEach(function (p) {
+      if (p.team === 0 || p.team === 1) totals[p.team] += p.score;
+    });
+    return totals;
+  }
+  function battleClearTimers() {
+    if (!B) return;
+    B.timers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+    B.timers = [];
+  }
+  function battleLater(fn, ms) { if (B) B.timers.push(setTimeout(fn, ms)); }
+  function stopBattle() {
+    if (!B) return;
+    battleClearTimers();
+    try { if (B.channel) B.channel.unsubscribe(); } catch (e) {}
+    try { if (sb && B.channel && sb.removeChannel) sb.removeChannel(B.channel); } catch (e) {}
+    B = null;
+  }
+  function battleSend(type, payload) {
+    if (!B || !B.channel) return;
+    payload = payload || {}; payload.type = type; payload.from = B.me.id;
+    try { B.channel.send({ type: "broadcast", event: "battle", payload: payload }); } catch (e) {}
+  }
+  function battleGame(codeArg) {
+    stopSpeed();
+    if (codeArg && battleValidCode(String(codeArg).toUpperCase())) {
+      battleJoinCode = String(codeArg).toUpperCase();
+    }
+    if (B && B.phase !== "idle") { renderBattle(); return; }
+    renderBattleHome();
+  }
+  function renderBattleHome() {
+    var name = displayName || state.battleName || "";
+    gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_intro") + "</p>" +
+      '<label class="prog-label">' + t("battle_name_label") +
+      ' <input id="battleName" class="battle-input" maxlength="20" value="' + esc(name) +
+      '" placeholder="' + esc(t("battle_name_ph")) + '"></label>' +
+      '<p class="battle-err hidden" id="battleErr"></p>' +
+      "<h4>" + t("battle_create_h") + "</h4>" +
+      '<div class="tabs" id="battleSizes">' + [1, 2, 3, 4].map(function (n) {
+        return '<button class="tab' + (battleSizeSel === n ? " active" : "") +
+          '" type="button" data-size="' + n + '">' + n + " ضد " + n + "</button>";
+      }).join("") + "</div>" +
+      '<button class="btn gold big" id="battleCreate" type="button">' + t("battle_create_btn") + "</button>" +
+      "<h4>" + t("battle_join_h") + "</h4>" +
+      '<label class="prog-label">' + t("battle_code_label") +
+      ' <input id="battleCode" class="battle-input battle-code-input" maxlength="6" value="' +
+      esc(battleJoinCode) + '" placeholder="ABC123" autocomplete="off"></label> ' +
+      '<button class="btn big" id="battleJoin" type="button">' + t("battle_join_btn") + "</button>";
+    gameArea.querySelectorAll("[data-size]").forEach(function (b) {
+      b.onclick = function () { battleSizeSel = +b.dataset.size; renderBattleHome(); };
+    });
+    function readName() {
+      var v = ($("#battleName").value || "").trim().slice(0, 20);
+      if (v.length < 2) {
+        var err = $("#battleErr"); err.textContent = t("battle_name_err");
+        err.classList.remove("hidden"); return null;
+      }
+      state.battleName = v; store.set(state);
+      return v;
+    }
+    $("#battleCreate").onclick = function () {
+      var n = readName(); if (!n) return;
+      joinBattleRoom(battleCodeGen(), n, true, battleSizeSel);
+    };
+    $("#battleJoin").onclick = function () {
+      var n = readName(); if (!n) return;
+      var code = ($("#battleCode").value || "").trim().toUpperCase();
+      if (!battleValidCode(code)) {
+        var err = $("#battleErr"); err.textContent = t("battle_code_err");
+        err.classList.remove("hidden"); return;
+      }
+      joinBattleRoom(code, n, false, null);
+    };
+  }
+  function joinBattleRoom(code, name, isHost, size) {
+    stopBattle();
+    if (!sb || !sb.channel) { renderBattleError(code, name, isHost, size); return; }
+    B = { phase: "connecting", code: code, size: size, me: { id: battleUid(), name: name },
+          isHost: isHost, myTeam: isHost ? 0 : null, players: {}, scores: {}, answered: {},
+          indices: [], orders: [], q: 0, deadline: 0, myAnswer: null, snapshot: null,
+          channel: null, timers: [], xpGot: null, hostLeft: false, spectator: false,
+          subscribed: false };
+    B.players[B.me.id] = { name: name, team: B.myTeam, host: isHost, left: false };
+    history.replaceState(null, "", "#/games/battle/" + code);
+    renderBattle();
+    var ch;
+    try {
+      ch = sb.channel("athar-battle-" + code, { config: {
+        broadcast: { self: true }, presence: { key: B.me.id } } });
+    } catch (e) { renderBattleError(code, name, isHost, size); return; }
+    B.channel = ch;
+    ch.on("broadcast", { event: "battle" }, function (msg) {
+      if (B && B.channel === ch) battleOnMessage(msg.payload || {});
+    });
+    ch.on("presence", { event: "sync" }, function () {
+      if (B && B.channel === ch) battlePresenceSync();
+    });
+    ch.on("presence", { event: "leave" }, function (ev) {
+      if (B && B.channel === ch) battlePresenceLeave(ev);
+    });
+    var joinParams = { code: code, name: name, isHost: isHost, size: size };
+    battleLater(function () {
+      if (B && !B.subscribed) renderBattleError(joinParams.code, joinParams.name,
+        joinParams.isHost, joinParams.size);
+    }, 10000);
+    ch.subscribe(function (status) {
+      if (!B || B.channel !== ch) return;
+      if (status === "SUBSCRIBED") {
+        B.subscribed = true;
+        ch.track({ id: B.me.id, name: name, team: B.myTeam, host: isHost, size: B.size });
+        if (isHost) { B.phase = "lobby"; renderBattle(); }
+        else battleSend("hello", { name: name });
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        if (!B.subscribed) renderBattleError(joinParams.code, joinParams.name,
+          joinParams.isHost, joinParams.size);
+      }
+    });
+    track("battle_join", isHost ? "host" : "guest");
+  }
+  function renderBattleError(code, name, isHost, size) {
+    stopBattle();
+    gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_conn_err") + "</p>" +
+      '<button class="btn gold big" id="battleRetry" type="button">' + t("battle_retry") + "</button> " +
+      '<button class="btn big" id="battleBack" type="button">' + t("battle_leave") + "</button>";
+    $("#battleRetry").onclick = function () { joinBattleRoom(code, name, isHost, size); };
+    $("#battleBack").onclick = function () { renderBattleHome(); };
+  }
+  function battlePresenceSync() {
+    if (!B || !B.channel || !B.channel.presenceState) return;
+    var stateMap = {};
+    try { stateMap = B.channel.presenceState() || {}; } catch (e) { return; }
+    var seen = {};
+    Object.keys(stateMap).forEach(function (key) {
+      (stateMap[key] || []).forEach(function (meta) {
+        if (!meta || !meta.id) return;
+        seen[meta.id] = true;
+        var prev = B.players[meta.id] || {};
+        B.players[meta.id] = {
+          name: String(meta.name || prev.name || "?").slice(0, 20),
+          team: prev.team != null ? prev.team : (meta.team != null ? meta.team : null),
+          host: !!meta.host, left: false };
+        if (meta.host && meta.size && !B.size) B.size = meta.size;
+        if (meta.id === B.me.id && B.myTeam != null) B.players[meta.id].team = B.myTeam;
+      });
+    });
+    Object.keys(B.players).forEach(function (id) {
+      if (!seen[id] && id !== B.me.id) B.players[id].left = true;
+    });
+    if (B.phase === "lobby" || B.phase === "connecting") {
+      if (B.phase === "connecting" && B.myTeam != null) B.phase = "lobby";
+      renderBattle();
+    }
+  }
+  function battlePresenceLeave(ev) {
+    if (!B) return;
+    var left = (ev && ev.leftPresences) || [];
+    var hostGone = false;
+    left.forEach(function (meta) {
+      if (!meta || !meta.id) return;
+      if (B.players[meta.id]) B.players[meta.id].left = true;
+      if (meta.host && meta.id !== B.me.id) hostGone = true;
+    });
+    if (hostGone && !B.isHost) {
+      B.hostLeft = true;
+      if (B.phase === "match" || B.phase === "reveal") {
+        battleClearTimers(); B.phase = "end"; renderBattle(); return;
+      }
+    }
+    if (B.phase === "lobby") renderBattle();
+  }
+  function battleAssignTeam(playerId) {
+    // Host-authoritative: fewer players wins, each team capped at room size.
+    var counts = [0, 0];
+    battlePlayers().forEach(function (p) {
+      if (p.id !== playerId && !p.left && (p.team === 0 || p.team === 1)) counts[p.team]++;
+    });
+    var size = B.size || 1;
+    if (counts[0] >= size && counts[1] >= size) return -1; // full: spectator
+    if (counts[0] >= size) return 1;
+    if (counts[1] >= size) return 0;
+    return counts[0] <= counts[1] ? 0 : 1;
+  }
+  function battleOnMessage(m) {
+    if (!B || !m.type) return;
+    if (m.type === "hello" && B.isHost) {
+      if (!B.players[m.from]) {
+        B.players[m.from] = { name: String(m.name || "?").slice(0, 20), team: null,
+                              host: false, left: false };
+      }
+      var team = (B.phase === "match" || B.phase === "reveal") ? -1 : battleAssignTeam(m.from);
+      B.players[m.from].team = team;
+      battleSend("assign", { id: m.from, team: team, size: B.size, phase: B.phase,
+        scores: B.scores, q: B.q, indices: B.indices, orders: B.orders,
+        deadline: B.deadline, snapshot: B.snapshot,
+        roster: battlePlayers() });
+      renderBattle();
+    } else if (m.type === "assign") {
+      if (m.size) B.size = m.size;
+      (m.roster || []).forEach(function (p) {
+        if (!B.players[p.id]) B.players[p.id] = { name: p.name, team: p.team,
+          host: p.host, left: p.left };
+        else if (B.players[p.id].team == null) B.players[p.id].team = p.team;
+      });
+      if (B.players[m.id]) B.players[m.id].team = m.team;
+      if (m.id === B.me.id) {
+        B.myTeam = m.team;
+        B.spectator = m.team === -1;
+        if (B.players[B.me.id]) B.players[B.me.id].team = m.team;
+        if ((m.phase === "match" || m.phase === "reveal") && m.indices && m.indices.length) {
+          B.indices = m.indices; B.orders = m.orders; B.q = m.q; B.deadline = m.deadline;
+          B.scores = m.scores || {}; B.snapshot = m.snapshot;
+          B.phase = m.phase === "reveal" ? "reveal" : "match";
+          battleStartTick();
+        } else if (B.phase === "connecting") B.phase = "lobby";
+        try { B.channel.track({ id: B.me.id, name: B.me.name, team: B.myTeam,
+          host: B.isHost, size: B.size }); } catch (e) {}
+      }
+      renderBattle();
+    } else if (m.type === "switch" && B.isHost) {
+      var p = B.players[m.from];
+      if (!p || B.phase !== "lobby") return;
+      var other = p.team === 0 ? 1 : 0;
+      var countOther = battlePlayers().filter(function (x) {
+        return x.id !== m.from && !x.left && x.team === other; }).length;
+      if (countOther < (B.size || 1)) {
+        p.team = other;
+        battleSend("assign", { id: m.from, team: other, size: B.size, phase: B.phase,
+          roster: battlePlayers() });
+        renderBattle();
+      }
+    } else if (m.type === "start") {
+      B.indices = m.indices; B.orders = m.orders; B.size = m.size || B.size;
+      B.snapshot = m.snapshot; B.scores = {}; B.answered = {}; B.q = 0;
+      B.deadline = m.deadline; B.myAnswer = null; B.xpGot = null; B.hostLeft = false;
+      (m.snapshot || []).forEach(function (p) {
+        B.players[p.id] = { name: p.name, team: p.team, host: p.host, left: false };
+        if (p.id === B.me.id) { B.myTeam = p.team; B.spectator = false; }
+      });
+      if (!B.snapshot || !B.snapshot.some(function (p) { return p.id === B.me.id; })) {
+        B.spectator = true;
+      }
+      B.phase = "match";
+      battleStartTick(); battleScheduleHost();
+      renderBattle();
+    } else if (m.type === "answer") {
+      battleApplyAnswer(m);
+    } else if (m.type === "reveal") {
+      if (B.phase === "match" && m.q === B.q) {
+        B.phase = "reveal"; battleScheduleHost(); renderBattle();
+      }
+    } else if (m.type === "next") {
+      B.q = m.q; B.deadline = m.deadline; B.myAnswer = null; B.phase = "match";
+      battleStartTick(); battleScheduleHost(); renderBattle();
+    } else if (m.type === "finish") {
+      battleFinish();
+    } else if (m.type === "reset") {
+      battleClearTimers();
+      B.phase = "lobby"; B.scores = {}; B.answered = {}; B.snapshot = null;
+      B.myAnswer = null; B.xpGot = null; B.hostLeft = false;
+      if (B.spectator && B.myTeam === -1) {
+        // A spectator may claim a freed slot in the new lobby via hello.
+        battleSend("hello", { name: B.me.name });
+      }
+      renderBattle();
+    }
+  }
+  function battleScheduleHost() {
+    if (!B || !B.isHost) return;
+    battleClearTimers();
+    if (B.phase === "match") {
+      battleLater(function () {
+        if (B && B.phase === "match") battleSend("reveal", { q: B.q });
+      }, Math.max(0, B.deadline - Date.now()));
+    } else if (B.phase === "reveal") {
+      battleLater(function () {
+        if (!B || B.phase !== "reveal") return;
+        if (B.q + 1 >= B.indices.length) battleSend("finish", {});
+        else battleSend("next", { q: B.q + 1, deadline: Date.now() + 15000 });
+      }, 3000);
+    }
+  }
+  function battleStartTick() {
+    if (!B) return;
+    var tick = setInterval(function () {
+      if (!B || (B.phase !== "match" && B.phase !== "reveal")) { clearInterval(tick); return; }
+      var el = $("#battleTimer"), bar = $("#battleBar");
+      var left = Math.max(0, B.deadline - Date.now());
+      if (el) el.textContent = fmt(t("battle_time"), null, null, Math.ceil(left / 1000));
+      if (bar) {
+        bar.style.width = Math.min(100, left / 150) + "%";
+        bar.classList.toggle("low", left < 5000);
+      }
+      // Watchdog: host vanished without a presence event we caught.
+      if (!B.isHost && B.phase === "match" && Date.now() > B.deadline + 6000) {
+        clearInterval(tick);
+        B.hostLeft = true; B.phase = "end"; renderBattle();
+      }
+    }, 200);
+    B.timers.push(tick);
+  }
+  function battleApplyAnswer(m) {
+    if (!B || m.q == null || !m.from) return;
+    B.answered[m.q] = B.answered[m.q] || {};
+    if (B.answered[m.q][m.from] != null) return; // once per player per question
+    B.answered[m.q][m.from] = m.choice;
+    var pts = Math.max(0, Math.min(150, +m.points || 0));
+    B.scores[m.from] = (B.scores[m.from] || 0) + pts;
+    if (B.phase === "match" || B.phase === "reveal") renderBattle();
+  }
+  function battleAnswer(choice) {
+    if (!B || B.phase !== "match" || B.spectator || B.myAnswer != null) return;
+    if (Date.now() > B.deadline) return;
+    B.myAnswer = choice;
+    var item = D.speed[B.indices[B.q]];
+    var correctChoice = B.orders[B.q].indexOf(item.answer);
+    var remaining = Math.max(0, B.deadline - Date.now());
+    var points = choice === correctChoice ? 100 + Math.round(50 * remaining / 15000) : 0;
+    var msg = { from: B.me.id, q: B.q, choice: choice, points: points };
+    battleApplyAnswer(msg);
+    battleSend("answer", msg);
+    renderBattle();
+  }
+  function battleStartMatch() {
+    if (!B || !B.isHost) return;
+    var roster = battlePlayers().filter(function (p) {
+      return !p.left && (p.team === 0 || p.team === 1); });
+    var counts = [0, 0];
+    roster.forEach(function (p) { counts[p.team]++; });
+    if (!counts[0] || !counts[1]) return;
+    var idx = D.speed.map(function (_, i) { return i; });
+    for (var i = idx.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+    }
+    var indices = idx.slice(0, 10);
+    var orders = indices.map(function (qi) {
+      var o = D.speed[qi].options.map(function (_, k) { return k; });
+      for (var a = o.length - 1; a > 0; a--) {
+        var b = Math.floor(Math.random() * (a + 1));
+        var t2 = o[a]; o[a] = o[b]; o[b] = t2;
+      }
+      return o;
+    });
+    battleSend("start", { indices: indices, orders: orders, size: B.size,
+      snapshot: roster, deadline: Date.now() + 15000 });
+    track("battle_start", B.size + "v" + B.size);
+  }
+  function battleFinish() {
+    if (!B || B.phase === "end") return;
+    battleClearTimers();
+    B.phase = "end";
+    var totals = battleTeamTotals();
+    var winner = totals[0] === totals[1] ? -1 : (totals[0] > totals[1] ? 0 : 1);
+    B.winner = winner;
+    var played = B.snapshot && B.snapshot.some(function (p) { return p.id === B.me.id; });
+    if (played && !B.spectator) {
+      var total = 15 + (winner === B.myTeam ? 5 : 0);
+      B.xpGot = award("battle-" + dayKey(0), total, t("r_battle")) ? total : 0;
+    }
+    track("battle_finish");
+    renderBattle();
+  }
+  function battleScoreboard() {
+    var totals = battleTeamTotals();
+    return '<div class="battle-board">' + [0, 1].map(function (team) {
+      var members = battlePlayers().filter(function (p) { return p.team === team; })
+        .sort(function (a, b) { return b.score - a.score; });
+      return '<div class="battle-team team-' + team + '"><h4>' + battleTeamName(team) +
+        ' · <span class="battle-total">' + totals[team] + "</span></h4>" +
+        (members.length ? members.map(function (p) {
+          var answered = B.answered[B.q] && B.answered[B.q][p.id] != null;
+          return '<div class="battle-player' + (p.left ? " left" : "") + '"><span>' +
+            esc(battleDisplayName(p)) + (p.host ? " 👑" : "") +
+            (p.id === B.me.id ? " (" + t("you") + ")" : "") +
+            (answered && B.phase === "match" ? " ✓" : "") +
+            '</span><b>' + p.score + "</b></div>";
+        }).join("") : '<p class="muted">' + t("battle_empty_slot") + "</p>") + "</div>";
+    }).join("") + "</div>";
+  }
+  function renderBattle() {
+    if (!B) { renderBattleHome(); return; }
+    if (B.phase === "connecting") {
+      gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3><p>" + t("battle_connecting") + "</p>";
+      return;
+    }
+    if (B.phase === "lobby") {
+      var counts = [0, 0];
+      battlePlayers().forEach(function (p) {
+        if (!p.left && (p.team === 0 || p.team === 1)) counts[p.team]++; });
+      var invite = battleUrl(B.code);
+      var inviteText = fmt(t("battle_invite_text"), null, null, B.code) + " " + invite;
+      var canSwitch = !B.spectator && B.myTeam != null &&
+        counts[B.myTeam === 0 ? 1 : 0] < (B.size || 1);
+      gameArea.innerHTML = "<h3>" + t("battle_h") + " · " + (B.size || "?") + " ضد " +
+        (B.size || "?") + "</h3>" +
+        '<p>' + t("battle_room_code") + ' <strong class="battle-code">' + esc(B.code) + "</strong></p>" +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+          encodeURIComponent(inviteText) + '">💬 ' + t("share_wa") + "</a>" +
+        '<button class="btn" id="battleCopyInvite" type="button">🔗 ' + t("copy_link") + "</button></div>" +
+        (B.hostLeft && !B.isHost ? '<p class="battle-err">' + t("battle_host_left_lobby") + "</p>" : "") +
+        (B.spectator ? '<p class="badge">' + t("battle_spectator") + "</p>" : "") +
+        battleScoreboard() +
+        (canSwitch ? '<button class="btn" id="battleSwitch" type="button">' +
+          t("battle_switch") + "</button> " : "") +
+        (B.isHost
+          ? '<button class="btn gold big" id="battleStart" type="button"' +
+            ((!counts[0] || !counts[1]) ? " disabled" : "") + ">" + t("battle_start_btn") +
+            "</button><p class=\"muted\">" +
+            ((!counts[0] || !counts[1]) ? t("battle_waiting") : t("battle_ready")) + "</p>"
+          : '<p class="muted">' + t("battle_wait_host") + "</p>") +
+        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
+      $("#battleCopyInvite").onclick = function () { copyText(inviteText, "copy:battle-invite"); };
+      var sw = $("#battleSwitch");
+      if (sw) sw.onclick = function () {
+        if (B.isHost) {
+          var other = B.myTeam === 0 ? 1 : 0;
+          B.myTeam = other;
+          if (B.players[B.me.id]) B.players[B.me.id].team = other;
+          battleSend("assign", { id: B.me.id, team: other, size: B.size,
+            phase: B.phase, roster: battlePlayers() });
+          renderBattle();
+        } else battleSend("switch", {});
+      };
+      var st = $("#battleStart");
+      if (st) st.onclick = battleStartMatch;
+      $("#battleLeave").onclick = function () {
+        stopBattle(); history.replaceState(null, "", "#/games/battle"); renderBattleHome();
+      };
+      return;
+    }
+    if (B.phase === "match" || B.phase === "reveal") {
+      var item = D.speed[B.indices[B.q]];
+      var order = B.orders[B.q];
+      var correctChoice = order.indexOf(item.answer);
+      var left = Math.max(0, B.deadline - Date.now());
+      gameArea.innerHTML = "<h3>" + t("battle_h") + "</h3>" +
+        (B.spectator ? '<p class="badge">' + t("battle_spectator") + "</p>" : "") +
+        '<div class="speed-hud"><span class="badge">' +
+          fmt(t("question_of"), B.q + 1, B.indices.length) + '</span>' +
+          '<span class="badge" id="battleTimer">' +
+          fmt(t("battle_time"), null, null, Math.ceil(left / 1000)) + "</span></div>" +
+        '<div class="speed-bar-wrap" aria-hidden="true"><div class="speed-bar" id="battleBar" style="width:' +
+          Math.min(100, left / 150) + '%"></div></div>' +
+        battleScoreboard() +
+        "<h3>" + esc(item.q) + '</h3><div class="options">' + order.map(function (orig, pos) {
+          var cls = "option speed-option";
+          if (B.phase === "reveal" && pos === correctChoice) cls += " correct";
+          else if (B.myAnswer === pos) cls += (pos === correctChoice ? " correct" : " wrong");
+          var dis = (B.spectator || B.myAnswer != null || B.phase === "reveal") ? " disabled" : "";
+          return '<button class="' + cls + '" data-i="' + pos + '"' + dis + ">" +
+            esc(item.options[orig]) + "</button>";
+        }).join("") + "</div>" +
+        (B.phase === "reveal"
+          ? '<div class="feedback">' + t("speed_correct_answer") + " " +
+            esc(item.options[item.answer]) + '<p class="source">' + t("source") + ": " +
+            esc(item.source) + "</p></div>"
+          : (B.myAnswer != null ? '<p class="muted">' + t("battle_answered") + "</p>" : ""));
+      gameArea.querySelectorAll(".option").forEach(function (btn) {
+        btn.onclick = function () { battleAnswer(+btn.dataset.i); };
+      });
+      return;
+    }
+    if (B.phase === "end") {
+      var totals2 = battleTeamTotals();
+      var winner = B.winner != null ? B.winner
+        : (totals2[0] === totals2[1] ? -1 : (totals2[0] > totals2[1] ? 0 : 1));
+      var ranking = battlePlayers().filter(function (p) { return p.team === 0 || p.team === 1; })
+        .sort(function (a, b) { return b.score - a.score; });
+      var resultText = fmt(t("battle_share_text"), totals2[0], totals2[1]) + " " + battleUrl(B.code);
+      gameArea.innerHTML = "<h3>" + (B.hostLeft ? t("battle_host_left") :
+          winner === -1 ? t("battle_tie") :
+          fmt(t("battle_winner"), null, null, null, battleTeamName(winner))) + "</h3>" +
+        battleScoreboard() +
+        "<h4>" + t("battle_ranking") + "</h4>" + ranking.map(function (p, i) {
+          return '<div class="battle-player"><span>' + (i + 1) + ". " +
+            esc(battleDisplayName(p)) + " · " + battleTeamName(p.team) +
+            '</span><b>' + p.score + "</b></div>";
+        }).join("") +
+        (B.xpGot ? '<p><span class="badge">+' + B.xpGot + " XP</span></p>"
+          : B.xpGot === 0 ? '<p class="muted">' + t("battle_xp_taken") + "</p>" : "") +
+        '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+          encodeURIComponent(resultText) + '">💬 ' + t("share_wa") + "</a>" +
+        '<button class="btn" id="battleCopyResult" type="button">🔗 ' + t("copy_link") + "</button></div>" +
+        (B.isHost && !B.hostLeft
+          ? '<button class="btn gold big" id="battleRematch" type="button">' +
+            t("battle_rematch") + "</button> "
+          : '<p class="muted">' + t("battle_wait_host") + "</p>") +
+        '<button class="btn ghost" id="battleLeave" type="button">' + t("battle_leave") + "</button>";
+      $("#battleCopyResult").onclick = function () { copyText(resultText, "copy:battle-result"); };
+      var rm = $("#battleRematch");
+      if (rm) rm.onclick = function () { battleSend("reset", {}); };
+      $("#battleLeave").onclick = function () {
+        stopBattle(); history.replaceState(null, "", "#/games/battle"); renderBattleHome();
+      };
+    }
+  }
+
+  var games = { quiz: quizGame, order: orderGame, guess: guessGame, speed: speedGame, battle: battleGame };
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.onclick = function () {
       document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
-      tab.classList.add("active"); currentGame = tab.dataset.game; games[currentGame]();
+      tab.classList.add("active"); currentGame = tab.dataset.game;
+      if (currentGame !== "battle") stopBattle();
+      games[currentGame]();
     };
   });
 
@@ -1457,7 +2048,7 @@
     var h = (location.hash || "").replace(/^#\/?/, "");
     var parts = h.split("/").filter(Boolean);
     var page = PAGES.indexOf(parts[0]) >= 0 ? parts[0] : "home";
-    return { page: page, sub: parts[1] || null };
+    return { page: page, sub: parts[1] || null, sub2: parts[2] || null };
   }
   function navigate(route) {
     var target = "#/" + route;
@@ -1466,7 +2057,7 @@
   }
   function applyRoute(scroll) {
     var r = parseRoute();
-    if (r.page !== "games") stopSpeed();
+    if (r.page !== "games") { stopSpeed(); stopBattle(); }
     var changed = r.page !== currentPage;
     currentPage = r.page;
     document.querySelectorAll("[data-page]").forEach(function (el) {
@@ -1487,12 +2078,15 @@
     if (r.page === "path") renderPath();
     if (r.page === "verify") renderVerify();
     if (r.page === "reel") renderReel(r.sub);
-    if (r.page === "games" && r.sub && games[r.sub] && r.sub !== currentGame) {
-      currentGame = r.sub;
-      document.querySelectorAll(".tab").forEach(function (x) {
-        x.classList.toggle("active", x.dataset.game === r.sub);
-      });
-      games[currentGame]();
+    if (r.page === "games" && r.sub && games[r.sub]) {
+      if (r.sub !== "battle") stopBattle();
+      if (r.sub !== currentGame || r.sub === "battle") {
+        currentGame = r.sub;
+        document.querySelectorAll(".tab").forEach(function (x) {
+          x.classList.toggle("active", x.dataset.game === r.sub);
+        });
+        if (r.sub === "battle") battleGame(r.sub2); else games[currentGame]();
+      }
     }
     if (scroll && changed) window.scrollTo(0, 0);
     if (scroll && r.page === "investigations" && r.sub) window.scrollTo(0, 0);

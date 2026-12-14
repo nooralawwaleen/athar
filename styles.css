@@ -243,3 +243,18 @@ tr.me td{color:var(--teal)}
 #gameArea.speed-flash{outline:3px solid #B4654A;outline-offset:-3px}
 .speed-review{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FFFDF6;border:1px solid var(--line);text-align:start}
 .speed-review p{margin:4px 0}
+
+.battle-input{padding:12px 14px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:#FFFDF6;color:var(--ivory);min-height:52px;margin:6px 0}
+.battle-code-input{text-transform:uppercase;letter-spacing:3px;font-weight:800;text-align:center;width:170px}
+.battle-code{font-size:26px;letter-spacing:4px;color:var(--teal)}
+.battle-err{color:#8A4630;font-weight:700}
+.battle-board{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.battle-team{border:1px solid var(--line);border-radius:16px;padding:12px;background:#FFFDF6}
+.battle-team.team-0{border-top:5px solid var(--teal)}
+.battle-team.team-1{border-top:5px solid var(--gold2)}
+.battle-team h4{margin:0 0 8px}
+.battle-total{font-size:22px}
+.battle-player{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:16px}
+.battle-player.left{opacity:.45}
+.battle-player:last-child{border-bottom:none}
+@media(max-width:560px){.battle-board{grid-template-columns:1fr 1fr;gap:8px}.battle-player{font-size:14px}}
