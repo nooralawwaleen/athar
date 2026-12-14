@@ -132,6 +132,17 @@
       leader_loading: "جارٍ تحميل المتصدرين…",
       leader_unavailable_h: "قائمة المتصدرين غير متاحة الآن",
       leader_unavailable_p: "تعذّر تحميل القائمة الحقيقية الآن. نقاطك محفوظة، وحاول مرة أخرى بعد قليل.",
+      name_h: "✏️ اسمك الظاهر", name_current: "اسمك الظاهر الحالي:",
+      name_prompt_h: "👋 اختر اسمك",
+      name_prompt_p: "اختر اسمك ليظهر في لوحة المتصدرين بدل «محقق أثر #…».",
+      name_label: "الاسم الظاهر", name_ph: "مثال: أبو يوسف",
+      name_hint: "من حرفين إلى 30 حرفًا. يظهر في لوحة المتصدرين فقط، وإيميلك لا يظهر أبدًا.",
+      name_save: "حفظ الاسم", name_saving: "جارٍ الحفظ…",
+      name_saved: "حُفظ اسمك ✅ صار يظهر في لوحة المتصدرين",
+      name_err_len: "الاسم لازم يكون من حرفين إلى 30 حرفًا.",
+      name_err_save: "تعذّر حفظ الاسم الآن، حاول مرة أخرى بعد قليل.",
+      name_pick_btn: "✏️ اختر اسمك",
+      name_guest_p: "سجّل دخولك واختر اسمك ليظهر في لوحة المتصدرين.",
       col_rank: "#", col_xp: "النقاط",
       r_benefit: "فائدة اليوم", r_wird: "ورد القراءة", r_path: "مسار 7 أيام: اليوم ",
       r_daily: "تحدي اليوم", r_inv: "إكمال تحقيق ", r_quiz: "اختبار تاريخي",
@@ -260,6 +271,17 @@
       leader_loading: "Loading the leaderboard…",
       leader_unavailable_h: "The leaderboard is unavailable right now",
       leader_unavailable_p: "The real leaderboard could not be loaded right now. Your XP is saved — please try again shortly.",
+      name_h: "✏️ Your display name", name_current: "Your current display name:",
+      name_prompt_h: "👋 Choose your name",
+      name_prompt_p: "Choose your name to appear on the leaderboard instead of \u201cAthar Investigator #\u2026\u201d.",
+      name_label: "Display name", name_ph: "e.g. Abu Yusuf",
+      name_hint: "2 to 30 characters. It appears on the leaderboard only — your email is never shown.",
+      name_save: "Save name", name_saving: "Saving…",
+      name_saved: "Name saved ✅ It now appears on the leaderboard",
+      name_err_len: "Your name must be 2 to 30 characters.",
+      name_err_save: "Your name could not be saved right now — please try again shortly.",
+      name_pick_btn: "✏️ Choose your name",
+      name_guest_p: "Sign in and choose your name to appear on the leaderboard.",
       col_rank: "#", col_xp: "XP",
       r_benefit: "Benefit of the day", r_wird: "Daily reading portion", r_path: "7-day path: day ",
       r_daily: "Daily challenge", r_inv: "Completed investigation: ", r_quiz: "History quiz",
@@ -483,7 +505,7 @@
     $("#langBtn").textContent = t("lang_btn");
     $("#authClose").setAttribute("aria-label", t("close_label"));
     $("#authNote").textContent = t("auth_note");
-    $("#authBtn").textContent = user ? t("my_account") : t("sign_in");
+    $("#authBtn").textContent = user ? (displayName || t("my_account")) : t("sign_in");
   }
 
   // ---------- Home stats ----------
@@ -1000,9 +1022,16 @@
   // ---------- Leaders & profile ----------
   var leadersCache = null, leadersAt = 0, leadersLoading = false;
   function leadersFooter() {
+    var prompt = "";
+    if (user && nameLoaded && !displayName) {
+      prompt = '<div class="name-prompt"><strong>' + t("name_prompt_h") + "</strong><p>" +
+        t("name_prompt_p") + '</p><a class="btn gold" href="#/profile">' + t("name_pick_btn") + "</a></div>";
+    } else if (!user) {
+      prompt = '<p class="muted">' + t("name_guest_p") + "</p>" +
+        '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>";
+    }
     return '<p><span class="badge">' + fmt(t("leader_you"), null, null, state.xp, level(state.xp).name) + "</span>" +
-      '<span class="badge">' + streakText() + "</span></p>" +
-      (user ? "" : '<button class="btn gold" id="leaderJoin" type="button">' + t("save_progress_btn") + "</button>");
+      '<span class="badge">' + streakText() + "</span></p>" + prompt;
   }
   function bindLeaderJoin() {
     var lj = $("#leaderJoin");
@@ -1044,12 +1073,92 @@
       leadersLoading = false; leadersAt = Date.now(); leadersCache = false; renderLeaders();
     });
   }
+  // ---------- Account display name ----------
+  // Loaded from public.profiles.display_name (see
+  // supabase-display-name.sql). Before that SQL runs the select fails
+  // and everything degrades gracefully: prompt hidden, save errors
+  // politely, leaderboard keeps the derived fallback name.
+  var displayName = null, nameLoaded = false, nameLoadedFor = null;
+  var nameDraft = null, nameMsg = "", nameMsgOk = false, nameSaving = false;
+  function suggestedName() {
+    var m = (user && user.user_metadata) || {};
+    var n = String(m.full_name || m.name || "").trim().slice(0, 30);
+    return n.length >= 2 ? n : "";
+  }
+  function loadDisplayName(u) {
+    if (!sb || !u || nameLoadedFor === u.id) return;
+    nameLoadedFor = u.id;
+    sb.from("profiles").select("display_name").eq("id", u.id).maybeSingle()
+      .then(function (r) {
+        if (!user || user.id !== u.id) return;
+        nameLoaded = true;
+        displayName = (!r.error && r.data && r.data.display_name &&
+          String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
+        if (nameDraft === null) nameDraft = displayName || suggestedName();
+        $("#authBtn").textContent = displayName || t("my_account");
+        renderProfile(); renderLeaders();
+      }, function () {
+        if (!user || user.id !== u.id) return;
+        nameLoaded = true; renderProfile(); renderLeaders();
+      });
+  }
+  function saveDisplayName() {
+    if (!sb || !user || nameSaving) return;
+    var inp = $("#displayNameInput");
+    var name = String(inp ? inp.value : "").trim().replace(/\s+/g, " ");
+    nameDraft = name;
+    if (name.length < 2 || name.length > 30) {
+      nameMsg = t("name_err_len"); nameMsgOk = false; renderProfile(); return;
+    }
+    nameSaving = true; nameMsg = t("name_saving"); nameMsgOk = false; renderProfile();
+    function done(ok) {
+      nameSaving = false;
+      if (ok) {
+        displayName = name; nameLoaded = true;
+        nameMsg = t("name_saved"); nameMsgOk = true;
+        $("#authBtn").textContent = displayName;
+        leadersCache = null; leadersAt = 0; fetchLeaders();
+      } else { nameMsg = t("name_err_save"); nameMsgOk = false; }
+      renderProfile(); renderLeaders();
+    }
+    sb.from("profiles").update({ display_name: name }).eq("id", user.id)
+      .select("display_name")
+      .then(function (r) {
+        if (r.error) { done(false); return; }
+        if (r.data && r.data.length) { done(true); return; }
+        // No profile row yet (trigger normally creates one): upsert.
+        sb.from("profiles").upsert({ id: user.id, display_name: name },
+          { onConflict: "id" }).select("display_name")
+          .then(function (r2) { done(!r2.error); }, function () { done(false); });
+      }, function () { done(false); });
+  }
+  function nameFormHtml() {
+    if (!user) return "";
+    var val = nameDraft !== null ? nameDraft : (displayName || suggestedName());
+    return '<div class="name-box">' +
+      (!displayName && nameLoaded
+        ? '<div class="name-prompt"><strong>' + t("name_prompt_h") + "</strong><p>" +
+          t("name_prompt_p") + "</p></div>" : "") +
+      "<h3>" + t("name_h") + "</h3>" +
+      (displayName ? '<p>' + t("name_current") + " <strong>" + esc(displayName) + "</strong></p>" : "") +
+      '<label class="name-label" for="displayNameInput">' + t("name_label") + "</label>" +
+      '<div class="name-row"><input id="displayNameInput" type="text" maxlength="30" ' +
+      'autocomplete="nickname" placeholder="' + esc(t("name_ph")) + '" value="' + esc(val) + '">' +
+      '<button class="btn gold" id="nameSaveBtn" type="button"' + (nameSaving ? " disabled" : "") +
+      ">" + t("name_save") + "</button></div>" +
+      '<p class="muted">' + t("name_hint") + "</p>" +
+      (nameMsg ? '<p class="name-msg' + (nameMsgOk ? " ok" : "") + '" role="status">' +
+        esc(nameMsg) + "</p>" : "") +
+      "</div>";
+  }
   function renderProfile() {
     var lv = level(state.xp);
     var pct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
     var doneCount = Object.keys(state.done).length;
     $("#profileCard").innerHTML =
-      "<h3>" + (user ? esc(user.email) : t("guest")) + "</h3>" +
+      "<h3>" + (user ? esc(displayName || user.email) : t("guest")) + "</h3>" +
+      (user && displayName ? '<p class="muted">' + esc(user.email) + "</p>" : "") +
+      nameFormHtml() +
       '<span class="badge">' + t("title_label") + lv.name + '</span><span class="badge">' + state.xp + ' XP</span>' +
       '<span class="badge">' + t("inv_done") + doneCount + "</span>" +
       '<span class="badge">' + streakText() + "</span>" +
@@ -1070,6 +1179,10 @@
     if (lo) lo.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
     var ps = $("#profileSave");
     if (ps) ps.onclick = function () { openAuth("profile"); };
+    var ni = $("#displayNameInput");
+    if (ni) ni.oninput = function () { nameDraft = ni.value; };
+    var ns = $("#nameSaveBtn");
+    if (ns) ns.onclick = saveDisplayName;
   }
 
   // ---------- Render all / language switch ----------
@@ -1135,8 +1248,12 @@
   var mergingFor = null; // in-flight guard: onAuthStateChange can fire repeatedly
   function onUser(u) {
     user = u;
-    $("#authBtn").textContent = u ? t("my_account") : t("sign_in");
-    if (u) hideSavePrompt();
+    if (!u) {
+      displayName = null; nameLoaded = false; nameLoadedFor = null;
+      nameDraft = null; nameMsg = ""; nameMsgOk = false;
+    }
+    $("#authBtn").textContent = u ? (displayName || t("my_account")) : t("sign_in");
+    if (u) { hideSavePrompt(); loadDisplayName(u); }
     renderProfile(); renderLeaders();
     if (!sb || !u || mergingFor === u.id) return;
     mergingFor = u.id;

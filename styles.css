@@ -222,3 +222,14 @@ tr.me td{color:var(--teal)}
 .reel-hero h1{font-size:clamp(26px,5vw,40px);max-width:720px;margin-inline:auto}
 #leaderCard table{margin-bottom:8px}
 @media(max-width:760px){.home-links .btn{width:100%;max-width:340px}.verify-form .btn{width:100%}}
+
+/* --- Account display name 2026-12-14 --- */
+.name-box{margin:14px 0;padding:14px;border-radius:14px;background:#FFFDF6;border:1px solid var(--line)}
+.name-prompt{margin:10px 0;padding:12px 14px;border-radius:12px;background:#F4F6E8;border:1px solid var(--olive);text-align:center}
+.name-prompt p{margin:6px 0 10px}
+.name-label{display:block;font-weight:700;margin-bottom:6px}
+.name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.name-row input{flex:1;min-width:180px;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#FFFDF4;color:var(--ink)}
+.name-row input:focus{outline:2px solid var(--teal);outline-offset:1px}
+.name-msg{font-weight:700;color:#8A4630}
+.name-msg.ok{color:var(--olive)}
