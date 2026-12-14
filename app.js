@@ -260,6 +260,8 @@
       atlas_h: "🗺️ أطلس التاريخ", atlas_sub: "استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.",
       atlas_today: "⭐ مدينة اليوم", atlas_open: "افتح المدينة", atlas_visited: "✅ زرتها",
       atlas_new_p: "🎬 مدينة جديدة كل يوم + ريل عنها — الإضافات اليومية تبدأ بكرة 15 ديسمبر مع أول ريل مدينة، وبعدها مدينة جديدة كل يوم إن شاء الله.",
+      atlas_empty: "🌙 غدًا… مدينةٌ غيّرت وجه التاريخ تستيقظ على هذه الخريطة. خمّن أيّها؟",
+      atlas_progress: "اكتشفت {a} من {b} مدينة",
       atlas_back: "→ كل المدن", atlas_about: "📜 نبذة تاريخية", atlas_timeline: "⏳ أهم الأحداث",
       atlas_scholars: "🎓 علماؤها", atlas_achievements: "🏆 إنجازاتها",
       atlas_xp: "🗺️ اكتشفت مدينة جديدة! +5 XP", atlas_xp_done: "✅ زرت هذه المدينة من قبل (+5 XP مأخوذة)",
@@ -631,6 +633,8 @@
       atlas_h: "🗺️ Atlas of History", atlas_sub: "Explore cities that made Islamic history: tap any city on the map to read its story, scholars and achievements, sourced.",
       atlas_today: "⭐ City of the Day", atlas_open: "Open the city", atlas_visited: "✅ Visited",
       atlas_new_p: "🎬 A new city every day + a reel about it — daily additions start tomorrow, 15 December, with the first city reel, then a new city every day, in shaa Allah.",
+      atlas_empty: "🌙 Tomorrow… a city that changed the course of history awakens on this map. Can you guess which one?",
+      atlas_progress: "Discovered {a} of {b} cities",
       atlas_back: "← All cities", atlas_about: "📜 Historical overview", atlas_timeline: "⏳ Key events",
       atlas_scholars: "🎓 Its scholars", atlas_achievements: "🏆 Its achievements",
       atlas_xp: "🗺️ New city discovered! +5 XP", atlas_xp_done: "✅ You visited this city before (+5 XP taken)",
@@ -5180,9 +5184,10 @@
   }
 
   // ---------- أطلس التاريخ | Atlas of History (#/atlas) ----------
-  // Cities live in atlas.js (window.ATLAS_CITIES). Launch cities only;
-  // daily additions start 15 Dec 2026 with the first city reel — append
-  // one object there and it appears on the map, list and daily rotation.
+  // Cities live in atlas.js (window.ATLAS_CITIES). Empty at launch by
+  // Saidmuhsin's decision: first city lands 15 Dec 2026 with the first
+  // city reel, then one new city daily — append one object there and
+  // it appears on the map, list and daily rotation.
   function atlasCities() { return window.ATLAS_CITIES || []; }
   function atlasCity(slug) {
     return atlasCities().filter(function (c) { return c.slug === slug; })[0] || null;
@@ -5241,14 +5246,19 @@
     var today = atlasToday();
     var city = slug ? atlasCity(slug) : null;
     if (!city) {
+      var cities = atlasCities();
+      var visited = cities.filter(atlasVisited).length;
       box.innerHTML =
         (today ? '<div class="card atlas-today"><span class="atlas-card-ic">' + today.icon + "</span>" +
           "<div><strong>" + t("atlas_today") + ": " + esc(atlasLoc(today).name) + "</strong>" +
           "<p>" + esc(atlasLoc(today).tag) + '</p><a class="btn gold" href="#/atlas/' + today.slug + '">' +
           t("atlas_open") + "</a></div></div>" : "") +
         '<div class="atlas-map-wrap">' + atlasMapSvg(today) + "</div>" +
-        '<p class="atlas-new">' + t("atlas_new_p") + "</p>" +
-        '<div class="atlas-list">' + atlasCities().map(function (c) { return atlasCard(c, today); }).join("") + "</div>";
+        (cities.length
+          ? '<p class="atlas-progress">' + fmt(t("atlas_progress"), visited, cities.length) + "</p>" +
+            '<p class="atlas-new">' + t("atlas_new_p") + "</p>" +
+            '<div class="atlas-list">' + cities.map(function (c) { return atlasCard(c, today); }).join("") + "</div>"
+          : '<p class="atlas-mystery">' + t("atlas_empty") + "</p>");
       return;
     }
     var L = atlasLoc(city);
