@@ -33,7 +33,7 @@
   <a class="brand" href="#/home"><img class="brand-rashed" src="rashed.jpg" alt="" width="38" height="38">أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
     <a href="#/home" data-page-link="home" data-i18n="nav_home">الرئيسية</a><a href="#/investigations" data-page-link="investigations" data-i18n="nav_inv">التحقيقات</a><a href="#/games" data-page-link="games" data-i18n="nav_games">الألعاب</a>
-    <a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
+    <a href="#/village" data-page-link="village" data-i18n="nav_village">قرية أَثَر</a><a href="#/library" data-page-link="library" data-i18n="nav_lib">المكتبة</a><a href="#/leaders" data-page-link="leaders" data-i18n="nav_leaders">المتصدرون</a><a href="#/profile" data-page-link="profile" data-i18n="nav_profile">ملفي</a>
   </nav>
   <div class="nav-actions">
     <button class="btn ghost" id="langBtn" type="button">English</button>
@@ -59,6 +59,7 @@
   <div class="hero-cta">
     <button class="btn gold big" id="startBtn" type="button" data-i18n="cta_start">ابدأ أول تحقيق</button>
     <a class="btn ghost big" href="#/games" data-i18n="cta_games">ساحة الألعاب</a>
+    <a class="btn ghost big" href="#/village" data-i18n="cta_village">🏜️ قرية أَثَر</a>
   </div>
   <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   <ol class="steps">
@@ -67,6 +68,14 @@
     <li><b>3</b><span data-i18n="step3">اجمع XP وارتقِ بلقبك</span></li>
   </ol>
   <div class="stats" id="homeStats"></div>
+</div>
+<div class="section daily-wrap" id="villageHomeSection">
+  <div class="card village-entry">
+    <h2 data-i18n="village_entry_h">🏜️ قرية أَثَر</h2>
+    <p data-i18n="village_entry_p">قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!</p>
+    <p><span class="badge" id="villageHomeCount"></span></p>
+    <a class="btn gold big" href="#/village" data-i18n="village_entry_btn">ادخل القرية وابحث عن بيتك</a>
+  </div>
 </div>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
@@ -96,6 +105,11 @@
 
 <section class="section page" id="games" data-page="games">
   <h2 data-i18n="games_h">🎮 ساحة الألعاب</h2>
+  <div class="card village-entry">
+    <h3 data-i18n="village_entry_h">🏜️ قرية أَثَر</h3>
+    <p data-i18n="village_entry_p">قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!</p>
+    <a class="btn gold" href="#/village" data-i18n="village_entry_btn">ادخل القرية وابحث عن بيتك</a>
+  </div>
   <div class="tabs">
     <button class="tab active" data-game="quiz" data-i18n="tab_quiz">اختيار من متعدد</button>
     <button class="tab" data-game="order" data-i18n="tab_order">ترتيب الأحداث</button>
@@ -139,6 +153,41 @@
 
 <section class="section page" id="reel" data-page="reel">
   <div id="reelBox"></div>
+</section>
+
+<section class="section page village-page" id="village" data-page="village">
+  <h2 data-i18n="village_h">🏜️ قرية أَثَر</h2>
+  <p class="sub" data-i18n="village_sub">في صحراء المدينة، بيوت المؤسسين جاهزة من الإطلاق. وكل من يعلّق على مقطع القرية يُبنى له بيت باسمه — اكتب يوزر إنستغرام وتأخذك الخريطة إلى بيتك مباشرة.</p>
+  <div class="card village-search-card">
+    <form id="villageSearchForm" class="village-form">
+      <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+      <button class="btn gold" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
+    </form>
+    <div id="villageSearchMsg" role="status"></div>
+  </div>
+  <div class="village-map-wrap" id="villageMapWrap">
+    <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
+    <div class="village-controls">
+      <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير">＋</button>
+      <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير">－</button>
+      <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية">⌂</button>
+    </div>
+    <div class="village-count" id="villageCount"></div>
+    <div class="village-sheet hidden" id="villageSheet"></div>
+  </div>
+  <p class="muted village-hint" data-i18n="village_hint">اسحب لتحريك الخريطة، كبّر بإصبعين، واضغط أي بيت لترى صاحبه.</p>
+  <div class="tabs village-districts" id="villageDistricts"></div>
+  <div class="card village-claim-card">
+    <h3 data-i18n="village_claim_h">🏠 ابنِ بيتي</h3>
+    <p data-i18n="village_claim_p">علّق على مقطع القرية في حساب @nooralawwaleen، ثم اكتب يوزرك هنا ليُبنى بيتك في القرية. ملحوظة صادقة: لا نستطيع التحقق تلقائيًا من تعليقك، فالبيت أمانة على صدقك.</p>
+    <form id="villageClaimForm" class="village-form">
+      <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
+      <button class="btn gold" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
+    </form>
+    <div id="villageClaimMsg" role="status"></div>
+  </div>
+  <div class="card" id="villageMilestones"></div>
+  <div class="card" id="villageEvents"></div>
 </section>
 
 <section class="section page" id="profile" data-page="profile">
