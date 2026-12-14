@@ -387,3 +387,9 @@ RLS: كل حساب يرى/يعدّل/يحذف صفوفه فقط، والضيف �
 - طبقات خلفية: تدرجات ليلية + حزم ضوء قطرية + قوس شبحي كبير + غبار ذهبي + صورة مدينة سفلية + فينييت، وإطار ثلاثي بزخارف زوايا ومسامير معيّنة.
 - عنوان متدرج ذهبي، حبة زخرفية للعنوان الفرعي والرابط، لوحة ذهبية بلمعة وشطف، شريحة XP ذهبية، ميدالية بأشعة وحلقات، وقوس بتوهج وظل وسماء ملوّنة حسب النشاط مع خط أفق وغيوم وطيور وظلال.
 - تفاصيل إضافية لكل مشهد من الـ13 (أوراق متطايرة، شمعة وحبر وختم، كونفيتي، أعلام، برق، رايات، غيوم، جواهر، سفينة وموج، غار، مساجد جانبية، طريق وأزهار وسياج للقرية) — بدون راشد في البوسترات.
+
+## Production style adopted 2026-12-15
+User approved cinematic 3D production style (ليالي قرية أَثَر ep1 v2) as standard for ATHAR clips. Village visual: mud historical houses, no modern touches, additions over time via events.
+
+## Mud historical village (2026-12-15)
+User approved the mud demo («رهيب طبقها ع القرية ف الموقع»): village3d.js now renders mud-brick houses with real house shapes (domes on drums or flat parapet roofs + upper rooms, arched wooden doors, arched glowing windows front/sides, palm-beam ends, stone plinths, courtyard mud walls), dirt paths/packed-earth square, mud mosque with square minaret, stone well with bucket, ground details (gardens/hedges/flowers/round trees), subtle clouds, adaptive quality tiers (pixel-ratio cap 1.75, auto drop under 42fps). No modern touches (lamps/fountain/stalls removed; additions via events). All features preserved: real houses, always-visible names, flags, search fly-to, claim code, ownership, premium plots, day/night by visitor time, fullscreen, districts, milestones.
