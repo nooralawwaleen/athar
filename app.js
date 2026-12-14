@@ -333,6 +333,15 @@
       village_dn_btn_label: "وضع الليل والنهار: {t} — اضغط للتبديل",
       village_loading: "جارٍ تحميل بيوت القرية…",
       village_offline_note: "تعذّر تحميل بيوت القرية من الخادم الآن، نعرض ما هو محفوظ على جهازك.",
+      avatar_h: "🎭 صورتك وشخصيتك", avatar_edit: "غيّر صورتك",
+      avatar_pick: "اختر شخصية", avatar_upload: "📷 ارفع صورتك",
+      avatar_remove: "احذف صورتي وارجع لشخصية", avatar_guest_note: "اختيارك محفوظ على هذا الجهاز. سجّل الدخول لحفظه في حسابك.",
+      avatar_saved: "✅ انحفظت صورتك", avatar_err_type: "اختر ملف صورة (JPG أو PNG أو WebP).",
+      avatar_err_big: "الصورة كبيرة بزيادة (الحد 8MB) — جرّب صورة أصغر.",
+      avatar_err_read: "ما قدرنا نقرأ الصورة — جرّب صورة ثانية.",
+      avatar_names: ["راشد", "المستكشف", "المؤرخ", "الخطاط", "رحّالة الصحراء", "عالمة الفلك", "أمينة المكتبة", "البحّار"],
+      q_recycled: "🔁 خلصت كل الأسئلة الجديدة هنا — نعيد لك الأقدم إجابة أولًا.",
+      q_no_repeat: "أسئلة أجبت عنها لا تتكرر لك.",
       profile_act_house: "🏠 بيتي في القرية", profile_act_missions: "🎯 مهام اليوم",
       profile_act_leaders: "🏆 المتصدرون", profile_account_h: "👤 حسابي",
       profile_settings_h: "⚙️ الإعدادات", profile_explore_h: "🧭 أكمل رحلتك",
@@ -671,6 +680,15 @@
       village_dn_btn_label: "Day/night mode: {t} — tap to switch",
       village_loading: "Loading the village houses…",
       village_offline_note: "Village houses could not be loaded from the server right now; showing what is saved on your device.",
+      avatar_h: "🎭 Your picture & character", avatar_edit: "Change your picture",
+      avatar_pick: "Pick a character", avatar_upload: "📷 Upload your photo",
+      avatar_remove: "Remove my photo, back to a character", avatar_guest_note: "Your choice is saved on this device. Sign in to save it to your account.",
+      avatar_saved: "✅ Your picture is saved", avatar_err_type: "Choose an image file (JPG, PNG or WebP).",
+      avatar_err_big: "That photo is too large (8MB max) — try a smaller one.",
+      avatar_err_read: "We could not read that photo — try another one.",
+      avatar_names: ["Rashed", "The Explorer", "The Historian", "The Calligrapher", "Desert Traveller", "The Astronomer", "The Librarian", "The Sailor"],
+      q_recycled: "🔁 You finished every new question here — replaying your oldest answers first.",
+      q_no_repeat: "Questions you answered will not repeat for you.",
       profile_act_house: "🏠 My village house", profile_act_missions: "🎯 Today's missions",
       profile_act_leaders: "🏆 Leaderboard", profile_account_h: "👤 My account",
       profile_settings_h: "⚙️ Settings", profile_explore_h: "🧭 Continue your journey",
@@ -718,7 +736,172 @@
   state.freezes = state.freezes || 0; state.frozenDays = state.frozenDays || {};
   state.freezeGrantedOn = state.freezeGrantedOn || ""; state.reminderTime = state.reminderTime || "20:00";
   state.levelRewards = state.levelRewards || {}; // one-time level gifts already claimed
+  state.avatar = state.avatar || null; // {type:"char",id} | {type:"photo",src:dataURL}
+  state.answeredQ = state.answeredQ || {}; // question id -> answered-at ms (never repeat)
+  state.dailyQ = state.dailyQ || null; // {day, idx} locks today's daily question
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
+
+  // ---------- Profile avatar: characters + own photo ----------
+  // 8 flat faceless characters (inline SVG, identity colours). Choice
+  // persists locally for guests; signed-in users also sync to
+  // public.profiles.avatar (see supabase-avatar.sql).
+  var AVATARS = [
+    { id: "rashed",      bg: "#F2D492", robe: "#174F4A", skin: "#C98A5A", wear: "hair",    beard: "#4A2E1B", sym: "🌙" },
+    { id: "explorer",    bg: "#E8C98A", robe: "#6B3F24", skin: "#A96F45", wear: "hat",     beard: "",        sym: "🧭" },
+    { id: "historian",   bg: "#DCE8D8", robe: "#5F6B3A", skin: "#E0B088", wear: "turban",  beard: "#E8E0D0", sym: "📜" },
+    { id: "calligrapher",bg: "#F7EED8", robe: "#7A5A12", skin: "#B97F52", wear: "cap",     beard: "#2E1F0E", sym: "🖋️" },
+    { id: "traveller",   bg: "#F0C078", robe: "#8A5A2B", skin: "#8A5A38", wear: "keffiyeh",beard: "#1E1408", sym: "🐪" },
+    { id: "astronomer",  bg: "#24304E", robe: "#3E4A7A", skin: "#D9A878", wear: "hijab",   beard: "",        sym: "⭐" },
+    { id: "librarian",   bg: "#EAD9C2", robe: "#7A3B4A", skin: "#C98A5A", wear: "hijab2",  beard: "",        sym: "📚" },
+    { id: "sailor",      bg: "#BFDCD8", robe: "#1F6B5E", skin: "#6E4526", wear: "sailor",  beard: "#140D06", sym: "⛵" }
+  ];
+  function avatarById(id) {
+    return AVATARS.filter(function (a) { return a.id === id; })[0] || AVATARS[0];
+  }
+  function avatarSvg(a) {
+    var wear = "";
+    if (a.wear === "hair") wear = '<path d="M28 38a22 22 0 0 1 44 0l0-6a22 16 0 0 0-44 0z" fill="#3A2415"/>';
+    else if (a.wear === "hat") wear = '<ellipse cx="50" cy="30" rx="30" ry="7" fill="#8A5A2B"/><path d="M32 30a18 14 0 0 1 36 0z" fill="#A96F35"/>';
+    else if (a.wear === "turban") wear = '<path d="M26 40a24 20 0 0 1 48 0l-4 6H30z" fill="#FFF6DE"/><path d="M26 40a24 20 0 0 1 48 0" fill="none" stroke="#C79A3B" stroke-width="3"/>';
+    else if (a.wear === "cap") wear = '<path d="M30 36a20 16 0 0 1 40 0z" fill="#174F4A"/><rect x="30" y="34" width="40" height="5" rx="2" fill="#C79A3B"/>';
+    else if (a.wear === "keffiyeh") wear = '<path d="M24 78V38a26 24 0 0 1 52 0v40l-10-8-6 6-10-8-10 8-6-6z" fill="#FFF6DE"/><path d="M28 34a22 18 0 0 1 44 0" fill="none" stroke="#26362F" stroke-width="5"/>';
+    else if (a.wear === "hijab" || a.wear === "hijab2") {
+      var hc = a.wear === "hijab" ? "#2E3A63" : "#9A5568";
+      wear = '<path d="M22 92V44a28 28 0 0 1 56 0v48l-14-10H36z" fill="' + hc + '"/>';
+    }
+    else if (a.wear === "sailor") wear = '<path d="M28 34a22 16 0 0 1 44 0z" fill="#FFFDF4"/><rect x="28" y="32" width="44" height="6" rx="3" fill="#174F4A"/>';
+    var beard = a.beard ? '<path d="M34 52a16 18 0 0 0 32 0l-3 14a14 10 0 0 1-26 0z" fill="' + a.beard + '"/>' : "";
+    return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' +
+      '<rect width="100" height="100" fill="' + a.bg + '"/>' +
+      '<circle cx="50" cy="46" r="34" fill="#FFFFFF" opacity="0.25"/>' +
+      '<path d="M14 100c4-20 18-28 36-28s32 8 36 28z" fill="' + a.robe + '"/>' +
+      '<path d="M42 74h16l-8 12z" fill="#F7EED8"/>' +
+      '<circle cx="50" cy="48" r="19" fill="' + a.skin + '"/>' + beard + wear +
+      '<circle cx="79" cy="79" r="14" fill="#FFF9EA" stroke="#C79A3B" stroke-width="2"/>' +
+      '<text x="79" y="85" font-size="15" text-anchor="middle">' + a.sym + "</text></svg>";
+  }
+  function validAvatar(v) {
+    if (!v || typeof v !== "object") return null;
+    if (v.type === "char" && AVATARS.some(function (a) { return a.id === v.id; }))
+      return { type: "char", id: v.id };
+    if (v.type === "photo" && typeof v.src === "string" &&
+        /^data:image\/(jpeg|png|webp);base64,/.test(v.src) && v.src.length <= 130000)
+      return { type: "photo", src: v.src };
+    return null;
+  }
+  function myAvatar() { return validAvatar(state.avatar) || { type: "char", id: "rashed" }; }
+  function avatarHtml(cls) {
+    var av = myAvatar();
+    if (av.type === "photo")
+      return '<img class="' + cls + '" src="' + esc(av.src) + '" alt="">';
+    return '<span class="' + cls + ' avatar-char">' + avatarSvg(avatarById(av.id)) + "</span>";
+  }
+  var avatarPickerOpen = false, avatarMsg = "", avatarMsgOk = false;
+  function renderHeaderAvatar() {
+    var h = $("#headerAvatar"); if (h) h.innerHTML = avatarHtml("header-avatar-img");
+    var b = $("#bnProfileIcon"); if (b) b.innerHTML = avatarHtml("bn-avatar-img");
+  }
+  function setAvatar(av, msg) {
+    state.avatar = validAvatar(av); store.set(state);
+    avatarMsg = msg || t("avatar_saved"); avatarMsgOk = true;
+    renderHeaderAvatar(); renderProfile();
+    if (sb && user) saveAvatarToServer();
+  }
+  function saveAvatarToServer() {
+    if (!sb || !user) return;
+    var payload = JSON.stringify(myAvatar());
+    sb.from("profiles").update({ avatar: payload }).eq("id", user.id).select("avatar")
+      .then(function (r) {
+        if (r.error) return; // avatar SQL not run yet: local choice still works
+        if (r.data && r.data.length) return;
+        sb.from("profiles").upsert({ id: user.id, avatar: payload },
+          { onConflict: "id" }).then(function () {}, function () {});
+      }, function () {});
+  }
+  function avatarPickerHtml() {
+    if (!avatarPickerOpen) return "";
+    var av = myAvatar(), names = t("avatar_names") || [];
+    return '<div class="avatar-picker"><h3>' + esc(t("avatar_h")) + "</h3>" +
+      '<p class="muted">' + esc(t("avatar_pick")) + "</p>" +
+      '<div class="avatar-grid">' + AVATARS.map(function (a, i) {
+        var sel = av.type === "char" && av.id === a.id;
+        return '<button type="button" class="avatar-choice' + (sel ? " selected" : "") +
+          '" data-avatar="' + a.id + '" aria-pressed="' + sel + '">' +
+          '<span class="avatar-choice-img">' + avatarSvg(a) + "</span><small>" +
+          esc(names[i] || a.id) + "</small></button>";
+      }).join("") + "</div>" +
+      '<div class="share-row"><label class="btn gold avatar-upload">' + esc(t("avatar_upload")) +
+      '<input type="file" id="avatarFile" accept="image/*" hidden></label>' +
+      (av.type === "photo"
+        ? '<button class="btn" id="avatarRemove" type="button">' + esc(t("avatar_remove")) + "</button>" : "") +
+      "</div>" +
+      (user ? "" : '<p class="muted">' + esc(t("avatar_guest_note")) + "</p>") +
+      (avatarMsg ? '<p class="name-msg' + (avatarMsgOk ? " ok" : "") + '" role="status">' +
+        esc(avatarMsg) + "</p>" : "") + "</div>";
+  }
+  function handleAvatarFile(file) {
+    function fail(k) { avatarMsg = t(k); avatarMsgOk = false; renderProfile(); }
+    if (!file) return;
+    if (!/^image\//.test(file.type || "")) { fail("avatar_err_type"); return; }
+    if (file.size > 8 * 1024 * 1024) { fail("avatar_err_big"); return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      try {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!side) { fail("avatar_err_read"); return; }
+        var sizes = [256, 192, 160], out = null;
+        for (var s = 0; s < sizes.length && !out; s++) {
+          var c = document.createElement("canvas");
+          c.width = c.height = sizes[s];
+          c.getContext("2d").drawImage(img,
+            (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+            0, 0, sizes[s], sizes[s]);
+          for (var q = 0.85; q >= 0.5; q -= 0.12) {
+            var d = c.toDataURL("image/jpeg", q);
+            if (d.length <= 120000) { out = d; break; }
+          }
+        }
+        if (!out) { fail("avatar_err_big"); return; }
+        setAvatar({ type: "photo", src: out });
+      } catch (e) { fail("avatar_err_read"); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); fail("avatar_err_read"); };
+    img.src = url;
+  }
+
+  // ---------- Answered questions: never repeat ----------
+  // Stable ids per pool+index (same across ar/en): quiz:N, speed:N,
+  // guess:N, inv:<id>:<stage>. Local first; signed-in sync via the
+  // existing progress table (item_key "q-<id>", status "answered").
+  function qId(pool, idx) { return pool + ":" + idx; }
+  function markAnswered(id) {
+    if (!id || state.answeredQ[id]) return;
+    state.answeredQ[id] = Date.now(); store.set(state);
+    if (sb && user) {
+      sb.from("progress").upsert({ user_id: user.id, item_key: "q-" + id,
+        status: "answered", score: 0, completed_at: new Date().toISOString() },
+        { onConflict: "user_id,item_key" }).then(function () {}, function () {});
+    }
+  }
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  // Indices of a pool in play order: unanswered (shuffled) first, then
+  // answered oldest-first for recycling when the fresh ones run out.
+  function questionOrder(pool, len) {
+    var fresh = [], old = [];
+    for (var i = 0; i < len; i++) {
+      var at = state.answeredQ[qId(pool, i)];
+      if (at) old.push({ i: i, at: at }); else fresh.push(i);
+    }
+    old.sort(function (a, b) { return a.at - b.at; });
+    return { fresh: shuffleArr(fresh),
+             recycled: old.map(function (o) { return o.i; }) };
+  }
   // 10-level ladder. The original six titles keep their original XP
   // thresholds (Explorer 100, Researcher 250, Investigator 500,
   // Historian 900, Guardian 1400); new steps sit between them, each
@@ -1009,9 +1192,26 @@
   }
 
   // ---------- Daily challenge (deterministic by date) ----------
+  function dailyIndex(day) {
+    if (state.dailyQ && state.dailyQ.day === day &&
+        state.dailyQ.idx < D.quiz.length) return state.dailyQ.idx;
+    var start = day % D.quiz.length, idx = -1;
+    for (var k = 0; k < D.quiz.length; k++) {
+      var cand = (start + k) % D.quiz.length;
+      if (!state.answeredQ[qId("quiz", cand)]) { idx = cand; break; }
+    }
+    if (idx < 0) { // all answered: recycle the oldest-answered
+      idx = questionOrder("quiz", D.quiz.length).recycled[0] || start;
+    }
+    if (day <= Math.floor(Date.now() / 86400000)) {
+      state.dailyQ = { day: day, idx: idx }; store.set(state);
+    }
+    return idx;
+  }
   function renderDaily() {
     var day = Math.floor(Date.now() / 86400000);
-    var item = D.quiz[day % D.quiz.length];
+    var idx = dailyIndex(day);
+    var item = D.quiz[idx];
     var key = "daily-" + day;
     $("#dailyCard").innerHTML = "<h3>" + esc(item.q) + "</h3>" +
       '<div class="options">' + item.options.map(function (o, i) {
@@ -1022,6 +1222,7 @@
     $("#dailyCard").querySelectorAll(".option").forEach(function (btn) {
       btn.onclick = function () {
         var ok = +btn.dataset.i === item.answer;
+        markAnswered(qId("quiz", idx));
         btn.classList.add(ok ? "correct" : "wrong");
         var fb = $("#dailyCard .feedback"); fb.classList.remove("hidden");
         fb.textContent = ok ? (award(key, 20, t("r_daily")) ? t("daily_ok_award") : t("daily_ok_done"))
@@ -1060,12 +1261,18 @@
     if (!keep) track("inv_start", inv.id);
     var stage = keep && playState && playState.id === id ? playState.stage : 0;
     var correct = keep && playState && playState.id === id ? playState.correct : 0;
-    playState = { id: id, stage: stage, correct: correct };
+    // Answered stages never repeat: play only unanswered stages; if all
+    // were answered, the file opens on its completed card.
+    var queue = keep && playState && playState.id === id && playState.queue
+      ? playState.queue
+      : inv.stages.map(function (_, i) { return i; }).filter(function (i) {
+          return !state.answeredQ["inv:" + id + ":" + i]; });
+    playState = { id: id, stage: stage, correct: correct, queue: queue };
     $("#invGrid").classList.add("hidden");
     $("#invBack").classList.remove("hidden");
     var box = $("#invPlay");
     function render() {
-      if (stage >= inv.stages.length) {
+      if (stage >= queue.length) {
         state.done[inv.id] = true;
         var got = award("inv-" + inv.id, inv.xp, t("r_inv") + inv.title);
         track("inv_complete", inv.id);
@@ -1075,7 +1282,7 @@
         var book = BOOKS[inv.id];
         box.innerHTML = '<div class="card win-card"><h3>' + t("file_closed") + esc(inv.title) + "</h3>" +
           '<p class="big-xp">' + (got ? "+" + inv.xp + " XP" : "🏅") + "</p><p>" +
-          fmt(t("answered"), correct, inv.stages.length) +
+          fmt(t("answered"), correct, queue.length) +
           (got ? fmt(t("got_xp"), null, null, inv.xp) : t("already_done")) + "</p>" +
           "<p>" + fmt(t("win_total"), null, null, state.xp) + " · " +
           fmt(t("win_title"), null, null, null, level(state.xp).name) + "</p>" +
@@ -1100,7 +1307,7 @@
         $("#shareWa").onclick = function () { track("share_click", "whatsapp:" + inv.id); };
         $("#shareCopy").onclick = function () { copyShare(inv); };
         $("#shareSys").onclick = function () { systemShare(inv); };
-        $("#shareCard").onclick = function () { downloadCard(inv, correct, inv.stages.length); };
+        $("#shareCard").onclick = function () { downloadCard(inv, correct, queue.length); };
         var nf = $("#nextFile");
         if (nf) nf.onclick = function () { navigate("investigations/" + nextInv.id); };
         var ws = $("#winSave");
@@ -1108,8 +1315,8 @@
         $("#winClose").onclick = function () { navigate("investigations"); };
         window.scrollTo(0, 0); return;
       }
-      var s = inv.stages[stage];
-      box.innerHTML = '<div class="card"><span class="badge">' + fmt(t("evidence"), stage + 1, inv.stages.length) +
+      var s = inv.stages[queue[stage]];
+      box.innerHTML = '<div class="card"><span class="badge">' + fmt(t("evidence"), queue[stage] + 1, inv.stages.length) +
         "</span><h3>" + esc(inv.title) + "</h3><p>" + esc(s.clue) + "</p><p><strong>" + esc(s.q) + '</strong></p>' +
         '<div class="options">' + s.options.map(function (o, i) {
           return '<button class="option" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
@@ -1118,12 +1325,13 @@
       box.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           var ok = +btn.dataset.i === s.answer;
+          markAnswered("inv:" + id + ":" + queue[stage]);
           if (ok) correct++;
           btn.classList.add(ok ? "correct" : "wrong");
           box.querySelectorAll(".option")[s.answer].classList.add("correct");
           var fb = box.querySelector(".feedback"); fb.classList.remove("hidden");
           fb.innerHTML = (ok ? t("correct") : "❌ ") + esc(s.explain) +
-            ' <button class="btn gold" id="nextStage">' + (stage + 1 === inv.stages.length ? t("finish_inv") : t("next_evidence")) + "</button>";
+            ' <button class="btn gold" id="nextStage">' + (stage + 1 === queue.length ? t("finish_inv") : t("next_evidence")) + "</button>";
           box.querySelectorAll(".option").forEach(function (o) { o.disabled = true; });
           $("#nextStage").onclick = function () { stage++; playState.stage = stage; playState.correct = correct; render(); window.scrollTo(0, 0); };
         };
@@ -1136,23 +1344,29 @@
   var gameArea = $("#gameArea"), currentGame = "quiz";
   function quizGame() {
     stopSpeed();
+    var ord = questionOrder("quiz", D.quiz.length);
+    var queue = ord.fresh.length ? ord.fresh : ord.recycled;
+    var recycled = !ord.fresh.length;
     var i = 0, score = 0;
     function render() {
-      if (i >= D.quiz.length) {
+      if (i >= queue.length) {
         var got = award("quiz-" + new Date().toDateString(), score * 10, t("r_quiz"));
-        gameArea.innerHTML = "<h3>" + t("quiz_end") + "</h3><p>" + fmt(t("your_score"), score, D.quiz.length) +
+        gameArea.innerHTML = "<h3>" + t("quiz_end") + "</h3><p>" + fmt(t("your_score"), score, queue.length) +
           (got ? " · +" + score * 10 + " XP" : t("daily_award_taken")) +
           '</p><button class="btn gold" id="again">' + t("play_again") + "</button>";
         $("#again").onclick = quizGame; return;
       }
-      var item = D.quiz[i];
-      gameArea.innerHTML = '<span class="badge">' + fmt(t("question_of"), i + 1, D.quiz.length) + "</span><h3>" + esc(item.q) +
+      var item = D.quiz[queue[i]];
+      gameArea.innerHTML = '<span class="badge">' + fmt(t("question_of"), i + 1, queue.length) + "</span>" +
+        (recycled && i === 0 ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
+        "<h3>" + esc(item.q) +
         '</h3><div class="options">' + item.options.map(function (o, j) {
           return '<button class="option" data-i="' + j + '">' + esc(o) + "</button>"; }).join("") +
         '</div><div class="feedback hidden"></div><p class="source">' + t("source") + ": " + esc(item.source) + "</p>";
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           var ok = +btn.dataset.i === item.answer; if (ok) score++;
+          markAnswered(qId("quiz", queue[i]));
           btn.classList.add(ok ? "correct" : "wrong");
           gameArea.querySelectorAll(".option")[item.answer].classList.add("correct");
           var fb = gameArea.querySelector(".feedback"); fb.classList.remove("hidden");
@@ -1195,16 +1409,21 @@
   }
   function guessGame() {
     stopSpeed();
+    var ord = questionOrder("guess", D.guess.length);
+    var queue = ord.fresh.length ? ord.fresh : ord.recycled;
+    var recycled = !ord.fresh.length;
     var i = 0, shown = 1, score = 0;
     function render() {
-      if (i >= D.guess.length) {
+      if (i >= queue.length) {
         var got = award("guess-" + new Date().toDateString(), score * 10, t("r_guess"));
-        gameArea.innerHTML = "<h3>" + t("guess_end") + "</h3><p>" + fmt(t("you_knew"), score, D.guess.length) +
+        gameArea.innerHTML = "<h3>" + t("guess_end") + "</h3><p>" + fmt(t("you_knew"), score, queue.length) +
           (got ? " · +" + score * 10 + " XP" : "") + '</p><button class="btn gold" id="again">' + t("play_again") + "</button>";
         $("#again").onclick = guessGame; return;
       }
-      var item = D.guess[i];
-      gameArea.innerHTML = '<span class="badge">' + fmt(t("person_of"), i + 1, D.guess.length) + "</span><h3>" + t("who_am_i") + "</h3><ul>" +
+      var item = D.guess[queue[i]];
+      gameArea.innerHTML = '<span class="badge">' + fmt(t("person_of"), i + 1, queue.length) + "</span>" +
+        (recycled && i === 0 ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
+        "<h3>" + t("who_am_i") + "</h3><ul>" +
         item.clues.slice(0, shown).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
         (shown < item.clues.length ? '<button class="btn ghost" id="moreClue">' + t("more_clue") + "</button>" : "") +
         '<div class="options">' + item.options.map(function (o, j) {
@@ -1214,6 +1433,7 @@
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           var ok = +btn.dataset.i === item.answer; if (ok) score++;
+          markAnswered(qId("guess", queue[i]));
           btn.classList.add(ok ? "correct" : "wrong");
           gameArea.querySelectorAll(".option")[item.answer].classList.add("correct");
           var fb = gameArea.querySelector(".feedback"); fb.classList.remove("hidden");
@@ -1239,16 +1459,36 @@
   function runSpeed() {
     stopSpeed();
     var bank = (D.speed || []).slice();
-    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
-    var queues = { 1: shuffle(bank.filter(function (x) { return x.d === 1; })),
-                   2: shuffle(bank.filter(function (x) { return x.d === 2; })),
-                   3: shuffle(bank.filter(function (x) { return x.d === 3; })) };
+    // Unanswered first per tier; answered (oldest first) only recycle
+    // once every fresh question in the run is exhausted.
+    var usedRecycled = false;
+    function tierQueue(d) {
+      var fresh = [], old = [];
+      bank.forEach(function (x, idx) {
+        if (x.d !== d) return;
+        var at = state.answeredQ[qId("speed", idx)];
+        if (at) old.push({ item: x, idx: idx, at: at, recycled: true });
+        else fresh.push({ item: x, idx: idx, recycled: false });
+      });
+      old.sort(function (a, b) { return a.at - b.at; });
+      return shuffleArr(fresh).concat(old);
+    }
+    var queues = { 1: tierQueue(1), 2: tierQueue(2), 3: tierQueue(3) };
     var score = 0, total = 0, streak = 0, bestStreak = 0, missed = [], locked = false, ended = false;
     var endsAt = Date.now() + 60000;
     function nextItem() {
       var want = score < 5 ? 1 : (score < 12 ? 2 : 3);
-      var order = [want, 1, 2, 3];
-      for (var i = 0; i < order.length; i++) if (queues[order[i]].length) return queues[order[i]].shift();
+      var order = [want, 1, 2, 3], pass, i, q;
+      for (pass = 0; pass < 2; pass++) {
+        for (i = 0; i < order.length; i++) {
+          q = queues[order[i]];
+          if (q.length && (pass === 1 || !q[0].recycled)) {
+            var e = q.shift();
+            if (e.recycled) usedRecycled = true;
+            return e;
+          }
+        }
+      }
       return null;
     }
     function timeLeft() { return Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)); }
@@ -1276,6 +1516,7 @@
         '<div class="share-row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(share) + '">' + t("share_wa") + "</a>" +
         '<button class="btn ghost" id="speedCopy">' + t("copy_link") + "</button>" +
         '<button class="btn gold" id="again">' + t("play_again") + "</button></div>" +
+        (usedRecycled ? '<p class="muted">' + esc(t("q_recycled")) + "</p>" : "") +
         "<h4>" + t("speed_review_h") + "</h4>" +
         (missed.length ? missed.map(function (m) {
           return '<div class="speed-review"><p><b>' + esc(m.q) + "</b></p><p>" + t("speed_correct_answer") + " " +
@@ -1290,8 +1531,9 @@
     function renderQ() {
       if (ended) return;
       if (timeLeft() <= 0) { end(); return; }
-      var item = nextItem();
-      if (!item) { end(); return; }
+      var entry = nextItem();
+      if (!entry) { end(); return; }
+      var item = entry.item;
       locked = false;
       gameArea.innerHTML =
         '<div class="speed-hud"><span class="badge" id="speedTime" role="timer" aria-live="polite"></span>' +
@@ -1303,6 +1545,7 @@
       gameArea.querySelectorAll(".option").forEach(function (btn) {
         btn.onclick = function () {
           if (locked || ended) return; locked = true; total++;
+          markAnswered(qId("speed", entry.idx));
           var ok = +btn.dataset.i === item.answer;
           btn.classList.add(ok ? "correct" : "wrong");
           if (ok) {
@@ -1669,6 +1912,7 @@
     if (!B || B.phase !== "match" || B.spectator || B.myAnswer != null) return;
     if (Date.now() > B.deadline) return;
     B.myAnswer = choice;
+    markAnswered(qId("speed", B.indices[B.q]));
     var item = D.speed[B.indices[B.q]];
     var correctChoice = B.orders[B.q].indexOf(item.answer);
     var remaining = Math.max(0, B.deadline - Date.now());
@@ -1685,12 +1929,10 @@
     var counts = [0, 0];
     roster.forEach(function (p) { counts[p.team]++; });
     if (!counts[0] || !counts[1]) return;
-    var idx = D.speed.map(function (_, i) { return i; });
-    for (var i = idx.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
-    }
-    var indices = idx.slice(0, 10);
+    // Host picks: questions the host has not answered first; only when
+    // fewer than 10 fresh remain do the host's oldest answers recycle.
+    var ord = questionOrder("speed", D.speed.length);
+    var indices = ord.fresh.concat(ord.recycled).slice(0, 10);
     var orders = indices.map(function (qi) {
       var o = D.speed[qi].options.map(function (_, k) { return k; });
       for (var a = o.length - 1; a > 0; a--) {
@@ -2099,7 +2341,7 @@
   function tomorrowTeaserHtml() {
     var bIdx = (dayIndex() + 1) % D.benefits.length;
     var theme = (BENEFIT_THEMES[LANG][bIdx]) || "";
-    var qIdx = (Math.floor(Date.now() / 86400000) + 1) % D.quiz.length;
+    var qIdx = dailyIndex(Math.floor(Date.now() / 86400000) + 1) % CHALLENGE_THEMES[LANG].length;
     var qTheme = CHALLENGE_THEMES[LANG][qIdx] || "";
     return '<div class="card tomorrow-card"><h3>' + t("tomorrow_teaser_h") + "</h3>" +
       "<p>" + t("tomorrow_benefit") + ' <strong class="teaser-theme">«' + esc(theme) + "»</strong></p>" +
@@ -4039,13 +4281,37 @@
     var n = String(m.full_name || m.name || "").trim().slice(0, 30);
     return n.length >= 2 ? n : "";
   }
-  function loadDisplayName(u) {
-    if (!sb || !u || nameLoadedFor === u.id) return;
-    nameLoadedFor = u.id;
+  function loadDisplayNameOnly(u) {
+    // avatar column not added yet (supabase-avatar.sql not run)
     sb.from("profiles").select("display_name").eq("id", u.id).maybeSingle()
       .then(function (r) {
         if (!user || user.id !== u.id) return;
         nameLoaded = true;
+        displayName = (!r.error && r.data && r.data.display_name &&
+          String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
+        if (nameDraft === null) nameDraft = displayName || suggestedName();
+        $("#authBtn").textContent = displayName || t("my_account");
+        renderProfile(); renderLeaders(); renderRetention();
+      }, function () {
+        if (!user || user.id !== u.id) return;
+        nameLoaded = true; renderProfile(); renderLeaders();
+      });
+  }
+  function loadDisplayName(u) {
+    if (!sb || !u || nameLoadedFor === u.id) return;
+    nameLoadedFor = u.id;
+    sb.from("profiles").select("display_name,avatar").eq("id", u.id).maybeSingle()
+      .then(function (r) {
+        if (!user || user.id !== u.id) return;
+        if (r.error) { loadDisplayNameOnly(u); return; }
+        nameLoaded = true;
+        var serverAvatar = null;
+        try { serverAvatar = validAvatar(JSON.parse(r.data && r.data.avatar || "null")); } catch (e) {}
+        if (serverAvatar) {
+          state.avatar = serverAvatar; store.set(state); renderHeaderAvatar();
+        } else if (state.avatar) {
+          saveAvatarToServer(); // guest choice moves into the account
+        }
         displayName = (!r.error && r.data && r.data.display_name &&
           String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
         if (nameDraft === null) nameDraft = displayName || suggestedName();
@@ -4254,7 +4520,9 @@
 
     // --- Clean summary card ---
     $("#profileCard").innerHTML =
-      '<div class="profile-head"><img class="profile-avatar" src="rashed.jpg" alt="" width="64" height="64">' +
+      '<div class="profile-head"><button type="button" class="profile-avatar-btn" id="avatarEditBtn" ' +
+      'aria-label="' + esc(t("avatar_edit")) + '" title="' + esc(t("avatar_edit")) + '">' +
+      avatarHtml("profile-avatar") + '<span class="avatar-edit-badge" aria-hidden="true">✏️</span></button>' +
       '<div class="profile-head-meta"><h3>' +
       (user ? esc(displayName || user.email) : t("guest")) + "</h3>" +
       (user && displayName ? '<p class="muted profile-email">' + esc(user.email) + "</p>" : "") +
@@ -4267,7 +4535,7 @@
       '<div class="profile-chips"><span class="badge">' + streakText() + "</span>" +
       '<span class="badge">' + t("inv_done") + doneCount + "</span></div>" +
       '<p class="profile-village-mini" id="profileVillageMini">' +
-      profileVillageMiniHtml() + "</p>" +
+      profileVillageMiniHtml() + "</p>" + avatarPickerHtml() +
       '<nav class="profile-actions">' +
       '<a class="btn gold" href="' + houseHref + '">' + t("profile_act_house") + "</a>" +
       '<a class="btn" href="#/home">' + t("profile_act_missions") + "</a>" +
@@ -4333,6 +4601,18 @@
       downloadIcs();
     };
     renderProfileVillage();
+    renderHeaderAvatar();
+    var ae = $("#avatarEditBtn");
+    if (ae) ae.onclick = function () {
+      avatarPickerOpen = !avatarPickerOpen; avatarMsg = ""; renderProfile();
+    };
+    document.querySelectorAll("[data-avatar]").forEach(function (b) {
+      b.onclick = function () { setAvatar({ type: "char", id: b.dataset.avatar }); };
+    });
+    var af = $("#avatarFile");
+    if (af) af.onchange = function () { handleAvatarFile(af.files && af.files[0]); };
+    var ar = $("#avatarRemove");
+    if (ar) ar.onclick = function () { setAvatar({ type: "char", id: "rashed" }); };
   }
 
   // ---------- Render all / language switch ----------
@@ -4415,7 +4695,7 @@
     // nothing is double-counted (server source_keys are the dedupe set).
     Promise.all([
       sb.from("xp_transactions").select("amount,source_key").eq("user_id", u.id),
-      sb.from("progress").select("item_key,status").eq("user_id", u.id)
+      sb.from("progress").select("item_key,status,completed_at").eq("user_id", u.id)
     ]).then(function (res) {
       var xpRows = res[0].data || [], progRows = res[1].data || [];
       var serverKeys = {}, serverTotal = 0;
@@ -4428,8 +4708,21 @@
       progRows.forEach(function (p) {
         serverProg[p.item_key] = true;
         if (p.item_key.indexOf("inv-") === 0 && p.status === "completed") state.done[p.item_key.slice(4)] = true;
+        if (p.item_key.indexOf("q-") === 0) {
+          var qid = p.item_key.slice(2);
+          var at = p.completed_at ? Date.parse(p.completed_at) : NaN;
+          if (!state.answeredQ[qid] || (at && at < state.answeredQ[qid]))
+            state.answeredQ[qid] = at || Date.now();
+        }
       });
-      var uploads = [], progUploads = [], localOnlyXp = 0;
+      Object.keys(state.answeredQ).forEach(function (qid) {
+        if (!serverProg["q-" + qid]) {
+          progUploadsAnswered.push({ user_id: u.id, item_key: "q-" + qid,
+            status: "answered", score: 0,
+            completed_at: new Date(state.answeredQ[qid]).toISOString() });
+        }
+      });
+      var uploads = [], progUploads = [], progUploadsAnswered = [], localOnlyXp = 0;
       Object.keys(state.awarded).forEach(function (key) {
         if (serverKeys[key]) return;
         var amount = inferAmount(key);
@@ -4449,7 +4742,8 @@
       });
       var jobs = [];
       if (uploads.length) jobs.push(sb.from("xp_transactions").insert(uploads));
-      if (progUploads.length) jobs.push(sb.from("progress").upsert(progUploads,
+      var allProg = progUploads.concat(progUploadsAnswered);
+      if (allProg.length) jobs.push(sb.from("progress").upsert(allProg,
         { onConflict: "user_id,item_key" }));
       return Promise.all(jobs).then(function () {
         // XP = account total + guest-only XP just uploaded. Math.max keeps

@@ -611,3 +611,30 @@ tr.me td{color:var(--teal)}
  .home-compact .section{padding:14px 14px 6px}
  .home-tiles{padding:0 14px}
 }
+
+
+/* Profile avatar picker: characters + own photo (2026-12-14) */
+.header-avatar{display:inline-flex;width:34px;height:34px;border-radius:50%;
+ overflow:hidden;border:2px solid var(--gold2);flex:0 0 auto;background:#F7EED8}
+.header-avatar-img,.bn-avatar-img{width:100%;height:100%;object-fit:cover;display:block}
+.header-avatar-img svg,.bn-avatar-img svg{width:100%;height:100%;display:block}
+#bnProfileIcon{display:inline-flex;width:26px;height:26px;border-radius:50%;
+ overflow:hidden;border:1.5px solid var(--gold2);background:#F7EED8}
+.profile-avatar-btn{position:relative;border:0;background:none;padding:0;cursor:pointer;
+ border-radius:50%;flex:0 0 auto;line-height:0}
+.profile-avatar-btn .profile-avatar{width:72px;height:72px;border-radius:50%;
+ object-fit:cover;border:2px solid var(--gold2);display:block;overflow:hidden;background:#F7EED8}
+.profile-avatar-btn .profile-avatar svg{width:100%;height:100%;display:block}
+.avatar-edit-badge{position:absolute;inset-inline-end:-4px;bottom:-4px;width:26px;height:26px;
+ border-radius:50%;background:var(--teal);color:#FFF6DE;display:grid;place-items:center;
+ font-size:13px;border:2px solid #FFF9EA;line-height:1}
+.avatar-picker{margin-top:16px;padding-top:6px;border-top:1px dashed var(--gold2)}
+.avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:10px auto}
+@media(max-width:420px){.avatar-grid{grid-template-columns:repeat(4,1fr);gap:7px}}
+.avatar-choice{border:2px solid transparent;background:#FFFDF4;border-radius:16px;
+ padding:6px 4px;cursor:pointer;font-family:inherit;color:var(--ink);display:grid;gap:4px;justify-items:center}
+.avatar-choice small{font-weight:800;font-size:12px;line-height:1.25}
+.avatar-choice-img{width:56px;height:56px;border-radius:50%;overflow:hidden;display:block}
+.avatar-choice-img svg{width:100%;height:100%;display:block}
+.avatar-choice.selected{border-color:var(--teal);box-shadow:0 0 0 2px #C79A3B66}
+.avatar-upload{cursor:pointer;display:inline-flex;align-items:center}
