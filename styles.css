@@ -328,3 +328,12 @@ tr.me td{color:var(--teal)}
 #libGrid .book-actions{gap:6px;margin-top:6px}
 #libGrid .book-actions .btn{padding:6px 8px;font-size:11px;flex:1}
 @media(min-width:900px){#libGrid{gap:16px}#libGrid .book-cover{min-height:150px}#libGrid .book-cover span{font-size:18px}#libGrid .book-meta h3{font-size:17px}#libGrid .book-meta p:not(.muted){display:block;font-size:13px}}
+
+/* Short articles: same 3-per-row system (2026-12-14) */
+#articleGrid{grid-template-columns:repeat(3,1fr);gap:10px}
+#articleGrid .lib-card{padding:10px;margin-top:0}
+#articleGrid .lib-card h3{font-size:13px;line-height:1.45;margin:6px 0}
+#articleGrid .lib-card .badge{font-size:10px;padding:2px 7px}
+#articleGrid .lib-card .lib-body{font-size:11px}
+#articleGrid .lib-card .btn{padding:6px 8px;font-size:11px;width:100%}
+@media(min-width:900px){#articleGrid{gap:16px}#articleGrid .lib-card h3{font-size:16px}#articleGrid .lib-card .lib-body{font-size:13px}}
