@@ -196,3 +196,11 @@ tr.me td{color:var(--teal)}
 @media(max-width:520px){.book-card{flex-direction:column}.book-cover{flex-basis:auto;min-height:120px}.book-head .book-cover{flex-basis:112px;min-height:160px}}
 
 /* Contrast fixes 2026-12-14: antique gold + darker olive pass WCAG AA on cream; light gold kept for decoration/borders only */
+
+/* Bottom navigation slightly larger (2026-12-14, his request) */
+@media(max-width:760px){
+  body{padding-bottom:92px}
+  .bottom-nav{padding:12px 8px calc(12px + env(safe-area-inset-bottom))}
+  .bottom-nav a{font-size:23px;padding:7px 0}
+  .bottom-nav small{font-size:12.5px;margin-top:2px}
+}
