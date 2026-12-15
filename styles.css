@@ -1607,3 +1607,13 @@ tr.me td{color:var(--teal)}
 .guest-state{font-weight:700;font-size:14px;margin:8px 0 2px}
 .guest-state.done{color:var(--olive)}
 .guest-state.wrong{color:#9A3B2E}
+
+/* House customization + paid tiers (2026-12-15) */
+.house-customize{margin-top:14px;border-top:1px dashed rgba(107,63,36,.35);padding-top:10px}
+.house-customize h4{margin:12px 0 6px}
+.house-style-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.house-style-grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9em}
+.house-style-grid select{padding:10px;border-radius:10px;border:1px solid rgba(107,63,36,.4);background:#fff8ea}
+.house-tier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(199,154,59,.55);background:rgba(247,238,216,.7);border-radius:14px;padding:10px 12px;margin:8px 0}
+.house-tier span{flex:1 1 100%;opacity:.85}
+.house-tier.active{border-color:#5F6B3A;background:rgba(95,107,58,.12)}

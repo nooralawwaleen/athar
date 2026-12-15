@@ -1034,11 +1034,15 @@
       var text = house.username === "nooralawwaleen"
         ? "🏠 " + opts.noorHouseLabel()
         : (house.founding ? "⭐ @" : "@") + house.username;
-      var key = text + "|" + (isSel ? "sel" : "std");
+      var key = text + "|" + (isSel ? "sel" : "std") + "|t" + (house.style_tier || 0);
       var made = labelCache[key];
       if (!made) {
         made = makeLabelTexture(THREE, text, isSel
           ? { bg: "#C79A3B", fg: "#2E1F0E", border: "rgba(107,63,36,0.7)" }
+          : (house.style_tier || 0) >= 4
+            ? { bg: "#7A5A12", fg: "#FFE9A8", border: "#FFD766" }
+          : (house.style_tier || 0) >= 1
+            ? { bg: "#C79A3B", fg: "#2E1F0E", border: "rgba(107,63,36,0.7)" }
           : house.username === "nooralawwaleen"
             ? { bg: "#174F4A", fg: "#F7EED8", border: "rgba(199,154,59,0.85)" } : {});
         if (!made) return null;
@@ -1087,7 +1091,20 @@
       var upper = inst(shared.boxGeo, shared.mats.mud, n);
       var drum = inst(new THREE.CylinderGeometry(0.5, 0.54, 0.26, 18), mat(0xffffff), n);
       var dome = inst(shared.domeGeo, mat(0xffffff), n);
-      var door = inst(shared.doorGeo, shared.mats.woodDoor, n, false);
+      var door = inst(shared.doorGeo, mat(0xffffff, { side: THREE.DoubleSide }), n, false);
+      var tower = inst(shared.boxGeo, mat(0xffffff), n * 2);
+      var towerDome = inst(shared.domeGeo, mat(0xc79a3b,
+        { emissive: 0x8a6414, emissiveIntensity: 0.35 }), n * 2);
+      var garden = inst(shared.boxGeo, mat(0x556b2f), n, false);
+      var fountain = inst(new THREE.CylinderGeometry(0.34, 0.42, 0.3, 14),
+        mat(0x2e7d8c, { roughness: 0.3 }), n, false);
+      var carpet = inst(shared.boxGeo, mat(0x9b2c2c), n, false);
+      var gate = inst(shared.boxGeo, mat(0xc79a3b,
+        { emissive: 0x8a6414, emissiveIntensity: 0.3 }), n * 3, false);
+      var trunk = inst(new THREE.CylinderGeometry(0.07, 0.1, 0.9, 7),
+        mat(0x6b3f24), n, false);
+      var canopy = inst(new THREE.SphereGeometry(0.55, 10, 8),
+        mat(0x5f7a35), n, false);
       var doorFrame = inst(shared.boxGeo, mat(0x8a6a44), n);
       var lintel = inst(shared.boxGeo, shared.mats.brown, n);
       var win = inst(shared.winGeo, shared.mats.warmWin, n * 4, false);
@@ -1110,7 +1127,10 @@
         var h = big ? 1.75 : 1.18 + hashStr(house.username + "#h") * 0.3;
         var d = w * (0.82 + hashStr(house.username + "#dep") * 0.1);
         var yaw = 0; // square grid: every house faces its street
-        var isDome = big || hashStr(house.username + "#d") > 0.58;
+        var hs = house.house_style || {};
+        var tier = Math.max(0, Math.min(4, Number(house.style_tier) || 0));
+        var isDome = big || (hs.roof ? hs.roof === "dome"
+          : hashStr(house.username + "#d") > 0.58);
         house._p3 = { x: p.x, z: p.z, w: w, h: h, yaw: yaw };
         function place(mesh, idx, lx, ly, lz, sx, sy, sz, extraYaw) {
           var cos = Math.cos(yaw), sin = Math.sin(yaw);
@@ -1120,7 +1140,9 @@
           mesh.setMatrixAt(idx, dummy.matrix);
         }
         function hide(mesh, idx) { place(mesh, idx, HIDE[0], HIDE[1], HIDE[2], HIDE[3], HIDE[4], HIDE[5]); }
-        var mudCol = pickHex(MUD, house.username);
+        var wallMap = { sand: 0xe2c48d, cream: 0xefdfba, rose: 0xd9a583,
+          olive: 0xb9bc8a, clay: 0xc98a5a };
+        var mudCol = wallMap[hs.wall] || pickHex(MUD, house.username);
         // stone plinth + mud-brick body
         place(plinth, i, 0, 0.09, 0, w * 1.06, 0.18, d * 1.06);
         place(body, i, 0, h / 2 + 0.14, 0, w, h, d);
@@ -1131,7 +1153,8 @@
           place(drum, i, 0, top + 0.11, 0, w * 0.92, 1, d * 0.92);
           drum.setColorAt(i, color.setHex(mudCol));
           place(dome, i, 0, top + 0.22, 0, w * 0.46, w * 0.42, d * 0.46);
-          dome.setColorAt(i, color.setHex(big ? 0x2e6b60
+          dome.setColorAt(i, color.setHex(tier >= 1 ? 0xd9a83b
+            : big ? 0x2e6b60
             : pickHex(MUDROOF, house.username + "#roof")));
           hide(slab, i); hide(upper, i);
           for (var pa = 0; pa < 4; pa++) hide(parapet, i * 4 + pa);
@@ -1156,6 +1179,9 @@
         var face = d / 2;
         place(doorFrame, i, 0, 0.62, face + 0.012, 0.62, 1.0, 0.06);
         place(door, i, 0, 0.14, face + 0.055, 0.5, 0.88, 1);
+        var doorMap = { brown: 0x5e3a1e, teal: 0x174f4a,
+          olive: 0x4c5e28, maroon: 0x6e2434 };
+        door.setColorAt(i, color.setHex(doorMap[hs.door] || 0x5e3a1e));
         place(lintel, i, 0, 1.18, face + 0.04, 0.72, 0.1, 0.09);
         // arched windows: two front, one each side (glow at night)
         var winSpots = [[-w * 0.31, face, 0], [w * 0.31, face, 0],
@@ -1193,7 +1219,43 @@
           place(court, i * 2 + 1, w / 2 + 0.25, 0.26, face + 0.48, d * 0.8, 0.52, 0.16, Math.PI / 2);
           court.setColorAt(i * 2 + 1, color.setHex(mudCol));
         } else { hide(court, i * 2); hide(court, i * 2 + 1); }
-        if (house.founding) place(star, i, w * 0.42, top + (isDome ? w * 0.3 : 0.42), d * 0.3, 1, 1, 1);
+        // Paid tiers (admin-activated after confirmed payment only):
+        // 1 gold dome/sign, 2 tower+garden+fountain, 3 mini-palace+
+        // star+carpet, 4 two towers/domes+golden gate+halo star.
+        if (tier >= 2) {
+          place(tower, i * 2, w * 0.62, 0.95, -d * 0.18, 0.62, 1.9, 0.62);
+          tower.setColorAt(i * 2, color.setHex(mudCol));
+          place(towerDome, i * 2, w * 0.62, 1.9, -d * 0.18, 0.36, 0.4, 0.36);
+          place(garden, i, -w * 0.72, 0.07, face + 0.55, 0.95, 0.14, 1.15);
+          place(fountain, i, -w * 0.72, 0.22, face + 0.55, 1, 1, 1);
+        } else {
+          hide(tower, i * 2); hide(towerDome, i * 2);
+          hide(garden, i); hide(fountain, i);
+        }
+        if (tier >= 4) {
+          place(tower, i * 2 + 1, -w * 0.62, 0.95, -d * 0.18, 0.62, 1.9, 0.62);
+          tower.setColorAt(i * 2 + 1, color.setHex(mudCol));
+          place(towerDome, i * 2 + 1, -w * 0.62, 1.9, -d * 0.18, 0.36, 0.4, 0.36);
+          place(gate, i * 3, -0.62, 0.55, face + 1.35, 0.16, 1.1, 0.16);
+          place(gate, i * 3 + 1, 0.62, 0.55, face + 1.35, 0.16, 1.1, 0.16);
+          place(gate, i * 3 + 2, 0, 1.16, face + 1.35, 1.4, 0.16, 0.16);
+        } else {
+          hide(tower, i * 2 + 1); hide(towerDome, i * 2 + 1);
+          hide(gate, i * 3); hide(gate, i * 3 + 1); hide(gate, i * 3 + 2);
+        }
+        if (tier >= 3) place(carpet, i, 0, 0.035, face + 0.62, 0.62, 0.07, 1.25);
+        else hide(carpet, i);
+        // Free tree choice beside the house.
+        if (hs.tree && hs.tree !== "none") {
+          place(trunk, i, w * 0.78, 0.45, face + 0.35, 1, 1, 1);
+          place(canopy, i, w * 0.78, hs.tree === "palm" ? 1.25 : 1.05,
+            face + 0.35, hs.tree === "palm" ? 1.25 : 0.95,
+            hs.tree === "palm" ? 0.55 : 0.95, hs.tree === "palm" ? 1.25 : 0.95);
+          canopy.setColorAt(i, color.setHex(hs.tree === "palm" ? 0x4f7a35 : 0x77894e));
+        } else { hide(trunk, i); hide(canopy, i); }
+        if (house.founding || tier >= 3)
+          place(star, i, w * 0.42, top + (isDome ? w * 0.3 : 0.42), d * 0.3,
+            tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1);
         else hide(star, i);
         // name label — always visible (user request), faded only when huge
         var isSel = selected && selected.username === house.username;
@@ -1236,7 +1298,8 @@
         if (i < 16) plotRing.setMatrixAt(i, dummy.matrix);
       });
       [body, plinth, slab, parapet, upper, drum, dome, door, doorFrame, lintel,
-       win, winFrame, beam, court, star, plotRing].forEach(function (m) {
+       win, winFrame, beam, court, star, plotRing, tower, towerDome, garden,
+       fountain, carpet, gate, trunk, canopy].forEach(function (m) {
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       });
@@ -1553,7 +1616,8 @@
         var sig = (newLang || lang) + "|" +
           (newSelected ? newSelected.username : "") + "|" +
           (newHouses || []).map(function (h) {
-            return h.username + ":" + (h.country_code || "") + ":" + (h.founding ? 1 : 0);
+            return h.username + ":" + (h.country_code || "") + ":" + (h.founding ? 1 : 0) +
+              ":" + (h.style_tier || 0) + ":" + JSON.stringify(h.house_style || {});
           }).join(",");
         if (ready && sig === controller._sig) return;
         controller._sig = sig;

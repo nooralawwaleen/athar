@@ -207,10 +207,19 @@
     box.innerHTML = rows.map(function (h) {
       var meta = [DISTRICTS[h.district] || h.district,
         h.founding ? "⭐ مؤسس" : "",
-        h.owner_bound ? "🔑 مربوط" : "غير مربوط"].filter(Boolean).join(" · ");
+        h.owner_bound ? "🔑 مربوط" : "غير مربوط",
+        h.style_tier ? "👑 مستوى $" + [0,1,2,3,5][h.style_tier] : ""].filter(Boolean).join(" · ");
       return '<div class="h-row"><div class="h-main">' +
         '<div class="h-name">' + flagEmoji(h.country_code) + "@" + esc(h.username) + "</div>" +
         '<div class="h-meta">' + esc(meta) + "</div></div>" +
+        '<select data-tier-sel="' + esc(h.username) + '" aria-label="مستوى البيت المدفوع">' +
+          [0,1,2,3,4].map(function (t) {
+            return '<option value="' + t + '"' +
+              ((h.style_tier || 0) === t ? " selected" : "") + ">" +
+              (t ? "$" + [0,1,2,3,5][t] : "مجاني") + "</option>";
+          }).join("") + "</select>" +
+        '<button class="tool-btn" data-tier="' + esc(h.username) +
+          '">فعّل بعد الدفع</button>' +
         (h.owner_bound
           ? '<button class="tool-btn" data-unbind="' + esc(h.username) + '">فك الربط</button>' : "") +
         (h.username === "nooralawwaleen" ? "" :
@@ -228,6 +237,27 @@
   }
   $("housesSearch").addEventListener("input", renderHouses);
   $("housesBox").addEventListener("click", function (e) {
+    var tierUser = e.target.getAttribute && e.target.getAttribute("data-tier");
+    if (tierUser) {
+      var sel = document.querySelector('[data-tier-sel="' + tierUser + '"]');
+      var tier = sel ? Number(sel.value) : 0;
+      if (!window.confirm("تفعيل مستوى $" + [0,1,2,3,5][tier] +
+          " لبيت @" + tierUser + "؟ سوّها بس بعد تأكيد دفع Ko-fi/Ziina.")) return;
+      e.target.disabled = true;
+      sb.rpc("admin_set_house_tier",
+        { p_username: tierUser, p_tier: tier }).then(function (r) {
+        e.target.disabled = false;
+        if (r.error) {
+          $("villageMsg").textContent = /admin_set_house_tier|function/i.test(r.error.message || "")
+            ? "غير مفعّل بعد: نفّذ supabase-village-house-style.sql في Supabase."
+            : "تعذّر التفعيل: " + r.error.message;
+          return;
+        }
+        $("villageMsg").textContent = "تفعّل مستوى بيت @" + tierUser + " ✅";
+        loadHouses();
+      }, function () { e.target.disabled = false; });
+      return;
+    }
     var del = e.target.getAttribute && e.target.getAttribute("data-del");
     var unb = e.target.getAttribute && e.target.getAttribute("data-unbind");
     var user = del || unb;

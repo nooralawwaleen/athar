@@ -3474,6 +3474,29 @@
     sign: "gold", wall: "#e3b45e", roof: "#8a5a12", domeColor: "#14524B",
     trim: "#C79A3B"
   };
+  // House customization (owner approved demo 2026-12-15): free edits
+  // owner-only via set_house_style RPC; paid tiers activate ONLY
+  // manually by admin after confirmed payment (no fake auto-unlock).
+  var HOUSE_KOFI_URL = "https://ko-fi.com/nooralawwaleen";
+  var HOUSE_ZIINA_URL = ""; // owner Ziina payment link not yet provided
+  var HOUSE_TIERS = [
+    { tier: 1, price: 1, ar: "فخم", en: "Grand",
+      arF: "قبة ذهبية + لافتة ذهبية + إضاءة ليلية + باب مزخرف",
+      enF: "Golden dome + golden sign + night lighting + carved door" },
+    { tier: 2, price: 2, ar: "أفخم", en: "Grander",
+      arF: "برج صغير + حديقة ملكية + نافورة + سور مزخرف",
+      enF: "Small tower + royal garden + fountain + decorated wall" },
+    { tier: 3, price: 3, ar: "ملكي", en: "Royal",
+      arF: "قصر مصغر كامل + نجمة ذهبية + سجادة حمراء + إضاءة ملكية",
+      enF: "Full mini-palace + golden star + red carpet + royal lighting" },
+    { tier: 4, price: 5, ar: "أسطوري", en: "Legendary",
+      arF: "قبتان وبرجان + بوابة ذهبية + هالة نور + اسمك يضيء فوق البيت",
+      enF: "Two domes & towers + golden gate + halo of light + glowing name" }
+  ];
+  function houseTierLabel(tier) {
+    var t = HOUSE_TIERS.filter(function (x) { return x.tier === tier; })[0];
+    return t ? (LANG === "en" ? t.en : t.ar) + " $" + t.price : "";
+  }
   // Spacing pass 2026-12-15: premium house footprint is exactly 2x a
   // normal house by area (linear scale sqrt(2) ~= 1.414); each plot
   // is 260x200 map units for garden + spacious courtyard (حوش).
@@ -3844,7 +3867,13 @@
         country_code: h.country_code || (prev && prev.country_code) ||
           (isMyHouse(key) ? localVillageFlags()[key] : null) || null,
         owner_bound: !!(h.owner_bound || (prev && prev.owner_bound) ||
-          isMyHouse(key))
+          isMyHouse(key)),
+        style_tier: Math.max(0, Math.min(4,
+          Number(h.style_tier != null ? h.style_tier
+            : (prev && prev.style_tier)) || 0)),
+        house_style: (h.house_style && typeof h.house_style === "object")
+          ? h.house_style
+          : ((prev && prev.house_style) || {})
       };
     });
     villageHouses = Object.keys(byName).map(function (k) { return byName[k]; })
@@ -3870,9 +3899,16 @@
     if (villageLoading) return villageLoading;
     var cols = "username,display_name,district,plot_index,created_at,founding";
     villageLoading = villageRest(
-      "village_houses?select=" + cols + ",country_code,owner_bound&order=plot_index.asc&limit=5000")
+      "village_houses?select=" + cols + ",country_code,owner_bound,style_tier,house_style&order=plot_index.asc&limit=5000")
       .then(function (r) {
         if (r.ok) return r.json();
+        return villageRest(
+          "village_houses?select=" + cols + ",country_code,owner_bound&order=plot_index.asc&limit=5000")
+          .then(function (r0) {
+            if (r0.ok) return r0.json();
+            throw new Error("style-cols-missing");
+          }).catch(function () { return null; }).then(function (rows0) {
+            if (rows0) return rows0;
         // owner SQL not run yet: retry with fewer columns.
         return villageRest(
           "village_houses?select=" + cols + ",country_code&order=plot_index.asc&limit=5000")
@@ -3885,7 +3921,8 @@
                 return r3.json();
               });
           });
-      })
+      });
+          })
       .then(function (rows) {
         villageOffline = false; villageLoaded = true; villageLoading = null;
         mergeVillageHouses(Array.isArray(rows) ? rows : [], true);
@@ -3995,6 +4032,76 @@
     villageAnim = requestAnimationFrame(step);
   }
 
+  function houseCustomizeHtml(house) {
+    var st = house.house_style || {}, ar = LANG !== "en";
+    function opts(list, cur) {
+      return list.map(function (o) {
+        return '<option value="' + o[0] + '"' +
+          (o[0] === cur ? " selected" : "") + ">" + esc(ar ? o[1] : o[2]) + "</option>";
+      }).join("");
+    }
+    var tiers = HOUSE_TIERS.map(function (x) {
+      var active = (house.style_tier || 0) >= x.tier;
+      return '<div class="house-tier' + (active ? " active" : "") + '">' +
+        "<strong>" + esc(ar ? x.ar : x.en) + " — $" + x.price + "</strong>" +
+        "<span>" + esc(ar ? x.arF : x.enF) + "</span>" +
+        (active ? '<span class="badge">✅ ' + (ar ? "مفعّل" : "Active") + "</span>"
+          : '<a class="btn gold" target="_blank" rel="noopener" href="' +
+            HOUSE_KOFI_URL + '">☕ Ko-fi $' + x.price + "</a>" +
+            (HOUSE_ZIINA_URL
+              ? '<a class="btn" target="_blank" rel="noopener" href="' +
+                HOUSE_ZIINA_URL + '">Ziina</a>'
+              : '<button class="btn" type="button" disabled title="Ziina link coming">Ziina — ' +
+                (ar ? "قريبًا" : "soon") + "</button>")) +
+        "</div>";
+    }).join("");
+    return '<div class="house-customize"><h4>🎨 ' +
+      (ar ? "عدّل بيتك بنفسك" : "Customise your house") +
+      ((house.style_tier || 0) > 0
+        ? ' <span class="badge">⭐ ' + esc(houseTierLabel(house.style_tier)) + "</span>" : "") +
+      "</h4>" +
+      '<p class="muted">' + (ar
+        ? "المجاني: لون الجدران والباب، قبة أو سطح، نخلة أو زيتونة."
+        : "Free: wall & door colour, dome or flat roof, palm or olive tree.") + "</p>" +
+      '<div class="house-style-grid">' +
+      '<label>' + (ar ? "الجدران" : "Walls") + '<select id="hsWall">' +
+        opts([["sand","رملي","Sand"],["cream","كريمي","Cream"],["rose","وردي طيني","Clay rose"],["olive","زيتوني","Olive"],["clay","طيني غامق","Dark clay"]], st.wall || "sand") + "</select></label>" +
+      '<label>' + (ar ? "الباب" : "Door") + '<select id="hsDoor">' +
+        opts([["brown","خشبي","Wood"],["teal","أخضر","Teal"],["olive","زيتوني","Olive"],["maroon","عنابي","Maroon"]], st.door || "brown") + "</select></label>" +
+      '<label>' + (ar ? "السقف" : "Roof") + '<select id="hsRoof">' +
+        opts([["dome","قبة طينية","Mud dome"],["flat","سطح","Flat roof"]], st.roof || "dome") + "</select></label>" +
+      '<label>' + (ar ? "الشجرة" : "Tree") + '<select id="hsTree">' +
+        opts([["palm","نخلة","Palm"],["olive","زيتونة","Olive"],["none","بدون","None"]], st.tree || "palm") + "</select></label>" +
+      "</div>" +
+      '<button class="btn gold" id="houseStyleSave" type="button">' +
+      (ar ? "احفظ تعديلي المجاني" : "Save my free edits") + "</button>" +
+      '<p class="village-msg hidden" id="houseStyleMsg" role="status"></p>' +
+      '<h4>👑 ' + (ar ? "مستويات فخمة" : "Luxury tiers") + "</h4>" + tiers +
+      '<p class="muted">' + (ar
+        ? "ادفع عبر Ko-fi (أو Ziina قريبًا) واكتب يوزرك والمستوى في رسالة الدفع — يُفعَّل بيتك يدويًا بعد تأكيد الدفع، ما في تفعيل تلقائي."
+        : "Pay via Ko-fi (Ziina soon) and write your username + tier in the payment message — your house is activated manually after payment is confirmed, no automatic unlock.") +
+      "</p></div>";
+  }
+  function saveHouseStyle(house) {
+    var style = { wall: $("#hsWall").value, door: $("#hsDoor").value,
+      roof: $("#hsRoof").value, tree: $("#hsTree").value };
+    return ownerHashFor(house.username, false).then(function (o) {
+      if (!o) return false;
+      return villageRest("rpc/set_house_style", { method: "POST",
+        body: JSON.stringify({ p_username: house.username,
+          p_token_hash: o.hash, p_style: style }) })
+        .then(function (r) { return r.ok ? r.json() : false; })
+        .then(function (ok) {
+          if (ok === true) {
+            house.house_style = style;
+            if (village3D && village3D.isReady())
+              village3D.sync(villageHouses, villageSelected, LANG);
+            drawVillage(0); track("village_house_style", style.wall);
+          }
+          return ok === true;
+        }).catch(function () { return false; });
+    });
+  }
   // Edit controls ONLY for the owner device. Bound to someone else:
   // read-only. Unbound: bind flow (first binder owns it, said plainly).
   function villageOwnerHtml(house) {
@@ -4005,7 +4112,8 @@
         '<select id="villageSheetCountry" aria-label="Country flag">' +
         countryOptionsHtml(house.country_code) + "</select>" +
         '<button class="btn gold" id="villageFlagBtn" type="button">' +
-        esc(t("village_flag_btn")) + "</button></div>";
+        esc(t("village_flag_btn")) + "</button></div>" +
+        houseCustomizeHtml(house);
     }
     // One house per device: once this device has bound its own house,
     // other houses (bound or still unbound) are view/share only — no
@@ -5472,6 +5580,20 @@
     sheet.classList.remove("mosque-sheet");
     sheet.classList.remove("hidden"); sheet.scrollTop = 0;
     $("#villageSheetClose").onclick = closeVillageSheet;
+    var hsBtn = $("#houseStyleSave");
+    if (hsBtn) hsBtn.onclick = function () {
+      hsBtn.disabled = true;
+      saveHouseStyle(house).then(function (ok) {
+        hsBtn.disabled = false;
+        var m = $("#houseStyleMsg"); if (!m) return;
+        m.textContent = ok
+          ? (LANG === "en" ? "✅ Saved — your house changed in the village."
+             : "✅ انحفظ — تغيّر بيتك في القرية.")
+          : (LANG === "en" ? "Could not save yet — try again shortly."
+             : "ما انحفظ بعد — جرّب بعد شوي.");
+        m.classList.toggle("err", !ok); m.classList.remove("hidden");
+      });
+    };
     var flagBtn = $("#villageFlagBtn");
     if (flagBtn) flagBtn.onclick = function () {
       var code = $("#villageSheetCountry").value || null;
@@ -6793,7 +6915,18 @@
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
     var walls = ["#c97b3d", "#cf7f2a", "#a85424", "#be6e33"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
-    var dome = hashStr(house.username + "#d") > 0.55 || big;
+    var hs = house.house_style || {}, tier = house.style_tier || 0;
+    var wallMap = { sand: "#d9a45c", cream: "#efdfba", rose: "#c98a6b",
+      olive: "#9aa05e", clay: "#a85424" };
+    if (wallMap[hs.wall]) wall = wallMap[hs.wall];
+    var dome = hs.roof ? hs.roof === "dome"
+      : hashStr(house.username + "#d") > 0.55 || big;
+    if (tier >= 3) { // red carpet
+      ctx.fillStyle = "#9b2c2c";
+      ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y);
+      ctx.lineTo(x + 16, y + 26); ctx.lineTo(x - 16, y + 26);
+      ctx.closePath(); ctx.fill();
+    }
     var selected = villageSelected && villageSelected.username === house.username;
     // shadow + selected ring
     ctx.fillStyle = "rgba(107,63,36,0.28)";
@@ -6826,7 +6959,8 @@
     ctx.strokeStyle = "rgba(107,63,36,0.4)"; ctx.stroke();
     if (dome) {
       var dg = ctx.createLinearGradient(x, y - h - lift - w * 0.42, x, y - h - lift);
-      dg.addColorStop(0, "#1F6B5E"); dg.addColorStop(1, "#14524B");
+      if (tier >= 1) { dg.addColorStop(0, "#e8c766"); dg.addColorStop(1, "#b8860b"); }
+      else { dg.addColorStop(0, "#1F6B5E"); dg.addColorStop(1, "#14524B"); }
       ctx.fillStyle = dg;
       ctx.beginPath();
       ctx.arc(x + skew / 2, y - h - lift + 2, w * 0.34, Math.PI, 0);
@@ -6843,7 +6977,8 @@
     }
     // arched door
     var dw = w * 0.26, dh = h * 0.58;
-    ctx.fillStyle = big ? "#174F4A" : ["#174F4A", "#5F3A20", "#4c5e28"][Math.floor(hashStr(house.username + "#door") * 3)];
+    var doorMap = { brown: "#5F3A20", teal: "#174F4A", olive: "#4c5e28", maroon: "#6e2434" };
+    ctx.fillStyle = doorMap[hs.door] || (big ? "#174F4A" : ["#174F4A", "#5F3A20", "#4c5e28"][Math.floor(hashStr(house.username + "#door") * 3)]);
     ctx.beginPath();
     ctx.moveTo(x - dw / 2, y); ctx.lineTo(x - dw / 2, y - dh + dw / 2);
     ctx.arc(x, y - dh + dw / 2, dw / 2, Math.PI, 0);
