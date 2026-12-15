@@ -461,3 +461,10 @@ rebalanced to fixed slots: CTA 1712, code/ornamental divider
 1800, @nooralawwaleen 1858 — no gap, no overlap. Daily word
 preview re-rendered: poster-previews/poster-daily-word.png.
 Cache `athar-v2026-12-15-remove-link-from-posters`.
+
+## Lantern link preview (2026-12-15)
+Link preview has no Rashed: og.jpg regenerated 1200x630 with the
+golden lantern-star emblem on cream, أَثَر | ATHAR, sourced Sahaba
+stories, no music. og/twitter descriptions carry no «راشد يرويها»;
+og:image and twitter:image use ?v=lantern2 to bust cached previews.
+Cache `athar-v2026-12-15-lantern-link-preview`.
