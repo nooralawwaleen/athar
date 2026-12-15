@@ -139,7 +139,7 @@ footer{text-align:center;padding:44px 20px;border-top:1px solid var(--line);marg
 }
 
 
-/* --- Rashed identity 2026-12-14: warm cream / dark teal / olive / earthy brown / gold --- */
+/* --- Noor identity (lantern-star logo 2026-12-15; palette 2026-12-14): warm cream / dark teal / olive / earthy brown / gold --- */
 body{background:linear-gradient(180deg,var(--cream),#FBF4E2 46%,var(--cream))}
 h1,h2,h3{color:var(--teal)}
 a{color:var(--teal)}
@@ -163,15 +163,15 @@ tr.me td{color:var(--teal)}
 .modal-box{background:#FFF9EA}
 .toast{background:var(--teal);color:#FFF6DE}
 .bottom-nav a{color:var(--brown)}.bottom-nav a.active{color:var(--teal)}
-.hero-rashed{margin:0 auto 8px;text-align:center}
-.hero-rashed img{width:min(218px,58vw);aspect-ratio:7/10;object-fit:cover;object-position:top center;
+.hero-logo{margin:0 auto 8px;text-align:center}
+.hero-logo img{width:min(218px,58vw);aspect-ratio:1/1;object-fit:cover;object-position:center;
  border:4px solid var(--gold2);border-radius:999px 999px 26px 26px;
  box-shadow:0 18px 38px #6B3F2433;background:var(--beige)}
-.rashed-badge{display:inline-block;margin-top:14px;padding:7px 18px;border-radius:999px;
+.hero-badge{display:inline-block;margin-top:14px;padding:7px 18px;border-radius:999px;
  background:var(--teal);color:#FFF6DE;border:1px solid var(--gold2);font-weight:800;letter-spacing:.2px}
-.brand-rashed{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top center;
+.brand-logo{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center;
  border:2px solid var(--gold2);vertical-align:-11px;margin-inline-end:8px}
-@media(max-width:760px){.hero-rashed img{width:min(178px,52vw)}}
+@media(max-width:760px){.hero-logo img{width:min(178px,52vw)}}
 
 /* --- Real books library 2026-12-14 --- */
 .lib-notice{text-align:center;max-width:640px;margin:12px auto 0;padding:10px 16px;border:1px dashed var(--gold2);border-radius:14px;background:#C79A3B14;font-weight:700}
@@ -262,9 +262,9 @@ tr.me td{color:var(--teal)}
 /* --- Daily retention + levels 2026-12-14 --- */
 .retention-wrap{max-width:880px}
 .greet-row{display:flex;gap:14px;align-items:center;margin-bottom:8px}
-.greet-rashed{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--gold2)}
+.greet-logo{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:center;border:2px solid var(--gold2)}
 .greet-text{font-weight:800;font-size:19px;margin:0;color:var(--teal)}
-.rashed-bubble{margin:4px 0 0;background:#FFFDF6;border:1px solid var(--line);border-radius:14px;padding:8px 14px;display:inline-block;font-weight:700}
+.athar-bubble{margin:4px 0 0;background:#FFFDF6;border:1px solid var(--line);border-radius:14px;padding:8px 14px;display:inline-block;font-weight:700}
 .missions-card h3{text-align:center}
 .progress-ring{--pct:0;width:92px;height:92px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--teal);background:radial-gradient(closest-side,#FFF9EA 72%,transparent 73%),conic-gradient(var(--teal) calc(var(--pct)*1%),#EADFC2 0)}
 .missions{display:grid;gap:10px;margin:14px 0}
@@ -523,9 +523,9 @@ tr.me td{color:var(--teal)}
 
 /* --- Compact homepage (2026-12-14): smaller boxes, less scroll --- */
 .home-compact .hero{padding:20px 16px 14px}
-.home-compact .hero-rashed{margin-bottom:2px}
-.home-compact .hero-rashed img{width:104px;border-width:3px;border-radius:999px 999px 18px 18px}
-.home-compact .rashed-badge{margin-top:8px;padding:4px 13px;font-size:13px}
+.home-compact .hero-logo{margin-bottom:2px}
+.home-compact .hero-logo img{width:104px;border-width:3px;border-radius:999px 999px 18px 18px}
+.home-compact .hero-badge{margin-top:8px;padding:4px 13px;font-size:13px}
 .home-compact .eyebrow{margin:8px 0 0;font-size:13px}
 .home-compact .hero h1{font-size:clamp(27px,6vw,42px);line-height:1.35;margin:4px 0}
 .home-compact .tagline{font-size:15px;margin:2px 0}
@@ -555,9 +555,9 @@ tr.me td{color:var(--teal)}
 .home-compact .card h3{font-size:20px;margin-bottom:6px}
 .home-compact .card p{margin:6px 0}
 .home-compact .greet-row{gap:10px;margin-bottom:4px}
-.home-compact .greet-rashed{width:44px;height:44px}
+.home-compact .greet-logo{width:44px;height:44px}
 .home-compact .greet-text{font-size:17px}
-.home-compact .rashed-bubble{padding:5px 11px;font-size:14px}
+.home-compact .athar-bubble{padding:5px 11px;font-size:14px}
 .missions-head{display:flex;align-items:center;gap:14px}
 .missions-head-text{flex:1;min-width:0}
 .missions-head-text h3{text-align:start!important;margin:0}
@@ -609,7 +609,7 @@ tr.me td{color:var(--teal)}
 .home-compact .daily-done-line{margin:0;font-size:14.5px;font-weight:700;color:var(--teal);line-height:1.6}
 @media(max-width:760px){
  .home-compact .hero{padding:16px 14px 12px}
- .home-compact .hero-rashed img{width:92px}
+ .home-compact .hero-logo img{width:92px}
  .home-compact .hero-cta .btn{width:auto;max-width:none}
  .home-compact .section{padding:14px 14px 6px}
  .home-tiles{padding:0 14px}
@@ -653,7 +653,7 @@ tr.me td{color:var(--teal)}
 /* Compact single-row header (2026-12-14, his screenshot) */
 .nav{flex-wrap:nowrap;gap:12px;padding:8px 16px;min-height:60px}
 .brand{display:inline-flex;align-items:center;gap:8px;font-size:24px;line-height:1;min-height:44px;white-space:nowrap}
-.brand .brand-rashed{width:34px;height:34px;vertical-align:0;margin-inline-end:0}
+.brand .brand-logo{width:34px;height:34px;vertical-align:0;margin-inline-end:0}
 .nav-actions{display:flex;gap:7px;align-items:center;margin-inline-start:auto;flex:0 0 auto}
 .xp-pill{display:inline-flex;align-items:center;min-height:36px;padding:2px 11px;font-size:14px;white-space:nowrap}
 .lang-toggle{min-width:44px;min-height:44px;padding:4px 10px;border:1px solid var(--gold2);border-radius:999px;background:#FFF9EA;color:var(--brown);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
@@ -664,7 +664,7 @@ tr.me td{color:var(--teal)}
   .nav{gap:8px;padding:6px 10px;min-height:56px}
   .brand{font-size:21px;gap:6px}
   .brand small{display:none}
-  .brand .brand-rashed{width:32px;height:32px}
+  .brand .brand-logo{width:32px;height:32px}
   .nav-actions{gap:5px}
   .xp-pill{min-height:34px;padding:1px 8px;font-size:13px}
   .lang-toggle{min-width:44px;padding:4px 7px;font-size:13px}
@@ -702,12 +702,12 @@ tr.me td{color:var(--teal)}
  padding:16px 18px 14px;text-align:start;border:1px solid var(--line);border-radius:20px;
  background:linear-gradient(160deg,#FFFDF4,#F3E5C3);box-shadow:0 8px 22px #6B3F2414}
 .home-compact .hero-main{display:flex;align-items:center;gap:16px}
-.home-compact .hero-rashed{margin:0;flex:0 0 auto;line-height:0}
-.home-compact .hero-rashed img{width:112px;height:112px;aspect-ratio:1/1;object-fit:cover;
- object-position:50% 14%;border:3px solid var(--gold2);border-radius:50%;
+.home-compact .hero-logo{margin:0;flex:0 0 auto;line-height:0}
+.home-compact .hero-logo img{width:112px;height:112px;aspect-ratio:1/1;object-fit:cover;
+ object-position:center;border:3px solid var(--gold2);border-radius:50%;
  box-shadow:0 8px 20px #6B3F2426;background:var(--beige)}
 .home-compact .hero-copy{flex:1;min-width:0}
-.home-compact .rashed-badge{margin:0;padding:3px 11px;font-size:12px;line-height:1.6}
+.home-compact .hero-badge{margin:0;padding:3px 11px;font-size:12px;line-height:1.6}
 .home-compact .hero h1{font-size:clamp(24px,5.4vw,38px);line-height:1.32;margin:6px 0 2px}
 .home-compact .tagline{font-size:14.5px;line-height:1.55;margin:0;color:var(--brown);font-weight:700}
 .home-compact .hero-cta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:13px 0 0;justify-content:flex-start}
@@ -718,13 +718,13 @@ tr.me td{color:var(--teal)}
 @media(max-width:760px){
  .home-compact .hero{padding:14px 15px 12px}
  .home-compact .hero-main{gap:13px}
- .home-compact .hero-rashed img{width:104px;height:104px}
+ .home-compact .hero-logo img{width:104px;height:104px}
  .home-compact .hero-cta{gap:7px}
  .home-compact .hero-cta .btn.big{flex-basis:100%;max-width:none;width:100%}
  .home-compact .guest-note{width:100%;text-align:center}
 }
 @media(max-width:380px){
- .home-compact .hero-rashed img{width:96px;height:96px}
+ .home-compact .hero-logo img{width:96px;height:96px}
  .home-compact .hero h1{font-size:23px}
  .home-compact .tagline{font-size:13.5px}
 }

@@ -14,7 +14,7 @@
       doc_desc: "اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين.",
       nav_home: "الرئيسية", nav_inv: "التحقيقات", nav_games: "الألعاب", nav_lib: "المكتبة",
       nav_leaders: "المتصدرون", nav_profile: "ملفي", lang_btn: "EN",
-      eyebrow: "نور الأولين يقدّم", rashed_badge: "راشد يرويها | بلا موسيقى",
+      eyebrow: "نور الأولين يقدّم", hero_badge: "قصص الصحابة موثقة بالمصادر | بلا موسيقى",
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "تعلّم في 3 دقائق، طبّق اليوم، وشارك الأجر",
       cta_start: "ابدأ أول تحقيق", cta_games: "ساحة الألعاب",
@@ -29,7 +29,7 @@
       games_h: "🎮 ساحة الألعاب", tab_quiz: "اختيار من متعدد", tab_order: "ترتيب الأحداث",
       tab_guess: "تخمين الشخصية", tab_speed: "⏱️ تحدي 60 ثانية", lib_h: "📚 مكتبة الكتب الحقيقية", leaders_h: "🏆 قاعة المتصدرين",
       leaders_sub: "أعلى المحققين المسجلين نقاطًا — اجمع XP واصعد في القائمة.",
-      profile_h: "👤 ملف المحقق", footer_tag: "راشد يرويها | بلا موسيقى 🌙",
+      profile_h: "👤 ملف المحقق", footer_tag: "قصص الصحابة موثقة بالمصادر | بلا موسيقى 🌙",
       f_instagram: "إنستغرام", f_tiktok: "تيك توك", f_youtube: "يوتيوب", f_support: "ادعمنا",
       f_privacy: "سياسة الخصوصية",
       footer_note: "كل المحتوى التاريخي موثق بمصادره، ولا يُصوَّر الأنبياء عليهم السلام.",
@@ -266,12 +266,12 @@
       install_done: "✅ أَثَر مثبت على جهازك، افتحه من شاشتك الرئيسية كل يوم",
       install_ios: "على آيفون: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ليصير أَثَر كتطبيق على جوالك.",
       install_generic: "من قائمة متصفحك اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ليصير أَثَر كتطبيق على جوالك.",
-      rashed_line_1: "راشد: أربع مهام صغيرة… والصندوق ينتظرك 🎁",
-      rashed_line_2: "راشد: القليل الدائم أحبّ من الكثير المنقطع 🌿",
-      rashed_line_one: "راشد: باقي مهمة واحدة بس! الصندوق قريب 🎁",
-      rashed_line_chest: "راشد: أكملت كل شيء! افتح صندوقك 🎉",
-      rashed_line_done: "راشد: يوم كامل في أَثَر ✅ نراك غدًا لفائدة جديدة",
-      rashed_line_risk: "راشد: سلسلتك على المحك 🔥 مهمة واحدة تنقذها!",
+      athar_line_1: "أَثَر: أربع مهام صغيرة… والصندوق ينتظرك 🎁",
+      athar_line_2: "أَثَر: القليل الدائم أحبّ من الكثير المنقطع 🌿",
+      athar_line_one: "أَثَر: باقي مهمة واحدة بس! الصندوق قريب 🎁",
+      athar_line_chest: "أَثَر: أكملت كل شيء! افتح صندوقك 🎉",
+      athar_line_done: "أَثَر: يوم كامل ✅ نراك غدًا لفائدة جديدة",
+      athar_line_risk: "أَثَر: سلسلتك على المحك 🔥 مهمة واحدة تنقذها!",
       level_h: "🗺️ خريطة المستويات", level_now: "مستواك الآن: {t}",
       level_next: "باقي لك {n} XP للمستوى الجاي: {t}",
       level_max: "👑 وصلت أعلى مستوى: حارس الأثر",
@@ -356,7 +356,7 @@
       village_exists: "🏠 بيت @{t} مبني من قبل، أخذناك إليه!",
       village_claim_err: "تعذّر بناء البيت الآن، حاول مرة أخرى بعد قليل.",
       village_house_of: "بيت @{t}",
-      village_rashed_house: "بيت راشد",
+      village_noor_house: "بيت النور",
       village_district: "المنطقة:",
       village_joined: "انضم للقرية:",
       village_level_soon: "المستوى: قريبًا ⭐", village_founding: "⭐ من المؤسسين",
@@ -444,7 +444,7 @@
       village_well_name: "بئر أَثَر",
       village_well_p: "بئر الحي التاريخي في حي بئر أَثَر، عند تقاطع الشوارع الترابية بين البيوت الطينية.",
       village_plaza_name: "الساحة",
-      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت راشد والأراضي البريميوم.",
+      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت النور والأراضي البريميوم.",
       village_premium_all: "الأراضي البريميوم",
       village_district_p: "حي مربع مرتب بصفوف بيوت طينية وشوارع ترابية. اضغط أي بيت لترى صاحبه.",
       village_district_houses: "{n} بيت في هذا الحي",
@@ -462,7 +462,7 @@
       avatar_saved: "✅ انحفظت صورتك", avatar_err_type: "اختر ملف صورة (JPG أو PNG أو WebP).",
       avatar_err_big: "الصورة كبيرة بزيادة (الحد 8MB) — جرّب صورة أصغر.",
       avatar_err_read: "ما قدرنا نقرأ الصورة — جرّب صورة ثانية.",
-      avatar_names: ["راشد", "المستكشف", "المؤرخ", "الخطاط", "رحّالة الصحراء", "عالمة الفلك", "أمينة المكتبة", "البحّار"],
+      avatar_names: ["المستكشف", "المؤرخ", "الخطاط", "رحّالة الصحراء", "عالمة الفلك", "أمينة المكتبة", "البحّار"],
       q_waiting: "🎉 خلّصت كل الأسئلة! أسئلة جديدة قريبًا إن شاء الله",
       q_waiting_daily: "مهمة تحدي اليوم محسوبة لك، وسلسلتك بأمان — ما نعيد عليك سؤالًا جاوبته.",
       q_daily_done: "✅ أجبت تحدي اليوم — سؤال جديد غدًا إن شاء الله.",
@@ -487,7 +487,7 @@
       doc_desc: "Discover history, solve the mystery, and leave your Athar. Source-backed investigations and games in Islamic history from Noor al-Awwaleen.",
       nav_home: "Home", nav_inv: "Investigations", nav_games: "Games", nav_lib: "Library",
       nav_leaders: "Leaderboard", nav_profile: "My Profile", lang_btn: "عربي",
-      eyebrow: "Noor al-Awwaleen presents", rashed_badge: "Narrated by Rashed | No music",
+      eyebrow: "Noor al-Awwaleen presents", hero_badge: "Sahaba stories, sourced | No music",
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Learn in 3 minutes, apply it today, and share the reward",
       cta_start: "Start your first investigation", cta_games: "Gaming Arena",
@@ -502,7 +502,7 @@
       games_h: "🎮 Gaming Arena", tab_quiz: "Multiple Choice", tab_order: "Order the Events",
       tab_guess: "Guess the Figure", tab_speed: "⏱️ 60-Second Challenge", lib_h: "📚 Library of Real Books", leaders_h: "🏆 Hall of Leaders",
       leaders_sub: "The highest-scoring registered investigators — earn XP and climb the board.",
-      profile_h: "👤 Investigator Profile", footer_tag: "Narrated by Rashed | No music 🌙",
+      profile_h: "👤 Investigator Profile", footer_tag: "Sahaba stories, sourced | No music 🌙",
       f_instagram: "Instagram", f_tiktok: "TikTok", f_youtube: "YouTube", f_support: "Support us",
       f_privacy: "Privacy Policy",
       footer_note: "All historical content is backed by its sources, and the prophets (peace be upon them) are never depicted.",
@@ -739,12 +739,12 @@
       install_done: "✅ ATHAR is installed on your device — open it from your home screen every day",
       install_ios: "On iPhone: tap the Share button ⬆️ then \u201cAdd to Home Screen\u201d to keep ATHAR like an app on your phone.",
       install_generic: "From your browser menu choose \u201cInstall app\u201d or \u201cAdd to Home Screen\u201d to keep ATHAR like an app on your phone.",
-      rashed_line_1: "Rashed: Four small missions… and the chest is waiting 🎁",
-      rashed_line_2: "Rashed: Small and constant beats large and interrupted 🌿",
-      rashed_line_one: "Rashed: Just one mission left! The chest is close 🎁",
-      rashed_line_chest: "Rashed: You finished everything! Open your chest 🎉",
-      rashed_line_done: "Rashed: A complete day on ATHAR ✅ See you tomorrow for a new benefit",
-      rashed_line_risk: "Rashed: Your streak is on the line 🔥 One mission saves it!",
+      athar_line_1: "ATHAR: Four small missions… and the chest is waiting 🎁",
+      athar_line_2: "ATHAR: Small and constant beats large and interrupted 🌿",
+      athar_line_one: "ATHAR: Just one mission left! The chest is close 🎁",
+      athar_line_chest: "ATHAR: You finished everything! Open your chest 🎉",
+      athar_line_done: "ATHAR: A complete day ✅ See you tomorrow for a new benefit",
+      athar_line_risk: "ATHAR: Your streak is on the line 🔥 One mission saves it!",
       level_h: "🗺️ Levels Map", level_now: "Your level now: {t}",
       level_next: "{n} XP left to the next level: {t}",
       level_max: "👑 You reached the highest level: Guardian of Athar",
@@ -829,7 +829,7 @@
       village_exists: "🏠 @{t}'s house is already built — we took you to it!",
       village_claim_err: "Your house could not be built right now — please try again shortly.",
       village_house_of: "@{t}'s house",
-      village_rashed_house: "Rashed's house",
+      village_noor_house: "House of Noor",
       village_district: "District:",
       village_joined: "Joined the village:",
       village_level_soon: "Level: coming soon ⭐", village_founding: "⭐ Founding villager",
@@ -917,7 +917,7 @@
       village_well_name: "Athar Well",
       village_well_p: "The historic neighbourhood well in the Athar Well district, at a dirt-street crossing between the mud houses.",
       village_plaza_name: "The Plaza",
-      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the house of Rashed and the premium plots.",
+      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the House of Noor and the premium plots.",
       village_premium_all: "Premium plots",
       village_district_p: "A tidy square district of mud-house rows and dirt streets. Tap any house to see its owner.",
       village_district_houses: "{n} houses in this district",
@@ -935,7 +935,7 @@
       avatar_saved: "✅ Your picture is saved", avatar_err_type: "Choose an image file (JPG, PNG or WebP).",
       avatar_err_big: "That photo is too large (8MB max) — try a smaller one.",
       avatar_err_read: "We could not read that photo — try another one.",
-      avatar_names: ["Rashed", "The Explorer", "The Historian", "The Calligrapher", "Desert Traveller", "The Astronomer", "The Librarian", "The Sailor"],
+      avatar_names: ["The Explorer", "The Historian", "The Calligrapher", "Desert Traveller", "The Astronomer", "The Librarian", "The Sailor"],
       q_waiting: "🎉 You finished every question! New questions coming soon, in shaa Allah",
       q_waiting_daily: "Today's challenge mission counts for you and your streak is safe — we never repeat a question you answered.",
       q_daily_done: "✅ You answered today's challenge — a new question tomorrow, in shaa Allah.",
@@ -995,11 +995,11 @@
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
-  // 8 detailed flat faceless characters (inline SVG, identity colours). Choice
+  // 7 detailed flat faceless characters (inline SVG, identity colours). Choice
   // persists locally for guests; signed-in users also sync to
   // public.profiles.avatar (see supabase-avatar.sql).
   var AVATARS = [
-    { id: "rashed" }, { id: "explorer" }, { id: "historian" },
+    { id: "explorer" }, { id: "historian" },
     { id: "calligrapher" }, { id: "traveller" }, { id: "astronomer" },
     { id: "librarian" }, { id: "sailor" }
   ];
@@ -1159,29 +1159,13 @@
         // rope coil
         '<circle cx="18" cy="76" r="10" fill="none" stroke="#C79A3B" stroke-width="3.6"/>' +
         '<circle cx="18" cy="76" r="5" fill="none" stroke="#B9832F" stroke-width="3"/>';
-    } else { // rashed — the channel character
-      s = '<rect width="100" height="100" fill="#F2D492"/>' +
-        '<circle cx="50" cy="44" r="40" fill="#F8E3AC"/>' +
-        '<path d="M86 14a10 10 0 1 1-8-13 12 12 0 1 0 8 13z" fill="#C79A3B"/>' +
-        '<path d="M10 30l1.6 4 4 1.6-4 1.6L10 41l-1.6-3.8L4 35.6l4-1.6z" fill="#FFF6DE"/>' +
-        halo("#FBF0D2", "#C79A3B") +
-        bust("#174F4A", '<path d="M38 69h24l-12 19z" fill="#F7EED8"/>' +
-          '<path d="M38 69l12 19 12-19" fill="none" stroke="#C79A3B" stroke-width="3.2"/>' +
-          '<path d="M16 82l34 18h-14L10 88z" fill="#C79A3B"/>') +
-        head("#C98A5A", "#4A2E1B") +
-        // swept hair
-        '<path d="M31 44c-3-15 6-25 19-25s22 10 19 25c-3-10-9-16-19-16s-16 6-19 16z" fill="#3A2415"/>' +
-        '<path d="M36 30c4-6 10-8 16-7" fill="none" stroke="#5C3A22" stroke-width="3" stroke-linecap="round"/>' +
-        // book held at the chest
-        '<path d="M30 100V86l20-6 20 6v14z" fill="#6B3F24"/>' +
-        '<path d="M33 100V88l17-5 17 5v12z" fill="#FFF6DE"/>' +
-        '<path d="M50 83v17" stroke="#C79A3B" stroke-width="2.4"/>' +
-        '<path d="M37 91l9-2.4M37 95.5l9-2.4M54 88.6l9 2.4M54 93.1l9 2.4" stroke="#B9832F" stroke-width="2" stroke-linecap="round"/>';
     }
     return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
   }
   function validAvatar(v) {
     if (!v || typeof v !== "object") return null;
+    if (v.type === "char" && v.id === "rashed") // legacy saved avatar (pre-2026-12-15)
+      return { type: "char", id: "explorer" };
     if (v.type === "char" && AVATARS.some(function (a) { return a.id === v.id; }))
       return { type: "char", id: v.id };
     if (v.type === "photo" && typeof v.src === "string" &&
@@ -1189,7 +1173,7 @@
       return { type: "photo", src: v.src };
     return null;
   }
-  function myAvatar() { return validAvatar(state.avatar) || { type: "char", id: "rashed" }; }
+  function myAvatar() { return validAvatar(state.avatar) || { type: "char", id: "explorer" }; }
   function avatarHtml(cls, value) {
     var av = validAvatar(value) || myAvatar();
     if (av.type === "photo")
@@ -2888,7 +2872,7 @@
       " " + siteUrl(null).replace("#/investigations", "#/home");
   }
   // Luxury daily-word story poster: full text + source + action on a
-  // parchment card under a lantern/book/mosque scene (no Rashed).
+  // parchment card under a lantern/book/mosque scene (no character).
   function shareDailyWordPoster(b, meta) {
     shareLuxuryPoster({ icon: "🏮", scene: "dailyword",
       title: t("poster_daily_word"), subtitle: t("poster_daily_word_sub"),
@@ -3198,12 +3182,12 @@
     return fmt(t("chest_share_text"), null, null, streak()) + " " +
       siteUrl(null).replace("#/investigations", "#/home");
   }
-  function rashedLine(doneCount, chestOpened) {
-    if (chestOpened) return t("rashed_line_done");
-    if (doneCount === 4) return t("rashed_line_chest");
-    if (streak() > 0 && !activeDay(dayKey(0))) return t("rashed_line_risk");
-    if (doneCount === 3) return t("rashed_line_one");
-    return t(dayIndex() % 2 ? "rashed_line_2" : "rashed_line_1");
+  function atharLine(doneCount, chestOpened) {
+    if (chestOpened) return t("athar_line_done");
+    if (doneCount === 4) return t("athar_line_chest");
+    if (streak() > 0 && !activeDay(dayKey(0))) return t("athar_line_risk");
+    if (doneCount === 3) return t("athar_line_one");
+    return t(dayIndex() % 2 ? "athar_line_2" : "athar_line_1");
   }
   function weekDotsHtml() {
     var names = LANG === "en" ? ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
@@ -3352,7 +3336,7 @@
       '<div class="card missions-card">' + levelUpHtml +
       '<div class="missions-head"><div class="missions-head-text"><h3>' + t("missions_h") +
       ' <span class="missions-count">' + doneCount + "/4</span></h3>" +
-      '<p class="missions-greet">' + esc(greet) + " · " + esc(rashedLine(doneCount, chestOpened)) + "</p>" +
+      '<p class="missions-greet">' + esc(greet) + " · " + esc(atharLine(doneCount, chestOpened)) + "</p>" +
       '<p class="missions-level"><strong>' + lv.icon + " " + esc(lv.name) + "</strong> · " + state.xp + " XP" +
       (lv.next ? " · " + fmt(t("level_next"), null, null, lv.next[0] - state.xp, lv.next[1]) : "") + "</p>" +
       '<div class="progress-bar missions-bar"><i style="width:' + lvPct + '%"></i></div></div>' +
@@ -3458,14 +3442,14 @@
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen",
-    // Reserved centre (mosque/plaza/Rashed/premium columns): grid
+    // Reserved centre (mosque/plaza/House of Noor/premium columns): grid
     // cells inside it are skipped by housePos, never assigned.
     premiumZone: { x: 1200, y: 860, rx: 660, ry: 580 }
   };
   // 10 premium empty plots in the village centre (Saidmuhsin's idea,
   // 2026-12-14): two straight columns of five flanking the plaza
   // east/west (square layout 2026-12-15), clear of the mosque
-  // (north) and Rashed's house (south). Client-defined
+  // (north) and the House of Noor (south). Client-defined
   // only — NOT rows in village_houses, NOT claimable via claim_house4.
   // When one is sold later, activate by giving that house row
   // premium=true + style="premium" (future SQL column) and rendering
@@ -3481,7 +3465,7 @@
   // normal house by area (linear scale sqrt(2) ~= 1.414); each plot
   // is 260x200 map units for garden + spacious courtyard (حوش).
   // Straight columns at x=800/1600, rows 235 apart so plots never
-  // touch, clear of founders, mosque, plaza and Rashed.
+  // touch, clear of founders, mosque, plaza and the House of Noor.
   var VILLAGE_PREMIUM_PLOTS = [
     [1600, 390], [1600, 625], [1600, 860], [1600, 1095], [1600, 1330],
     [800, 1330], [800, 1095], [800, 860], [800, 625], [800, 390]
@@ -3492,7 +3476,7 @@
   function premiumPlotLabel(plot) {
     return t("village_premium_name").replace("{n}", plot.n);
   }
-  // Founding houses ready at launch: Rashed (plot 0) + the 19 current
+  // Founding houses ready at launch: House of Noor (plot 0) + the 19 current
   // followers (plots 1-19, founding=true), read from Instagram
   // @nooralawwaleen on 2026-12-14. Same list is seeded in
   // supabase-village.sql; this copy is the offline/pre-SQL fallback.
@@ -3757,9 +3741,9 @@
   // (215x200 map-unit cells, wide dirt streets between rows), so
   // plot_index + district alone fix where a house stands on every
   // device. Cells that would land on the reserved centre (mosque /
-  // plaza / Rashed), a premium plot or a milestone feature are
+  // plaza / House of Noor), a premium plot or a milestone feature are
   // skipped in sequence — no house is lost or moved onto them, and
-  // identities/names/flags/districts are untouched. Rashed's
+  // identities/names/flags/districts are untouched. The House of Noor's
   // founding house stays by the plaza.
   var VILLAGE_GRID = { dx: 215, dy: 200 }; // wider spacing, less crowded
   var villageGridCache = {};
@@ -3909,7 +3893,7 @@
     return villageHouses.filter(function (h) { return h.username === u; })[0] || null;
   }
   // «من الأوائل» First Hundred badge (2026-12-15): the first 100
-  // houses by plot order (plots 0-99; Rashed + founders included,
+  // houses by plot order (plots 0-99; House of Noor + founders included,
   // founders keep ⭐ من المؤسسين too). Plot-based so the badge is
   // never lost or reassigned when houses are added/removed — a
   // retired plot stays retired (claim uses max(plot)+1).
@@ -5439,8 +5423,8 @@
   function openVillageSheet(house) {
     villageSelected = house; villageSelectedPremium = null; villageGuidePlace = null;
     var sheet = $("#villageSheet"); if (!sheet) return;
-    var isRashed = house.username === "nooralawwaleen";
-    var title = isRashed ? t("village_rashed_house")
+    var isNoorHouse = house.username === "nooralawwaleen";
+    var title = isNoorHouse ? t("village_noor_house")
       : (house.display_name && house.display_name !== house.username
         ? house.display_name
         : fmt(t("village_house_of"), null, null, null, house.username));
@@ -5812,7 +5796,7 @@
   function villageGuideItems() {
     var landmarks = [
       { id: "mosque", icon: "🕌", label: t("village_mosque_name") },
-      { id: "rashed", icon: "🏠", label: t("village_rashed_house") },
+      { id: "noor-house", icon: "🏠", label: t("village_noor_house") },
       { id: "well", icon: "💧", label: t("village_well_name") },
       { id: "plaza", icon: "🏺", label: t("village_plaza_name") },
       { id: "premium", icon: "⭐", label: t("village_premium_all") }
@@ -5884,7 +5868,7 @@
       flyVillageTo(1200, 690, Math.max(villageCam.scale, 1.05));
       openMosqueSheet(); return;
     }
-    if (id === "rashed") {
+    if (id === "noor-house") {
       gotoHouse(findHouse("nooralawwaleen") ||
         { username: "nooralawwaleen", district: "ansar", plot_index: 0, founding: true });
       return;
@@ -6530,7 +6514,7 @@
         gotoPremiumPlot(plot);
         track("village_premium_tap", String(plot.n));
       },
-      rashedLabel: function () { return t("village_rashed_house"); },
+      noorHouseLabel: function () { return t("village_noor_house"); },
       flagEmoji: flagEmoji,
       dayNight: function () { return refreshVillageDayNight(false); },
       onTourChange: function (on) {
@@ -6781,7 +6765,7 @@
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillText(flagEmoji(house.country_code), fx + 3, fy - 40);
     }
-    if (big) pill(ctx, x, y - h - lift - w * 0.62, "🏠 " + t("village_rashed_house"),
+    if (big) pill(ctx, x, y - h - lift - w * 0.62, "🏠 " + t("village_noor_house"),
       "700 25px Tajawal, sans-serif", "#174F4A", "#F7EED8");
     else {
       var label = (house.founding ? "⭐ @" : "@") + (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username);
@@ -7139,8 +7123,8 @@
     var hook = reel ? reel.hook : t("reel_generic_hook");
     var url = siteUrl(null).replace("#/investigations", "#/reel/" + (reel ? sub : "salman"));
     box.innerHTML = '<div class="hero reel-hero">' +
-      '<figure class="hero-rashed"><img src="rashed.jpg" alt="" width="178" height="254">' +
-      '<figcaption><span class="rashed-badge">' + t("rashed_badge") + "</span></figcaption></figure>" +
+      '<figure class="hero-logo"><img src="noor-logo.jpg" alt="" width="178" height="178">' +
+      '<figcaption><span class="hero-badge">' + t("hero_badge") + "</span></figcaption></figure>" +
       '<p class="eyebrow">' + t("reel_h") + "</p><h1>" + esc(hook) + "</h1>" +
       '<p class="tagline">' + t("reel_sub") + '</p><div class="hero-cta">' +
       (inv ? '<a class="btn gold big" href="#/investigations/' + inv.id + '">' + t("reel_inv_btn") + ": " + esc(inv.title) + "</a>" : "") +
@@ -7683,7 +7667,7 @@
     var af = $("#avatarFile");
     if (af) af.onchange = function () { handleAvatarFile(af.files && af.files[0]); };
     var ar = $("#avatarRemove");
-    if (ar) ar.onclick = function () { setAvatar({ type: "char", id: "rashed" }); };
+    if (ar) ar.onclick = function () { setAvatar({ type: "char", id: "explorer" }); };
   }
 
   // ---------- Render all / language switch ----------

@@ -1032,7 +1032,7 @@
     }
     function labelSprite(house, isSel) {
       var text = house.username === "nooralawwaleen"
-        ? "🏠 " + opts.rashedLabel()
+        ? "🏠 " + opts.noorHouseLabel()
         : (house.founding ? "⭐ @" : "@") + house.username;
       var key = text + "|" + (isSel ? "sel" : "std");
       var made = labelCache[key];
@@ -1068,7 +1068,7 @@
       if (!n) { scene.add(houseGroup); return; }
       var dummy = new THREE.Object3D();
       // Mud historical palette (approved demo): light adobe walls,
-      // mud-brown roofs/domes; teal kept only for Rashed's dome.
+      // mud-brown roofs/domes; teal kept only for the House of Noor dome.
       var MUD = [0xe9d3a3, 0xe2c48d, 0xefdfba, 0xdcc08e, 0xe6cd97, 0xdfc084];
       var MUDROOF = [0xa87c42, 0x96682f, 0xb98a4c, 0x8a5f2c];
       function pickHex(list, key) {
@@ -1127,7 +1127,7 @@
         body.setColorAt(i, color.setHex(mudCol));
         var top = h + 0.14;
         if (isDome) {
-          // proper mud dome on a drum (Rashed keeps the teal dome)
+          // proper mud dome on a drum (House of Noor keeps the teal dome)
           place(drum, i, 0, top + 0.11, 0, w * 0.92, 1, d * 0.92);
           drum.setColorAt(i, color.setHex(mudCol));
           place(dome, i, 0, top + 0.22, 0, w * 0.46, w * 0.42, d * 0.46);
@@ -1578,7 +1578,7 @@
             if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
           }
           rebuildPremiumSigns();
-          labelCache = {}; // rashed label text changes with language
+          labelCache = {}; // House-of-Noor label text changes with language
         }
         buildHouses();
       },
