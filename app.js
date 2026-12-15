@@ -381,6 +381,8 @@
       poster_battle_tie: "تعادلنا بالمعركة ⚔️", poster_battle_lose: "معركة قوية… والجاية لنا ⚔️",
       poster_atlas_sub: "اكتشفت مدينة في أطلس التاريخ",
       poster_benefit: "فائدة اليوم", poster_benefit_sub: "طبّقت فائدة اليوم 🌿",
+      poster_daily_word: "كلمة اليوم", poster_daily_word_sub: "نورٌ يرافق يومك 🏮",
+      poster_daily_word_cta: "طبّقها اليوم… وشارك الأجر",
       poster_rank: "قاعة المتصدرين", poster_rank_sub: "ترتيبي بين محققي أَثَر",
       poster_rank_n: "المركز {n}", poster_my_xp: "مجموعي {n} XP",
       poster_adhkar_morning: "أذكار الصباح", poster_adhkar_evening: "أذكار المساء", poster_adhkar_sub: "أكملت أذكاري اليوم، تقبل الله 🌙",
@@ -852,6 +854,8 @@
       poster_battle_tie: "We tied the battle ⚔️", poster_battle_lose: "A strong battle… the next one is ours ⚔️",
       poster_atlas_sub: "I discovered a city in the Atlas of History",
       poster_benefit: "Benefit of the Day", poster_benefit_sub: "I applied today's benefit 🌿",
+      poster_daily_word: "Word of the Day", poster_daily_word_sub: "A light for your day 🏮",
+      poster_daily_word_cta: "Apply it today… share the reward",
       poster_rank: "Hall of Leaders", poster_rank_sub: "My rank among ATHAR investigators",
       poster_rank_n: "Rank #{n}", poster_my_xp: "My total {n} XP",
       poster_adhkar_morning: "Morning Adhkar", poster_adhkar_evening: "Evening Adhkar", poster_adhkar_sub: "I finished my adhkar today 🌙",
@@ -2889,6 +2893,16 @@
     return t("benefit_share_text").replace("{t}", b.text).replace("{s}", b.source).replace("{a}", b.action) +
       " " + siteUrl(null).replace("#/investigations", "#/home");
   }
+  // Luxury daily-word story poster: full text + source + action on a
+  // parchment card under a lantern/book/mosque scene (no Rashed).
+  function shareDailyWordPoster(b, meta) {
+    shareLuxuryPoster({ icon: "🏮", scene: "dailyword",
+      title: t("poster_daily_word"), subtitle: t("poster_daily_word_sub"),
+      word: { text: b.text, source: t("source") + ": " + b.source,
+        actionLabel: t("benefit_action"), action: b.action },
+      cta: t("poster_daily_word_cta"), link: "athar-phi-lake.vercel.app/#/home" },
+      "athar-daily-word.png", benefitShareText(b), meta || "daily-word");
+  }
   function copyText(text, meta) {
     function done() { toast(t("copied")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2904,8 +2918,9 @@
       '<details class="benefit-meaning"><summary>' + t("benefit_meaning") + "</summary><p>" + esc(b.meaning) + "</p></details>" +
       '<div class="feedback"><strong>' + t("benefit_action") + ":</strong> " + esc(b.action) + "</div>" +
       '<div class="share-row">' +
-      (done ? '<span class="badge">' + t("benefit_done_already") + "</span>" + storyBtnHtml("benefitStory")
+      (done ? '<span class="badge">' + t("benefit_done_already") + "</span>"
             : '<button class="btn gold" id="benefitDone" type="button">' + t("benefit_done_btn") + "</button>") +
+      storyBtnHtml("benefitStory") +
       '<a class="btn" target="_blank" rel="noopener" id="benefitWa" href="https://wa.me/?text=' +
         encodeURIComponent(benefitShareText(b)) + '">💬 ' + t("share_wa") + "</a>" +
       '<button class="btn" id="benefitCopy" type="button">🔗 ' + t("copy_link") + "</button></div>";
@@ -2915,13 +2930,7 @@
       track("benefit_done"); renderBenefit(); renderWird();
     };
     var bst = $("#benefitStory");
-    if (bst) bst.onclick = function () {
-      shareLuxuryPoster({ icon: "🌿", scene: "benefit", title: t("poster_benefit"),
-        subtitle: t("poster_benefit_sub"), plaque: b.text,
-        lines: [b.source, streakText()], xp: 5, cta: t("poster_cta"),
-        link: "athar-phi-lake.vercel.app/#/home" },
-        "athar-benefit.png", benefitShareText(b), "benefit");
-    };
+    if (bst) bst.onclick = function () { shareDailyWordPoster(b, "benefit"); };
     $("#benefitWa").onclick = function () { track("share_click", "whatsapp:benefit"); };
     $("#benefitCopy").onclick = function () { copyText(benefitShareText(b), "copy:benefit"); };
   }
@@ -3960,6 +3969,7 @@
         : '<p class="house-word-state">' + esc(t("house_word_unlit")) + "</p>" +
           '<button class="btn gold" id="houseWordDone" type="button">' +
           esc(t("benefit_done_btn")) + "</button>") +
+      storyBtnHtml("houseWordStory") +
       "</div>";
   }
   function villageUrl(username) {
@@ -4050,6 +4060,16 @@
     });
     if (line) lines.push(line);
     return lines.slice(0, 2);
+  }
+  function posterWrapAll(c, text, maxW, font) {
+    c.font = font;
+    var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], line = "";
+    words.forEach(function (w) {
+      if (line && c.measureText(line + " " + w).width > maxW) { lines.push(line); line = w; }
+      else line = line ? line + " " + w : w;
+    });
+    if (line) lines.push(line);
+    return lines;
   }
   function posterFit(c, text, maxW, size, weight, family) {
     var s = size;
@@ -4185,7 +4205,107 @@
       }
       c.restore();
     }
-    if (scene === "benefit") {
+    if (scene === "dailyword") {
+      // كلمة اليوم: glowing lantern over an open book, mosque behind.
+      ground();
+      var wg = c.createRadialGradient(cx, 760, 30, cx, 760, 430);
+      wg.addColorStop(0, "rgba(255,233,168,0.55)"); wg.addColorStop(1, "rgba(255,233,168,0)");
+      c.fillStyle = wg; c.fillRect(110, 330, 860, 860);
+      // minarets
+      [300, 780].forEach(function (mx2) {
+        c.fillStyle = "#0E3A36"; c.fillRect(mx2 - 32, 724, 64, gy - 724);
+        c.strokeStyle = "rgba(217,180,92,0.7)"; c.lineWidth = 4;
+        c.strokeRect(mx2 - 32, 724, 64, gy - 724);
+        c.fillStyle = "#14524B"; c.fillRect(mx2 - 48, 812, 96, 26);
+        c.fillStyle = "#14524B";
+        c.beginPath(); c.moveTo(mx2 - 46, 724); c.lineTo(mx2, 606);
+        c.lineTo(mx2 + 46, 724); c.closePath(); c.fill();
+        c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke();
+        c.fillStyle = GOLD; c.beginPath(); c.arc(mx2, 592, 12, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "rgba(255,233,168,0.95)";
+        c.beginPath(); c.moveTo(mx2 - 13, 800); c.lineTo(mx2 - 13, 764);
+        c.arc(mx2, 764, 13, Math.PI, 0); c.lineTo(mx2 + 13, 800); c.closePath(); c.fill();
+        c.fillRect(mx2 - 11, 892, 22, 48);
+      });
+      // mosque body + dome
+      var mw = c.createLinearGradient(360, 0, 720, 0);
+      mw.addColorStop(0, "#8A4A1E"); mw.addColorStop(0.5, "#B96A30"); mw.addColorStop(1, "#7A3E18");
+      c.fillStyle = mw; c.fillRect(330, 884, 420, gy - 884);
+      c.strokeStyle = "rgba(217,180,92,0.8)"; c.lineWidth = 5;
+      c.strokeRect(330, 884, 420, gy - 884);
+      c.fillStyle = GOLD2; c.fillRect(316, 868, 448, 18);
+      var md = c.createLinearGradient(360, 0, 720, 0);
+      md.addColorStop(0, "#14524B"); md.addColorStop(0.5, "#227A68"); md.addColorStop(1, "#0F4038");
+      c.fillStyle = md;
+      c.beginPath(); c.arc(cx, 868, 216, Math.PI, 0); c.closePath(); c.fill();
+      c.strokeStyle = "rgba(217,180,92,0.85)"; c.lineWidth = 5;
+      c.beginPath(); c.arc(cx, 868, 216, Math.PI, 0); c.stroke();
+      c.save(); c.globalAlpha = 0.35; c.strokeStyle = GOLD; c.lineWidth = 3;
+      [-150, -75, 75, 150].forEach(function (off) {
+        c.beginPath(); c.moveTo(cx + off, 868);
+        c.quadraticCurveTo(cx + off * 0.55, 740, cx, 664); c.stroke();
+      });
+      c.restore();
+      // finial crescent
+      c.strokeStyle = GOLD; c.lineWidth = 7; c.lineCap = "round";
+      c.beginPath(); c.moveTo(cx, 652); c.lineTo(cx, 620); c.stroke();
+      c.fillStyle = GOLD; c.beginPath(); c.arc(cx, 602, 19, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#174F4A"; c.beginPath(); c.arc(cx + 10, 594, 15, 0, Math.PI * 2); c.fill();
+      // glowing arched windows + door (book covers the door base)
+      c.fillStyle = "rgba(255,233,168,0.95)";
+      [404, 540, 676].forEach(function (wx) {
+        c.beginPath(); c.moveTo(wx - 24, 1010); c.lineTo(wx - 24, 940);
+        c.arc(wx, 940, 24, Math.PI, 0); c.lineTo(wx + 24, 1010); c.closePath(); c.fill();
+      });
+      c.strokeStyle = "rgba(90,58,30,0.9)"; c.lineWidth = 4;
+      [404, 540, 676].forEach(function (wx) {
+        c.beginPath(); c.moveTo(wx, 916); c.lineTo(wx, 1010); c.stroke();
+      });
+      shadow(cx, gy + 22, 310);
+      book(cx, gy + 8, 462, "#14524B");
+      // grand hanging lantern in front of the dome
+      var lg2 = c.createRadialGradient(cx, 700, 8, cx, 700, 240);
+      lg2.addColorStop(0, "rgba(255,214,120,0.85)"); lg2.addColorStop(1, "rgba(255,214,120,0)");
+      c.fillStyle = lg2; c.fillRect(cx - 250, 450, 500, 500);
+      c.strokeStyle = GOLD2; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(cx, 492); c.lineTo(cx, 592); c.stroke();
+      posterDiamond(c, cx, 548, 13, GOLD);
+      c.fillStyle = GOLD2;
+      c.beginPath(); c.moveTo(cx - 92, 640); c.lineTo(cx, 584);
+      c.lineTo(cx + 92, 640); c.closePath(); c.fill();
+      c.fillStyle = "#8A6A1F";
+      c.beginPath(); c.moveTo(cx - 78, 640); c.lineTo(cx + 78, 640);
+      c.lineTo(cx + 56, 792); c.lineTo(cx - 56, 792); c.closePath(); c.fill();
+      var glass = c.createLinearGradient(0, 640, 0, 792);
+      glass.addColorStop(0, "#FFF3D6"); glass.addColorStop(0.55, "#FFE9A8");
+      glass.addColorStop(1, "#E9B44C");
+      c.fillStyle = glass;
+      c.beginPath(); c.moveTo(cx - 62, 652); c.lineTo(cx + 62, 652);
+      c.lineTo(cx + 44, 780); c.lineTo(cx - 44, 780); c.closePath(); c.fill();
+      // flame
+      var fl = c.createRadialGradient(cx, 724, 4, cx, 724, 58);
+      fl.addColorStop(0, "rgba(255,255,240,0.98)"); fl.addColorStop(0.45, "rgba(255,196,80,0.9)");
+      fl.addColorStop(1, "rgba(255,150,40,0)");
+      c.fillStyle = fl;
+      c.beginPath(); c.moveTo(cx, 664);
+      c.quadraticCurveTo(cx + 34, 724, cx, 768);
+      c.quadraticCurveTo(cx - 34, 724, cx, 664); c.fill();
+      c.strokeStyle = "rgba(138,106,31,0.95)"; c.lineWidth = 5;
+      [-38, 0, 38].forEach(function (off) {
+        c.beginPath(); c.moveTo(cx + off, 648);
+        c.lineTo(cx + off * 0.72, 784); c.stroke();
+      });
+      c.fillStyle = GOLD2; c.fillRect(cx - 62, 792, 124, 16);
+      c.strokeStyle = GOLD2; c.lineWidth = 5;
+      c.beginPath(); c.moveTo(cx, 808); c.lineTo(cx, 842); c.stroke();
+      posterStar8(c, cx, 862, 19, GOLD);
+      posterDiamond(c, cx, 862, 8, "#174F4A");
+      sparkles([[300, 610], [780, 600], [252, 950], [828, 940], [392, 560], [688, 548]], 23);
+      [[320, 1136], [760, 1136], [420, 1164], [660, 1164]].forEach(function (fl2) {
+        c.fillStyle = "#E9B44C"; c.beginPath(); c.arc(fl2[0], fl2[1], 13, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#FFF3D6"; c.beginPath(); c.arc(fl2[0], fl2[1], 6, 0, Math.PI * 2); c.fill();
+      });
+    } else if (scene === "benefit") {
       ground(); palm(238, gy + 8, 1, 0.95); palm(842, gy + 8, -1, 0.95);
       var bg2 = c.createRadialGradient(cx, 800, 30, cx, 800, 380);
       bg2.addColorStop(0, "rgba(255,233,168,0.5)"); bg2.addColorStop(1, "rgba(255,233,168,0)");
@@ -4798,7 +4918,7 @@
     posterStar8(c, 540, divY, 27, GOLD);
     posterDiamond(c, 540, divY, 10, "#174F4A");
     // ---- arched scene window ----
-    var ax = 140, aw = 800, atop = 500, abot = 1196;
+    var ax = 140, aw = 800, atop = 500, abot = o.word ? 1080 : 1196;
     function archPath() {
       c.beginPath();
       c.moveTo(ax, abot); c.lineTo(ax, atop + 300);
@@ -4818,6 +4938,7 @@
     c.save(); archPath(); c.clip();
     var skyPalettes = {
       benefit: ["#14424E", "#1F6656", "#9A7A38", "#D98E4A"],
+      dailyword: ["#102E3E", "#1F6656", "#A87E3E", "#E09A3E"],
       adhkar: ["#1B3A5E", "#2A5A6E", "#C98A4A", "#E9A84C"],
       battle: ["#2A2440", "#4A3450", "#8A5A35", "#B96A30"],
       speed: ["#123A52", "#1D5A6E", "#8A6A35", "#CF7F2A"],
@@ -4993,6 +5114,12 @@
       c.beginPath(); c.arc(pp[0] + 26 * pp[2], pp[1] - 216, 11, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.arc(pp[0] + 44 * pp[2], pp[1] - 210, 10, 0, Math.PI * 2); c.fill();
     });
+    } else if (o.word) {
+      // word poster: scene compressed into the shorter arch so the
+      // parchment text card below gets its full height
+      c.save(); c.translate(540, atop); c.scale(0.94, 0.8); c.translate(-540, -atop);
+      posterScene(c, o.scene, GOLD, GOLD2, CREAM);
+      c.restore();
     } else {
       posterScene(c, o.scene, GOLD, GOLD2, CREAM);
     }
@@ -5035,13 +5162,14 @@
     c.restore();
     // icon medallion overlapping arch base
     if (o.icon) {
+      var mr = o.word ? 62 : 84;
       // rays behind the medallion
       c.save(); c.strokeStyle = "rgba(217,180,92,0.65)"; c.lineWidth = 7; c.lineCap = "round";
       for (var ri = 0; ri < 16; ri++) {
         var ra = ri * Math.PI / 8;
         c.beginPath();
-        c.moveTo(540 + Math.cos(ra) * 92, abot + Math.sin(ra) * 92);
-        c.lineTo(540 + Math.cos(ra) * 116, abot + Math.sin(ra) * 116);
+        c.moveTo(540 + Math.cos(ra) * (mr + 8), abot + Math.sin(ra) * (mr + 8));
+        c.lineTo(540 + Math.cos(ra) * (mr + 32), abot + Math.sin(ra) * (mr + 32));
         c.stroke();
       }
       c.restore();
@@ -5049,19 +5177,100 @@
       c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 26; c.shadowOffsetY = 8;
       var mg = c.createRadialGradient(512, abot - 34, 10, 540, abot, 92);
       mg.addColorStop(0, "#F6E3AC"); mg.addColorStop(0.6, "#D9B45C"); mg.addColorStop(1, "#9A7422");
-      c.fillStyle = mg; c.beginPath(); c.arc(540, abot, 84, 0, Math.PI * 2); c.fill();
+      c.fillStyle = mg; c.beginPath(); c.arc(540, abot, mr, 0, Math.PI * 2); c.fill();
       c.restore();
       c.strokeStyle = "rgba(122,90,18,0.9)"; c.lineWidth = 3;
-      c.beginPath(); c.arc(540, abot, 84, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(540, abot, mr, 0, Math.PI * 2); c.stroke();
       var mg2 = c.createRadialGradient(540, abot - 30, 8, 540, abot, 72);
       mg2.addColorStop(0, "#1F6656"); mg2.addColorStop(1, "#0B2E2A");
-      c.fillStyle = mg2; c.beginPath(); c.arc(540, abot, 68, 0, Math.PI * 2); c.fill();
+      c.fillStyle = mg2; c.beginPath(); c.arc(540, abot, mr - 16, 0, Math.PI * 2); c.fill();
       c.strokeStyle = "rgba(233,206,138,0.85)"; c.lineWidth = 2.5;
-      c.beginPath(); c.arc(540, abot, 68, 0, Math.PI * 2); c.stroke();
-      c.font = "72px sans-serif"; c.fillText(o.icon, 540, abot + 4);
-      posterStar8(c, 452, abot - 62, 15, GOLD);
-      posterStar8(c, 628, abot - 62, 15, GOLD);
+      c.beginPath(); c.arc(540, abot, mr - 16, 0, Math.PI * 2); c.stroke();
+      c.font = (o.word ? "54px" : "72px") + " sans-serif"; c.fillText(o.icon, 540, abot + 4);
+      posterStar8(c, 540 - mr - 26, abot - mr + 22, 15, GOLD);
+      posterStar8(c, 540 + mr + 26, abot - mr + 22, 15, GOLD);
     }
+    if (o.word) {
+      c.save(); c.direction = ar ? "rtl" : "ltr";
+      // Parchment card: full word + source + action, fixed slots so
+      // nothing can overlap (card 1174-1654, footer CTA at 1736).
+      var cy0 = 1174, ch = 480;
+      var cardG = c.createLinearGradient(110, cy0, 970, cy0 + ch);
+      cardG.addColorStop(0, "#FFF9E8"); cardG.addColorStop(0.55, "#F7EBC8");
+      cardG.addColorStop(1, "#EED9A8");
+      c.save(); c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 34; c.shadowOffsetY = 12;
+      c.fillStyle = cardG; posterRR(c, 110, cy0, 860, ch, 44); c.fill(); c.restore();
+      c.strokeStyle = bg; c.lineWidth = 6; posterRR(c, 110, cy0, 860, ch, 44); c.stroke();
+      c.strokeStyle = "rgba(122,90,18,0.55)"; c.lineWidth = 2.5;
+      posterRR(c, 130, cy0 + 18, 820, ch - 36, 34); c.stroke();
+      // faint star lattice on the parchment
+      c.save(); posterRR(c, 110, cy0, 860, ch, 44); c.clip();
+      c.globalAlpha = 0.07;
+      for (var wy = cy0 + 70; wy < cy0 + ch; wy += 110)
+        for (var wx = 190 + ((wy / 110) % 2) * 55; wx < 950; wx += 110)
+          posterStar8(c, wx, wy, 30, GOLD2);
+      c.globalAlpha = 1;
+      var sheen = c.createLinearGradient(110, cy0, 760, cy0 + ch);
+      sheen.addColorStop(0, "rgba(255,255,255,0.5)");
+      sheen.addColorStop(0.4, "rgba(255,255,255,0.05)");
+      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = sheen;
+      c.beginPath(); c.moveTo(110, cy0 + ch); c.lineTo(470, cy0);
+      c.lineTo(700, cy0); c.lineTo(340, cy0 + ch); c.closePath(); c.fill();
+      c.restore();
+      [[150, cy0 + 40], [930, cy0 + 40], [150, cy0 + ch - 40], [930, cy0 + ch - 40]]
+        .forEach(function (cp) {
+          posterStar8(c, cp[0], cp[1], 19, GOLD2);
+          posterDiamond(c, cp[0], cp[1], 7, "#174F4A");
+        });
+      posterStar8(c, 540, cy0, 21, GOLD);
+      posterDiamond(c, 540, cy0, 8, "#174F4A");
+      // the word itself, auto-sized to fit 1-4 lines
+      var quoted = ar ? "«" + o.word.text + "»" : "“" + o.word.text + "”";
+      var wSize = 40, wLines = [];
+      [84, 76, 68, 60, 54, 48, 44, 40].forEach(function (sz) {
+        if (wLines.length) return;
+        var ls = posterWrapAll(c, quoted, 740, "700 " + sz + "px Amiri, serif");
+        var maxL = sz >= 60 ? 2 : (sz >= 48 ? 3 : 4);
+        if (ls.length <= maxL || sz === 40) { wSize = sz; wLines = ls.slice(0, 4); }
+      });
+      var wLH = Math.round(wSize * 1.3);
+      c.save();
+      c.shadowColor = "rgba(122,90,18,0.35)"; c.shadowBlur = 3; c.shadowOffsetY = 2;
+      c.fillStyle = "#123F3B"; c.font = "700 " + wSize + "px Amiri, serif";
+      wLines.forEach(function (l, i) {
+        c.fillText(l, 540, 1306 + (i - (wLines.length - 1) / 2) * wLH);
+      });
+      c.restore();
+      // source
+      c.fillStyle = "#7A5A12";
+      posterFit(c, o.word.source, 740, 42, "800", "Tajawal, sans-serif");
+      c.fillText(o.word.source, 540, 1432);
+      var srcW = c.measureText(o.word.source).width;
+      posterDiamond(c, 540 - srcW / 2 - 42, 1432, 10, GOLD2);
+      posterDiamond(c, 540 + srcW / 2 + 42, 1432, 10, GOLD2);
+      // divider
+      c.strokeStyle = "rgba(122,90,18,0.65)"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(300, 1468); c.lineTo(500, 1468);
+      c.moveTo(580, 1468); c.lineTo(780, 1468); c.stroke();
+      posterStar8(c, 540, 1468, 17, GOLD2);
+      posterDiamond(c, 540, 1468, 6, "#FFF9E8");
+      // action label + action
+      c.fillStyle = "#14524B"; c.font = "800 38px Tajawal, sans-serif";
+      c.fillText(o.word.actionLabel, 540, 1506);
+      var aSize = 34, aLines = [];
+      [42, 38, 34].forEach(function (sz) {
+        if (aLines.length) return;
+        var ls = posterWrapAll(c, o.word.action, 740, "700 " + sz + "px Tajawal, sans-serif");
+        if (ls.length <= (sz >= 38 ? 2 : 3) || sz === 34) { aSize = sz; aLines = ls.slice(0, 3); }
+      });
+      var aLH = Math.round(aSize * 1.28);
+      c.fillStyle = "#26362F"; c.font = "700 " + aSize + "px Tajawal, sans-serif";
+      aLines.forEach(function (l, i) {
+        c.fillText(l, 540, 1582 + (i - (aLines.length - 1) / 2) * aLH);
+      });
+      c.restore();
+    } else {
     // gold plaque
     var py = 1304;
     var pg = c.createLinearGradient(110, py, 970, py + 138);
@@ -5123,6 +5332,7 @@
       posterRR(c, 540 - cw / 2, ly - 16, cw, 72, 36); c.stroke();
       c.fillStyle = "#123F3B"; c.fillText(chip, 540, ly + 22);
       ly += 84;
+    }
     }
     // Footer stacked from the bottom up with guaranteed gaps:
     // username 1858, link 54 above it, code 56 above link,
@@ -5330,6 +5540,10 @@
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
     $("#villageStory").onclick = function () { shareStoryPoster(house); };
+    var hwStory = $("#houseWordStory");
+    if (hwStory) hwStory.onclick = function () {
+      shareDailyWordPoster(todayBenefit(), "house-word");
+    };
     var hwBtn = $("#houseWordDone");
     if (hwBtn) hwBtn.onclick = function () {
       if (award("benefit-" + dayKey(0), 5, t("r_benefit"))) {

@@ -438,3 +438,15 @@ daily benefit + source + action behind your door, lantern 🏮 lit
 when today's benefit is applied (same `benefit-<day>` awarded key,
 +5 XP once, shared with homepage benefit), ar/en, compact.
 Cache `athar-v2026-12-15-first100-house-word`.
+
+## Luxury daily word poster (2026-12-15)
+كلمة اليوم story poster (1080x1920, no Rashed): grand hanging
+lantern with flame over an open book, mosque with teal dome,
+minarets and glowing windows behind, palms/sparkles, then a
+parchment gold card with the FULL daily word (auto-sized 1-4
+lines), its source, and «طبّق اليوم» action (1-3 lines) in fixed
+slots — no overlap with CTA/link/@nooralawwaleen footer. Button
+always shown on the homepage benefit card and inside your own
+house's كلمة اليوم (share before or after applying; no XP claim
+on the poster). Preview: poster-previews/poster-daily-word.png.
+Cache `athar-v2026-12-15-luxury-daily-word-poster`.
