@@ -4063,6 +4063,11 @@
       '<p class="muted">' + (ar
         ? "المجاني: لون الجدران والباب، قبة أو سطح، نخلة أو زيتونة."
         : "Free: wall & door colour, dome or flat roof, palm or olive tree.") + "</p>" +
+      '<p class="muted">☕ ' + (ar
+        ? "للتفعيل التلقائي اكتب في رسالة Ko-fi: "
+        : "For auto-activation write in your Ko-fi message: ") +
+        "<strong>ATHAR @" + esc(house.username) + " TIER1</strong> " +
+        (ar ? "(غيّر الرقم حسب المستوى 1–4)" : "(change number to your tier 1–4)") + "</p>" +
       '<div class="house-style-grid">' +
       '<label>' + (ar ? "الجدران" : "Walls") + '<select id="hsWall">' +
         opts([["sand","رملي","Sand"],["cream","كريمي","Cream"],["rose","وردي طيني","Clay rose"],["olive","زيتوني","Olive"],["clay","طيني غامق","Dark clay"]], st.wall || "sand") + "</select></label>" +
