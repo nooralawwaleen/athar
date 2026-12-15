@@ -425,3 +425,16 @@ Village sheets are compact bottom sheets (max ~55dvh) with a big sticky 48px clo
 
 ## Better atlas map (2026-12-15)
 Atlas map redrawn as a parchment historical map (lon -13..73, lat 11..47, 1000x620): recognizable stylized coastlines for Andalusia/Iberia, Maghreb/North Africa, Egypt, Levant, Anatolia, Arabia (Red Sea + Arabian Gulf), Persia and Central Asia/Transoxiana, with Mediterranean/Atlantic/Red Sea/Arabian Sea/Arabian Gulf/Black Sea/Caspian labels in correct places (ar/en), region labels, compass rose, dashed caravan/Silk routes, Nile/Tigris/Euphrates/Indus/Oxus rivers, subtle mountains and palms, islands (Sicily/Sardinia/Corsica/Cyprus/Crete/Balearic/Socotra). City pins are teardrop markers with name plaques; city-of-day pin is larger with double pulse; pin scale shrinks as city count grows. Atlas data/routes/XP unchanged. Cache `athar-v2026-12-15-better-atlas-map`.
+
+## First Hundred badge + house word (2026-12-15)
+شارة «من الأوائل» for the first 100 houses by plot order (plots
+0-99, Rashed + founders included; founders keep ⭐ من المؤسسين).
+Gold badge in house sheet, owned-house section, profile village
+card and village story poster. Claim card shows honest remaining
+spots (100 - (maxPlot+1)); at 100 the line says the badge is
+complete/closed. Plot-based, so never lost/reassigned; no DB
+change. كلمة اليوم inside your own house sheet only (owner device):
+daily benefit + source + action behind your door, lantern 🏮 lit
+when today's benefit is applied (same `benefit-<day>` awarded key,
++5 XP once, shared with homepage benefit), ar/en, compact.
+Cache `athar-v2026-12-15-first100-house-word`.

@@ -360,6 +360,12 @@
       village_district: "المنطقة:",
       village_joined: "انضم للقرية:",
       village_level_soon: "المستوى: قريبًا ⭐", village_founding: "⭐ من المؤسسين",
+      village_first100: "🏅 من الأوائل — أول 100 بيت",
+      village_first100_left: "🏅 شارة «من الأوائل» لأول 100 بيت في القرية — باقي {n} مكان، ابنِ بيتك قبل ما تكتمل",
+      village_first100_closed: "🏅 شارة «من الأوائل» اكتملت — أول 100 بيت أخذوها، ومرحلة جديدة جاية إن شاء الله",
+      house_word_h: "🚪 كلمة اليوم خلف باب بيتك",
+      house_word_lit: "🏮 فانوس بيتك مشتعل اليوم ✅",
+      house_word_unlit: "🏮 طبّق كلمة اليوم ويشتعل فانوس بيتك",
       village_share_text: "🏠 هذا بيتي في قرية أَثَر! علّق على مقطع القرية عند @nooralawwaleen وابنِ بيتك جنبي:",
       village_story_btn: "📸 انشرها ستوري إنستغرام",
       story_btn: "📸 انشرها ستوري إنستغرام",
@@ -825,6 +831,12 @@
       village_district: "District:",
       village_joined: "Joined the village:",
       village_level_soon: "Level: coming soon ⭐", village_founding: "⭐ Founding villager",
+      village_first100: "🏅 First Hundred — first 100 houses",
+      village_first100_left: "🏅 The First Hundred badge goes to the village's first 100 houses — {n} spots left, build yours before it fills",
+      village_first100_closed: "🏅 The First Hundred badge is complete — the first 100 houses took it; a new stage is coming, in sha Allah",
+      house_word_h: "🚪 Today's word behind your door",
+      house_word_lit: "🏮 Your house lantern is lit today ✅",
+      house_word_unlit: "🏮 Apply today's word and your lantern lights up",
       village_share_text: "🏠 This is my house in Athar Village! Comment on the village clip at @nooralawwaleen and build yours beside me:",
       village_story_btn: "📸 Post to Instagram Story",
       story_btn: "📸 Post to Instagram Story",
@@ -3895,6 +3907,61 @@
     var u = normUsername(username);
     return villageHouses.filter(function (h) { return h.username === u; })[0] || null;
   }
+  // «من الأوائل» First Hundred badge (2026-12-15): the first 100
+  // houses by plot order (plots 0-99; Rashed + founders included,
+  // founders keep ⭐ من المؤسسين too). Plot-based so the badge is
+  // never lost or reassigned when houses are added/removed — a
+  // retired plot stays retired (claim uses max(plot)+1).
+  var VILLAGE_FIRST100 = 100;
+  function isFirst100(house) {
+    if (!house) return false;
+    var h = (house.plot_index == null && house.username)
+      ? findHouse(house.username) : house;
+    return !!h && h.plot_index != null &&
+      Number(h.plot_index) < VILLAGE_FIRST100;
+  }
+  function first100BadgeHtml(house) {
+    return isFirst100(house)
+      ? '<span class="badge village-first100">' +
+        esc(t("village_first100")) + "</span>" : "";
+  }
+  // Honest remaining spots: next claim takes max(plot)+1, so spots
+  // left = 100 - (maxPlot+1), floored at 0 (badge closed at 100).
+  function first100SpotsLeft() {
+    var maxPlot = villageHouses.reduce(function (m, h) {
+      return Math.max(m, Number(h.plot_index) || 0);
+    }, -1);
+    return Math.max(0, VILLAGE_FIRST100 - (maxPlot + 1));
+  }
+  function renderFirst100Line() {
+    var el = $("#villageFirst100"); if (!el) return;
+    var left = first100SpotsLeft();
+    el.textContent = left > 0
+      ? fmt(t("village_first100_left"), null, null, left)
+      : t("village_first100_closed");
+    el.classList.toggle("closed", left <= 0);
+  }
+  // كلمة اليوم inside your own house (2026-12-15): the daily benefit
+  // behind your door; the lantern lights when today's benefit is
+  // applied (same awarded key as the homepage benefit, +5 XP once).
+  function houseWordHtml(house) {
+    if (!isMyHouse(house.username) || !D.benefits) return "";
+    var b = todayBenefit();
+    var done = !!state.awarded["benefit-" + dayKey(0)];
+    return '<div class="house-word' + (done ? " lit" : "") + '">' +
+      '<p class="house-word-h"><span class="house-lantern" aria-hidden="true">🏮</span> ' +
+      esc(t("house_word_h")) + "</p>" +
+      '<p class="house-word-text">«' + esc(b.text) + '»</p>' +
+      '<p class="source">' + esc(t("source")) + ": " + esc(b.source) + "</p>" +
+      '<p class="house-word-action"><strong>' + esc(t("benefit_action")) +
+      ":</strong> " + esc(b.action) + "</p>" +
+      (done
+        ? '<p class="house-word-state">' + esc(t("house_word_lit")) + "</p>"
+        : '<p class="house-word-state">' + esc(t("house_word_unlit")) + "</p>" +
+          '<button class="btn gold" id="houseWordDone" type="button">' +
+          esc(t("benefit_done_btn")) + "</button>") +
+      "</div>";
+  }
   function villageUrl(username) {
     return siteUrl(null).replace("#/investigations", "#/village/" + encodeURIComponent(username));
   }
@@ -5139,6 +5206,7 @@
     var bits = [districtLabel(house.district)];
     if (house.country_code) bits.push(countryLabel(house.country_code));
     if (house.founding) bits.push(t("village_founding"));
+    if (isFirst100(house)) bits.push(t("village_first100"));
     return {
       icon: "🏠", scene: "village",
       title: LANG !== "en" ? "قرية أَثَر" : "Athar Village",
@@ -5192,9 +5260,11 @@
       '<span class="badge">' + esc(t("village_level_soon")) + "</span>" +
       (house.founding ? '<span class="badge village-founding">' +
         esc(t("village_founding")) + "</span>" : "") +
+      first100BadgeHtml(house) +
       (house.country_code ? '<span class="badge">' +
         esc(countryLabel(house.country_code)) + "</span>" : "") + "</p>" +
       (joined ? '<p class="muted">' + esc(t("village_joined")) + " " + esc(joined) + "</p>" : "") +
+      houseWordHtml(house) +
       '<div class="share-row"><a class="btn gold" id="villageWa" target="_blank" rel="noopener" href="https://wa.me/?text=' +
         encodeURIComponent(share) + '">💬 ' + t("share_wa") + "</a>" +
       '<button class="btn" id="villageCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
@@ -5260,6 +5330,15 @@
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
     $("#villageCopy").onclick = function () { copyText(share, "copy:village"); };
     $("#villageStory").onclick = function () { shareStoryPoster(house); };
+    var hwBtn = $("#houseWordDone");
+    if (hwBtn) hwBtn.onclick = function () {
+      if (award("benefit-" + dayKey(0), 5, t("r_benefit"))) {
+        toast(t("benefit_done"));
+      }
+      track("benefit_done", "house-word");
+      renderBenefit(); renderWird();
+      openVillageSheet(findHouse(house.username) || house);
+    };
   }
   // ----- Athar Mosque: Dubai prayer times + daily adhkar -----
   // Local astronomical calculation, UAE/Dubai method: Fajr & Isha at
@@ -5829,6 +5908,7 @@
         esc(districtLabel(house.district)) + "</span>" : "") +
       (house && house.founding ? '<span class="badge village-founding">' +
         esc(t("village_founding")) + "</span>" : "") +
+      (house ? first100BadgeHtml(house) : "") +
       (house && house.country_code ? '<span class="badge">' +
         esc(countryLabel(house.country_code)) + "</span>" : "") + "</p>" +
       '<div class="share-row"><a class="btn gold big" href="#/village/' +
@@ -5910,7 +5990,7 @@
       });
     }
     refreshVillageDayNight(true);
-    renderVillageClaimSection();
+    renderVillageClaimSection(); renderFirst100Line();
     renderVillageSearchMsg(); renderVillageClaimMsg();
     renderVillageMilestones(); renderVillageEvents(); renderProfileVillage();
     var premiumLine = $("#villagePremiumLine");
@@ -7218,6 +7298,7 @@
         esc(districtLabel(house.district)) + "</span>" : "") +
       (house && house.founding ? '<span class="badge village-founding">' +
         esc(t("village_founding")) + "</span>" : "") +
+      (house ? first100BadgeHtml(house) : "") +
       '<span class="badge">' + esc(house && house.country_code
         ? countryLabel(house.country_code)
         : t("profile_village_no_flag")) + "</span></p>" +
