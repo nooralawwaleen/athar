@@ -3478,18 +3478,22 @@
   // owner-only via set_house_style RPC; paid tiers activate ONLY
   // manually by admin after confirmed payment (no fake auto-unlock).
   var HOUSE_KOFI_URL = "https://ko-fi.com/nooralawwaleen";
-  var HOUSE_ZIINA_URL = ""; // owner Ziina payment link not yet provided
+  // Ziina payment links per tier, owner provided 2026-12-15.
   var HOUSE_TIERS = [
     { tier: 1, price: 1, ar: "فخم", en: "Grand",
+      ziina: "https://pay.ziina.com/AtharAlnoor/4YINL7ZmQ?source=app",
       arF: "قبة ذهبية + لافتة ذهبية + إضاءة ليلية + باب مزخرف",
       enF: "Golden dome + golden sign + night lighting + carved door" },
     { tier: 2, price: 2, ar: "أفخم", en: "Grander",
+      ziina: "https://pay.ziina.com/AtharAlnoor/-HvaFdU3x?source=app",
       arF: "برج صغير + حديقة ملكية + نافورة + سور مزخرف",
       enF: "Small tower + royal garden + fountain + decorated wall" },
     { tier: 3, price: 3, ar: "ملكي", en: "Royal",
+      ziina: "https://pay.ziina.com/AtharAlnoor/srBvVI3sV?source=app",
       arF: "قصر مصغر كامل + نجمة ذهبية + سجادة حمراء + إضاءة ملكية",
       enF: "Full mini-palace + golden star + red carpet + royal lighting" },
     { tier: 4, price: 5, ar: "أسطوري", en: "Legendary",
+      ziina: "https://pay.ziina.com/AtharAlnoor/V8KdOH-hr?source=app",
       arF: "قبتان وبرجان + بوابة ذهبية + هالة نور + اسمك يضيء فوق البيت",
       enF: "Two domes & towers + golden gate + halo of light + glowing name" }
   ];
@@ -4048,9 +4052,9 @@
         (active ? '<span class="badge">✅ ' + (ar ? "مفعّل" : "Active") + "</span>"
           : '<a class="btn gold" target="_blank" rel="noopener" href="' +
             HOUSE_KOFI_URL + '">☕ Ko-fi $' + x.price + "</a>" +
-            (HOUSE_ZIINA_URL
+            (x.ziina
               ? '<a class="btn" target="_blank" rel="noopener" href="' +
-                HOUSE_ZIINA_URL + '">Ziina</a>'
+                x.ziina + '">Ziina $' + x.price + "</a>"
               : '<button class="btn" type="button" disabled title="Ziina link coming">Ziina — ' +
                 (ar ? "قريبًا" : "soon") + "</button>")) +
         "</div>";
@@ -4083,8 +4087,8 @@
       '<p class="village-msg hidden" id="houseStyleMsg" role="status"></p>' +
       '<h4>👑 ' + (ar ? "مستويات فخمة" : "Luxury tiers") + "</h4>" + tiers +
       '<p class="muted">' + (ar
-        ? "ادفع عبر Ko-fi (أو Ziina قريبًا) واكتب يوزرك والمستوى في رسالة الدفع — يُفعَّل بيتك يدويًا بعد تأكيد الدفع، ما في تفعيل تلقائي."
-        : "Pay via Ko-fi (Ziina soon) and write your username + tier in the payment message — your house is activated manually after payment is confirmed, no automatic unlock.") +
+        ? "ادفع عبر Ko-fi بالكود أعلاه للتفعيل التلقائي، أو عبر Ziina واكتب يوزرك والمستوى — تفعيل Ziina يدوي بعد تأكيد الدفع."
+        : "Pay via Ko-fi with the code above for auto-activation, or via Ziina with your username + tier — Ziina activation is manual after payment is confirmed.") +
       "</p></div>";
   }
   function saveHouseStyle(house) {
