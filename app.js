@@ -412,6 +412,12 @@
       mosque_day_h: "🌿 أذكار ودعاء {t}",
       mosque_friday_h: "🌙 جمعة مباركة — أذكار يوم الجمعة",
       mosque_story: "📸 انشر أذكار اليوم ستوري",
+      guest_h: "🌙 ضيف القرية هذا الأسبوع",
+      guest_sub: "صحابي يزور مسجد أَثَر كل أسبوع: اقرأ قصته وأجب عن سؤاله واكسب +10 XP مرة واحدة في الأسبوع.",
+      guest_q_h: "❓ سؤال الضيف",
+      guest_done: "✅ أحسنت! أجبت عن سؤال ضيف هذا الأسبوع +10 XP — ضيف جديد الأسبوع القادم إن شاء الله.",
+      guest_wrong: "ليست هذه الإجابة — أعد قراءة القصة وحاول مرة أخرى.",
+      guest_source: "المصدر: {t}",
       mosque_poster_sub: "من مسجد أَثَر في قرية أَثَر 🕌",
       mosque_poster_cta: "زر مسجد أَثَر واذكر معنا 🌿",
       prayer_names: { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", jumuah: "الجمعة", asr: "العصر", maghrib: "المغرب", isha: "العشاء" },
@@ -885,6 +891,12 @@
       mosque_day_h: "🌿 Adhkar & dua for {t}",
       mosque_friday_h: "🌙 Blessed Friday — Friday adhkar",
       mosque_story: "📸 Post today's adhkar to Story",
+      guest_h: "🌙 Village Guest this week",
+      guest_sub: "A Sahabi visits Athar Mosque every week: read his story, answer his question and earn +10 XP once a week.",
+      guest_q_h: "❓ The guest's question",
+      guest_done: "✅ Well done! You answered this week's guest question +10 XP — a new guest next week, in shaa Allah.",
+      guest_wrong: "That is not the answer — reread the story and try again.",
+      guest_source: "Source: {t}",
       mosque_poster_sub: "From Athar Mosque in Athar Village 🕌",
       mosque_poster_cta: "Visit Athar Mosque and remember with us 🌿",
       prayer_names: { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", jumuah: "Jumu'ah", asr: "Asr", maghrib: "Maghrib", isha: "Isha" },
@@ -1469,6 +1481,7 @@
     if (key.indexOf("battle-") === 0) return 15;
     if (key.indexOf("chest-") === 0) return 25;
     if (key.indexOf("atlas-") === 0) return 5;
+    if (key.indexOf("guest-") === 0) return 10;
     return 0; // legacy quiz/guess amounts unknown; never guess XP into an account
   }
 
@@ -5659,6 +5672,81 @@
     if (k === "dhuhr" && friday) return names.jumuah;
     return names[k];
   }
+
+  // ----- Village Guest (ضيف القرية): weekly Sahabi at the mosque -----
+  // Rotates every Monday (Dubai date). Week of Mon 2026-12-14 = Salman.
+  // Sourced story card + one question, +10 XP once per week via award().
+  var VILLAGE_GUESTS = [
+    { id: "salman", icon: "🌴",
+      nameAr: "سلمان الفارسي رضي الله عنه", nameEn: "Salman al-Farsi (may Allah be pleased with him)",
+      storyAr: "ترك سلمان بلاده فارس باحثًا عن الحق، وتنقّل بين الرهبان حتى وصل إلى المدينة وأسلم. ويوم الخندق أشار على النبي ﷺ بحفر خندق حول المدينة، فكانت فكرته سببًا في حمايتها.",
+      storyEn: "Salman left Persia searching for the truth, travelling between monks until he reached Madinah and embraced Islam. At the Battle of the Trench he advised the Prophet ﷺ to dig a trench around Madinah, and his idea helped protect the city.",
+      qAr: "ما الاقتراح الذي قدّمه سلمان يوم الخندق؟",
+      qEn: "What did Salman suggest at the Battle of the Trench?",
+      optsAr: ["حفر خندق حول المدينة", "بناء سور من الطين", "الخروج لقتال قريش في الصحراء"],
+      optsEn: ["Digging a trench around Madinah", "Building a mud wall", "Marching out to fight Quraysh in the desert"],
+      correct: 0, src: "سيرة ابن هشام · سير أعلام النبلاء للذهبي" },
+    { id: "bilal", icon: "🕌",
+      nameAr: "بلال بن رباح رضي الله عنه", nameEn: "Bilal ibn Rabah (may Allah be pleased with him)",
+      storyAr: "عُذّب بلال في مكة لأنه أسلم، فكان يردّد: «أحدٌ أحد». وبعد الهجرة صار أول مؤذن في الإسلام، يرفع الأذان بصوته من فوق مسجد النبي ﷺ في المدينة.",
+      storyEn: "Bilal was tortured in Makkah for embracing Islam, repeating: 'Ahad, Ahad' (One, One). After the Hijrah he became the first mu'adhdhin in Islam, calling the adhan from atop the Prophet's Mosque in Madinah.",
+      qAr: "من أول مؤذن في الإسلام؟",
+      qEn: "Who was the first mu'adhdhin in Islam?",
+      optsAr: ["زيد بن حارثة", "بلال بن رباح", "عمار بن ياسر"],
+      optsEn: ["Zayd ibn Harithah", "Bilal ibn Rabah", "Ammar ibn Yasir"],
+      correct: 1, src: "سيرة ابن هشام · سير أعلام النبلاء للذهبي" },
+    { id: "suhayb", icon: "🏺",
+      nameAr: "صهيب الرومي رضي الله عنه", nameEn: "Suhayb ar-Rumi (may Allah be pleased with him)",
+      storyAr: "لما أراد صهيب الهجرة إلى المدينة اعترضته قريش، فدلّهم على مكان ماله في مكة وترك لهم ثروته كلها مقابل أن يخلّوا سبيله، وهاجر بدينه.",
+      storyEn: "When Suhayb wanted to migrate to Madinah, Quraysh stopped him, so he told them where his wealth was in Makkah and left them all of it in exchange for letting him go, migrating with his faith.",
+      qAr: "ماذا ترك صهيب لقريش ليهاجر إلى المدينة؟",
+      qEn: "What did Suhayb leave to Quraysh so he could migrate to Madinah?",
+      optsAr: ["بيته فقط", "حصانه وسيفه", "ماله وثروته كلها"],
+      optsEn: ["Only his house", "His horse and sword", "All his wealth"],
+      correct: 2, src: "سيرة ابن هشام · سير أعلام النبلاء للذهبي" },
+    { id: "abubakr", icon: "🌙",
+      nameAr: "أبو بكر الصديق رضي الله عنه", nameEn: "Abu Bakr as-Siddiq (may Allah be pleased with him)",
+      storyAr: "رافق أبو بكر النبي ﷺ في الهجرة إلى المدينة، واختبأ معه في غار ثور، فقال له النبي ﷺ: «لا تحزن إن الله معنا»، وذكره الله في القرآن ثاني اثنين إذ هما في الغار.",
+      storyEn: "Abu Bakr accompanied the Prophet ﷺ on the Hijrah to Madinah and hid with him in the cave of Thawr, where the Prophet ﷺ told him: 'Do not grieve; Allah is with us.' Allah mentioned him in the Quran as the second of two in the cave.",
+      qAr: "من صاحب النبي ﷺ في غار ثور؟",
+      qEn: "Who was the Prophet's ﷺ companion in the cave of Thawr?",
+      optsAr: ["عمر بن الخطاب", "أبو بكر الصديق", "علي بن أبي طالب"],
+      optsEn: ["Umar ibn al-Khattab", "Abu Bakr as-Siddiq", "Ali ibn Abi Talib"],
+      correct: 1, src: "سورة التوبة · سيرة ابن هشام" }
+  ];
+  var guestOpen = true, guestWrong = false;
+  function villageGuest() {
+    var now = dubaiNow();
+    var today = Date.UTC(now.y, now.m - 1, now.d);
+    var anchor = Date.UTC(2026, 11, 14); // Monday: Salman week
+    var week = Math.floor((today - anchor) / (7 * 86400000));
+    var idx = ((week % VILLAGE_GUESTS.length) + VILLAGE_GUESTS.length) % VILLAGE_GUESTS.length;
+    var monday = new Date(anchor + week * 7 * 86400000);
+    var key = "guest-" + monday.getUTCFullYear() + "-" +
+      String(monday.getUTCMonth() + 1).padStart(2, "0") + "-" +
+      String(monday.getUTCDate()).padStart(2, "0");
+    return { guest: VILLAGE_GUESTS[idx], key: key };
+  }
+  function villageGuestHtml() {
+    var vg = villageGuest(), g = vg.guest, ar = LANG !== "en";
+    var done = !!state.awarded[vg.key];
+    var opts = (ar ? g.optsAr : g.optsEn).map(function (o, i) {
+      var cls = "btn guest-opt" + (done && i === g.correct ? " correct" : "");
+      return '<button class="' + cls + '" type="button" data-guest-opt="' + i + '"' +
+        (done ? " disabled" : "") + ">" + esc(o) + "</button>";
+    }).join("");
+    return '<details class="mosque-adhkar guest-card" id="villageGuest"' +
+      (guestOpen ? " open" : "") + "><summary>" + g.icon + " " +
+      esc(t("guest_h")) + ": " + esc(ar ? g.nameAr : g.nameEn) + "</summary>" +
+      '<p class="muted guest-sub">' + esc(t("guest_sub")) + "</p>" +
+      '<p class="guest-story">' + esc(ar ? g.storyAr : g.storyEn) + "</p>" +
+      '<p class="guest-source">' + esc(fmt(t("guest_source"), null, null, null, g.src)) + "</p>" +
+      '<p class="guest-q">' + esc(t("guest_q_h")) + " " + esc(ar ? g.qAr : g.qEn) + "</p>" +
+      '<div class="guest-opts">' + opts + "</div>" +
+      (done ? '<p class="guest-state done">' + esc(t("guest_done")) + "</p>"
+        : guestWrong ? '<p class="guest-state wrong">' + esc(t("guest_wrong")) + "</p>" : "") +
+      "</details>";
+  }
   function mosqueSheetHtml() {
     var st = mosquePrayerState(), day = mosqueDay();
     var counts = mosqueCounts(day.now);
@@ -5695,7 +5783,7 @@
         (mosqueAdhkarOpen ? " open" : "") + "><summary>" +
         esc(day.friday ? t("mosque_friday_h") :
           fmt(t("mosque_day_h"), null, null, null, t("day_names")[day.now.weekday])) +
-        "</summary>" + items + "</details>" +
+        "</summary>" + items + "</details>" + villageGuestHtml() +
       '<div class="share-row mosque-story-row"><button class="btn gold" id="mosqueStory" type="button">' +
       esc(t("mosque_story")) + "</button></div>";
   }
@@ -5741,6 +5829,24 @@
       });
       var adh = $("#mosqueAdhkar");
       if (adh) adh.ontoggle = function () { mosqueAdhkarOpen = adh.open; };
+      var guest = $("#villageGuest");
+      if (guest) guest.ontoggle = function () { guestOpen = guest.open; };
+      sheet.querySelectorAll("[data-guest-opt]").forEach(function (btn) {
+        btn.onclick = function () {
+          var vg = villageGuest();
+          if (state.awarded[vg.key]) return;
+          if (+btn.dataset.guestOpt === vg.guest.correct) {
+            guestWrong = false;
+            award(vg.key, 10, "village-guest");
+            track("village_guest_done", vg.guest.id);
+          } else {
+            guestWrong = true;
+            track("village_guest_wrong", vg.guest.id);
+          }
+          var stp3 = sheet.scrollTop;
+          sheet.innerHTML = mosqueSheetHtml(); bind(); sheet.scrollTop = stp3;
+        };
+      });
       var story = $("#mosqueStory");
       if (story) story.onclick = shareMosquePoster;
     }
