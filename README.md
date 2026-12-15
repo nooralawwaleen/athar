@@ -445,8 +445,18 @@ lantern with flame over an open book, mosque with teal dome,
 minarets and glowing windows behind, palms/sparkles, then a
 parchment gold card with the FULL daily word (auto-sized 1-4
 lines), its source, and «طبّق اليوم» action (1-3 lines) in fixed
-slots — no overlap with CTA/link/@nooralawwaleen footer. Button
+slots — no overlap with CTA/@nooralawwaleen footer. Button
 always shown on the homepage benefit card and inside your own
 house's كلمة اليوم (share before or after applying; no XP claim
 on the poster). Preview: poster-previews/poster-daily-word.png.
 Cache `athar-v2026-12-15-luxury-daily-word-poster`.
+
+## Remove link from posters (2026-12-15)
+Saidmuhsin: a long website link on a story image is useless —
+removed from ALL story posters (14 call sites + footer drawing).
+@nooralawwaleen stays (leads to the bio link) and the village
+secret code ATHAR2026 stays on the village house poster. Footer
+rebalanced to fixed slots: CTA 1712, code/ornamental divider
+1800, @nooralawwaleen 1858 — no gap, no overlap. Daily word
+preview re-rendered: poster-previews/poster-daily-word.png.
+Cache `athar-v2026-12-15-remove-link-from-posters`.

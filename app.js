@@ -1527,8 +1527,7 @@
       plaque: correct + " / " + total,
       lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
       xp: inv.xp,
-      cta: t("card_challenge"),
-      link: "athar-phi-lake.vercel.app/#/investigations/" + inv.id
+      cta: t("card_challenge")
     }, "athar-" + inv.id + ".png", shareText(inv), "investigation");
   }
 
@@ -1823,8 +1822,7 @@
             subtitle: fmt(t("your_score"), score, queue.length),
             plaque: score + " / " + queue.length,
             lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
-            xp: got ? score * 10 : 0, cta: t("poster_cta"),
-            link: "athar-phi-lake.vercel.app/#/games/quiz" },
+            xp: got ? score * 10 : 0, cta: t("poster_cta") },
             "athar-quiz.png", t("poster_quiz") + " " + score + "/" + queue.length, "quiz");
         };
         return;
@@ -1899,8 +1897,7 @@
             shareLuxuryPoster({ icon: "🧭", scene: "order", title: t("poster_order"),
               subtitle: D.ordering.title, plaque: items.length + " / " + items.length,
               lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
-              xp: got ? 30 : 0, cta: t("poster_cta"),
-              link: "athar-phi-lake.vercel.app/#/games/order" },
+              xp: got ? 30 : 0, cta: t("poster_cta") },
               "athar-order.png", t("poster_order"), "order");
           };
         } else render('<div class="feedback arena-feedback bad">' + t("order_wrong") + "</div>");
@@ -1928,8 +1925,7 @@
             subtitle: fmt(t("you_knew"), score, queue.length),
             plaque: score + " / " + queue.length,
             lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
-            xp: got ? score * 10 : 0, cta: t("poster_cta"),
-            link: "athar-phi-lake.vercel.app/#/games/guess" },
+            xp: got ? score * 10 : 0, cta: t("poster_cta") },
             "athar-guess.png", t("poster_guess") + " " + score + "/" + queue.length, "guess");
         };
         return;
@@ -2057,8 +2053,7 @@
           subtitle: fmt(t("speed_result"), total - missed.length, total, score),
           plaque: String(score),
           lines: [fmt(t("speed_best_streak"), null, null, bestStreak) + "  ·  " + streakText()],
-          xp: got ? xp : 0, cta: t("poster_cta"),
-          link: "athar-phi-lake.vercel.app/#/games/speed" },
+          xp: got ? xp : 0, cta: t("poster_cta") },
           "athar-speed.png", share, "speed");
       };
       $("#speedCopy").onclick = function () {
@@ -2771,8 +2766,7 @@
           plaque: totals2[0] + " — " + totals2[1],
           lines: [(mine ? B.me.name + " · " + mine.score : battleTeamName(B.myTeam)) +
             "  ·  " + streakText()],
-          xp: B.xpGot || 0, cta: t("poster_cta"),
-          link: "athar-phi-lake.vercel.app/#/games/battle" },
+          xp: B.xpGot || 0, cta: t("poster_cta") },
           "athar-battle.png", resultText, "battle");
       };
       var rm = $("#battleRematch");
@@ -2900,7 +2894,7 @@
       title: t("poster_daily_word"), subtitle: t("poster_daily_word_sub"),
       word: { text: b.text, source: t("source") + ": " + b.source,
         actionLabel: t("benefit_action"), action: b.action },
-      cta: t("poster_daily_word_cta"), link: "athar-phi-lake.vercel.app/#/home" },
+      cta: t("poster_daily_word_cta") },
       "athar-daily-word.png", benefitShareText(b), meta || "daily-word");
   }
   function copyText(text, meta) {
@@ -3130,8 +3124,7 @@
       shareLuxuryPoster({ icon: p === "morning" ? "🌅" : "🌙", scene: "adhkar",
         title: t(p === "morning" ? "poster_adhkar_morning" : "poster_adhkar_evening"),
         subtitle: t("poster_adhkar_sub"), plaque: pr.done + " / " + pr.total,
-        lines: [streakText()], xp: 5, cta: t("poster_cta"),
-        link: "athar-phi-lake.vercel.app/#/adhkar/" + p },
+        lines: [streakText()], xp: 5, cta: t("poster_cta")},
         "athar-adhkar.png", t("poster_adhkar_sub"), "adhkar");
     };
     var rs = $("#adhkarReset");
@@ -3404,8 +3397,7 @@
       shareLuxuryPoster({ icon: "🎁", scene: "missions", title: t("poster_missions"),
         subtitle: t("poster_missions_sub"), plaque: "4 / 4",
         lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
-        xp: state.awardAmounts[chestKey] || chestAmount(), cta: t("poster_cta"),
-        link: "athar-phi-lake.vercel.app/#/home" },
+        xp: state.awardAmounts[chestKey] || chestAmount(), cta: t("poster_cta") },
         "athar-missions.png", chestShareText(), "missions");
     };
     var cw = $("#chestWa"); if (cw) cw.onclick = function () { track("share_click", "whatsapp:chest"); };
@@ -3417,7 +3409,7 @@
         title: upName, subtitle: t("poster_level_sub"),
         plaque: fmt(t("poster_my_xp"), null, null, state.xp),
         lines: [t("level_rewards")[levelJustUp - 1], streakText()],
-        cta: t("poster_cta"), link: "athar-phi-lake.vercel.app/#/home" },
+        cta: t("poster_cta") },
         "athar-level.png", upText, "level");
     };
     var lw = $("#levelWa"); if (lw) lw.onclick = function () { track("share_click", "whatsapp:level"); };
@@ -5334,13 +5326,12 @@
       ly += 84;
     }
     }
-    // Footer stacked from the bottom up with guaranteed gaps:
-    // username 1858, link 54 above it, code 56 above link,
-    // CTA 68 above code/link — nothing can overlap (2026-12-15 fix).
+    // Footer (no website link on posters — @nooralawwaleen leads to
+    // the bio): fixed balanced slots CTA 1712, code/ornament 1800,
+    // username 1858 — no gap where the link used to be, no overlap.
     var userY = 1858;
-    var linkY = o.link ? userY - 54 : null;
-    var codeY = o.code ? (linkY || userY) - 56 : null;
-    var ctaY = (codeY || linkY || userY) - 68;
+    var codeY = o.code ? 1800 : null;
+    var ctaY = 1712;
     if (o.cta) {
       var ctaSize = posterFit(c, o.cta, 720, 58, "700", "Amiri, serif");
       var ctaW = c.measureText(o.cta).width;
@@ -5362,17 +5353,17 @@
       posterFit(c, o.code, 880, 44, "700", "Tajawal, sans-serif");
       c.fillText(o.code, 540, codeY);
     }
-    if (o.link) {
-      var linkSize = posterFit(c, o.link, 820, 40, "600", "Tajawal, sans-serif");
-      var linkW = c.measureText(o.link).width + 76;
-      c.fillStyle = "rgba(247,238,216,0.1)";
-      posterRR(c, 540 - linkW / 2, linkY - 31, linkW, 62, 31); c.fill();
-      c.strokeStyle = "rgba(233,217,174,0.4)"; c.lineWidth = 2;
-      posterRR(c, 540 - linkW / 2, linkY - 31, linkW, 62, 31); c.stroke();
-      c.fillStyle = "#E9D9AE"; c.font = "600 " + linkSize + "px Tajawal, sans-serif";
-      c.fillText(o.link, 540, linkY + 2);
+    if (!o.code) {
+      // ornamental divider fills the middle slot when there is no code
+      c.strokeStyle = "rgba(217,180,92,0.7)"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(330, 1800); c.lineTo(492, 1800);
+      c.moveTo(588, 1800); c.lineTo(750, 1800); c.stroke();
+      posterStar8(c, 540, 1800, 19, GOLD);
+      posterDiamond(c, 540, 1800, 7, "#174F4A");
+      posterDiamond(c, 306, 1800, 9, GOLD);
+      posterDiamond(c, 774, 1800, 9, GOLD);
     }
-    c.fillStyle = GOLD; c.font = "700 44px Tajawal, sans-serif";
+    c.fillStyle = GOLD; c.font = "700 48px Tajawal, sans-serif";
     c.fillText("@nooralawwaleen", 540, userY);
     var userW = c.measureText("@nooralawwaleen").width;
     posterStar8(c, 540 - userW / 2 - 46, userY, 15, GOLD);
@@ -5425,7 +5416,6 @@
       lines: [bits.join("  ·  ")],
       cta: t("village_story_cta"),
       code: t("village_story_code") + ": ATHAR2026 🔑",
-      link: "athar-phi-lake.vercel.app/#/village/" + house.username,
       flag: house.country_code ? flagEmoji(house.country_code) : null
     };
   }
@@ -5741,8 +5731,7 @@
       lines: day.items.slice(0, 2).map(function (it) {
         return LANG !== "en" ? it.ar : it.en;
       }),
-      cta: t("mosque_poster_cta"),
-      link: "athar-phi-lake.vercel.app/#/village"
+      cta: t("mosque_poster_cta")
     }, day.friday ? "athar-friday.png" : "athar-mosque-day.png",
       title + " — " + t("mosque_poster_sub"), day.friday ? "friday" : "mosque");
   }
@@ -7669,7 +7658,7 @@
                        : fmt(t("poster_my_xp"), null, null, state.xp),
           lines: [(displayName || t("guest")) + "  ·  " + lv.icon + " " + lv.name,
                   state.xp + " XP  ·  " + streakText()],
-          cta: t("poster_cta"), link: "athar-phi-lake.vercel.app/#/leaders" },
+          cta: t("poster_cta") },
           "athar-rank.png", t("poster_rank"), "rank");
       };
       var cached = (leadersCache && leadersCache.length)
@@ -8043,8 +8032,7 @@
       shareLuxuryPoster({ icon: city.icon || "🗺️", scene: "atlas", title: L.name,
         subtitle: t("poster_atlas_sub"), plaque: L.tag,
         lines: [level(state.xp).icon + " " + level(state.xp).name + "  ·  " + streakText()],
-        xp: 5, cta: t("poster_cta"),
-        link: "athar-phi-lake.vercel.app/#/atlas/" + city.slug },
+        xp: 5, cta: t("poster_cta")},
         "athar-atlas-" + city.slug + ".png",
         fmt(t("atlas_share_text"), null, null, null, L.name), "atlas");
     };
