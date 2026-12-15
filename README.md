@@ -422,3 +422,6 @@ Athar Mosque sheet: Dubai prayer times calculated locally (UAE method Fajr/Isha 
 
 ## Simpler mosque/village sheets (2026-12-15)
 Village sheets are compact bottom sheets (max ~55dvh) with a big sticky 48px close button, swipe-down / tap-map-outside / Escape to close. Mosque sheet: next-prayer status + one compact 6-column prayer row, adhkar collapsed in a details section (open state kept), compact story button. Cache `athar-v2026-12-15-simpler-mosque-sheet`.
+
+## Better atlas map (2026-12-15)
+Atlas map redrawn as a parchment historical map (lon -13..73, lat 11..47, 1000x620): recognizable stylized coastlines for Andalusia/Iberia, Maghreb/North Africa, Egypt, Levant, Anatolia, Arabia (Red Sea + Arabian Gulf), Persia and Central Asia/Transoxiana, with Mediterranean/Atlantic/Red Sea/Arabian Sea/Arabian Gulf/Black Sea/Caspian labels in correct places (ar/en), region labels, compass rose, dashed caravan/Silk routes, Nile/Tigris/Euphrates/Indus/Oxus rivers, subtle mountains and palms, islands (Sicily/Sardinia/Corsica/Cyprus/Crete/Balearic/Socotra). City pins are teardrop markers with name plaques; city-of-day pin is larger with double pulse; pin scale shrinks as city count grows. Atlas data/routes/XP unchanged. Cache `athar-v2026-12-15-better-atlas-map`.

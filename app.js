@@ -7561,39 +7561,131 @@
   }
   function atlasLoc(c) { return (LANG === "en" && c.en) ? c.en : c.ar; }
   function atlasVisited(c) { return !!state.awarded["atlas-" + c.slug]; }
-  function atlasPinXY(c) { // lon -12..50, lat 12..46 -> 1000x560
-    return { x: Math.round((c.lon + 12) / 62 * 1000), y: Math.round((46 - c.lat) / 34 * 560) };
+  function atlasXY(lon, lat) { // lon -13..73, lat 11..47 -> 1000x620
+    return { x: Math.round((lon + 13) / 86 * 1000), y: Math.round((47 - lat) / 36 * 620) };
   }
+  function atlasPinXY(c) { return atlasXY(c.lon, c.lat); }
   function atlasMapSvg(today) {
-    var pins = atlasCities().map(function (c, i) {
+    var en = LANG === "en";
+    var cities = atlasCities();
+    var baseScale = cities.length <= 6 ? 1 : (cities.length <= 15 ? 0.85 : 0.7);
+    var pins = cities.map(function (c, i) {
       var p = atlasPinXY(c), isToday = today && c.slug === today.slug;
-      var labelY = p.y - (isToday ? 34 : 26);
-      var labelDx = { jerusalem: -52, damascus: 48, makkah: 34, madinah: -40 }[c.slug] || 0;
+      var s = baseScale * (isToday ? 1.35 : 1);
+      var name = atlasLoc(c).name;
+      var labelDx = { jerusalem: -58, damascus: 56, makkah: 42, madinah: -48, baghdad: -26 }[c.slug] || 0;
+      var plaqueW = Math.max(64, name.length * (en ? 13 : 15) + 30) * (isToday ? 1.12 : 1);
+      var plaqueH = isToday ? 40 : 34;
+      var px = Math.max(plaqueW / 2 + 6, Math.min(1000 - plaqueW / 2 - 6, p.x + labelDx));
+      var py = p.y - 34 * s - plaqueH;
+      if (py < 10) py = p.y + 16;
       return '<a href="#/atlas/' + c.slug + '" class="atlas-pin' + (isToday ? " today" : "") +
-        '" aria-label="' + esc(atlasLoc(c).name) + '">' +
-        (isToday ? '<circle class="atlas-pulse" cx="' + p.x + '" cy="' + p.y + '" r="26"/>' : "") +
-        '<circle class="atlas-dot" cx="' + p.x + '" cy="' + p.y + '" r="' + (isToday ? 17 : 13) + '"/>' +
-        '<text class="atlas-pin-num" x="' + p.x + '" y="' + (p.y + 5) + '">' + (i + 1) + "</text>" +
-        '<text class="atlas-pin-label" x="' + (p.x + labelDx) + '" y="' + labelY + '">' +
-        esc(atlasLoc(c).name) + "</text></a>";
+        '" aria-label="' + esc(name) + '">' +
+        (isToday ? '<circle class="atlas-pulse" cx="' + p.x + '" cy="' + p.y + '" r="22"/>' +
+          '<circle class="atlas-pulse atlas-pulse2" cx="' + p.x + '" cy="' + p.y + '" r="22"/>' : "") +
+        '<g transform="translate(' + p.x + ' ' + p.y + ') scale(' + s + ')">' +
+        '<path class="atlas-pin-shape" d="M0 4 C-13 -8 -16 -16 -16 -24 A16 16 0 1 1 16 -24 C16 -16 13 -8 0 4 Z"/>' +
+        '<circle class="atlas-pin-head" cx="0" cy="-24" r="10.5"/></g>' +
+        '<text class="atlas-pin-num" x="' + p.x + '" y="' + (p.y - 24 * s + 6) + '">' + (i + 1) + "</text>" +
+        '<rect class="atlas-plaque" x="' + (px - plaqueW / 2) + '" y="' + py + '" width="' + plaqueW +
+        '" height="' + plaqueH + '" rx="' + (plaqueH / 2) + '"/>' +
+        '<text class="atlas-pin-label" x="' + px + '" y="' + (py + plaqueH / 2 + 8) + '">' +
+        esc(name) + "</text></a>";
     }).join("");
-    return '<svg class="atlas-map" viewBox="0 0 1000 560" role="img" aria-label="' + esc(t("atlas_h")) + '">' +
-      '<defs><pattern id="atlasDots" width="26" height="26" patternUnits="userSpaceOnUse">' +
-      '<circle cx="3" cy="3" r="2.2" fill="#174F4A" opacity="0.16"/></pattern></defs>' +
-      '<rect width="1000" height="560" fill="#BFDCD8"/>' +
-      '<rect width="1000" height="560" fill="url(#atlasDots)"/>' +
-      // Iberia
-      '<path class="atlas-land" d="M70 120 L210 95 L250 150 L225 215 L150 235 L80 205 Z"/>' +
-      // North Africa
-      '<path class="atlas-land" d="M60 265 L330 240 L470 255 L520 300 L470 430 L300 520 L120 500 L55 390 Z"/>' +
-      // Arabia
-      '<path class="atlas-land" d="M560 250 L700 235 L800 300 L790 430 L690 520 L600 450 L545 340 Z"/>' +
-      // Levant / Anatolia / Iraq / Persia edge
-      '<path class="atlas-land" d="M430 90 L640 55 L850 80 L1000 130 L1000 300 L830 285 L720 235 L560 250 L470 255 L430 180 Z"/>' +
-      '<text class="atlas-sea" x="300" y="205">البحر المتوسط</text>' +
-      '<text class="atlas-sea" x="855" y="470">بحر العرب</text>' +
-      '<text class="atlas-sea" x="120" y="330">المحيط الأطلسي</text>' +
-      pins + "</svg>";
+    function sea(ar, enName, lon, lat, rot, cls) {
+      var p = atlasXY(lon, lat);
+      return '<text class="atlas-sea ' + (cls || "") + '" x="' + p.x + '" y="' + p.y + '"' +
+        (rot ? ' transform="rotate(' + rot + ' ' + p.x + ' ' + p.y + ')"' : "") + ">" +
+        (en ? enName : ar) + "</text>";
+    }
+    function region(ar, enName, lon, lat) {
+      var p = atlasXY(lon, lat);
+      return '<text class="atlas-region" x="' + p.x + '" y="' + p.y + '">' + (en ? enName : ar) + "</text>";
+    }
+    var mountains = [[-7, 31, 1], [-4, 34, 0.8], [3, 36.5, 0.7], [33, 37, 0.8], [38, 38, 0.9], [44, 37.5, 0.9], [48, 33, 1], [52, 32, 1], [57, 30, 0.9], [62, 34, 0.9], [67, 35, 1.1], [71, 36, 1.1], [-3, 43, 0.7], [20, 42, 0.7], [45, 42, 0.8], [31, 29, 0.6], [42, 18, 0.7]].map(function (m) {
+      var p = atlasXY(m[0], m[1]), s = m[2] * 13;
+      return '<path class="atlas-mtn" d="M' + (p.x - s) + " " + (p.y + s * 0.55) + " L" + p.x + " " +
+        (p.y - s * 0.75) + " L" + (p.x + s) + " " + (p.y + s * 0.55) + '"/>' +
+        '<path class="atlas-mtn" d="M' + (p.x + s * 0.35) + " " + (p.y + s * 0.55) + " L" + (p.x + s * 1.15) +
+        " " + (p.y - s * 0.35) + " L" + (p.x + s * 1.9) + " " + (p.y + s * 0.55) + '"/>';
+    }).join("");
+    var palms = [[39.8, 21.4], [46.7, 24.6], [55.3, 25.2], [31.2, 29.9], [44.4, 33.3], [58.4, 23.6], [10.2, 36.8], [-5.9, 35.8]].map(function (m) {
+      var p = atlasXY(m[0], m[1]);
+      return '<g class="atlas-palm" transform="translate(' + p.x + " " + p.y + ')">' +
+        '<path d="M0 8 C1 2 1 -3 0 -8"/><path d="M0 -8 C-6 -13 -11 -13 -14 -10"/>' +
+        '<path d="M0 -8 C-3 -15 -8 -17 -12 -16"/><path d="M0 -8 C3 -15 8 -17 12 -16"/>' +
+        '<path d="M0 -8 C6 -13 11 -13 14 -10"/></g>';
+    }).join("");
+    var compass = '<g class="atlas-compass" transform="translate(66 74)">' +
+      '<circle r="40"/><circle r="31" class="atlas-compass-in"/>' +
+      '<path d="M0 -38 L7 0 L0 38 L-7 0 Z"/><path d="M-38 0 L0 7 L38 0 L0 -7 Z"/>' +
+      '<path class="atlas-compass-diag" d="M-27 -27 L4 4 L27 27 L-4 -4 Z"/>' +
+      '<path class="atlas-compass-diag" d="M27 -27 L-4 4 L-27 27 L4 -4 Z"/>' +
+      '<circle r="5" class="atlas-compass-dot"/>' +
+      '<text y="-46">' + (en ? "N" : "ش") + "</text></g>";
+    return '<svg class="atlas-map" viewBox="0 0 1000 620" role="img" aria-label="' + esc(t("atlas_h")) + '">' +
+      '<defs>' +
+      '<radialGradient id="atlasSea" cx="46%" cy="38%" r="85%">' +
+      '<stop offset="0%" stop-color="#C7E3DC"/><stop offset="58%" stop-color="#A9CCC4"/>' +
+      '<stop offset="100%" stop-color="#8FB8AE"/></radialGradient>' +
+      '<linearGradient id="atlasLand" x1="0" y1="0" x2="0.7" y2="1">' +
+      '<stop offset="0%" stop-color="#F3E3BC"/><stop offset="55%" stop-color="#EAD3A4"/>' +
+      '<stop offset="100%" stop-color="#DFBE85"/></linearGradient>' +
+      '<pattern id="atlasDots" width="24" height="24" patternUnits="userSpaceOnUse">' +
+      '<circle cx="3" cy="3" r="1.8" fill="#174F4A" opacity="0.14"/></pattern>' +
+      '<pattern id="atlasSand" width="30" height="30" patternUnits="userSpaceOnUse">' +
+      '<circle cx="6" cy="8" r="1.6" fill="#B98A3E" opacity="0.35"/>' +
+      '<circle cx="20" cy="22" r="1.2" fill="#B98A3E" opacity="0.28"/></pattern>' +
+      '<radialGradient id="atlasVignette" cx="50%" cy="46%" r="78%">' +
+      '<stop offset="72%" stop-color="#6B3F24" stop-opacity="0"/>' +
+      '<stop offset="100%" stop-color="#6B3F24" stop-opacity="0.22"/></radialGradient>' +
+      "</defs>" +
+      '<rect width="1000" height="620" fill="url(#atlasSea)"/>' +
+      '<rect width="1000" height="620" fill="url(#atlasDots)"/>' +
+      '<path class="atlas-land" d="M97 0 C247 4 849 -67 1000 0 C1151 67 1006 334 1000 405 C994 476 974 425 965 425 C956 426 951 418 944 410 C938 402 934 381 926 375 C917 370 905 375 895 375 C886 375 879 378 867 375 C855 373 834 364 823 358 C813 353 813 344 806 343 C798 342 788 353 779 351 C770 349 758 338 750 331 C742 324 738 317 733 310 C727 303 721 285 719 291 C717 297 717 334 721 344 C725 354 738 346 742 351 C746 356 745 369 747 375 C748 381 745 385 751 388 C757 390 775 394 784 389 C793 384 799 364 806 358 C813 353 818 346 824 356 C831 367 847 401 847 422 C846 443 833 466 823 482 C814 498 802 507 791 517 C779 526 769 532 756 541 C742 549 723 560 709 568 C696 576 684 585 674 589 C665 593 659 599 655 592 C650 586 652 567 648 551 C643 536 632 514 628 499 C624 485 626 475 622 465 C619 455 612 451 607 439 C602 428 600 415 593 396 C586 377 570 343 564 327 C558 312 559 312 557 303 C555 294 551 279 550 272 C549 265 548 268 550 262 C552 256 561 250 564 236 C567 222 575 187 570 179 C565 171 546 187 535 186 C524 185 516 178 506 176 C495 174 478 176 471 174 C464 172 467 168 465 164 C463 159 466 144 459 146 C453 149 433 176 424 181 C416 185 410 178 407 174 C403 170 408 164 403 155 C399 146 390 127 378 121 C366 114 333 117 331 117 C329 117 363 118 366 119 C370 120 356 118 351 124 C346 130 339 157 336 157 C333 156 337 130 333 121 C328 111 318 111 312 100 C306 89 299 67 297 55 C294 43 298 28 294 28 C290 27 278 49 271 52 C264 55 260 44 255 45 C249 46 249 53 238 59 C227 64 202 67 188 79 C174 91 162 116 155 129 C147 142 148 150 143 158 C138 166 133 174 126 177 C118 181 106 175 100 177 C94 179 92 189 88 189 C85 190 85 184 78 181 C71 178 54 179 48 172 C42 166 42 153 42 141 C42 129 47 113 48 100 C48 87 39 73 43 65 C47 58 55 57 70 57 C84 56 119 66 130 62 C141 58 143 49 137 34 C132 20 103 -18 97 -24 C90 -30 -54 -4 97 0 Z"/>' +
+      '<path class="atlas-land" d="M83 193 C90 193 111 208 128 205 C145 202 170 181 186 176 C203 170 213 173 227 172 C241 171 261 160 270 169 C278 178 270 212 279 226 C289 239 309 246 327 251 C344 257 370 258 384 257 C397 255 397 241 407 241 C417 242 426 255 442 260 C457 265 486 267 500 269 C514 271 519 262 527 272 C534 282 540 310 547 331 C553 352 558 381 564 398 C570 414 576 421 581 431 C587 440 593 438 599 456 C605 475 608 518 616 542 C625 567 640 593 651 606 C663 619 671 618 686 620 C702 622 859 620 744 620 C630 620 124 668 0 620 C-124 572 -6 391 0 332 C6 274 28 284 38 267 C49 250 56 241 63 231 C70 221 78 213 81 207 C85 200 75 193 83 193 Z"/>' +
+      '<path class="atlas-land" d="M523 270 C527 266 545 265 551 270 C557 276 559 293 558 303 C557 313 552 332 547 331 C541 330 532 306 528 296 C524 286 519 275 523 270 Z"/>' +
+      '<path class="atlas-land" d="M297 158 C298 154 308 152 314 152 C320 151 332 150 334 153 C336 157 332 168 327 172 C322 176 307 178 302 176 C297 173 295 162 297 158 Z"/>' +
+      '<path class="atlas-land" d="M247 105 C249 101 261 95 264 100 C267 105 267 128 265 134 C264 141 258 141 255 140 C252 138 248 130 247 124 C245 118 244 109 247 105 Z"/>' +
+      '<path class="atlas-land" d="M251 69 C253 66 261 68 263 72 C264 77 262 94 260 96 C259 99 254 94 252 90 C251 85 249 72 251 69 Z"/>' +
+      '<path class="atlas-land" d="M527 205 C530 202 541 196 545 195 C550 193 554 194 553 196 C553 198 548 204 544 207 C540 209 531 212 528 212 C525 212 524 208 527 205 Z"/>' +
+      '<path class="atlas-land" d="M424 200 C430 199 452 200 457 202 C462 203 461 206 456 207 C451 207 431 206 426 205 C420 204 419 200 424 200 Z"/>' +
+      '<path class="atlas-land" d="M772 592 C774 592 784 592 786 592 C788 593 784 597 783 598 C781 598 776 598 774 598 C773 597 770 593 772 592 Z"/>' +
+      '<path class="atlas-land" d="M178 122 C180 121 189 121 191 122 C192 124 190 130 188 131 C186 132 181 131 179 129 C177 128 176 123 178 122 Z"/>' +
+      '<path class="atlas-inland-sea" d="M477 98 C485 101 508 87 523 86 C539 85 551 92 570 93 C588 94 624 98 634 93 C643 88 633 70 628 60 C623 51 616 40 605 34 C593 29 574 30 558 26 C543 22 524 11 512 12 C499 13 489 25 483 34 C476 44 475 58 474 69 C473 80 469 95 477 98 Z"/>' +
+      '<path class="atlas-inland-sea" d="M715 172 C721 180 734 174 744 169 C754 164 771 155 777 141 C783 127 782 104 779 86 C777 68 767 48 762 34 C756 21 752 6 744 3 C736 1 723 6 715 17 C707 28 699 52 698 69 C696 86 704 103 707 121 C710 138 709 164 715 172 Z"/>' +
+      '<path class="atlas-inland-sea" d="M826 34 C830 38 854 30 860 26 C867 22 871 12 866 9 C861 5 838 3 831 7 C825 11 821 31 826 34 Z"/>' +
+      '<path class="atlas-river" d="M512 270 C511 277 506 292 509 310 C512 328 525 359 529 379 C533 399 536 410 534 431 C532 451 518 479 517 499 C517 520 526 537 529 551 C532 565 534 580 535 586"/>' +
+      '<path class="atlas-river" d="M640 164 C642 169 652 186 657 198 C662 210 663 224 667 236 C672 247 678 259 684 267 C690 275 700 281 703 284"/>' +
+      '<path class="atlas-river" d="M599 155 C602 159 609 171 616 181 C624 191 638 204 645 215 C653 227 655 240 663 250 C671 260 685 270 692 276 C699 281 702 283 703 284"/>' +
+      '<path class="atlas-river" d="M977 207 C975 218 970 253 965 276 C960 299 952 324 948 344 C943 365 941 388 940 396"/>' +
+      '<path class="atlas-river" d="M977 172 C971 171 953 168 942 164 C930 159 921 159 907 146 C893 133 872 105 860 86 C849 67 841 43 837 34"/>' +
+      '<path class="atlas-route" d="M95 157 C94 162 91 182 88 189 C86 197 75 201 81 203 C88 206 110 208 128 203 C145 199 162 182 186 177 C210 173 250 165 270 176 C290 187 286 229 305 243 C324 256 361 254 384 257 C407 259 422 257 442 260 C461 263 482 271 500 272 C518 274 540 270 550 269 C560 267 557 268 560 262 C564 256 564 239 573 232 C583 226 601 223 616 224 C632 224 659 234 667 236"/>' +
+      '<path class="atlas-route" d="M667 236 C681 229 722 203 749 195 C776 186 806 196 831 184 C857 173 884 134 900 124 C916 114 925 126 930 127"/>' +
+      '<path class="atlas-route" d="M614 441 C614 432 618 408 612 388 C605 367 584 340 576 319 C567 298 563 271 560 262"/>' +
+      mountains + palms +
+      '<rect width="1000" height="620" fill="url(#atlasVignette)"/>' +
+      compass +
+      sea("المحيط الأطلسي", "Atlantic", -11.2, 30, -90, "small") +
+      sea("البحر المتوسط", "Mediterranean Sea", 17.5, 34.6, -3, "") +
+      sea("البحر الأسود", "Black Sea", 34.5, 43.4, 0, "small") +
+      sea("بحر قزوين", "Caspian Sea", 50.6, 42.2, 78, "small") +
+      sea("الخليج العربي", "Arabian Gulf", 51.9, 26.2, -38, "tiny") +
+      sea("البحر الأحمر", "Red Sea", 38.4, 20.5, 52, "small") +
+      sea("بحر العرب", "Arabian Sea", 63, 14.5, 0, "") +
+      region("الأندلس", "Andalusia", -4.2, 40.1) +
+      region("المغرب", "Maghreb", 6, 29.5) +
+      region("مصر", "Egypt", 28.5, 26.8) +
+      region("الشام", "Levant", 38.2, 34.8) +
+      region("الأناضول", "Anatolia", 31.5, 39.6) +
+      region("جزيرة العرب", "Arabia", 45.5, 23.5) +
+      region("فارس", "Persia", 53.5, 31.4) +
+      region("خراسان", "Khorasan", 61.5, 35.1) +
+      region("ما وراء النهر", "Transoxiana", 64.8, 41.8) +
+      pins +
+      '<rect class="atlas-frame" x="7" y="7" width="986" height="606" rx="14"/>' +
+      '<rect class="atlas-frame2" x="15" y="15" width="970" height="590" rx="10"/>' +
+      "</svg>";
   }
   function atlasCard(c, today) {
     var L = atlasLoc(c), isToday = today && c.slug === today.slug;
