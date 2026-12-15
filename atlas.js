@@ -1,12 +1,55 @@
-/* أطلس التاريخ — فارغ عمدًا عند الإطلاق (قرار سيدمحسن 2026-12-14:
-   «لا تضيف مدينة الحين بنضيف من بكرة مع اول ريل»).
-   أول مدينة تُضاف 15 ديسمبر 2026 مع أول ريل مدينة، وبعدها
-   مدينة جديدة كل يوم + ريل عنها.
+/* أطلس التاريخ — مدينة جديدة كل يوم + ريل عنها (قرار سيدمحسن 2026-12-14).
+   أول مدينة: بغداد، أُضيفت 15 ديسمبر 2026.
    لإضافة مدينة: انسخ قالب المثال المعلّق بالأسفل، املأ حقوله
    كاملة عربي/إنجليزي، وألصقه داخل ATLAS_CITIES — تظهر تلقائيًا
    على الخريطة والقائمة وتدخل تدوير «مدينة اليوم».
    المصادر أسماء كتب فقط، بلا أرقام صفحات مخترعة. */
 window.ATLAS_CITIES = [
+{
+  slug: "baghdad", icon: "📚", lat: 33.31, lon: 44.36,
+  ar: { name: "بغداد", tag: "مدينة السلام وبيت الحكمة — عاصمة العلم في العالم الإسلامي",
+    about: "أسّس الخليفة العباسي أبو جعفر المنصور بغداد سنة 145هـ/762م على ضفاف دجلة وسمّاها مدينة السلام، وبناها مدينةً مستديرة بسورين وقصرٍ وجامعٍ في قلبها. سرعان ما صارت عاصمة الخلافة العباسية وأكبر مدن العالم الإسلامي، ملتقى طرق التجارة بين فارس والشام والجزيرة، وموطن العلماء والمترجمين والأدباء. وفيها قام بيت الحكمة الذي جمع ترجمة علوم اليونان وفارس والهند إلى العربية وبحثها وتطويرها، فخرجت منها كتبٌ غيّرت الرياضيات والطب والفلك. وبقيت بغداد مركزًا علميًا قرونًا، بالمدرسة النظامية ثم المستنصرية، حتى سقطت بيد المغول سنة 656هـ/1258م.",
+    timeline: [["145هـ / 762م", "أبو جعفر المنصور يؤسس بغداد «مدينة السلام» مدينةً مستديرة على دجلة"],
+      ["القرن 2–3هـ / 8–9م", "ازدهار بيت الحكمة: ترجمة علوم اليونان وفارس والهند وبحثها في عهد الرشيد والمأمون"],
+      ["نحو 218هـ / 833م", "الخوارزمي يؤلف كتابه في الجبر والمقابلة في بغداد"],
+      ["459هـ / 1067م", "افتتاح المدرسة النظامية ببغداد، ودرّس فيها الإمام الغزالي لاحقًا"],
+      ["631هـ / 1233م", "افتتاح المدرسة المستنصرية، من أوائل الجامعات التي جمعت المذاهب الأربعة"],
+      ["656هـ / 1258م", "سقوط بغداد بيد المغول بقيادة هولاكو وانتهاء الخلافة العباسية فيها"]],
+    scholars: [["محمد بن موسى الخوارزمي", "عالم الرياضيات والفلك في بيت الحكمة، مؤسس علم الجبر، ومن اسمه جاءت كلمة «الخوارزمية»"],
+      ["حنين بن إسحاق", "شيخ المترجمين في بيت الحكمة، نقل كتب الطب والفلسفة اليونانية إلى العربية والسريانية"],
+      ["أبو يوسف يعقوب الكندي", "فيلسوف العرب وعالم البصريات والموسيقى والرياضيات في بغداد العباسية"],
+      ["الإمام أحمد بن حنبل", "إمام أهل السنة، وُلد ببغداد وعاش ومات فيها، وصاحب «المسند»"],
+      ["الإمام أبو حامد الغزالي", "درّس بالمدرسة النظامية ببغداد وكتب فيها من أشهر كتبه"]],
+    achievements: ["بيت الحكمة: أعظم مشروع ترجمة وبحث في العصر الوسيط، نقل علوم اليونان وفارس والهند إلى العربية",
+      "ولادة علم الجبر على يد الخوارزمي، وانتشار الأرقام الهندية والصفر إلى العالم عبر كتبه",
+      "مدينة مستديرة مخططة بسورين وقصر وجامع في المركز، من أعظم تخطيطات المدن في التاريخ",
+      "المدرستان النظامية والمستنصرية: نموذج الجامعة الإسلامية الذي انتشر في العالم الإسلامي"],
+    srcAbout: "تاريخ بغداد للخطيب البغدادي؛ تاريخ الرسل والملوك للطبري",
+    srcTimeline: "الكامل في التاريخ لابن الأثير؛ تاريخ بغداد للخطيب البغدادي",
+    srcScholars: "سير أعلام النبلاء للذهبي؛ الفهرست لابن النديم",
+    srcAchievements: "الفهرست لابن النديم؛ معجم البلدان لياقوت الحموي" },
+  en: { name: "Baghdad", tag: "City of Peace and the House of Wisdom — capital of learning",
+    about: "The Abbasid caliph Abu Ja'far al-Mansur founded Baghdad in 145 AH / 762 CE on the banks of the Tigris, naming it Madinat as-Salam, the City of Peace, and building it as a round city with two walls, a palace and a mosque at its heart. It soon became the Abbasid capital and the largest city of the Islamic world, a meeting point of trade routes between Persia, Syria and Arabia, and a home to scholars, translators and writers. There stood Bayt al-Hikma, the House of Wisdom, which translated the sciences of Greece, Persia and India into Arabic and developed them further, producing books that changed mathematics, medicine and astronomy. Baghdad remained a centre of learning for centuries, with the Nizamiyya and later the Mustansiriyya madrasas, until it fell to the Mongols in 656 AH / 1258 CE.",
+    timeline: [["145 AH / 762 CE", "Al-Mansur founds Baghdad, the 'City of Peace', as a round city on the Tigris"],
+      ["2nd–3rd c. AH / 8th–9th c. CE", "The House of Wisdom flourishes: Greek, Persian and Indian sciences translated and researched under al-Rashid and al-Ma'mun"],
+      ["c. 218 AH / 833 CE", "Al-Khwarizmi writes his book on algebra in Baghdad"],
+      ["459 AH / 1067 CE", "The Nizamiyya madrasa opens in Baghdad; Imam al-Ghazali later teaches there"],
+      ["631 AH / 1233 CE", "The Mustansiriyya opens, among the first universities teaching all four madhhabs"],
+      ["656 AH / 1258 CE", "Baghdad falls to the Mongols under Hulagu, ending the Abbasid caliphate there"]],
+    scholars: [["Muhammad ibn Musa al-Khwarizmi", "Mathematician and astronomer at the House of Wisdom, founder of algebra; 'algorithm' comes from his name"],
+      ["Hunayn ibn Ishaq", "Master translator at the House of Wisdom, rendering Greek medicine and philosophy into Arabic and Syriac"],
+      ["Ya'qub al-Kindi", "Philosopher of the Arabs; scholar of optics, music and mathematics in Abbasid Baghdad"],
+      ["Imam Ahmad ibn Hanbal", "Imam of Ahl as-Sunnah, born, lived and died in Baghdad, author of al-Musnad"],
+      ["Imam Abu Hamid al-Ghazali", "Taught at Baghdad's Nizamiyya madrasa and wrote some of his most famous books there"]],
+    achievements: ["Bayt al-Hikma, the House of Wisdom: the greatest translation and research project of the medieval world",
+      "The birth of algebra through al-Khwarizmi, spreading Indian numerals and zero to the world",
+      "A planned round city with two walls, palace and mosque at the centre — a landmark of urban planning",
+      "The Nizamiyya and Mustansiriyya madrasas: the Islamic university model that spread across the Muslim world"],
+    srcAbout: "Tarikh Baghdad by al-Khatib al-Baghdadi; Tarikh ar-Rusul wa'l-Muluk by at-Tabari",
+    srcTimeline: "Al-Kamil fi't-Tarikh by Ibn al-Athir; Tarikh Baghdad by al-Khatib al-Baghdadi",
+    srcScholars: "Siyar A'lam an-Nubala by adh-Dhahabi; al-Fihrist by Ibn an-Nadim",
+    srcAchievements: "Al-Fihrist by Ibn an-Nadim; Mu'jam al-Buldan by Yaqut al-Hamawi" }
+},
 /* قالب مثال — انسخه وعدّله، لا تفعّله كما هو:
 {
   slug: "example-city", icon: "🗺️", lat: 0, lon: 0,
