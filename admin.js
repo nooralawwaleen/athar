@@ -28,7 +28,7 @@
       /not authorized/i.test(r.error.message || ""));
   }
   function deny() {
-    stopOnlineWatch();
+    stopOnlineWatch(); stopAlertWatch();
     show("statsBox", false);
     show("logoutBtn", false);
     show("loginBox", true);
@@ -80,7 +80,7 @@
       allUsers = r.data || [];
       $("usersCount").textContent = fmt(allUsers.length);
       show("usersSearch", allUsers.length > 5);
-      renderUsers();
+      renderUsers(); renderGrowth(); renderGlobalSearch();
     }, function () {});
   }
   $("usersSearch").addEventListener("input", renderUsers);
@@ -132,6 +132,10 @@
       loadEvents();
       loadUsers();
       loadCounts();
+      loadCodes();
+      loadHouses();
+      renderGrowth();
+      startAlertWatch();
       resetTools();
     });
   }
@@ -428,7 +432,15 @@
 
   var DISTRICTS = { ansar: "حيّ الأنصار", nakhil: "بستان النخيل",
     souq: "سوق المدينة", bir: "بئر أَثَر" };
-  var allHouses = [];
+  var allHouses = [], houseFilter = "all";
+  function copyText(text, doneMsg, msgEl) {
+    function done() { if (msgEl) msgEl.textContent = doneMsg; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        if (msgEl) msgEl.textContent = text;
+      });
+    } else if (msgEl) msgEl.textContent = text;
+  }
   function flagEmoji(cc) {
     if (!cc || !/^[A-Z]{2}$/.test(cc)) return "";
     return String.fromCodePoint(0x1F1E6 + cc.charCodeAt(0) - 65,
@@ -438,11 +450,26 @@
     var box = $("housesBox");
     var q = ($("housesSearch").value || "").trim().toLowerCase().replace(/^@/, "");
     var rows = allHouses.filter(function (h) {
-      return !q || h.username.indexOf(q) > -1;
+      if (q && h.username.indexOf(q) === -1) return false;
+      if (houseFilter === "bound") return !!h.owner_bound;
+      if (houseFilter === "unbound") return !h.owner_bound;
+      if (houseFilter === "founding") return !!h.founding;
+      if (houseFilter === "paid") return Number(h.style_tier || 0) > 0;
+      return true;
+    });
+    var sort = ($("housesSort") || {}).value || "plot";
+    rows = rows.slice().sort(function (a, b) {
+      if (sort === "newest")
+        return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+      if (sort === "username") return a.username.localeCompare(b.username);
+      if (sort === "tier")
+        return Number(b.style_tier || 0) - Number(a.style_tier || 0) ||
+          Number(a.plot_index || 0) - Number(b.plot_index || 0);
+      return Number(a.plot_index || 0) - Number(b.plot_index || 0);
     });
     if (!rows.length) {
       box.innerHTML = '<p class="muted empty">' +
-        (allHouses.length ? "لا نتائج مطابقة." : "لا بيوت بعد.") + "</p>";
+        (allHouses.length ? "لا بيوت مطابقة للبحث/الفلتر." : "لا بيوت بعد.") + "</p>";
       return;
     }
     box.innerHTML = rows.map(function (h) {
@@ -451,8 +478,12 @@
         h.owner_bound ? "🔑 مربوط" : "غير مربوط",
         h.style_tier ? "👑 مستوى $" + [0,1,2,3,5][h.style_tier] : ""].filter(Boolean).join(" · ");
       return '<div class="h-row"><div class="h-main">' +
-        '<div class="h-name">' + flagEmoji(h.country_code) + "@" + esc(h.username) + "</div>" +
+        '<div class="h-name">' + flagEmoji(h.country_code) + "@" + esc(h.username) +
+        ' <span class="chip ' + (h.owner_bound ? "st-ready" : "st-used") + '">' +
+        (h.owner_bound ? "مربوط" : "بانتظار صاحبه") + "</span></div>" +
         '<div class="h-meta">' + esc(meta) + "</div></div>" +
+        '<button class="tool-btn mini-btn" data-copy-user="' + esc(h.username) +
+          '" aria-label="نسخ يوزر ' + esc(h.username) + '">نسخ اليوزر</button>' +
         '<select data-tier-sel="' + esc(h.username) + '" aria-label="مستوى البيت المدفوع">' +
           [0,1,2,3,4].map(function (t) {
             return '<option value="' + t + '"' +
@@ -472,12 +503,29 @@
     rpcTools("admin_list_village_houses", {}, $("housesBox"), function (data) {
       allHouses = data || [];
       $("housesCount").textContent = fmt(allHouses.length);
+      if ($("housesCount2")) $("housesCount2").textContent = fmt(allHouses.length);
       $("villageHouses").textContent = fmt(allHouses.length);
-      renderHouses();
+      renderHouses(); renderGrowth(); renderGlobalSearch();
     });
   }
   $("housesSearch").addEventListener("input", renderHouses);
+  if ($("housesSort")) $("housesSort").addEventListener("change", renderHouses);
+  document.querySelectorAll("[data-house-filter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      houseFilter = b.getAttribute("data-house-filter");
+      document.querySelectorAll("[data-house-filter]").forEach(function (x) {
+        x.setAttribute("aria-pressed",
+          x.getAttribute("data-house-filter") === houseFilter ? "true" : "false");
+      });
+      renderHouses();
+    });
+  });
   $("housesBox").addEventListener("click", function (e) {
+    var copyUser = e.target.getAttribute && e.target.getAttribute("data-copy-user");
+    if (copyUser) {
+      copyText("@" + copyUser, "اننسخ @" + copyUser + " ✅", $("villageMsg"));
+      return;
+    }
     var tierUser = e.target.getAttribute && e.target.getAttribute("data-tier");
     if (tierUser) {
       var sel = document.querySelector('[data-tier-sel="' + tierUser + '"]');
@@ -495,6 +543,7 @@
           return;
         }
         $("villageMsg").textContent = "تفعّل مستوى بيت @" + tierUser + " ✅";
+        logAction("tier_set", tierUser, "مستوى $" + [0,1,2,3,5][tier]);
         loadHouses();
       }, function () { e.target.disabled = false; });
       return;
@@ -517,31 +566,493 @@
       }
       $("villageMsg").textContent = del
         ? "انحذف بيت @" + user + " ✅" : "انفك ربط بيت @" + user + " ✅";
+      logAction(del ? "house_delete" : "house_unbind", user, null);
       loadHouses(); loadCounts();
     }, function () { e.target.disabled = false; });
   });
   $("villageCodeForm").onsubmit = function (e) {
     e.preventDefault();
-    var code = $("villageCodeInput").value.trim().toUpperCase();
-    if (!/^[A-Z0-9_-]{4,32}$/.test(code)) {
-      $("villageMsg").textContent = "الكلمة 4–32 حرفًا/رقمًا إنجليزيًا فقط.";
+    var user = $("villageCodeInput").value.trim().replace(/^@+/, "").toLowerCase();
+    if (!/^[a-z0-9._]{1,30}$/.test(user)) {
+      $("villageMsg").textContent = "اكتب يوزر إنستغرام صحيحًا.";
       return;
     }
-    if (!window.confirm("تغيير كلمة سر القرية إلى «" + code +
-        "»؟ الكلمة القديمة تتوقف فورًا.")) return;
-    sb.rpc("admin_set_village_code", { p_code: code }).then(function (r) {
+    if (!window.confirm("توليد كود خاص جديد لـ @" + user +
+        "؟ أي كود سابق له يتوقف، والجديد لمرة واحدة.")) return;
+    sb.rpc("admin_issue_village_code", { p_username: user }).then(function (r) {
       if (r.error) {
         if (isDenied(r)) { deny(); return; }
-        $("villageMsg").textContent = /admin_set_village_code|function/i.test(r.error.message || "")
-          ? "غير مفعّل بعد: نفّذ supabase-admin-tools.sql في Supabase."
-          : "تعذّر التغيير: " + r.error.message;
+        $("villageMsg").textContent = /admin_issue_village_code|function/i.test(r.error.message || "")
+          ? "غير مفعّل بعد: نفّذ supabase-village-personal-codes.sql في Supabase."
+          : "تعذّر التوليد: " + r.error.message;
         return;
       }
-      $("villageCodeInput").value = "";
-      $("villageMsg").textContent = "صارت كلمة سر القرية «" + code + "» ✅ حطّها بالمقطع الجاي.";
+      $("villageMsg").textContent = "كود @" + user + " الخاص: " + r.data +
+        " ✅ انسخه وابعثه له — لمرة واحدة بس.";
+      if (navigator.clipboard) navigator.clipboard.writeText(String(r.data)).catch(function () {});
+      logAction("code_issue", user, null);
+      loadCodes();
     }, function () {});
   };
 
+  // ---- Personal one-time codes list (owner only) ----
+  var allCodes = [], codeFilter = "all";
+  function codeState(c) {
+    return c.revoked ? "revoked" : (c.used_at ? "used" : "ready");
+  }
+  function codeDate(iso) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn",
+      { timeZone: "Asia/Dubai", day: "numeric", month: "short" });
+  }
+  function renderCodes() {
+    var box = $("codesBox"); if (!box) return;
+    var counts = { ready: 0, used: 0, revoked: 0 };
+    allCodes.forEach(function (c) { counts[codeState(c)]++; });
+    $("codesCount").textContent = fmt(allCodes.length);
+    if ($("codesReady")) $("codesReady").textContent = fmt(counts.ready);
+    if ($("codesUsed")) $("codesUsed").textContent = fmt(counts.used);
+    $("codesSummary").innerHTML =
+      [["الكل", allCodes.length], ["جاهز", counts.ready],
+       ["مستعمل", counts.used], ["ملغي", counts.revoked]].map(function (p) {
+        return '<div class="act-card"><b>' + fmt(p[1]) + "</b><span>" + p[0] + "</span></div>";
+      }).join("");
+    var q = ($("codesSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+    var rows = allCodes.filter(function (c) {
+      return (!q || c.username.indexOf(q) > -1) &&
+        (codeFilter === "all" || codeState(c) === codeFilter);
+    });
+    if (!rows.length) {
+      box.innerHTML = '<p class="muted empty">' + (allCodes.length
+        ? "لا أكواد مطابقة للبحث/الفلتر."
+        : "لا أكواد مولّدة بعد. ولّد أول كود من الأعلى بكتابة يوزر صاحبه.") + "</p>";
+      return;
+    }
+    var labels = { ready: "جاهز", used: "مستعمل", revoked: "ملغي" };
+    box.innerHTML = rows.map(function (c) {
+      var st = codeState(c);
+      var meta = "وُلّد " + codeDate(c.created_at) +
+        (c.used_at ? " · استُعمل " + codeDate(c.used_at) : "") +
+        (c.has_house ? " · عنده بيت 🏠" : " · ما عنده بيت بعد");
+      return '<div class="h-row"><div class="h-main">' +
+        '<div class="h-name">@' + esc(c.username) +
+        ' <span class="chip st-' + st + '">' + labels[st] + "</span></div>" +
+        '<div class="h-meta">' + esc(meta) + "</div></div>" +
+        '<button class="tool-btn mini-btn" data-code-copy="' + esc(c.username) +
+          '" aria-label="نسخ يوزر ' + esc(c.username) + '">نسخ اليوزر</button>' +
+        '<button class="tool-btn mini-btn" data-code-regen="' + esc(c.username) +
+          '">إعادة توليد</button>' +
+        (st === "ready"
+          ? '<button class="tool-btn mini-btn danger" data-code-revoke="' +
+            esc(c.username) + '">إلغاء</button>' : "") +
+        "</div>";
+    }).join("");
+  }
+  function loadCodes() {
+    var box = $("codesBox"); if (!box) return;
+    sb.rpc("admin_list_village_codes").then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("codesCount").textContent = "—";
+        box.innerHTML = '<p class="muted empty">قائمة الأكواد غير مفعّلة بعد: نفّذ ملف ' +
+          'supabase-village-personal-codes.sql مرة واحدة في Supabase SQL Editor، ' +
+          'وبعدها تظهر هنا حالة كل كود.</p>';
+        return;
+      }
+      allCodes = r.data || [];
+      renderCodes(); renderGlobalSearch();
+    }, function () {
+      box.innerHTML = '<p class="muted empty">تعذّر جلب الأكواد. جرّب زر التحديث.</p>';
+    });
+  }
+  if ($("codesSearch")) $("codesSearch").addEventListener("input", renderCodes);
+  document.querySelectorAll("[data-code-filter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      codeFilter = b.getAttribute("data-code-filter");
+      document.querySelectorAll("[data-code-filter]").forEach(function (x) {
+        x.setAttribute("aria-pressed",
+          x.getAttribute("data-code-filter") === codeFilter ? "true" : "false");
+      });
+      renderCodes();
+    });
+  });
+  if ($("codesBox")) $("codesBox").addEventListener("click", function (e) {
+    var g = function (a) { return e.target.getAttribute && e.target.getAttribute(a); };
+    var copyU = g("data-code-copy"), regen = g("data-code-regen"),
+        revoke = g("data-code-revoke");
+    if (copyU) {
+      copyText("@" + copyU, "اننسخ @" + copyU + " ✅", $("codesMsg"));
+      return;
+    }
+    if (regen) {
+      if (!window.confirm("إعادة توليد كود @" + regen +
+          "؟ الكود الحالي يتوقف فورًا والجديد لمرة واحدة.")) return;
+      e.target.disabled = true;
+      sb.rpc("admin_issue_village_code", { p_username: regen }).then(function (r) {
+        e.target.disabled = false;
+        if (r.error) {
+          if (isDenied(r)) { deny(); return; }
+          $("codesMsg").textContent = "تعذّرت إعادة التوليد: " + r.error.message;
+          return;
+        }
+        $("codesMsg").textContent = "كود @" + regen + " الجديد: " + r.data +
+          " ✅ انسخه وابعثه له — لمرة واحدة بس.";
+        if (navigator.clipboard)
+          navigator.clipboard.writeText(String(r.data)).catch(function () {});
+        logAction("code_issue", regen, "إعادة توليد");
+        loadCodes();
+      }, function () { e.target.disabled = false; });
+      return;
+    }
+    if (revoke) {
+      if (!window.confirm("إلغاء كود @" + revoke +
+          "؟ ما عاد يقدر يبني بيته فيه.")) return;
+      e.target.disabled = true;
+      sb.rpc("admin_revoke_village_code", { p_username: revoke }).then(function (r) {
+        e.target.disabled = false;
+        if (r.error) {
+          if (isDenied(r)) { deny(); return; }
+          $("codesMsg").textContent = /admin_revoke_village_code|function/i.test(r.error.message || "")
+            ? "الإلغاء غير مفعّل بعد: نفّذ supabase-village-personal-codes.sql في Supabase."
+            : "تعذّر الإلغاء: " + r.error.message;
+          return;
+        }
+        $("codesMsg").textContent = "انلغى كود @" + revoke + " ✅";
+        logAction("code_revoke", revoke, null);
+        loadCodes();
+      }, function () { e.target.disabled = false; });
+    }
+  });
+
+
+  // ---- Admin plus: alerts, growth, export, search, log, backup ----
+  // Alerts poll lightly ONLY while this admin page is open and
+  // visible; they are in-page banners, not phone notifications.
+  var alertTimer = null, alertNoteShown = false;
+  var housesBaseline = false, paymentsBaseline = false;
+  var seenHouses = {}, seenPayments = {}, pendingAlerts = [];
+  function alertTime(iso) {
+    if (!iso) return "";
+    return agoText(iso) + " · " + new Date(iso).toLocaleString(
+      "ar-EG-u-nu-latn", { timeZone: "Asia/Dubai", day: "numeric",
+        month: "short", hour: "numeric", minute: "2-digit" });
+  }
+  function renderAlerts() {
+    var banner = $("alertBanner"); if (!banner) return;
+    banner.classList.toggle("hidden", !pendingAlerts.length);
+    $("alertCount").textContent = fmt(pendingAlerts.length);
+    $("alertList").innerHTML = pendingAlerts.map(function (a) {
+      return '<div class="alert-row"><span>' + esc(a.icon) + "</span><span>" +
+        esc(a.text) + '</span><span class="when">' + esc(alertTime(a.at)) +
+        "</span></div>";
+    }).join("");
+  }
+  function pushAlert(icon, text, at) {
+    pendingAlerts.unshift({ icon: icon, text: text, at: at });
+    pendingAlerts = pendingAlerts.slice(0, 12);
+    renderAlerts();
+  }
+  function checkAlerts() {
+    if (document.visibilityState !== "visible") return;
+    sb.rpc("admin_list_village_houses").then(function (r) {
+      if (r.error) { if (isDenied(r)) deny(); return; }
+      (r.data || []).forEach(function (h) {
+        if (!seenHouses[h.username]) {
+          seenHouses[h.username] = true;
+          if (housesBaseline)
+            pushAlert("🏠", "بيت جديد @" + h.username +
+              " في " + (DISTRICTS[h.district] || h.district || "القرية"),
+              h.created_at);
+        }
+      });
+      housesBaseline = true;
+      if ((r.data || []).length !== allHouses.length ||
+          (r.data || []).some(function (h) {
+            return !allHouses.some(function (x) {
+              return x.username === h.username; });
+          })) {
+        allHouses = r.data || [];
+        $("housesCount").textContent = fmt(allHouses.length);
+        if ($("housesCount2")) $("housesCount2").textContent = fmt(allHouses.length);
+        $("villageHouses").textContent = fmt(allHouses.length);
+        renderHouses(); renderGrowth();
+      }
+    }, function () {});
+    sb.rpc("admin_list_kofi_payments", { p_limit: 20 }).then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        if (!alertNoteShown) {
+          alertNoteShown = true;
+          pushAlert("🔔", "تنبيه دفعات Ko-fi غير مفعّل بعد: نفّذ ملف " +
+            "supabase-admin-plus.sql في Supabase SQL Editor.", null);
+        }
+        return;
+      }
+      (r.data || []).forEach(function (p) {
+        if (!seenPayments[p.payment_key]) {
+          seenPayments[p.payment_key] = true;
+          if (paymentsBaseline)
+            pushAlert("💰", "دفعة Ko-fi جديدة من @" + p.username +
+              " — مستوى $" + [0,1,2,3,5][p.tier] + " (" + p.amount + " " +
+              p.currency + ")" + (p.activated ? " وتفعّلت ✅" : " وبانتظار التفعيل"),
+              p.created_at);
+        }
+      });
+      paymentsBaseline = true;
+    }, function () {});
+    // First successful check per source only records what already
+    // exists; later checks alert on genuinely new houses/payments.
+  }
+  function startAlertWatch() {
+    checkAlerts();
+    if (alertTimer) return;
+    alertTimer = setInterval(checkAlerts, 60000);
+  }
+  function stopAlertWatch() {
+    if (alertTimer) { clearInterval(alertTimer); alertTimer = null; }
+  }
+  if ($("alertDismiss")) $("alertDismiss").onclick = function () {
+    pendingAlerts = []; renderAlerts();
+  };
+
+  function dubaiDay(iso) {
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai",
+        year: "numeric", month: "2-digit", day: "2-digit" })
+        .format(new Date(iso));
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+  function renderGrowth() {
+    var box = $("growthBox"); if (!box) return;
+    var days = [], counts = {};
+    var todayKey = dubaiDay(new Date().toISOString()).split("-");
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(Date.UTC(+todayKey[0], +todayKey[1] - 1,
+        +todayKey[2] - i, 12));
+      var key = d.toISOString().slice(0, 10);
+      days.push({ key: key, label: d.toLocaleDateString("ar-EG-u-nu-latn",
+        { timeZone: "Asia/Dubai", weekday: "short" }) });
+      counts[key] = { houses: 0, users: 0 };
+    }
+    allHouses.forEach(function (h) {
+      var k = dubaiDay(h.created_at);
+      if (counts[k]) counts[k].houses++;
+    });
+    allUsers.forEach(function (u) {
+      var k = dubaiDay(u.signed_up_at);
+      if (counts[k]) counts[k].users++;
+    });
+    var max = 1, totH = 0, totU = 0;
+    days.forEach(function (d) {
+      max = Math.max(max, counts[d.key].houses, counts[d.key].users);
+      totH += counts[d.key].houses; totU += counts[d.key].users;
+    });
+    box.innerHTML = '<div class="growth-chart" role="img" aria-label="' +
+      "بيوت جديدة " + fmt(totH) + " ومسجلون جدد " + fmt(totU) +
+      ' آخر 7 أيام">' + days.map(function (d) {
+        var c = counts[d.key];
+        function bar(cls, n) {
+          return '<span class="growth-bar ' + cls + '" style="height:' +
+            Math.max(2, Math.round(n / max * 92)) + 'px"><b>' + fmt(n) +
+            "</b></span>";
+        }
+        return '<div class="growth-day"><div class="growth-bars">' +
+          bar("houses", c.houses) + bar("users", c.users) +
+          '</div><span class="growth-label">' + esc(d.label) + "</span></div>";
+      }).join("") + "</div>" +
+      '<p class="growth-legend"><span><i style="background:var(--adm-emerald)"></i>' +
+      "بيوت جديدة (" + fmt(totH) + ')</span><span>' +
+      '<i style="background:var(--adm-gold2)"></i>مسجلون جدد (' +
+      fmt(totU) + ")</span></p>";
+  }
+
+  function downloadFile(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // spreadsheet formula guard
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function villageRows() {
+    var codes = {};
+    allCodes.forEach(function (c) { codes[c.username] = c; });
+    var seen = {}, rows = [];
+    allHouses.forEach(function (h) {
+      seen[h.username] = true;
+      rows.push({ house: h, code: codes[h.username] || null });
+    });
+    allCodes.forEach(function (c) {
+      if (!seen[c.username]) rows.push({ house: null, code: c });
+    });
+    return rows;
+  }
+  if ($("exportVillageCsvBtn")) $("exportVillageCsvBtn").onclick = function () {
+    if (!allHouses.length && !allCodes.length) {
+      $("toolsMsg").textContent = "افتح تبويب القرية أولًا لجلب البيوت والأكواد.";
+      return;
+    }
+    var head = ["username", "district", "plot_index", "founding",
+      "country_code", "owner_bound", "style_tier", "house_created_at",
+      "code_status", "code_created_at", "code_used_at"];
+    var lines = [head.join(",")].concat(villageRows().map(function (r) {
+      var h = r.house || {}, c = r.code;
+      return [h.username || c.username, h.district || "", h.plot_index,
+        h.founding ? "yes" : (r.house ? "no" : ""), h.country_code || "",
+        r.house ? (h.owner_bound ? "yes" : "no") : "", h.style_tier,
+        h.created_at || "", c ? codeState(c) : "none",
+        c ? c.created_at : "", c ? (c.used_at || "") : ""]
+        .map(csvCell).join(",");
+    }));
+    downloadFile("athar-village-houses-codes.csv",
+      "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+    $("toolsMsg").textContent = "انصدّر ملف البيوت والأكواد ✅ (" +
+      fmt(lines.length - 1) + " صف)";
+  };
+  if ($("backupJsonBtn")) $("backupJsonBtn").onclick = function () {
+    if (!allHouses.length && !allUsers.length) {
+      $("toolsMsg").textContent = "انتظر جلب البيانات أو افتح تبويب القرية أولًا.";
+      return;
+    }
+    // Names and village state only: no emails, no hashes, no secrets.
+    var backup = {
+      generated_at: new Date().toISOString(),
+      houses: allHouses.map(function (h) {
+        return { username: h.username, display_name: h.display_name,
+          district: h.district, plot_index: h.plot_index,
+          founding: !!h.founding, country_code: h.country_code,
+          owner_bound: !!h.owner_bound, style_tier: h.style_tier || 0,
+          created_at: h.created_at };
+      }),
+      codes: allCodes.map(function (c) {
+        return { username: c.username, status: codeState(c),
+          has_house: !!c.has_house, created_at: c.created_at,
+          used_at: c.used_at };
+      }),
+      registered: allUsers.map(function (u) {
+        return { display_name: u.display_name, total_xp: u.total_xp,
+          provider: u.provider, signed_up_at: u.signed_up_at };
+      })
+    };
+    downloadFile("athar-backup.json", JSON.stringify(backup, null, 2),
+      "application/json;charset=utf-8");
+    $("toolsMsg").textContent = "اننزّلت النسخة الاحتياطية ✅ بلا إيميلات وبلا هاشات.";
+  };
+
+  function renderGlobalSearch() {
+    var box = $("globalResults"); if (!box) return;
+    var q = ($("globalSearch").value || "").trim().toLowerCase().replace(/^@/, "");
+    if (q.length < 2) { box.innerHTML = ""; return; }
+    function group(title, rows) {
+      if (!rows.length) return "";
+      return '<div class="gs-group"><h4>' + title + " (" + fmt(rows.length) +
+        ")</h4>" + rows.slice(0, 6).join("") + "</div>";
+    }
+    var houses = allHouses.filter(function (h) {
+      return h.username.indexOf(q) > -1 ||
+        String(h.display_name || "").toLowerCase().indexOf(q) > -1;
+    }).map(function (h) {
+      return '<button class="gs-row" type="button" data-gs="house" data-user="' +
+        esc(h.username) + '"><span>🏠 @' + esc(h.username) + "</span><small>" +
+        esc(DISTRICTS[h.district] || h.district || "") + " · " +
+        (h.owner_bound ? "مربوط" : "بانتظار صاحبه") +
+        '</small><span class="go">افتح القرية ←</span></button>';
+    });
+    var codes = allCodes.filter(function (c) {
+      return c.username.indexOf(q) > -1;
+    }).map(function (c) {
+      var labels = { ready: "جاهز", used: "مستعمل", revoked: "ملغي" };
+      return '<button class="gs-row" type="button" data-gs="code" data-user="' +
+        esc(c.username) + '"><span>🔑 @' + esc(c.username) +
+        '</span><small>كود ' + labels[codeState(c)] +
+        (c.has_house ? " · عنده بيت" : " · ما عنده بيت بعد") +
+        '</small><span class="go">افتح الأكواد ←</span></button>';
+    });
+    var users = allUsers.filter(function (u) {
+      return String(u.display_name || "").toLowerCase().indexOf(q) > -1;
+    }).map(function (u) {
+      return '<button class="gs-row" type="button" data-gs="user" data-user="' +
+        esc(u.display_name || "") + '"><span>✉️ ' +
+        esc(u.display_name || "بدون اسم") + "</span><small>⭐ " +
+        fmt(u.total_xp) + ' نقطة</small><span class="go">افتح المسجلين ←</span></button>';
+    });
+    box.innerHTML = (houses.length || codes.length || users.length)
+      ? group("🏠 بيوت", houses) + group("🔑 أكواد", codes) +
+        group("✉️ مسجلون", users)
+      : '<p class="muted empty">لا نتائج عن «' + esc(q) +
+        "». جرّب يوزر أو اسمًا آخر.</p>";
+  }
+  if ($("globalSearch")) {
+    $("globalSearch").addEventListener("input", renderGlobalSearch);
+    $("globalResults").addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest("[data-gs]");
+      if (!btn) return;
+      var kind = btn.getAttribute("data-gs"),
+          user = btn.getAttribute("data-user") || "";
+      if (kind === "house") {
+        openTab("village");
+        $("housesSearch").value = user; renderHouses();
+        $("housesSearch").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (kind === "code") {
+        openTab("village");
+        $("codesSearch").value = user; renderCodes();
+        $("codesSearch").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        openTab("users");
+        show("usersSearch", true);
+        $("usersSearch").value = user; renderUsers();
+        $("usersSearch").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+  }
+
+  var ACTION_LABELS = {
+    code_issue: "🔑 ولّدت كودًا خاصًا",
+    code_revoke: "🚫 ألغيت كودًا",
+    tier_set: "👑 فعّلت تيير بيت",
+    house_unbind: "🔓 فككت ربط بيت",
+    house_delete: "🗑️ حذفت بيتًا"
+  };
+  function logAction(action, username, detail) {
+    sb.rpc("admin_log_action", { p_action: action,
+      p_username: username || null, p_detail: detail || null })
+      .then(function () {
+        if (toolsLoaded.activity) loadActionLog();
+      }, function () {});
+  }
+  function loadActionLog() {
+    var box = $("actionLogBox"); if (!box) return;
+    sb.rpc("admin_list_action_log", { p_limit: 50 }).then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        box.innerHTML = '<p class="muted empty">سجل الإجراءات غير مفعّل بعد: نفّذ ملف ' +
+          'supabase-admin-plus.sql مرة واحدة في Supabase SQL Editor.</p>';
+        return;
+      }
+      if (!r.data || !r.data.length) {
+        box.innerHTML = '<p class="muted empty">لا إجراءات مسجلة بعد. أول إجراء تسوّيه من هنا بيظهر هنا.</p>';
+        return;
+      }
+      box.innerHTML = r.data.map(function (l) {
+        return '<div class="recent-row"><span class="recent-dot">🧾</span>' +
+          '<div class="recent-main"><div class="recent-title">' +
+          esc(ACTION_LABELS[l.action] || l.action) +
+          (l.username ? ' <span class="chip" dir="ltr">@' + esc(l.username) +
+            "</span>" : "") +
+          (l.detail ? ' <span class="chip">' + esc(l.detail) + "</span>" : "") +
+          '</div><div class="recent-meta">' + esc(alertTime(l.created_at)) +
+          " بتوقيت دبي</div></div></div>";
+      }).join("");
+    }, function () {
+      box.innerHTML = '<p class="muted empty">تعذّر جلب سجل الإجراءات. جرّب زر التحديث.</p>';
+    });
+  }
 
   function loadTop() {
     sb.rpc("get_leaderboard").then(function (r) {
@@ -590,8 +1101,8 @@
 
   // Compact tabs: one panel at a time; village/activity/system
   // lazy-load on first open, refresh re-fetches already-open tools.
-  var LOADERS = { village: loadHouses,
-    activity: function () { loadEvents(); loadRecent(); loadTop(); },
+  var LOADERS = { village: function () { loadHouses(); loadCodes(); },
+    activity: function () { loadEvents(); loadRecent(); loadTop(); loadActionLog(); },
     system: loadStatus };
   function openTab(name) {
     document.querySelectorAll(".adm-tab").forEach(function (t) {
@@ -606,6 +1117,12 @@
   }
   document.querySelectorAll(".adm-tab").forEach(function (t) {
     t.addEventListener("click", function () { openTab(t.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll("[data-goto-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      openTab(b.getAttribute("data-goto-tab"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   });
 
   $("exportCsvBtn").onclick = function () {
@@ -632,7 +1149,7 @@
   function handleSession(session) {
     var email = session && session.user && session.user.email;
     if (!email) {
-      stopOnlineWatch();
+      stopOnlineWatch(); stopAlertWatch();
       show("statsBox", false);
       show("logoutBtn", false);
       show("loginBox", true);
@@ -673,7 +1190,7 @@
   $("refreshBtn").onclick = loadStats;
   $("logoutBtn").onclick = function () {
     sb.auth.signOut().then(function () {
-      stopOnlineWatch();
+      stopOnlineWatch(); stopAlertWatch();
       show("statsBox", false);
       show("loginBox", true);
       msg("تم تسجيل الخروج.");

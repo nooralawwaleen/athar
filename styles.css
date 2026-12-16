@@ -1881,3 +1881,4 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
 a.open-world-stage{display:block;text-decoration:none;cursor:pointer}
 a.open-world-stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 .open-world-stats{margin:10px 0 0;font-weight:800;color:var(--emerald-ink,#174F4A)}
+.open-world-gate{margin:10px 0 0;padding:10px 12px;border:1px solid var(--gold,#C79A3B);border-radius:12px;background:rgba(199,154,59,.14);font-weight:800}

@@ -828,3 +828,41 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Honest limits: real multiplayer/public server/25-person rooms are
   still not server-backed; account save/XP/presence were source- and
   logic-tested, not driven with a real signed-in session in audit.
+- Open-world gate (owner rule 2026-12-16): the open world opens only
+  after building a house in the classic village. Site links check the
+  bound house; without one they show «ابنِ بيتك أولًا» and scroll to
+  the build section. The game itself shows the same invitation on
+  direct visits without a house.
+- Personal one-time house codes (owner order 2026-12-16,
+  supabase-village-personal-codes.sql): each person gets a code tied
+  to their Instagram username (ATHAR-XXXXXX, hash only stored),
+  consumed on successful build/bind, never reusable. Old shared code
+  ATHAR2026 cancelled (claim no longer checks village_settings, hash
+  scrambled, admin_set_village_code dropped). Generate per person in
+  admin village tab (admin_issue_village_code, owner-only) and send
+  it to them; re-issuing replaces the previous code.
+- Admin upgrade (2026-12-16, local): village tab gains a personal
+  codes section (admin_list_village_codes: status ready/used/revoked,
+  has-house, search, filters, summary counters, revoke + regenerate
+  with confirm, copy username; clear message if the RPC is not run
+  yet), houses gain filters (bound/unbound/founding/paid tier),
+  sorting (plot/newest/username/tier), status chip and copy-username;
+  overview gains ready/used code cards and quick links to tabs.
+  Owner-only, no emails in activity/online, no assistant, tabs kept.
+- Admin plus (2026-12-16, local, owner-approved six): in-admin alerts
+  while the page is open/visible (60s poll; new house + new Ko-fi
+  payment banner with time, first check is baseline only, no repeat
+  per session — explicitly NOT a phone notification), 7-day growth
+  bar chart (new houses + new registered per Dubai day, CSS only),
+  one CSV export merging houses + code status, global search across
+  houses/codes/registered (names only, jumps to the right tab),
+  owner action log (code issue/revoke, tier set, unbind, delete)
+  shown in Activity, and a JSON backup download (houses, code
+  status, registered display names/XP — no emails, hashes or
+  secrets). New supabase-admin-plus.sql (idempotent, owner-only via
+  admin_assert_owner, RLS no direct policies): admin_list_kofi_payments
+  (hashed payment_key, no message_id), admin_action_log +
+  admin_log_action + admin_list_action_log. UI names the SQL file
+  clearly until it is run. Publish admin.html + admin.js +
+  supabase-admin-plus.sql, then run the SQL once. Not visually or
+  live-RPC verified locally (no browser/session here).

@@ -394,6 +394,39 @@
   body.nightHome .startLine,body.nightHome #startCard .keys{color:rgba(210,224,255,.9);}
   #startBtn:active{filter:brightness(1.12);}
   #startCard .keys{margin-top:6px;font-size:11.5px;color:rgba(247,236,212,.75);line-height:1.7;}
+  /* house gate: the open world opens only for classic-village homeowners */
+  #houseGate{position:fixed;inset:0;z-index:80;display:none;align-items:center;
+    justify-content:center;padding:18px 14px
+    calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:radial-gradient(120% 90% at 50% 0%,rgba(23,94,76,.55),rgba(6,26,20,.88) 70%);}
+  #houseGate.open{display:flex;}
+  #houseGateCard{width:min(430px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;
+    scrollbar-width:none;text-align:center;color:#f7ecd4;
+    background:linear-gradient(180deg,rgba(10,58,46,.96),rgba(6,34,27,.97));
+    border:1.5px solid rgba(217,164,65,.85);border-radius:24px;
+    padding:26px 24px 22px;
+    box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 1px 0 rgba(242,201,107,.4);
+    animation:cardRise .7s cubic-bezier(.2,.9,.25,1) both;}
+  #houseGateCard::-webkit-scrollbar{display:none;}
+  #houseGateCard .gateLantern{width:52px;height:66px;margin:0 auto 6px;position:relative;
+    animation:lanternSway 4.5s ease-in-out infinite;transform-origin:50% 0;}
+  #houseGateCard .gateLantern .glow{position:absolute;inset:10px -22px;border-radius:50%;
+    background:radial-gradient(circle,rgba(242,201,107,.6),rgba(242,201,107,0) 68%);
+    animation:lanternGlow 2.6s ease-in-out infinite;}
+  #houseGateCard h2{font-family:"Amiri",serif;font-size:clamp(27px,7vw,36px);
+    margin:4px 0 8px;color:#f2c96b;line-height:1.35;
+    text-shadow:0 3px 18px rgba(0,0,0,.65);}
+  #houseGateCard p{margin:0 auto 6px;font-size:16.5px;line-height:1.9;
+    color:rgba(247,236,212,.94);max-width:340px;}
+  #houseGateCard .gateSub{font-size:13px;color:rgba(247,236,212,.72);line-height:1.8;}
+  #houseGateBtn{display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:62px;margin:18px auto 4px;width:100%;max-width:360px;
+    border-radius:18px;border:2px solid #f2c96b;text-decoration:none;
+    background:linear-gradient(180deg,#e8b856,#c98f2e);color:#2a1a05;
+    font-family:inherit;font-size:19px;font-weight:800;
+    box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,243,214,.8);}
+  #houseGateBtn:active{filter:brightness(1.1);}
+  #houseGateBtn svg{width:26px;height:26px;flex:none;}
   /* login page: lantern emblem, living card, character picker, stats, settings */
   #startCard{max-height:calc(100dvh - 36px);overflow-y:auto;scrollbar-width:none;
     animation:cardRise .9s cubic-bezier(.2,.9,.25,1) both;}
@@ -922,6 +955,34 @@
   </div>
 </div>
 
+<div id="houseGate" role="dialog" aria-modal="true" aria-labelledby="houseGateTitle">
+  <div id="houseGateCard">
+    <div class="gateLantern" aria-hidden="true">
+      <div class="glow"></div>
+      <svg viewBox="0 0 58 74" width="52" height="66">
+        <circle cx="29" cy="7" r="4.5" fill="none" stroke="#d9a441" stroke-width="3"/>
+        <path d="M17 16h24l4 8H13z" fill="#a8741f"/>
+        <path d="M15 24h28l3 30H12z" fill="#0a3a2e" stroke="#d9a441" stroke-width="2.4"/>
+        <path d="M20 29h18l2 20H18z" fill="#f2c96b"/>
+        <path d="M29 33l3.2 6.5L29 46l-3.2-6.5z" fill="#fff3d0"/>
+        <path d="M12 54h34l-4 8H16z" fill="#a8741f"/>
+        <circle cx="29" cy="67" r="3.4" fill="#d9a441"/>
+      </svg>
+    </div>
+    <h2 id="houseGateTitle">ابنِ بيتك في قرية أَثَر أولًا</h2>
+    <p id="houseGateText">العالم المفتوح يفتح لأصحاب البيوت في القرية الكلاسيكية.
+      ابنِ بيتك هناك، وبعدها يفتح لك العالم المفتوح ببيتك واسمك.</p>
+    <a id="houseGateBtn" href="https://athar-phi-lake.vercel.app/#/village" target="_top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/>
+        <path d="M10 19.5v-5h4v5"/></svg>
+      <span id="houseGateBtnText">ابنِ بيتك في القرية</span>
+    </a>
+    <p class="gateSub" id="houseGateSub">عندك بيت أصلًا؟ ادخل العالم المفتوح من زرّه في صفحة القرية بالموقع.</p>
+  </div>
+</div>
+
 <div id="errBox"></div>
 </div>
 
@@ -979,6 +1040,86 @@ function parseAtharUrlIdentity(){
 }
 var atharUrlIdentity=parseAtharUrlIdentity();
 var linkedHouseUsername=atharUrlIdentity.house||"";
+/* The open world opens only after building a house in the classic
+   ATHAR village: a house parameter from the site, an account-linked
+   house, or a house linked in a local save. Direct links without a
+   house meet the invitation gate instead of the game. */
+function atharHouseFromSaveData(data){
+  if(!data||typeof data!=="object")return "";
+  return atharNormalizeUsername(data.accountHouse);
+}
+function hasAtharHouse(){
+  if(linkedHouseUsername)return true;
+  try{
+    if(typeof atharAccountWrapper!=="undefined"&&atharAccountWrapper&&
+       atharAccountWrapper.slots){
+      var slots=atharAccountWrapper.slots;
+      for(var key in slots){
+        var fromAccount=atharHouseFromSaveData(slots[key]);
+        if(fromAccount){ linkedHouseUsername=fromAccount; return true; }
+      }
+    }
+    for(var i=0;i<localStorage.length;i++){
+      var lsKey=localStorage.key(i)||"";
+      if(!/^athar-(save|public|room|village):/.test(lsKey))continue;
+      var fromLocal=atharHouseFromSaveData(
+        JSON.parse(localStorage.getItem(lsKey)||"null"));
+      if(fromLocal){ linkedHouseUsername=fromLocal; return true; }
+    }
+  }catch(e){}
+  return false;
+}
+var houseGateSettled=false;
+function refreshHouseGate(){
+  var gate=document.getElementById("houseGate");
+  if(!gate)return;
+  if(hasAtharHouse()){
+    if(gate.classList.contains("open")&&typeof toast==="function")
+      toast(L("وجدنا بيتك في القرية","We found your village house"),
+        L("العالم المفتوح مفتوح لك — أهلًا بك","The open world is open for you"));
+    gate.classList.remove("open");
+    houseGateSettled=true;
+    return;
+  }
+  var accountPending=typeof atharAccountSaveLoading!=="undefined"&&
+    atharAccountSaveLoading;
+  if(!accountPending){
+    gate.classList.add("open");
+    houseGateSettled=true;
+  }
+}
+(function initHouseGate(){
+  var gate=document.getElementById("houseGate");
+  if(atharUrlIdentity.lang==="en"){
+    document.getElementById("houseGateTitle").textContent=
+      "Build your house in Athar Village first";
+    document.getElementById("houseGateText").textContent=
+      "The open world opens for homeowners in the classic village. "+
+      "Build your house there, and the open world will open with your house and name.";
+    document.getElementById("houseGateBtnText").textContent=
+      "Build your house in the village";
+    document.getElementById("houseGateSub").textContent=
+      "Already have a house? Enter the open world from its button on the village page.";
+  }
+  /* registered before the start handlers: no house, no entry */
+  document.getElementById("startBtn").addEventListener("click",function(e){
+    if(hasAtharHouse())return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    gate.classList.add("open");
+  });
+  var tries=0;
+  var timer=setInterval(function(){
+    tries++;
+    refreshHouseGate();
+    if(houseGateSettled||tries>40)clearInterval(timer);
+    else if(tries===16){
+      /* account/house lists are slow: show the invitation meanwhile;
+         it lifts itself the moment a linked house appears */
+      if(!hasAtharHouse())gate.classList.add("open");
+    }
+  },250);
+})();
 function normalizeAtharSiteState(raw){
   if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={};
   raw.xp=Math.max(0,Math.floor(Number(raw.xp)||0));
@@ -1379,7 +1520,7 @@ function sStep(run){
   var kind="sand";
   try{ kind=groundKind(pPos.x,pPos.z); }catch(e){}
   stepSide=-stepSide;
-  var pan=stepSide*0.16, v=(run?0.052:0.036)*rand(0.85,1.15);
+  var pan=stepSide*0.16, v=(run?0.058:0.041)*rand(0.88,1.12);
   if(kind==="stone"){
     noiseHit(.08,1500,v,"bandpass",0,{pan:pan,q:1.4,sweep:800});
     tone(rand(150,195),.07,"triangle",v*0.55,0,{pan:pan,filter:900});
@@ -1415,9 +1556,9 @@ function sBell(){ tone(1046,.85,"sine",.055); tone(1568,.6,"sine",.03,.02);
 function sBird(){
   if(!ambienceOn||!soundSettings.nature)return;
   var base=rand(2200,3200), pan=rand(-0.7,0.7);
-  tone(base,.13,"sine",.02,0,{chan:"amb",pan:pan,glide:base*1.22});
-  tone(base*1.18,.11,"sine",.018,.15,{chan:"amb",pan:pan,glide:base*0.96});
-  tone(base*0.94,.17,"sine",.015,.29,{chan:"amb",pan:pan,glide:base*1.08});
+  tone(base,.13,"sine",.024,0,{chan:"amb",pan:pan,glide:base*1.22});
+  tone(base*1.18,.11,"sine",.021,.15,{chan:"amb",pan:pan,glide:base*0.96});
+  tone(base*0.94,.17,"sine",.018,.29,{chan:"amb",pan:pan,glide:base*1.08});
 }
 function sCricket(){
   if(!ambienceOn||!soundSettings.nature)return;
@@ -1461,7 +1602,15 @@ container.appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
 var DAY={sky:new THREE.Color(0x74bde6),fog:new THREE.Color(0xd8e4c4),sun:3.05,hemi:1.14,exp:1.17};
-var NIGHT={sky:new THREE.Color(0x101c36),fog:new THREE.Color(0x182642),sun:0.32,hemi:0.34,exp:0.98};
+var NIGHT={sky:new THREE.Color(0x101c36),fog:new THREE.Color(0x182642),sun:0.32,hemi:0.46,exp:1.05};
+var SUNSET={top:new THREE.Color(0x5a6fb0),hor:new THREE.Color(0xf6a95c),
+  fog:new THREE.Color(0xe8b98a),sky:new THREE.Color(0xd98a5e)};
+var SUN_DAY_COLOR=new THREE.Color(0xffe0ae),
+    SUN_SET_COLOR=new THREE.Color(0xff9a4d),
+    MOON_COLOR=new THREE.Color(0x9db8e8),
+    HEMI_DAY_COLOR=new THREE.Color(0xd8ecff),
+    HEMI_SET_COLOR=new THREE.Color(0xffd9b0),
+    HEMI_NIGHT_COLOR=new THREE.Color(0x8fa8cc);
 scene.background=DAY.sky.clone();
 scene.fog=new THREE.Fog(DAY.fog.clone(),62,190);
 var camera=new THREE.PerspectiveCamera(stageW()/stageH()>=1.4?62:72,stageW()/stageH(),0.1,460);
@@ -1499,7 +1648,8 @@ sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-34; sun.shadow.camera.right=34;
 sun.shadow.camera.top=34; sun.shadow.camera.bottom=-34;
 sun.shadow.camera.near=4; sun.shadow.camera.far=160;
-sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.25; sun.shadow.radius=6;
+sun.shadow.bias=-0.0002; sun.shadow.normalBias=0.14; sun.shadow.radius=6;
+var shadowQualityOn=!LOW_END;
 scene.add(sun); scene.add(sun.target);
 /* soft warm bounce from the sand so shaded walls keep their colour */
 var bounce=new THREE.DirectionalLight(0xffd9a0,0.38);
@@ -1964,6 +2114,7 @@ function signMesh(text,w,h){
 var MUD=[0xd29a58,0xc78a4a,0xdda763,0xbf7f42,0xd8a55e];
 var houses=[];
 var houseSeq=0;
+var wavingFlags=[]; /* {obj,phase,base} animated in the polish update */
 function addLocalCollider(hx,hz,ry,lx,lz,w,d,opts){
   var c=Math.cos(ry), sn=Math.sin(ry);
   var wx=hx+lx*c+lz*sn, wz=hz-lx*sn+lz*c;
@@ -2357,7 +2508,7 @@ function house(x,z,w,d,h,ry,name,opts){
     houseTierHalos.push(haloMat);
   }
   if(name){
-    var signW=opts.signSub?3.15:2.7, signH=opts.signSub?0.78:0.68;
+    var signW=opts.signSub?3.65:3.1, signH=opts.signSub?0.92:0.8;
     var signY=Math.min(doorH+0.82,h-0.5);
     if(styleTier>=1){
       box(g,signW+0.34,signH+0.3,0.08,0,signY,d/2+0.09,0xd9a441,
@@ -2382,6 +2533,8 @@ function house(x,z,w,d,h,ry,name,opts){
       styleTier>=4?"#fff3d0":(opts.founding?"#f2c96b":"#d9a441"),
       opts.labelSub||"");
     houseLabel.position.set(0,h+(hasTower?5.15:3.55),0);
+    houseLabel.scale.multiplyScalar(1.3);
+    houseLabel.userData.baseScale=houseLabel.scale.clone();
     if(styleTier>=4){
       houseLabel.material.color=new THREE.Color(0xfff0b8);
       var labelGlowMat=new THREE.MeshBasicMaterial({color:0xffd98a,
@@ -2397,13 +2550,34 @@ function house(x,z,w,d,h,ry,name,opts){
   }
   if(opts.countryCode&&flagEmoji(opts.countryCode)){
     var flagX=-w/2+0.68, flagZ=d/2-0.68;
-    box(g,0.11,2.5,0.11,flagX,h+2.05,flagZ,0x5d3d1e,{noShadow:true});
-    box(g,0.28,0.28,0.28,flagX,h+3.38,flagZ,0xf2c96b,{noShadow:true,ry:Math.PI/4});
-    var countryFlag=new THREE.Mesh(new THREE.PlaneGeometry(1.25,0.88),
+    box(g,0.11,2.7,0.11,flagX,h+2.15,flagZ,0x5d3d1e,{noShadow:true});
+    box(g,0.3,0.3,0.3,flagX,h+3.58,flagZ,0xf2c96b,{noShadow:true,ry:Math.PI/4});
+    var flagPivot=new THREE.Group();
+    flagPivot.position.set(flagX,h+3.02,flagZ);
+    g.add(flagPivot);
+    var countryFlag=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.08),
       new THREE.MeshLambertMaterial({map:flagTex(opts.countryCode),
         transparent:true,side:THREE.DoubleSide}));
-    countryFlag.position.set(flagX+0.68,h+2.82,flagZ);
-    g.add(countryFlag);
+    countryFlag.position.set(0.82,0,0);
+    flagPivot.add(countryFlag);
+    wavingFlags.push({obj:flagPivot,phase:idx*1.37,base:0,amp:0.34});
+  }
+  if(opts.realVillage||opts.labelText){
+    /* a small pennant on every village roof, fluttering in the breeze */
+    var penX=w/2-0.68, penZ=d/2-0.68;
+    box(g,0.09,2.1,0.09,penX,h+1.85,penZ,0x5d3d1e,{noShadow:true});
+    var penPivot=new THREE.Group();
+    penPivot.position.set(penX,h+2.68,penZ);
+    g.add(penPivot);
+    var penGeo=new THREE.BufferGeometry();
+    penGeo.setAttribute("position",new THREE.Float32BufferAttribute(
+      [0,0.3,0, 0,-0.3,0, 1.35,0,0],3));
+    penGeo.setIndex([0,1,2]);
+    penGeo.computeVertexNormals();
+    var pennant=new THREE.Mesh(penGeo,new THREE.MeshLambertMaterial({
+      color:accent,side:THREE.DoubleSide}));
+    penPivot.add(pennant);
+    wavingFlags.push({obj:penPivot,phase:idx*2.11+0.7,base:0,amp:0.42});
   }
   /* striped awning over the door, hanging carpet, planters, lantern pair */
   for(var aw=0;aw<6;aw++){
@@ -2482,6 +2656,36 @@ function house(x,z,w,d,h,ry,name,opts){
   addLocalCollider(x,z,ry,chX,chZ,0.95,1.45,{noMap:true});
   box(g,0.55,0.75,0.55,w/2-0.85,0.38,d/2-0.9,0xa85f38);
   box(g,0.42,0.55,0.42,w/2-1.5,0.28,d/2-0.8,0x96532f);
+  /* prayer corner with a mihrab frame, kept clear and tidy */
+  box(g,1.35,0.07,2.0,-(w/2-1.15),0.16,d/2-1.55,0x177e70,{noShadow:true});
+  box(g,1.05,0.08,1.7,-(w/2-1.15),0.17,d/2-1.55,0xf2e7d0,{noShadow:true});
+  box(g,0.75,0.09,1.35,-(w/2-1.15),0.18,d/2-1.55,0x177e70,{noShadow:true});
+  box(g,1.15,1.7,0.1,-(w/2-1.15),1.35,d/2-0.48,0xd9a441,{noShadow:true});
+  box(g,0.88,1.42,0.12,-(w/2-1.15),1.28,d/2-0.47,0x0f5a4c,{noShadow:true});
+  box(g,0.3,0.3,0.14,-(w/2-1.15),2.05,d/2-0.46,0xf2c96b,
+    {noShadow:true,rz:Math.PI/4});
+  /* tea tray with pot and cups on the table, a neat book stack beside it */
+  box(g,0.95,0.07,0.7,tbX-0.25,1.07,tbZ-0.15,0xd9a441,{noShadow:true});
+  box(g,0.34,0.4,0.34,tbX-0.45,1.3,tbZ-0.18,0xb9c2c9,{noShadow:true});
+  box(g,0.16,0.12,0.16,tbX-0.45,1.55,tbZ-0.18,0x8d99a4,{noShadow:true});
+  [[-0.08,-0.32],[0.12,-0.05],[-0.05,0.18]].forEach(function(cp){
+    box(g,0.17,0.16,0.17,tbX+cp[0],1.18,tbZ+cp[1],0xf7ecd4,{noShadow:true});
+  });
+  for(var bst=0;bst<3;bst++)
+    box(g,0.62-bst*0.07,0.13,0.46,tbX+0.58,1.1+bst*0.14,tbZ-0.28,
+      bookCols[(idx+bst*2)%bookCols.length],{noShadow:true,ry:bst*0.16});
+  /* folded blankets on the chest and a plant by the door */
+  box(g,0.78,0.2,1.1,chX,1.08,chZ,rug,{noShadow:true});
+  box(g,0.68,0.18,0.95,chX,1.27,chZ,0xf2e7d0,{noShadow:true});
+  box(g,0.5,0.55,0.5,w/2-0.8,0.28,d/2-1.9,0xa85f38);
+  box(g,0.72,0.62,0.72,w/2-0.8,0.85,d/2-1.9,0x3f7d3a,{noShadow:true});
+  box(g,0.5,0.45,0.5,w/2-0.8,1.3,d/2-1.9,0x4c8a42,{noShadow:true});
+  /* wall jars on a small shelf above the chest */
+  box(g,0.5,0.1,1.7,chX,2.15,chZ,0x6b4423,{noShadow:true});
+  [-0.55,0,0.55].forEach(function(jz,ji){
+    box(g,0.34,0.48,0.34,chX,2.44,chZ+jz,
+      [0xa85f38,0x177e70,0xd9a441][ji],{noShadow:true});
+  });
   /* hanging lantern */
   box(g,0.07,0.4,0.07,0,h-0.18,-0.3,0x4a3016,{noShadow:true});
   var inLamp=mat(0xffd98a,{emissive:0x9a6a1a}); lampGlowMats.push(inLamp);
@@ -3744,7 +3948,17 @@ var ACT_SPOTS=[
  {x:-21.5,z:3.5,h:-Math.PI/2,act:"carry"},
  {x:0,z:28,h:Math.PI,act:"stroll"},
  {x:-15,z:-26,h:0.8,act:"stroll"},
- {x:15,z:24,h:-0.6,act:"stroll"}
+ {x:15,z:24,h:-0.6,act:"stroll"},
+ {x:20,z:11.8,h:Math.PI,act:"browse"},
+ {x:30,z:11.8,h:Math.PI,act:"browse"},
+ {x:25,z:0.4,h:0,act:"browse"},
+ {x:25,z:6,h:Math.PI/2,act:"chat"},
+ {x:-21.2,z:8.6,h:-Math.PI/2,act:"carry"},
+ {x:-26.8,z:3.2,h:Math.PI/2,act:"carry"},
+ {x:5.5,z:9.5,h:-0.7,act:"sweep"},
+ {x:-5.5,z:2.5,h:0.7,act:"chat"},
+ {x:8.5,z:12.5,h:Math.PI,act:"sit",seat:0.62},
+ {x:-8.5,z:-0.5,h:0,act:"sit",seat:0.62}
 ];
 ACT_SPOTS.forEach(function(sp){ if(sp.chair)makeChair(sp.x,sp.z,sp.h); });
 function npcProps(person){
@@ -3871,45 +4085,195 @@ function boat(x,z,ry,color){
   return g;
 }
 var MOUNTAINS=[];
-function mountain(x,z,r,h,rock){
-  /* a craggy cluster of faceted peaks with a scree skirt, not a smooth cone;
-     every peak is registered so the ground height follows its slope:
-     you climb the mountain, you never walk inside it */
-  var g=new THREE.Group(); g.position.set(x,0,z); g.userData.static=true; scene.add(g);
-  var rocks=[rock||0x8a715c,0x77604e,0x9a7f63,0x6b5546,0x86755f];
-  var peaks=[[0,0,1,1],[0.55,0.3,0.62,0.72],[-0.5,0.42,0.55,0.6],
-             [0.28,-0.55,0.48,0.52],[-0.42,-0.38,0.42,0.45]];
-  peaks.forEach(function(pk,i){
-    var pr=r*pk[2], ph=h*pk[3];
-    var m=new THREE.Mesh(new THREE.ConeGeometry(pr,ph,5+(i%3)),
-      new THREE.MeshLambertMaterial({color:rocks[i%rocks.length],flatShading:true}));
-    m.position.set(pk[0]*r,ph/2-1.2,pk[1]*r);
-    m.rotation.y=rand(0,3); m.rotation.z=rand(-0.045,0.045);
-    m.castShadow=true; g.add(m);
-    if(i===0&&h>34){
-      var cap=new THREE.Mesh(new THREE.ConeGeometry(pr*0.17,ph*0.17,6),
-        new THREE.MeshLambertMaterial({color:0xf4f7fa,flatShading:true}));
-      cap.position.set(pk[0]*r,ph*0.915-1.2,pk[1]*r);
-      cap.rotation.y=m.rotation.y; g.add(cap);
+var SUMMITS=[]; /* reachable named peaks with a golden lantern + treasure */
+function mtnRand(seed){
+  seed=seed>>>0;
+  return function(){
+    seed=(seed*1664525+1013904223)>>>0;
+    return seed/4294967296;
+  };
+}
+/* One analytic heightfield drives BOTH the visible mesh and every
+   collision/ground query, so the surface you see is exactly the surface
+   you stand on: no walking inside a peak, no floating, no clipped faces. */
+function mountainPeakHeight(pk,x,z){
+  var dx=x-pk.x, dz=z-pk.z, d2=dx*dx+dz*dz;
+  if(d2>=pk.r*pk.r)return 0;
+  var d=Math.sqrt(d2), t=d/pk.r, u=1-t;
+  /* smoothstep profile: flat summit, gentle foothill, steepest mid-face;
+     cheap polynomial so building 25+ massifs never freezes the phone */
+  var prof=u*u*(3-2*u);
+  var ridge=1;
+  if(d>0.01&&t>0.04&&t<0.96){
+    /* sin(k*angle+phase) via repeated complex multiplication */
+    var ca=dx/d, sa=dz/d, zr=ca, zi=sa;
+    for(var k=1;k<pk.ridgeK;k++){
+      var nr=zr*ca-zi*sa; zi=zr*sa+zi*ca; zr=nr;
     }
-  });
-  var entry={x:x,z:z,r:r*1.3,peaks:peaks.map(function(pk){
-    return {x:x+pk[0]*r,z:z+pk[1]*r,r:r*pk[2],h:h*pk[3]};
-  })};
-  entry.peaks.push({x:x,z:z,r:r*1.18,h:h*0.16});
-  MOUNTAINS.push(entry);
-  var skirt=new THREE.Mesh(new THREE.ConeGeometry(r*1.18,h*0.16,9),
-    new THREE.MeshLambertMaterial({color:0xa68a63,flatShading:true}));
-  skirt.position.y=h*0.08-1; skirt.rotation.y=rand(0,3); g.add(skirt);
-  for(var bi=0;bi<5;bi++){
-    var ba=rand(0,Math.PI*2), bd=r*rand(0.75,1.15), bs=rand(0.8,2.0);
-    var boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(bs,0),
-      new THREE.MeshLambertMaterial({color:rocks[bi%rocks.length],flatShading:true}));
-    boulder.position.set(Math.cos(ba)*bd,bs*0.35,Math.sin(ba)*bd);
-    boulder.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-    boulder.castShadow=true; g.add(boulder);
+    var bell=Math.sin(Math.PI*Math.min(1,t*1.15));
+    ridge=1+pk.ridge*(zi*pk.cosPhase+zr*pk.sinPhase)*bell;
   }
-  return g;
+  return pk.h*prof*ridge;
+}
+function mountainEntryHeight(entry,x,z){
+  var y=0;
+  for(var i=0;i<entry.peaks.length;i++){
+    var ph=mountainPeakHeight(entry.peaks[i],x,z);
+    if(ph>y)y=ph;
+  }
+  return y;
+}
+var mountainMat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
+var boulderGeo=new THREE.DodecahedronGeometry(1,0);
+var shrubGeo=new THREE.IcosahedronGeometry(1,0);
+var boulderMats=[0x8a715c,0x77604e,0x9a7f63,0x6b5546].map(function(c){
+  return new THREE.MeshLambertMaterial({color:c,flatShading:true});
+});
+var shrubMats=[0x4c7a3a,0x5d8a42,0x3f6d34].map(function(c){
+  return new THREE.MeshLambertMaterial({color:c,flatShading:true});
+});
+/* every foothill boulder/shrub in the world shares two instanced draws */
+var boulderInst=null, shrubInst=null, boulderInstCount=0, shrubInstCount=0;
+var _instM=new THREE.Matrix4(), _instQ=new THREE.Quaternion(),
+    _instE=new THREE.Euler(), _instP=new THREE.Vector3(),
+    _instS=new THREE.Vector3(), _instC=new THREE.Color();
+function foothillInstanced(kind){
+  if(kind==="boulder"&&boulderInst)return boulderInst;
+  if(kind==="shrub"&&shrubInst)return shrubInst;
+  var inst=new THREE.InstancedMesh(
+    kind==="boulder"?boulderGeo:shrubGeo,
+    new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),240);
+  inst.count=0;
+  inst.castShadow=kind==="boulder";
+  inst.receiveShadow=true;
+  inst.frustumCulled=false;
+  scene.add(inst);
+  if(kind==="boulder")boulderInst=inst; else shrubInst=inst;
+  return inst;
+}
+function addFoothillInstance(kind,x,y,z,scale,sy,rotY,colorHex){
+  var inst=foothillInstanced(kind);
+  var index=kind==="boulder"?boulderInstCount++:shrubInstCount++;
+  if(index>=240)return;
+  _instE.set(rotY*1.7,rotY,rotY*0.6);
+  _instQ.setFromEuler(_instE);
+  _instP.set(x,y,z);
+  _instS.set(scale,scale*sy,scale);
+  _instM.compose(_instP,_instQ,_instS);
+  inst.setMatrixAt(index,_instM);
+  inst.setColorAt(index,_instC.setHex(colorHex));
+  inst.count=index+1;
+  inst.instanceMatrix.needsUpdate=true;
+  if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
+}
+function mountain(x,z,r,h,rock){
+  /* varied natural massif: a main summit, 4-6 lesser peaks at seeded
+     offsets/heights and a broad sandy apron — never a uniform pyramid */
+  var rnd=mtnRand(Math.floor((x+500)*73856093)^Math.floor((z+500)*19349663));
+  function peakAt(px,pz,pr,ph,ridge){
+    var phase=rnd()*6.283;
+    return {x:px,z:pz,r:pr,h:ph,phase:phase,cosPhase:Math.cos(phase),
+      sinPhase:Math.sin(phase),ridge:ridge,ridgeK:3+Math.floor(rnd()*3)};
+  }
+  var peaks=[peakAt(x,z,r,h,0.09+rnd()*0.08)];
+  var subs=4+Math.floor(rnd()*3);
+  for(var i=0;i<subs;i++){
+    var ang=rnd()*Math.PI*2, dist=r*(0.34+rnd()*0.34);
+    peaks.push(peakAt(x+Math.cos(ang)*dist,z+Math.sin(ang)*dist,
+      r*(0.4+rnd()*0.22),h*(0.4+rnd()*0.28),0.11+rnd()*0.1));
+  }
+  peaks.push(peakAt(x,z,r*1.22,h*0.11,0.05));
+  var entry={x:x,z:z,r:r*1.3,h:h,peaks:peaks};
+  MOUNTAINS.push(entry);
+  /* polar mesh sampled from the same heightfield; the outer ring tucks
+     below the sand so the foothill edge is sealed, never a cut surface */
+  var R=r*1.3, rings=22, segs=56;
+  var pos=[], col=[], idx=[];
+  var cSand=new THREE.Color(0xc9a86f), cRock=new THREE.Color(rock||0x8a715c),
+      cGrey=new THREE.Color(0x7d7468), cSnow=new THREE.Color(0xf4f7fa),
+      cTmp=new THREE.Color();
+  var snowLine=h>26?0.66:(h>19?0.8:2);
+  var gridH=[mountainEntryHeight(entry,x,z)], gridR=[0];
+  for(var ring=1;ring<=rings;ring++){
+    var rad=R*Math.pow(ring/rings,0.85);
+    gridR.push(rad);
+    for(var si=0;si<segs;si++){
+      var a=si/segs*Math.PI*2;
+      gridH.push(ring===rings?-0.45:
+        mountainEntryHeight(entry,x+Math.cos(a)*rad,z+Math.sin(a)*rad));
+    }
+  }
+  function vertex(wx,wz,wy,grad){
+    pos.push(wx,wy,wz);
+    var hf=clamp(wy/h,0,1);
+    var steep=clamp((grad-0.55)/0.9,0,1);
+    cTmp.copy(cSand).lerp(cRock,clamp((hf-0.03)/0.35,0,1));
+    cTmp.lerp(cGrey,steep*0.65);
+    var snow=clamp((hf-snowLine)/0.16,0,1)*(1-steep*0.55);
+    if(snow>0)cTmp.lerp(cSnow,snow);
+    var jitter=0.96+rnd()*0.08;
+    col.push(Math.min(1,cTmp.r*jitter),Math.min(1,cTmp.g*jitter),
+             Math.min(1,cTmp.b*jitter));
+  }
+  vertex(x,z,gridH[0],0);
+  for(var ring2=1;ring2<=rings;ring2++){
+    var rad2=gridR[ring2];
+    var drIn=rad2-gridR[ring2-1];
+    var drOut=ring2<rings?gridR[ring2+1]-rad2:drIn;
+    for(var si2=0;si2<segs;si2++){
+      var a2=si2/segs*Math.PI*2;
+      var gi=1+(ring2-1)*segs+si2;
+      var hIn=ring2===1?gridH[0]:gridH[gi-segs];
+      var hOut=ring2<rings?gridH[gi+segs]:gridH[gi];
+      var gradR=Math.abs(hOut-hIn)/Math.max(0.6,drIn+drOut);
+      var hL=gridH[1+(ring2-1)*segs+(si2+segs-1)%segs];
+      var hR=gridH[1+(ring2-1)*segs+(si2+1)%segs];
+      var gradT=Math.abs(hR-hL)/Math.max(0.6,2*rad2*Math.PI/segs);
+      vertex(x+Math.cos(a2)*rad2,z+Math.sin(a2)*rad2,gridH[gi],
+             Math.hypot(gradR,gradT));
+    }
+  }
+  for(var si3=0;si3<segs;si3++)
+    idx.push(0,1+(si3+1)%segs,1+si3);
+  for(var ring3=1;ring3<rings;ring3++){
+    var inner=1+(ring3-1)*segs, outer=1+ring3*segs;
+    for(var si4=0;si4<segs;si4++){
+      var n4=(si4+1)%segs;
+      idx.push(inner+si4,outer+n4,outer+si4);
+      idx.push(inner+si4,inner+n4,outer+n4);
+    }
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  var mesh=new THREE.Mesh(geo,mountainMat);
+  mesh.castShadow=true; mesh.receiveShadow=true;
+  scene.add(mesh);
+  entry.mesh=mesh;
+  /* boulders and shrubs sit ON the foothill surface; big boulders are
+     solid so nobody disappears inside a rock */
+  for(var bi=0;bi<6;bi++){
+    var ba=rnd()*Math.PI*2, bd=r*(0.55+rnd()*0.6);
+    var bx=x+Math.cos(ba)*bd, bz=z+Math.sin(ba)*bd;
+    var by=mountainEntryHeight(entry,bx,bz);
+    if(by<0.25||by>h*0.42)continue;
+    var bs=0.7+rnd()*1.3;
+    addFoothillInstance("boulder",bx,by+bs*0.28,bz,bs,1,rnd()*3,
+      [0x8a715c,0x77604e,0x9a7f63,0x6b5546][bi%4]);
+    if(bs>1.15)addCollider(bx,bz,bs*1.45,bs*1.45,{noMap:true});
+  }
+  for(var shi=0;shi<7;shi++){
+    var sa=rnd()*Math.PI*2, sd=r*(0.68+rnd()*0.52);
+    var sx=x+Math.cos(sa)*sd, sz=z+Math.sin(sa)*sd;
+    var sy=mountainEntryHeight(entry,sx,sz);
+    if(sy<0.15||sy>h*0.3)continue;
+    var ss=0.5+rnd()*0.55;
+    addFoothillInstance("shrub",sx,sy+ss*0.45,sz,ss,0.72,rnd()*3,
+      [0x4c7a3a,0x5d8a42,0x3f6d34][shi%3]);
+  }
+  return entry;
 }
 (function(){
   /* sea + beach + foam line */
@@ -4020,18 +4384,35 @@ function mountain(x,z,r,h,rock){
     /* lamp posts at both ends of the bridge */
     lampPost(-72.6,bz-3.1); lampPost(-87.4,bz+3.1);
   });
-  /* waterfall where the river leaves the mountains */
-  mountain(-84,-66,17,26,0x77604e); mountain(-70,-62,13,20,0x8a715c);
-  var fall=box(scene,3.2,8.5,0.35,-80,4.2,-57.5,waterMatShared,{noShadow:true});
+  /* waterfall where the river leaves the mountains; its peak is a
+     named summit you can climb for the treasure and the village view */
+  mountain(-85,-68,16,24,0x77604e); mountain(-68,-64,12,16,0x8a715c);
+  SUMMITS.push({id:"waterfall",name:"قمة الشلال",x:-85,z:-68});
+  [[-83.5,-60.5,3.4],[-76.5,-60.5,3.2],[-80,-62,4.2],[-80,-59.5,2.6]]
+    .forEach(function(rk,i){
+      var cliffRock=new THREE.Mesh(boulderGeo,boulderMats[i%boulderMats.length]);
+      cliffRock.position.set(rk[0],rk[2]*0.72,rk[1]);
+      cliffRock.scale.set(rk[2],rk[2]*1.35,rk[2]*0.8);
+      cliffRock.rotation.set(i*1.1,i*2.3,0);
+      cliffRock.castShadow=true; scene.add(cliffRock);
+    });
+  addCollider(-83.5,-60.5,4.6,4.6,{noMap:true});
+  addCollider(-76.5,-60.5,4.4,4.4,{noMap:true});
+  var fall=box(scene,3.2,6.4,0.35,-80,3.2,-57.5,waterMatShared,{noShadow:true});
   fall.rotation.x=0.18;
   box(scene,5.5,0.14,4,-80,0.12,-54.5,foamMat,{noShadow:true});
-  /* mountain ring around the village, open toward the sea */
-  [[-95,-95,34,40],[-45,-118,40,48],[5,-125,44,52],[58,-115,38,44],[105,-92,34,38],
-   [-122,-45,36,42],[125,-40,36,40],[-128,8,34,38],[128,14,34,36],
-   [-118,58,30,32],[118,62,30,32],[-82,-78,24,30],[84,-72,24,28],
-   [-88,34,22,24],[92,42,22,24]].forEach(function(m){
+  /* mountain ring around the village, open toward the sea: pushed well
+     back and lowered so it frames the village instead of choking it,
+     with two nearer named summit hills that stay climbable */
+  [[-124,-122,36,28],[-62,-152,42,32],[0,-158,46,36],[64,-146,40,30],
+   [124,-116,36,27],[-148,-52,40,30],[158,-44,38,28],[-154,10,38,27],
+   [154,16,38,26],[-150,62,32,23],[150,70,34,23]].forEach(function(m){
     mountain(m[0],m[1],m[2],m[3]);
   });
+  mountain(14,-94,22,17,0x86755f);
+  SUMMITS.push({id:"north",name:"قمة الشمال",x:14,z:-94});
+  mountain(92,-88,20,17,0x9a7f63);
+  SUMMITS.push({id:"wadi",name:"قمة الوادي",x:92,z:-88});
   /* district squares + signs: centre for services, homes in neighborhoods */
   function district(x,z,name,signX,signZ,ry){
     box(scene,15,0.07,15,x,0.035,z,pathMat,{noShadow:true});
@@ -4270,6 +4651,101 @@ function checkQuests(){
 }
 function addCoins(n){ state.coins+=n; refreshHUD(); }
 
+/* ===== Summit treasure: climb a named peak for its golden lantern,
+   a chest of coins/stars, one-time XP (ow-summit-*) and the village view */
+SUMMITS.forEach(function(sm){
+  var y=mountainHeightAt(sm.x,sm.z);
+  sm.y=y;
+  var g=new THREE.Group(); g.position.set(sm.x,y,sm.z);
+  g.rotation.y=Math.atan2(-sm.x,-sm.z); /* face the village */
+  scene.add(g);
+  /* every piece stands on the slope at its own spot, never floating */
+  var ry=g.rotation.y, cry=Math.cos(ry), sry=Math.sin(ry);
+  function groundOff(lx,lz){
+    return mountainHeightAt(sm.x+lx*cry+lz*sry,sm.z-lx*sry+lz*cry)-y;
+  }
+  /* stone cairn */
+  [[0,0.32,0.55,1.15],[-0.55,0.26,0.75,0.85],[0.55,0.26,0.75,0.8],
+   [0,0.85,0.6,0.8],[0,1.3,0.62,0.55]].forEach(function(st,i){
+    var rock=new THREE.Mesh(boulderGeo,boulderMats[i%boulderMats.length]);
+    rock.position.set(st[0],st[1],st[2]);
+    rock.scale.setScalar(st[3]);
+    rock.rotation.set(i*1.3,i*2.1,0);
+    rock.castShadow=true; g.add(rock);
+  });
+  /* treasure chest with a lid that stays open once claimed */
+  var chest=new THREE.Group();
+  chest.position.set(0,groundOff(0,-0.75),-0.75); g.add(chest);
+  box(chest,1.35,0.72,0.95,0,0.36,0,woodMat(0x7a5630));
+  box(chest,1.42,0.14,1.02,0,0.78,0,0xd9a441,{noShadow:true});
+  var lid=new THREE.Group(); lid.position.set(0,0.82,-0.48); chest.add(lid);
+  box(lid,1.35,0.34,0.95,0,0.17,0.48,woodMat(0x8a653a));
+  box(lid,0.3,0.4,0.12,0,0.05,0.98,0xf2c96b,{noShadow:true});
+  sm.lid=lid;
+  /* golden lantern on a post beside the chest */
+  var lampOff=groundOff(1.35,-0.5);
+  box(g,0.16,2.5,0.16,1.35,lampOff+1.25,-0.5,0x5d3d1e);
+  box(g,0.9,0.14,0.14,1.0,lampOff+2.48,-0.5,0x5d3d1e,{noShadow:true});
+  var gold=mat(0xe8b856,{emissive:0x8a5a14});
+  var lamp=new THREE.Group();
+  lamp.position.set(0.68,lampOff+2.05,-0.5); g.add(lamp);
+  box(lamp,0.52,0.68,0.52,0,0,0,gold,{noShadow:true});
+  box(lamp,0.68,0.14,0.68,0,0.42,0,0xa8741f,{noShadow:true});
+  box(lamp,0.68,0.14,0.68,0,-0.42,0,0xa8741f,{noShadow:true});
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,
+    transparent:true,depthWrite:false,opacity:0.95}));
+  glow.scale.set(3.6,3.6,1); lamp.add(glow);
+  sm.glow=glow; sm.lamp=lamp;
+  /* banner flag */
+  var flagOff=groundOff(-1.4,-0.6);
+  box(g,0.13,3.6,0.13,-1.4,flagOff+1.8,-0.6,0x5d3d1e);
+  var flag=box(g,1.25,0.72,0.06,-0.78,flagOff+3.25,-0.6,0x177e70,{noShadow:true});
+  sm.flag=flag;
+  /* viewpoint sign */
+  var sign=signMesh(sm.name+" · منظر القرية",4.8,1.2);
+  var signOff=groundOff(0,1.9);
+  sign.position.set(0,signOff+2.15,1.9); g.add(sign);
+  box(g,0.2,2.6,0.2,-1.9,groundOff(-1.9,1.9)+1.05,1.9,0x6b4423);
+  box(g,0.2,2.6,0.2,1.9,groundOff(1.9,1.9)+1.05,1.9,0x6b4423);
+  addCollider(sm.x,sm.z,1.5,1.5,{noMap:true});
+  sm.collected=!!(typeof atharSiteState!=="undefined"&&atharSiteState.awarded&&
+                  atharSiteState.awarded["ow-summit-"+sm.id]);
+  if(sm.collected){ lid.rotation.x=-1.9; glow.material.opacity=0.35; }
+});
+var prevExtraSummit=extraUpdate;
+extraUpdate=function(dt){
+  prevExtraSummit(dt);
+  SUMMITS.forEach(function(sm){
+    if(sm.lamp)sm.lamp.rotation.y+=dt*0.9;
+    if(sm.flag&&sm.flag.rotation)sm.flag.rotation.y=Math.sin(elapsed*2.4)*0.16;
+    if(sm.collected||!state.started||zoneCenter.x!==0||zoneCenter.z!==0)return;
+    if(Math.hypot(pPos.x-sm.x,pPos.z-sm.z)<2.7&&Math.abs(pPos.y-sm.y)<3.2){
+      sm.collected=true;
+      if(sm.lid)sm.lid.rotation.x=-1.9;
+      if(sm.glow)sm.glow.material.opacity=0.35;
+      var got=awardAtharXp("ow-summit-"+sm.id,15,"open-world-summit-"+sm.id,
+                           {silent:true});
+      if(got>0){
+        state.stars=(state.stars||0)+3;
+        addCoins(30);
+        burst(new THREE.Vector3(sm.x,sm.y+2.2,sm.z),0xf2c96b);
+        sQuest(); setTimeout(sCoin,140);
+        toast(L("وصلت ", "You reached ")+sm.name+"!",
+          L("+٣٠ عملة · +٣ نجوم · +15 XP — تأمل منظر القرية من فوق",
+            "+30 coins · +3 stars · +15 XP — enjoy the village view"));
+        if(typeof autoSave==="function")autoSave();
+      }else{
+        toast(sm.name,L("كنز هذه القمة أخذته من قبل — المنظر لك دائمًا",
+                        "You already claimed this summit — the view is yours"));
+      }
+      /* turn the camera toward the village for the viewpoint */
+      camYaw=Math.atan2(pPos.x,pPos.z);
+      camBlend=Math.max(camBlend,0.7);
+      refreshHUD();
+    }
+  });
+};
+
 /* ===== Dialog ===== */
 var dialog=document.getElementById("dialog"), dName=document.getElementById("dName"),
     dText=document.getElementById("dText"), dRow=document.getElementById("dRow"),
@@ -4420,6 +4896,11 @@ addEventListener("keydown",function(e){
   if(e.code==="Escape"&&mapOpen)toggleMap(false);
 });
 addEventListener("keyup",function(e){keys[e.code]=false;});
+var jumpBufferT=0, coyoteT=0;
+function doJump(){
+  pVelY=7.2; grounded=false; coyoteT=0; jumpBufferT=0;
+  tone(330,.18,"sine",.04); if(typeof haptic==="function")haptic(10);
+}
 function jump(){
   if(!state.started||dialogOpen||mapOpen||mounted)return;
   if(typeof swimmingNow!=="undefined"&&swimmingNow&&typeof toggleDive==="function"){
@@ -4427,7 +4908,8 @@ function jump(){
   }
   if(typeof climbing!=="undefined"&&climbing){ climbing=null; pVelY=2.5; grounded=false; return; }
   if(poseTarget!=="stand")setPose("stand");
-  if(grounded){ pVelY=7.2; grounded=false; tone(330,.18,"sine",.04); if(typeof haptic==="function")haptic(10); }
+  if(grounded||coyoteT>0)doJump();
+  else jumpBufferT=0.13; /* pressed a hair early: jump on landing */
 }
 function doInteract(){
   if(mapOpen){toggleMap(false);return;}
@@ -4567,7 +5049,7 @@ renderer.domElement.addEventListener("wheel",function(e){
   if(camMode!=="first")camDist=clamp(camDist+e.deltaY*0.01,6,16);
 },{passive:true});
 
-var dnT=0;
+var dnT=0, sunsetAmt=0, prevDnT=0;
 document.getElementById("btnDayNight").addEventListener("click",function(){
   /* day, night and prayer times run on the village clock, never by hand */
   openCalendar();
@@ -4630,31 +5112,56 @@ function collide(pos,radius,zone){
 
 /* ===== Minimap ===== */
 var mm=document.getElementById("minimap").getContext("2d");
+var minimapCache=null, minimapCacheKey="";
 function drawMinimap(){
   var S=208, scale=S/(2*(((typeof playMode!=="undefined"&&playMode!=="public"&&zoneCenter.x===0)?142:WORLD)+6));
   function X(x){return S/2+(x-zoneCenter.x)*scale;} function Y(z){return S/2+(z-zoneCenter.z)*scale;}
-  mm.fillStyle=state.night?"#31402f":"#f0dcb0"; mm.fillRect(0,0,S,S);
-  mm.fillStyle=state.night?"#2e3d5c":"#cbb083";
-  mm.fillRect(X(-5),0,10*scale,S); mm.fillRect(0,Y(1),S,10*scale);
+  /* the static village is drawn once and reused: lighter on the phone */
+  var cacheKey=[state.night?1:0,basicsMode?1:0,zoneCenter.x,zoneCenter.z,
+    typeof playMode!=="undefined"?playMode:"",colliders.length].join("|");
+  if(cacheKey!==minimapCacheKey||!minimapCache){
+    minimapCacheKey=cacheKey;
+    if(!minimapCache){
+      minimapCache=document.createElement("canvas");
+      minimapCache.width=S; minimapCache.height=S;
+    }
+    var g=minimapCache.getContext("2d");
+  g.fillStyle=state.night?"#31402f":"#f0dcb0"; g.fillRect(0,0,S,S);
+  g.fillStyle=state.night?"#2e3d5c":"#cbb083";
+  g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
   if(zoneCenter.x===0&&zoneCenter.z===0&&typeof VILLAGE_AVENUES!=="undefined")
     VILLAGE_AVENUES.forEach(function(r){
-      mm.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
+      g.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
     });
-  mm.fillStyle="#a87f4c";
+  g.fillStyle="#a87f4c";
   colliders.forEach(function(c){
     if(c.noMap||(basicsMode&&c.house))return;
-    mm.fillRect(X(c.minX),Y(c.minZ),(c.maxX-c.minX)*scale,(c.maxZ-c.minZ)*scale);
+    g.fillRect(X(c.minX),Y(c.minZ),(c.maxX-c.minX)*scale,(c.maxZ-c.minZ)*scale);
   });
-  mm.fillStyle="#5fb6cf"; mm.fillRect(X(-84.2),0,8.4*scale,S);
-  mm.fillRect(0,Y(90),S,S-Y(90));
-  mm.fillStyle="#d9bd8a"; mm.fillRect(X(71.5),Y(-44),13.5*scale,88*scale);
-  mm.fillStyle="#7d9a4e"; mm.fillRect(X(-73),Y(45),14*scale,12*scale);
-  mm.fillStyle="#8a653a";
-  mm.fillRect(X(-88),Y(3.4),16*scale,5.2*scale);
-  mm.fillRect(X(-88),Y(27.4),16*scale,5.2*scale);
-  mm.fillStyle="#bfe3d8"; mm.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
-  mm.fillStyle="#177e70";
-  mm.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
+  g.fillStyle="#5fb6cf"; g.fillRect(X(-84.2),0,8.4*scale,S);
+  g.fillRect(0,Y(90),S,S-Y(90));
+  g.fillStyle="#d9bd8a"; g.fillRect(X(71.5),Y(-44),13.5*scale,88*scale);
+  g.fillStyle="#7d9a4e"; g.fillRect(X(-73),Y(45),14*scale,12*scale);
+  g.fillStyle="#8a653a";
+  g.fillRect(X(-88),Y(3.4),16*scale,5.2*scale);
+  g.fillRect(X(-88),Y(27.4),16*scale,5.2*scale);
+  g.fillStyle="#bfe3d8"; g.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
+  g.fillStyle="#177e70";
+  g.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
+  }
+  mm.drawImage(minimapCache,0,0);
+  /* summit lanterns: gold peaks on the map until claimed */
+  if(zoneCenter.x===0&&zoneCenter.z===0&&typeof SUMMITS!=="undefined"){
+    SUMMITS.forEach(function(sm){
+      var mx=X(sm.x), my=Y(sm.z);
+      if(mx<6||mx>S-6||my<6||my>S-6)return;
+      mm.fillStyle=sm.collected?"rgba(154,130,102,.55)":"#f2c96b";
+      mm.strokeStyle="#7a4a12"; mm.lineWidth=1.4;
+      mm.beginPath();
+      mm.moveTo(mx,my-6); mm.lineTo(mx+5.5,my+4.5); mm.lineTo(mx-5.5,my+4.5);
+      mm.closePath(); mm.fill(); mm.stroke();
+    });
+  }
   lanterns.forEach(function(l){
     if(l.taken)return;
     mm.fillStyle="#f2c96b"; mm.beginPath();
@@ -4766,6 +5273,20 @@ function drawBigMap(){
       g.closePath(); g.fill();
     });
   }
+  /* summit lanterns on the big map */
+  if(zoneCenter.x===0&&zoneCenter.z===0&&typeof SUMMITS!=="undefined"){
+    SUMMITS.forEach(function(sm){
+      var mx=X(sm.x), my=Y(sm.z);
+      if(mx<14||mx>S-14||my<14||my>S-14)return;
+      g.fillStyle=sm.collected?"rgba(154,130,102,.6)":"#f2c96b";
+      g.strokeStyle="#7a4a12"; g.lineWidth=2.5;
+      g.beginPath();
+      g.moveTo(mx,my-15); g.lineTo(mx+13,my+11); g.lineTo(mx-13,my+11);
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle="#fff3d6";
+      g.beginPath(); g.arc(mx,my+2,4,0,7); g.fill();
+    });
+  }
   /* labels */
   g.textAlign="center"; g.textBaseline="middle";
   var placedLabels=[];
@@ -4820,6 +5341,9 @@ function drawBigMap(){
     label("البحيرة",88,72,17);
     label("الوادي",70,-95,17);
     label("جبال القرية",5,-112,17);
+    if(typeof SUMMITS!=="undefined")SUMMITS.forEach(function(sm){
+      label(sm.name,sm.x,sm.z-7,16,"#a8741f");
+    });
     if(typeof caravan!=="undefined"&&caravan&&caravan.visible)
       label("القافلة التجارية",caravan.x,caravan.z-4.5,17,"#7a4a6b");
     if(typeof delivery!=="undefined"&&delivery)
@@ -4883,6 +5407,7 @@ function houseAt(px,pz){
 }
 /* smooth movement state: velocity eases in/out instead of snapping */
 var pVel={x:0,z:0}, pSpeedNow=0, speedBoostUntil=0, landSquash=0, walkAmpSm=0.5;
+var slopeLeanSm=0;
 var interactAcc=1, cachedInteract=null;
 /* ===== Follow camera that never loses the character behind a building =====
    Cast the segment from the character's chest to the wanted camera spot
@@ -4971,10 +5496,15 @@ function update(dt){
   var boost=elapsed<speedBoostUntil?1.22:1;
   var speed=(mounted?mountedSpeed:6.2*run)*boost*(poseTarget==="crouch"?0.45:1)*
     ((typeof swimmingNow!=="undefined"&&swimmingNow)?0.55:1);
-  if(!mounted&&grounded&&typeof groundHeightAt==="function"){
-    var riseAhead=groundHeightAt(pPos.x+Math.sin(pHeading)*1.3,
-                                 pPos.z+Math.cos(pHeading)*1.3)-pPos.y;
-    if(riseAhead>0.45)speed*=0.6; /* climbing a mountain takes effort */
+  var slopeGrad=0;
+  if((grounded||mounted)&&typeof mountainHeightAt==="function"){
+    var footNow=mounted?pPos.y-mountHeight:pPos.y;
+    slopeGrad=(mountainHeightAt(pPos.x+Math.sin(pHeading)*1.3,
+                                pPos.z+Math.cos(pHeading)*1.3)-footNow)/1.3;
+    if(slopeGrad>0.22)
+      speed*=clamp(1-(slopeGrad-0.22)*0.42,0.42,1); /* uphill takes effort */
+    else if(slopeGrad<-0.5)
+      speed*=0.88; /* careful footing on the way down */
   }
   if(wantMove&&(poseTarget==="sit"||poseTarget==="sleep"))setPose("stand");
   var tvx=0,tvz=0;
@@ -4992,27 +5522,54 @@ function update(dt){
       var targetHeading=Math.atan2(wx,wz);
       var dh=targetHeading-pHeading;
       while(dh>Math.PI)dh-=Math.PI*2; while(dh<-Math.PI)dh+=Math.PI*2;
-      pHeading+=dh*(1-Math.exp(-dt*8.5));
+      pHeading+=dh*(1-Math.exp(-dt*(grounded||mounted?8.5:5)));
     }
   }
   /* accelerate and brake smoothly, frame-rate independent */
-  var accelK=1-Math.exp(-dt*(wantMove?15:16));
+  var accelK=1-Math.exp(-dt*((grounded||mounted)?(wantMove?15:16):9));
   pVel.x+=(tvx-pVel.x)*accelK;
   pVel.z+=(tvz-pVel.z)*accelK;
   if(!wantMove&&Math.hypot(pVel.x,pVel.z)<0.08){ pVel.x=0; pVel.z=0; }
-  var prevX=pPos.x, prevZ=pPos.z;
-  pPos.x+=pVel.x*dt; pPos.z+=pVel.z*dt;
-  if(!mounted&&grounded&&typeof groundHeightAt==="function"){
-    /* steep rock faces are solid: if the ground ahead rises faster than a
-       climbable slope, slide along the face instead of entering it */
-    var stepDist=Math.hypot(pPos.x-prevX,pPos.z-prevZ);
-    var aheadY=groundHeightAt(pPos.x,pPos.z);
-    if(aheadY-pPos.y>0.34+stepDist*1.32){
-      var slideX=groundHeightAt(pPos.x,prevZ);
-      var slideZ=groundHeightAt(prevX,pPos.z);
-      if(slideX-pPos.y<=0.34+Math.abs(pPos.x-prevX)*1.32)pPos.z=prevZ;
-      else if(slideZ-pPos.y<=0.34+Math.abs(pPos.z-prevZ)*1.32)pPos.x=prevX;
-      else{ pPos.x=prevX; pPos.z=prevZ; }
+  /* Terrain collision for EVERY way of moving — walking, sprinting,
+     jumping, flying and riding a horse/camel/boat. A climbable slope
+     lets you up; a steep face blocks and slides you along it; airborne
+     feet must clear the surface, so nobody ever ends up inside a peak. */
+  var footY=mounted?(typeof boating!=="undefined"&&boating?0:
+                     groundHeightAt(pPos.x,pPos.z)):pPos.y;
+  var swimStep=(typeof swimmingNow!=="undefined"&&swimmingNow)?0.65:0;
+  function terrainAllow(nx,nz,stepDist){
+    var gy=mountainHeightAt(nx,nz);
+    if(gy<=0.02)return true;
+    if(mounted||grounded)
+      return gy-footY<=0.3+swimStep+stepDist*1.28;
+    return gy<=footY+0.14;
+  }
+  var subSteps=3, sdt=dt/subSteps;
+  for(var sub=0;sub<subSteps;sub++){
+    var nx=pPos.x+pVel.x*sdt, nz=pPos.z+pVel.z*sdt;
+    var stepD=Math.hypot(nx-pPos.x,nz-pPos.z);
+    if(stepD<0.00001)break;
+    if(terrainAllow(nx,nz,stepD)){ pPos.x=nx; pPos.z=nz; }
+    else if(terrainAllow(nx,pPos.z,Math.abs(nx-pPos.x))){
+      pPos.x=nx; pVel.z*=0.25; /* slide along the face */
+    }else if(terrainAllow(pPos.x,nz,Math.abs(nz-pPos.z))){
+      pPos.z=nz; pVel.x*=0.25;
+    }else{ pVel.x*=0.2; pVel.z*=0.2; }
+    if(mounted||grounded)footY=Math.max(footY,
+      Math.min(mountainHeightAt(pPos.x,pPos.z),footY+0.3+stepD*1.28));
+  }
+  /* standing on a face too steep to hold: slide down it, never sink in */
+  if((grounded||mounted)&&!(typeof swimmingNow!=="undefined"&&swimmingNow)){
+    var ge=0.9;
+    var ggx=(mountainHeightAt(pPos.x+ge,pPos.z)-
+             mountainHeightAt(pPos.x-ge,pPos.z))/(2*ge);
+    var ggz=(mountainHeightAt(pPos.x,pPos.z+ge)-
+             mountainHeightAt(pPos.x,pPos.z-ge))/(2*ge);
+    var gmag=Math.hypot(ggx,ggz);
+    if(gmag>1.32){
+      var slideSpd=Math.min(3.5,(gmag-1.32)*3.2);
+      pPos.x-=ggx/gmag*slideSpd*dt;
+      pPos.z-=ggz/gmag*slideSpd*dt;
     }
   }
   pSpeedNow=Math.hypot(pVel.x,pVel.z);
@@ -5020,7 +5577,8 @@ function update(dt){
   if(moving){
     var stride=clamp(pSpeedNow/6.2,0.45,1.7);
     pPhase+=dt*pSpeedNow*1.55;
-    walkAmpSm+=((0.42+stride*0.3)-walkAmpSm)*(1-Math.exp(-dt*7));
+    walkAmpSm+=((0.42+stride*0.3+clamp(slopeGrad,0,1)*0.14)-walkAmpSm)*
+      (1-Math.exp(-dt*7));
     animateWalk(player,pPhase,walkAmpSm);
     stepAcc+=dt*pSpeedNow;
     if(stepAcc>2.45&&grounded&&!mounted){stepAcc=0;sStep(run>1);}
@@ -5033,15 +5591,22 @@ function update(dt){
     while(fdh>Math.PI)fdh-=Math.PI*2; while(fdh<-Math.PI)fdh+=Math.PI*2;
     pHeading+=fdh*Math.min(1,dt*14);
   }
-  var floorY=mounted?0:groundHeightAt(pPos.x,pPos.z);
+  coyoteT=grounded?0.11:Math.max(0,coyoteT-dt);
+  if(jumpBufferT>0)jumpBufferT-=dt;
+  var floorY=mounted?((typeof boating!=="undefined"&&boating)?0.18:
+                      groundHeightAt(pPos.x,pPos.z))
+                    :groundHeightAt(pPos.x,pPos.z);
   var swimming=!mounted&&floorY<0.25&&inWaterAt(pPos.x,pPos.z);
   if(swimming)floorY=-0.55;
-  if(!mounted&&(!grounded||pPos.y>floorY+0.001)){
+  if(mounted){
+    pPos.y=floorY+mountHeight; grounded=true; pVelY=0;
+  }else if(!grounded||pPos.y>floorY+0.001){
     if(pVelY<=0)grounded=false;
     pVelY-=19*dt; pPos.y+=pVelY*dt;
     if(pPos.y<=floorY){
       pPos.y=floorY;pVelY=0;grounded=true;landSquash=1;
       noiseHit(.12,600,.03,"lowpass");
+      if(jumpBufferT>0&&state.started&&!dialogOpen&&!mapOpen)doJump();
     }
     player.armL.rotation.x=-2.4; player.armR.rotation.x=-2.4;
   }else if(!mounted&&grounded&&pPos.y<floorY&&floorY-pPos.y<=1.05){
@@ -5053,15 +5618,56 @@ function update(dt){
   var squash=1-Math.sin(Math.min(1,landSquash)*Math.PI)*0.13;
   player.group.scale.set(2-squash>1.13?1.13:2-squash,squash,2-squash>1.13?1.13:2-squash);
   collide(pPos,0.62,zoneCenter);
+  /* a wall/boulder push must never shove anyone into the rock: walk the
+     position back downhill, and as a last resort stand ON the surface */
+  var gyM=mountainHeightAt(pPos.x,pPos.z);
+  var footAfter=mounted?pPos.y-mountHeight:pPos.y;
+  if(gyM>footAfter+0.34&&!(typeof boating!=="undefined"&&boating)){
+    for(var iter=0;iter<28&&gyM>footAfter+0.2;iter++){
+      var e2=0.9;
+      var dxg=(mountainHeightAt(pPos.x+e2,pPos.z)-
+               mountainHeightAt(pPos.x-e2,pPos.z))/(2*e2);
+      var dzg=(mountainHeightAt(pPos.x,pPos.z+e2)-
+               mountainHeightAt(pPos.x,pPos.z-e2))/(2*e2);
+      var gm=Math.hypot(dxg,dzg);
+      if(gm<0.05)break;
+      pPos.x-=dxg/gm*0.18; pPos.z-=dzg/gm*0.18;
+      gyM=mountainHeightAt(pPos.x,pPos.z);
+    }
+    if(gyM>footAfter+0.34){
+      if(mounted)pPos.y=gyM+mountHeight;
+      else{ pPos.y=gyM; grounded=true; pVelY=0; }
+    }
+  }
   if(!mounted&&grounded){
     var gy2=groundHeightAt(pPos.x,pPos.z);
     if(gy2>pPos.y&&gy2-pPos.y<=1.05)pPos.y=gy2;
   }
+  /* the animal stands on the slope too, tilted with it */
+  if(mounted&&mountAnimal&&!(typeof boating!=="undefined"&&boating)){
+    var animalY=groundHeightAt(pPos.x,pPos.z);
+    mountAnimal.group.position.set(pPos.x,animalY,pPos.z);
+    mountAnimal.group.rotation.y=pHeading;
+    var aGrad=(mountainHeightAt(pPos.x+Math.sin(pHeading)*1.4,
+                                pPos.z+Math.cos(pHeading)*1.4)-
+               mountainHeightAt(pPos.x-Math.sin(pHeading)*1.4,
+                                pPos.z-Math.cos(pHeading)*1.4))/2.8;
+    mountAnimal.group.rotation.x=
+      -clamp(Math.atan(aGrad)*0.62,-0.42,0.42);
+    pPos.y=animalY+mountHeight;
+  }
   player.group.position.copy(pPos);
   player.group.rotation.y=pHeading;
   if(mounted)poseRider(player,mountAnimal?mountAnimal.phase:0);
-  player.group.position.y=pPos.y+(moving&&grounded&&!mounted?Math.abs(Math.sin(pPhase))*0.09:0);
+  player.group.position.y=pPos.y+(moving&&grounded&&!mounted?
+    Math.abs(Math.sin(pPhase))*0.09*clamp(pSpeedNow/6.2,0,1.25):0);
   applyPose(dt);
+  /* lean into the slope so feet and body read as standing on it */
+  if(!mounted&&poseTarget==="stand"&&grounded){
+    var leanTarget=clamp(Math.atan(slopeGrad)*0.5,-0.36,0.36);
+    slopeLeanSm+=(leanTarget-slopeLeanSm)*(1-Math.exp(-dt*7));
+    player.group.rotation.x+=slopeLeanSm;
+  }else slopeLeanSm*=Math.exp(-dt*7);
 
   /* villagers: walk to an activity, do it (sitting smoothly on chairs and
      benches), then move on — spread out, never clustered */
@@ -5180,25 +5786,43 @@ function update(dt){
   if(typeof gameClock!=="undefined"&&gameClock)dnTarget=gameClock.nightAmt;
   dnT+=(dnTarget-dnT)*(1-Math.exp(-dt*0.9));
   if(Math.abs(dnTarget-dnT)<0.002)dnT=dnTarget;
-  scene.background.copy(DAY.sky).lerp(NIGHT.sky,dnT).lerp(weatherSky,weatherAmt*0.75);
-  skyUniforms.topColor.value.copy(SKY_DAY_TOP).lerp(SKY_NIGHT_TOP,dnT).lerp(weatherSky,weatherAmt*0.55);
-  skyUniforms.horizonColor.value.copy(SKY_DAY_HOR).lerp(SKY_NIGHT_HOR,dnT).lerp(weatherSky,weatherAmt*0.45);
-  skyUniforms.sunGlow.value=(1-dnT)*(1-weatherAmt*0.7);
+  var sunset=clamp(dnT*(1-dnT)*4,0,1);
+  sunsetAmt=sunset;
+  if(prevDnT<0.32&&dnT>=0.32&&state.started)
+    toast(L("اشتعلت فوانيس القرية","The village lanterns are lit"),
+      L("أقبل المغرب على قرية أَثَر","Maghrib has come to Athar Village"));
+  prevDnT=dnT;
+  scene.background.copy(DAY.sky).lerp(NIGHT.sky,dnT)
+    .lerp(SUNSET.sky,sunset*0.45).lerp(weatherSky,weatherAmt*0.75);
+  skyUniforms.topColor.value.copy(SKY_DAY_TOP).lerp(SKY_NIGHT_TOP,dnT)
+    .lerp(SUNSET.top,sunset*0.55).lerp(weatherSky,weatherAmt*0.55);
+  skyUniforms.horizonColor.value.copy(SKY_DAY_HOR).lerp(SKY_NIGHT_HOR,dnT)
+    .lerp(SUNSET.hor,sunset*0.8).lerp(weatherSky,weatherAmt*0.45);
+  skyUniforms.sunGlow.value=((1-dnT)+sunset*0.6)*(1-weatherAmt*0.7);
   skyDome.position.copy(camera.position);
-  scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,dnT).lerp(weatherSky,weatherAmt*0.85);
+  scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,dnT)
+    .lerp(SUNSET.fog,sunset*0.5).lerp(weatherSky,weatherAmt*0.85);
   var fogFarBase=(typeof gfxSettings!=="undefined"&&gfxSettings)?gfxSettings.fogFar:165;
   scene.fog.near=lerp(58,weatherFogNear,weatherAmt);
   scene.fog.far=lerp(fogFarBase,weatherFogFar,weatherAmt);
-  sun.intensity=lerp(DAY.sun,NIGHT.sun,dnT);
-  hemi.intensity=lerp(DAY.hemi,NIGHT.hemi,dnT);
-  bounce.intensity=lerp(0.38,0.06,dnT);
-  moon.intensity=dnT*0.6;
-  renderer.toneMappingExposure=lerp(DAY.exp,NIGHT.exp,dnT);
+  sun.color.copy(SUN_DAY_COLOR).lerp(SUN_SET_COLOR,sunset)
+    .lerp(MOON_COLOR,dnT*0.75);
+  sun.intensity=lerp(DAY.sun,NIGHT.sun,dnT)*(1-sunset*0.22);
+  /* deep night needs no shadow pass: softer look, less battery */
+  sun.castShadow=shadowQualityOn&&dnT<0.9;
+  hemi.color.copy(HEMI_DAY_COLOR).lerp(HEMI_SET_COLOR,sunset*0.7)
+    .lerp(HEMI_NIGHT_COLOR,dnT*0.8);
+  hemi.intensity=lerp(DAY.hemi,NIGHT.hemi,dnT)+sunset*0.07;
+  bounce.intensity=lerp(0.38,0.1,dnT)+sunset*0.24;
+  moon.intensity=dnT*0.9;
+  renderer.toneMappingExposure=lerp(DAY.exp,NIGHT.exp,dnT)+sunset*0.04;
   stars.material.opacity=dnT*0.95;
   stars.position.copy(camera.position);
   sunDisc.material.opacity=(1-dnT)*0.95;
   windowMats.forEach(function(m){ m.emissiveIntensity=0.55+dnT*1.6; });
-  lampGlowMats.forEach(function(m){ m.emissiveIntensity=0.5+dnT*2.0; });
+  lampGlowMats.forEach(function(m){
+    m.emissiveIntensity=0.5+dnT*1.5+sunset*0.95;
+  });
 
   interactAcc+=dt;
   if(interactAcc>0.12){ interactAcc=0; cachedInteract=nearestInteract(); }
@@ -5247,6 +5871,8 @@ function update(dt){
     _anchor.set(pPos.x+pVel.x*0.16,pPos.y+2.32-poseCamDrop(),pPos.z+pVel.z*0.16);
     camTarget.lerp(_anchor,1-Math.exp(-dt*8));
     if(camTarget.distanceTo(_anchor)>6)camTarget.copy(_anchor);
+    var camTargetGround=groundHeightAt(camTarget.x,camTarget.z)+1.15;
+    if(camTarget.y<camTargetGround)camTarget.y=camTargetGround;
     var desired=_desired, lookAt=_lookAt;
     if(camMode==="first"){
       var elev=0.42-camPitch;
@@ -5333,10 +5959,30 @@ function update(dt){
         }
       }
     }
+    if(camMode!=="first"){
+      /* sample the anchor->camera segment against the mountain surface:
+         pull in front of any slope instead of clipping through it */
+      var segSteps=10, blockedT=1;
+      for(var csi=1;csi<=segSteps;csi++){
+        var ct=csi/segSteps;
+        var cxp=_anchor.x+(desired.x-_anchor.x)*ct;
+        var cyp=_anchor.y+(desired.y-_anchor.y)*ct;
+        var czp=_anchor.z+(desired.z-_anchor.z)*ct;
+        if(cyp<mountainHeightAt(cxp,czp)+0.55){ blockedT=ct; break; }
+      }
+      if(blockedT<1){
+        var pullT=Math.max(0.14,blockedT-1/segSteps);
+        desired.set(_anchor.x+(desired.x-_anchor.x)*pullT,
+                    _anchor.y+(desired.y-_anchor.y)*pullT,
+                    _anchor.z+(desired.z-_anchor.z)*pullT);
+      }
+      desired.y=Math.max(desired.y,groundHeightAt(desired.x,desired.z)+0.85);
+    }
     if(camBlend>0){
       camBlend-=dt;
-      desired.y=Math.max(desired.y,groundHeightAt(desired.x,desired.z)+0.75);
       camera.position.lerp(desired,1-Math.exp(-dt*8));
+      var camGroundNow=mountainHeightAt(camera.position.x,camera.position.z)+0.6;
+      if(camera.position.y<camGroundNow)camera.position.y=camGroundNow;
     }else if(camWasBlocked||camPull<0.995){
       camera.position.copy(desired);
     }else{
@@ -5348,10 +5994,11 @@ function update(dt){
     camera.lookAt(lookAt);
   }
   mmAcc+=dt;
-  if(mmAcc>0.12){ mmAcc=0; drawMinimap(); if(mapOpen)drawBigMap(); }
+  if(mmAcc>0.16){ mmAcc=0; drawMinimap(); if(mapOpen)drawBigMap(); }
 }
 
 var fpsCap=0, lastFrameMs=0, fpsFrames=0, fpsTime=0, fpsNow=60, fpsChipEl=null;
+var lastRenderMs=0;
 var shadowTick=0;
 var frameSkip=0;
 function frame(nowMs){
@@ -5372,6 +6019,8 @@ function frame(nowMs){
       fpsChipEl.textContent=fpsNow+" FPS";
     if(typeof autoQualityTick==="function")autoQualityTick(fpsNow);
   }
+  if(typeof mapOpen!=="undefined"&&mapOpen&&nowMs-lastRenderMs<80)return;
+  lastRenderMs=nowMs;
   var dt=Math.min(clock.getDelta(),0.05);
   try{ update(dt); }catch(err){
     var b=document.getElementById("errBox"); b.style.display="block";
@@ -5638,9 +6287,9 @@ function buildCity(cx,cz,cfg){
     lampPost(cx+p[0],cz+p[1]);
   });
   makeChair(cx-6,cz+8,0.7); makeChair(cx+6,cz-3,-0.7);
-  mountain(cx-72,cz-78,34,42); mountain(cx-18,cz-92,40,50);
-  mountain(cx+42,cz-85,36,44); mountain(cx+82,cz-55,30,36);
-  mountain(cx-85,cz-30,30,34);
+  mountain(cx-88,cz-92,36,30); mountain(cx-20,cz-108,42,36);
+  mountain(cx+48,cz-100,38,31); mountain(cx+96,cz-64,32,26);
+  mountain(cx-100,cz-36,32,25);
   if(cfg.roundWall){
     for(var i=0;i<40;i++){
       var a=i/40*Math.PI*2;
@@ -6531,7 +7180,7 @@ var race=null;
 function dismount(){
   if(!mounted)return;
   mounted=false; race=null; mountAnimal=null;
-  pPos.y=0; grounded=true;
+  pPos.y=groundHeightAt(pPos.x,pPos.z); grounded=true;
   toast("نزلت من الحصان");
 }
 function startRace(){
@@ -6636,8 +7285,8 @@ addEventListener("keydown",function(e){
 var prevExtraBase=extraUpdate;
 extraUpdate=function(dt){
   prevExtraBase(dt);
-  sun.position.set(pPos.x+38,52,pPos.z+24);
-  sun.target.position.set(pPos.x,0,pPos.z);
+  sun.position.set(Math.round(pPos.x)+38,52,Math.round(pPos.z)+24);
+  sun.target.position.set(Math.round(pPos.x),0,Math.round(pPos.z));
   greeters.forEach(function(person,i){ idlePose(person,elapsed+i*1.7); });
   if(mounted){
     var ma=mountAnimal||playerHorse;
@@ -6669,7 +7318,8 @@ extraUpdate=function(dt){
         var place=race.finished+1;
         var reward=[40,25,15,10][Math.min(place,4)-1];
         var placeName=["الأول","الثاني","الثالث","الرابع"][Math.min(place,4)-1];
-        race=null; mounted=false; pPos.y=0; grounded=true;
+        race=null; mounted=false;
+        pPos.y=groundHeightAt(pPos.x,pPos.z); grounded=true;
         addCoins(reward); state.eventDone=true; sQuest();
         burst(new THREE.Vector3(pPos.x,3,pPos.z),0xf2c96b);
         checkQuests();
@@ -7054,7 +7704,9 @@ function callAdhan(){
   toast("حان وقت صلاة "+name+(t?" · "+t:""),
     "الأذان يُرفع في القرية، والأهالي يجتمعون في المسجد");
   [392,440,523,440,392,330,392].forEach(function(f,i){
-    tone(f,0.85,"sine",0.075,i*0.62);
+    tone(f,0.95,"sine",0.082,i*0.62);
+    tone(f*2,0.6,"sine",0.02,i*0.62+0.03);
+    tone(f/2,0.95,"triangle",0.028,i*0.62);
   });
   friday.until=elapsed+52;
 }
@@ -7201,7 +7853,8 @@ extraUpdate=function(dt){
         cat.group.position.x+=Math.sin(cat.heading)*1.7*dt;
         cat.group.position.z+=Math.cos(cat.heading)*1.7*dt;
         collide(cat.group.position,0.35);
-        cat.group.position.y=Math.abs(Math.sin(elapsed*9+cat.phase))*0.06;
+        cat.group.position.y=groundHeightAt(cat.group.position.x,
+          cat.group.position.z)+Math.abs(Math.sin(elapsed*9+cat.phase))*0.06;
       }
     }
     cat.group.rotation.y=cat.heading;
@@ -7374,9 +8027,9 @@ function gameClockTick(dt){
   var hour=gameClock.minutes/60;
   var dayFrac=clamp((hour-6.2)/12.2,0,1);
   var sunElev=Math.sin(dayFrac*Math.PI);
-  sun.position.set(pPos.x+Math.cos(dayFrac*Math.PI)*72,
-    Math.max(7,sunElev*64),pPos.z+30);
-  sun.target.position.set(pPos.x,0,pPos.z);
+  sun.position.set(Math.round(pPos.x+Math.cos(dayFrac*Math.PI)*72),
+    Math.max(7,sunElev*64),Math.round(pPos.z)+30);
+  sun.target.position.set(Math.round(pPos.x),0,Math.round(pPos.z));
   sunDisc.position.set(camera.position.x+Math.cos(dayFrac*Math.PI)*210,
     Math.max(-30,sunElev*150),camera.position.z-120);
   sunDisc.lookAt(camera.position);
@@ -8871,13 +9524,16 @@ function applyQualityLevel(level,announce){
     {pixel:1,shadow:0,fog:112,extras:false},
     {pixel:Math.min(dpr,1.35),shadow:1024,fog:142,extras:true},
     {pixel:Math.min(dpr,1.75),shadow:1536,fog:168,extras:true},
-    {pixel:Math.min(dpr,2),shadow:2048,fog:195,extras:true}
+    {pixel:Math.min(dpr,window.matchMedia&&
+      matchMedia("(pointer:coarse)").matches?1.75:2),
+     shadow:2048,fog:195,extras:true}
   ];
   var p=presets[clamp(level,0,3)];
   var pixelCap=Math.max(1,Math.min(p.pixel,2560/Math.max(1,stageW())));
   renderer.setPixelRatio(pixelCap);
   renderer.setSize(stageW(),stageH());
-  sun.castShadow=p.shadow>0;
+  shadowQualityOn=p.shadow>0;
+  sun.castShadow=shadowQualityOn;
   if(p.shadow>0&&sun.shadow.mapSize.x!==p.shadow){
     sun.shadow.mapSize.set(p.shadow,p.shadow);
     if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
@@ -8900,7 +9556,7 @@ function autoQualityTick(fps){
     applyQualityLevel(gfxSettings.autoLevel,false);
   }else if(fps>57&&gfxSettings.autoLevel<3){
     gfxSettings.autoGood++;
-    if(gfxSettings.autoGood>=4){
+    if(gfxSettings.autoGood>=6){
       gfxSettings.autoLevel++; gfxSettings.autoGood=0;
       applyQualityLevel(gfxSettings.autoLevel,false);
     }
@@ -9373,6 +10029,10 @@ function openHelpMenu(){
     {name:L("الخريطة","Map"),
      desc:L("الخريطة الصغيرة أعلى اليسار حية — اضغطها لتكبيرها ورؤية كل الأماكن",
             "The mini-map at the top-left is live — tap it to enlarge and see every place"),
+     go:L("تمام","OK"),fn:closePanel},
+    {name:L("قمم الجبال","Mountain summits"),
+     desc:L("ثلاث قمم مسماة عليها فانوس ذهبي وكنز: قمة الشمال وقمة الشلال وقمة الوادي — تسلّق المنحدرات السهلة، والوجوه الحادة تصدّك",
+            "Three named peaks hold a golden lantern and treasure: North, Waterfall and Wadi — climb the gentle slopes; steep faces turn you back"),
      go:L("تمام","OK"),fn:closePanel},
     {name:L("البناء","Building"),
      desc:L("في الأوفلاين والغرفة الخاصة تبني وتكسّر بحرية بزر بناء",
@@ -10081,16 +10741,11 @@ function mountainHeightAt(x,z){
     var m=MOUNTAINS[i];
     var mdx=x-m.x, mdz=z-m.z;
     if(mdx*mdx+mdz*mdz>m.r*m.r)continue;
-    for(var j=0;j<m.peaks.length;j++){
-      var pk=m.peaks[j];
-      var d=Math.hypot(x-pk.x,z-pk.z);
-      if(d<pk.r){
-        var ph=pk.h*(1-d/pk.r)-1.2;
-        if(ph>y)y=ph;
-      }
-    }
+    var ph=mountainEntryHeight(m,x,z);
+    if(ph>y)y=ph;
   }
-  return y;
+  /* a whisper of lift on the slope so feet never sink into a facet */
+  return y>0?y+Math.min(1,y/2)*0.07:0;
 }
 function groundHeightAt(x,z){
   var y=mountainHeightAt(x,z);
@@ -10490,9 +11145,9 @@ extraUpdate=function(dt){
   if(AC&&state.started){
     initSpatialAudio();
     if(spatialNodes){
-      spatialGain(spatialNodes.fountain,0,6,26,0.05);
-      spatialGain(spatialNodes.well,-24,6,18,0.035);
-      spatialGain(spatialNodes.river,-80,clamp(pPos.z,-50,50),30,0.045);
+      spatialGain(spatialNodes.fountain,0,6,28,0.058);
+      spatialGain(spatialNodes.well,-24,6,20,0.042);
+      spatialGain(spatialNodes.river,-80,clamp(pPos.z,-50,50),32,0.052);
     }
   }
 };
@@ -10540,7 +11195,9 @@ function inWaterAt(x,z){
 var prevExtraSwim=extraUpdate;
 extraUpdate=function(dt){
   prevExtraSwim(dt);
-  nightLights.forEach(function(pl){ pl.intensity=dnT*55; });
+  nightLights.forEach(function(pl){
+    pl.intensity=Math.min(62,(dnT+sunsetAmt*0.45)*55);
+  });
   var inWater=state.started&&!mounted&&groundHeightAt(pPos.x,pPos.z)<0.25&&
     inWaterAt(pPos.x,pPos.z);
   if(inWater&&!swimmingNow&&state.started){
@@ -10941,7 +11598,8 @@ extraUpdate=function(dt){
   prevExtraFly(dt);
   if(flying&&state.started&&!mounted){
     pVelY=0; grounded=false;
-    pPos.y+=(8.5-pPos.y)*(1-Math.exp(-dt*2.2));
+    var flyY=Math.max(8.5,groundHeightAt(pPos.x,pPos.z)+3.2);
+    pPos.y+=(flyY-pPos.y)*(1-Math.exp(-dt*2.2));
     player.armL.rotation.z=1.15; player.armR.rotation.z=-1.15;
     player.group.rotation.x+=0.22;
   }
@@ -11043,7 +11701,8 @@ extraUpdate=function(dt){
     gt.g.rotation.y=Math.atan2(dx,dz);
     gt.g.position.x+=dx/dist*dt*1.1;
     gt.g.position.z+=dz/dist*dt*1.1;
-    gt.g.position.y=Math.abs(Math.sin(elapsed*6+gt.phase))*0.05;
+    gt.g.position.y=groundHeightAt(gt.g.position.x,gt.g.position.z)+
+      Math.abs(Math.sin(elapsed*6+gt.phase))*0.05;
   });
   /* far culling: villagers beyond sight range cost no draw calls */
   if(state.started){
@@ -11079,6 +11738,11 @@ var falls=[];
   }
   waterfall(70,-122,0,11);        /* valley head */
   waterfall(-62,-114,0,8);       /* oasis spring */
+  addCollider(70,-124.6,10,5.5,{noMap:true});
+  addCollider(-62,-116.4,8,4.6,{noMap:true});
+  addCollider(61.5,-97.7,4.2,3.6,{noMap:true});
+  addCollider(61.5,-92.3,4.2,3.6,{noMap:true});
+  addCollider(59.6,-95,2.6,4.4,{noMap:true});
   /* cave in the valley wall: dark mouth, lantern, hidden treasure */
   var cave=new THREE.Group(); cave.position.set(61.5,0,-95);
   cave.rotation.y=Math.PI/2; scene.add(cave);
@@ -11181,7 +11845,8 @@ var PLACES=[
   ["النهر والجسر",-74,6],["الميناء والبحر",0,82],["مزرعة النخيل",-66,48],
   ["سباق الخيل",78,38],["بركة الصيد",-38,-25],["الواحة الشمالية",-62,-98],
   ["جزيرة البحر",34,118],["غابة الصنوبر",105,-55],["مرج الزهور",-105,70],
-  ["البحيرة",88,66],["الوادي والكهف",70,-80],["حيّ الأنصار",-15,-18],
+  ["البحيرة",88,66],["الوادي والكهف",70,-80],["قمة الشمال",14,-94],
+  ["قمة الشلال",-85,-68],["قمة الوادي",92,-88],["حيّ الأنصار",-15,-18],
   ["بستان النخيل",23,-10],["بئر أَثَر",-29,32],["سوق المدينة",23,25.5]
 ];
 function openPlaceSearch(){
@@ -11429,18 +12094,38 @@ extraUpdate=function(dt){
     var bs=1+Math.sin(t*4.5)*0.1;
     deliveryBeacon.scale.set(bs,bs,bs);
   }
-  /* names stay readable: gentle distance scaling */
+  /* names stay readable from far, never pile up: nearer labels win,
+     distant duplicates hide, faded sprites cost no draw call */
   labelTimer-=dt;
   if(labelTimer<=0){
     labelTimer=0.18;
     var tmpV=new THREE.Vector3();
+    var labelCands=[];
     allNameLabels.forEach(function(sp){
       if(!sp.parent||!sp.userData.baseScale)return;
       sp.getWorldPosition(tmpV);
-      var d=camera.position.distanceTo(tmpV);
-      var f=clamp(d/19,0.72,1.32);
-      sp.scale.set(sp.userData.baseScale.x*f,sp.userData.baseScale.y*f,1);
-      sp.material.opacity=d>44?0:clamp(1-(d-32)/12,0,1);
+      labelCands.push({sp:sp,x:tmpV.x,y:tmpV.y,z:tmpV.z,
+        d:camera.position.distanceTo(tmpV),
+        always:sp===playerLabel});
+    });
+    labelCands.sort(function(a,b){ return a.d-b.d; });
+    var placed=[];
+    labelCands.forEach(function(c){
+      var f=clamp(c.d/16,0.75,1.95);
+      c.sp.scale.set(c.sp.userData.baseScale.x*f,
+                     c.sp.userData.baseScale.y*f,1);
+      var opacity=c.always?1:(c.d>58?0:clamp(1-(c.d-40)/18,0,1));
+      if(opacity>0&&!c.always&&c.d>13){
+        var clash=placed.some(function(q){
+          var need=2.4+c.d*0.07;
+          return Math.abs(q.x-c.x)<need&&Math.abs(q.z-c.z)<need&&
+                 Math.abs(q.y-c.y)<2.6;
+        });
+        if(clash)opacity=0;
+      }
+      if(opacity>0)placed.push(c);
+      c.sp.material.opacity=opacity;
+      c.sp.visible=opacity>0.02;
     });
   }
   /* environment sound */
@@ -11620,12 +12305,15 @@ function refreshDailyWordLantern(){
   if(dailyWordSignEn)dailyWordSignEn.visible=L(false,true);
   var info=dailyBenefitInfo();
   if(dailyLanternGlass){
-    dailyLanternGlass.color.setHex(info.done?0xffd98a:0x6b6252);
-    dailyLanternGlass.emissive.setHex(info.done?0xc98f2e:0x1a1408);
-    dailyLanternGlass.emissiveIntensity=info.done?1.65:0.35;
+    dailyLanternGlass.color.setHex(info.done?0xffd98a:0xe8c98a);
+    dailyLanternGlass.emissive.setHex(info.done?0xc98f2e:0x8a5f1a);
+    dailyLanternGlass.emissiveIntensity=info.done?1.65:0.85;
   }
-  if(dailyLanternGlow)dailyLanternGlow.material.opacity=info.done?0.82:0;
-  if(dailyLanternLight)dailyLanternLight.intensity=info.done?20:0;
+  if(dailyLanternGlow){
+    dailyLanternGlow.material.opacity=info.done?0.82:0.38;
+    dailyLanternGlow.scale.set(info.done?3.1:2.4,info.done?3.1:2.4,1);
+  }
+  if(dailyLanternLight)dailyLanternLight.intensity=info.done?20:7;
 }
 function openDailyWord(note){
   var info=dailyBenefitInfo(), b=info.benefit;
@@ -11815,7 +12503,12 @@ function openWorldAchievements(){
     {id:"reader",label:L("قارئ المكتبة","Library reader"),
      desc:arNum(books),earned:books>0},
     {id:"contest",label:L("بطل المسابقات","Contest champion"),
-     desc:L("شارك في مسابقة","Join a contest"),earned:!!state.contested}
+     desc:L("شارك في مسابقة","Join a contest"),earned:!!state.contested},
+    {id:"summit",label:L("متسلّق القمم","Summit climber"),
+     desc:L("اصعد قمة جبل وخذ فانوسها الذهبي","Climb a peak for its golden lantern"),
+     earned:typeof SUMMITS!=="undefined"&&SUMMITS.some(function(sm){
+       return atharSiteState.awarded&&atharSiteState.awarded["ow-summit-"+sm.id];
+     })}
   ];
 }
 var atharXpSyncing=false;
@@ -11847,6 +12540,7 @@ function atharAwardAmount(key){
   if(saved>0)return Math.floor(saved);
   if(key.indexOf("benefit-")===0)return 5;
   if(key.indexOf("guest-")===0)return 10;
+  if(key.indexOf("ow-summit-")===0)return 15;
   if(key.indexOf("ow-quest-")===0)return 10;
   if(key.indexOf("ow-achievement-")===0)return 5;
   return 0;
@@ -13105,6 +13799,91 @@ cityIdentityBuilders.cordoba=function(){
   });
 };
 
+/* ===== Village polish: paved avenues, bunting, waving flags ===== */
+(function(){
+  /* stone borders + centre dashes make every avenue read as paved */
+  if(typeof VILLAGE_AVENUES!=="undefined"){
+    VILLAGE_AVENUES.forEach(function(r){
+      var w=r[2]-r[0], d=r[3]-r[1], cx=(r[0]+r[2])/2, cz=(r[1]+r[3])/2;
+      var border=texMat(stoneTex,0xb99a72);
+      box(scene,w,0.1,0.42,cx,0.05,r[1]+0.21,border,{noShadow:true});
+      box(scene,w,0.1,0.42,cx,0.05,r[3]-0.21,border,{noShadow:true});
+      box(scene,0.42,0.1,d,r[0]+0.21,0.05,cz,border,{noShadow:true});
+      box(scene,0.42,0.1,d,r[2]-0.21,0.05,cz,border,{noShadow:true});
+      var alongX=w>=d, len=alongX?w:d;
+      for(var t=2.2;t<len-1.6;t+=3.4){
+        box(scene,alongX?1.5:0.55,0.09,alongX?0.55:1.5,
+          alongX?r[0]+t:cx,0.045,alongX?cz:r[1]+t,
+          texMat(stoneTex,0xd9c49a),{noShadow:true});
+      }
+    });
+  }
+  /* bunting strings over the market street and the plaza */
+  var buntCols=[0xb3402e,0x177e70,0xd9a441,0x2e5f8a,0xe88ab0];
+  function bunting(x1,z1,x2,z2,y){
+    var n=Math.max(6,Math.floor(Math.hypot(x2-x1,z2-z1)/1.15));
+    for(var i=0;i<=n;i++){
+      var t=i/n;
+      var bx=x1+(x2-x1)*t, bz=z1+(z2-z1)*t;
+      var by=y-Math.sin(t*Math.PI)*0.85;
+      if(i<n){
+        var nt=(i+1)/n;
+        var mx=x1+(x2-x1)*(t+nt)/2, mz=z1+(z2-z1)*(t+nt)/2;
+        var my=y-Math.sin((t+nt)/2*Math.PI)*0.85;
+        box(scene,Math.hypot(x2-x1,z2-z1)/n,0.05,0.05,mx,my+0.32,mz,0x5d3d1e,
+          {noShadow:true,ry:-Math.atan2(z2-z1,x2-x1)});
+      }
+      if(i===0||i===n)continue;
+      var penGeo=new THREE.BufferGeometry();
+      penGeo.setAttribute("position",new THREE.Float32BufferAttribute(
+        [-0.34,0,0, 0.34,0,0, 0,-0.72,0],3));
+      penGeo.setIndex([0,1,2]);
+      penGeo.computeVertexNormals();
+      var pen=new THREE.Mesh(penGeo,new THREE.MeshLambertMaterial({
+        color:buntCols[i%buntCols.length],side:THREE.DoubleSide}));
+      pen.position.set(bx,by+0.3,bz);
+      pen.rotation.y=-Math.atan2(z2-z1,x2-x1)+Math.PI/2;
+      scene.add(pen);
+      wavingFlags.push({obj:pen,phase:i*0.83+bx*0.1,
+        base:pen.rotation.y,amp:0.22});
+    }
+  }
+  bunting(17.5,10.5,32.5,10.5,5.1);
+  bunting(17.5,1.5,32.5,1.5,5.1);
+  bunting(-9.5,-3.5,9.5,-3.5,5.3);
+  bunting(-9.5,15.5,9.5,15.5,5.3);
+  /* crates, jars and a rug corner by the well; benches face the plaza */
+  box(scene,1.0,1.0,1.0,-27.6,0.5,2.2,woodMat(0x9c7748));
+  box(scene,0.8,0.8,0.8,-27.5,1.4,2.3,woodMat(0xa87f4c));
+  box(scene,0.62,0.9,0.62,-20.6,0.45,9.6,0xa85f38);
+  box(scene,0.5,0.7,0.5,-19.8,0.35,10.2,0x96532f);
+  addCollider(-27.6,2.2,1.1,1.1,{noMap:true});
+  [[-8.5,12.5,0],[8.5,12.5,0],[-8.5,-0.5,Math.PI],[8.5,-0.5,Math.PI]]
+    .forEach(function(bn){
+      var bg=new THREE.Group();
+      bg.position.set(bn[0],0,bn[1]); bg.rotation.y=bn[2];
+      bg.userData.static=true; scene.add(bg);
+      box(bg,2.6,0.16,0.66,0,0.62,0,woodMat(0x8a653a));
+      box(bg,2.6,0.5,0.12,0,1.05,-0.3,woodMat(0x7a5630));
+      box(bg,0.18,0.62,0.55,-1.1,0.31,0,0x5d3d1e);
+      box(bg,0.18,0.62,0.55,1.1,0.31,0,0x5d3d1e);
+      addCollider(bn[0],bn[1],2.7,0.9,{noMap:true});
+    });
+})();
+var prevExtraFlags=extraUpdate;
+extraUpdate=function(dt){
+  prevExtraFlags(dt);
+  for(var fi=0;fi<wavingFlags.length;fi++){
+    var fl=wavingFlags[fi];
+    fl.obj.rotation.y=fl.base+Math.sin(elapsed*2.3+fl.phase)*fl.amp;
+    fl.obj.rotation.z=Math.sin(elapsed*3.1+fl.phase*1.7)*0.07;
+  }
+  if(dailyLanternGlow&&dailyWordGroup.visible){
+    var pulse=1+Math.sin(elapsed*2.6)*0.07;
+    var baseScale=dailyLanternGlow.material.opacity>0.6?3.1:2.4;
+    dailyLanternGlow.scale.set(baseScale*pulse,baseScale*pulse,1);
+  }
+};
 finalizeStatic();
 /* Atlas cities build lazily/deferred, and only when unlocked. */
 if(typeof buildUnlockedAtlasCitiesDeferred==="function")

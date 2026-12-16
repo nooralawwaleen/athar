@@ -319,6 +319,7 @@
       open_world_photo: "📸 صورة بيتي ستوري",
       open_world_stats: "🏠 {n} بيت حقيقي · 🟢 {a} في القرية الآن",
       open_world_visit: "🌍 زور بيته بالعالم المفتوح",
+      open_world_gate: "🔒 العالم المفتوح يفتح بعد ما تبني بيتك في القرية القديمة — ابنِ بيتك أولًا ثم ادخل وتجوّل فيه.",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
@@ -329,16 +330,16 @@
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
       village_claim_h: "🏠 ابنِ بيتي",
       village_owned_h: "🏠 عندك بيت في قرية أَثَر",
-      village_claim_p: "علّق على مقطع القرية عند @nooralawwaleen، وخذ كلمة السر منه، وابنِ بيتك. بيتك يرتبط بجهازك وأنت وحدك تعدّل عليه.",
-      village_code_ph: "كلمة سر القرية 🔑",
-      village_code_hint: "🔑 كلمة السر تلقاها بمقطع القرية على إنستغرام — علّق هناك وخذها.",
-      village_code_needed: "🔑 اكتب كلمة سر القرية — تلقاها بمقطع القرية على إنستغرام.",
-      village_code_wrong: "🔒 كلمة السر غلط. علّق على مقطع القرية وخذ الكلمة الصحيحة منه.",
+      village_claim_p: "علّق على مقطع القرية عند @nooralawwaleen، ويوصلك كودك الخاص بيوزرك، وابنِ بيتك. الكود لمرة واحدة، وبيتك يرتبط بجهازك وأنت وحدك تعدّل عليه وبعدها يفتح لك العالم المفتوح.",
+      village_code_ph: "كودك الخاص 🔑",
+      village_code_hint: "🔑 كودك خاص فيك وبيوزرك ولمرة واحدة — علّق على مقطع القرية ويوصلك.",
+      village_code_needed: "🔑 اكتب كودك الخاص — علّق على مقطع القرية عند @nooralawwaleen ويوصلك بيوزرك.",
+      village_code_wrong: "🔒 الكود غلط أو مستعمل. كودك خاص بيوزرك ولمرة واحدة — علّق على مقطع القرية ويوصلك كودك.",
       village_districts_h: "🗺️ مناطق القرية",
       village_how_h: "❓ كيف أبني بيتي؟",
       village_how_steps: ["1️⃣ تابع @nooralawwaleen وعلّق على مقطع القرية",
-        "2️⃣ خذ كلمة سر القرية من المقطع 🔑",
-        "3️⃣ اكتب يوزرك وكلمة السر هنا، وينبني بيتك باسمك 🏠"],
+        "2️⃣ يوصلك كودك الخاص بيوزرك 🔑",
+        "3️⃣ اكتب يوزرك وكودك هنا، وينبني بيتك ويفتح لك العالم المفتوح 🏠"],
       village_claim_btn: "ابنِ بيتي 🏠",
       village_claiming: "جارٍ بناء بيتك… 🧱",
       village_built: "🎉 انبنى بيتك يا @{t}! هذا هو، شاركه مع أصحابك ليبنوا بيوتهم جنبك.",
@@ -378,8 +379,8 @@
       poster_adhkar_morning: "أذكار الصباح", poster_adhkar_evening: "أذكار المساء", poster_adhkar_sub: "أكملت أذكاري اليوم، تقبل الله 🌙",
       village_story_title: "هذا بيتي في قرية أَثَر 🏜️",
       village_story_cta: "ابنِ بيتك جنبي 🏠",
-      village_story_code: "كلمة سر القرية",
-      village_story_hint: "علّق على مقطع القرية عند @nooralawwaleen وخذ الكود",
+      village_story_code: "كودك الخاص",
+      village_story_hint: "علّق على مقطع القرية عند @nooralawwaleen ويوصلك كودك الخاص",
       village_districts: { ansar: "حيّ الأنصار", nakhil: "بستان النخيل", souq: "سوق المدينة", bir: "بئر أَثَر" },
       village_milestones_h: "🗺️ مراحل نمو القرية",
       village_milestones_sub: "كلما كبرت القرية انفتح معلم جديد ويظهر على الخريطة.",
@@ -428,7 +429,7 @@
       village_my_house: "🔑 هذا بيتك — أنت وحدك تقدر تعدّل عليه من هذا الجهاز.",
       village_not_mine: "🔒 هذا بيت @{t} — صاحبه فقط يقدر يعدّل عليه ويرفع علمه.",
       village_bind_btn: "🔑 هذا بيتي — اربطه بجهازي",
-      village_bind_note: "البيت غير مرتبط بجهاز بعد. اكتب كلمة سر القرية (من مقطع القرية) واربطه بجهازك — أول من يربطه يصير صاحبه بالموقع، فلا تربط بيت غيرك.",
+      village_bind_note: "البيت غير مرتبط بجهاز بعد. اكتب كودك الخاص بيوزرك (يوصلك بعد التعليق على مقطع القرية) واربطه بجهازك — الكود لمرة واحدة وخاص بصاحب اليوزر فقط.",
       village_bound_ok: "🔑 صار البيت مرتبطًا بجهازك، أنت وحدك تقدر تعدّل عليه.",
       village_bind_taken: "🔒 هذا البيت مرتبط بجهاز صاحبه، ما تقدر تعدّل عليه.",
       village_flag_denied: "🔒 ما انحفظ: هذا البيت مو مرتبط بجهازك.",
@@ -791,6 +792,7 @@
       open_world_photo: "📸 My house photo for Story",
       open_world_stats: "🏠 {n} real houses · 🟢 {a} in the village now",
       open_world_visit: "🌍 Visit their house in the open world",
+      open_world_gate: "🔒 The open world unlocks after you build your house in the classic village — build it first, then come walk in it.",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
@@ -801,9 +803,9 @@
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
       village_claim_h: "🏠 Build my house",
       village_owned_h: "🏠 You have a house in Athar Village",
-      village_claim_p: "Comment on the village clip at @nooralawwaleen, get the secret code from it, and build your house. Your house links to your device and only you can edit it.",
+      village_claim_p: "Comment on the village clip at @nooralawwaleen, get your personal one-time code for your username, and build your house. It links to your device, only you can edit it, and the open world unlocks.",
       village_code_ph: "Village secret code 🔑",
-      village_code_hint: "🔑 The secret code is in the village clip on Instagram — comment there and get it.",
+      village_code_hint: "🔑 Your code is personal to your username and one-time — comment on the village clip to get it.",
       village_code_needed: "🔑 Enter the village secret code — it is in the village clip on Instagram.",
       village_code_wrong: "🔒 Wrong code. Comment on the village clip and get the right code from it.",
       village_districts_h: "🗺️ Village districts",
@@ -900,7 +902,7 @@
       village_my_house: "🔑 This is your house — only you can edit it, from this device.",
       village_not_mine: "🔒 This is @{t}'s house — only its owner can edit it and raise their flag.",
       village_bind_btn: "🔑 This is my house — link it to my device",
-      village_bind_note: "This house is not linked to a device yet. Enter the village secret code (from the village clip) to link it to your device — the first to link it becomes its owner on the site, so never link another person's house.",
+      village_bind_note: "This house is not linked to a device yet. Enter your personal code for your username to link it — one-time, only for the username owner.",
       village_bound_ok: "🔑 The house is now linked to your device; only you can edit it.",
       village_bind_taken: "🔒 This house is linked to its owner's device; you cannot edit it.",
       village_flag_denied: "🔒 Not saved: this house is not linked to your device.",
@@ -5819,7 +5821,7 @@
       plaque: "@" + house.username,
       lines: [bits.join("  ·  ")],
       cta: t("village_story_cta"),
-      code: t("village_story_code") + ": ATHAR2026 🔑",
+      code: t("village_story_hint") + " 🔑",
       flag: house.country_code ? flagEmoji(house.country_code) : null
     };
   }
@@ -6795,9 +6797,31 @@
       q.push("lang=" + (LANG === "en" ? "en" : "ar"));
       return "open-world.html" + (q.length ? "?" + q.join("&") : "");
     }
+    // Open world unlocks only after building a house in the classic
+    // village (owner rule 2026-12-16): no bound house, no entry —
+    // show the invitation and take them to the build section.
+    function openWorldGate(e) {
+      var mine = null;
+      try { mine = boundHouse(); } catch (err) {}
+      if (mine && mine.username) return false;
+      if (e) e.preventDefault();
+      var gate = $("#openWorldGate");
+      if (gate) {
+        gate.textContent = t("open_world_gate");
+        gate.classList.remove("hidden");
+      }
+      var acc = $("#villageClaimAcc");
+      if (acc) {
+        acc.open = true;
+        acc.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      track("open_world_gate", "no-house");
+      return true;
+    }
     if (owStage) {
       owStage.setAttribute("href", openWorldUrl());
-      owStage.addEventListener("click", function () {
+      owStage.addEventListener("click", function (e) {
+        if (openWorldGate(e)) return;
         // Refresh at click time: profile name/house may have loaded
         // after the village page first rendered.
         owStage.setAttribute("href", openWorldUrl());
@@ -6808,10 +6832,20 @@
      ["#openWorldPhoto", "goto=house&photo=1"]].forEach(function (pair) {
       var a = $(pair[0]); if (!a) return;
       a.setAttribute("href", openWorldUrl(pair[1]));
-      a.addEventListener("click", function () {
+      a.addEventListener("click", function (e) {
+        if (openWorldGate(e)) return;
         a.setAttribute("href", openWorldUrl(pair[1]));
         track("open_world_start", pair[1]);
       });
+    });
+    // Any other open-world link on the page (e.g. visit-a-house from
+    // username search) obeys the same gate.
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest
+        ? e.target.closest('a[href^="open-world.html"]') : null;
+      if (!a || a.id === "openWorldStage" ||
+          a.id === "openWorldMyHouse" || a.id === "openWorldPhoto") return;
+      openWorldGate(e);
     });
     // Warm the game page in the background so entering feels instant;
     // the service worker then serves it stale-while-revalidate.

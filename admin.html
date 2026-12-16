@@ -216,6 +216,71 @@
   .online-name{font-weight:800;font-size:14px;color:var(--adm-emerald);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .online-meta{font-size:11.5px;color:#8a6d3b;font-weight:700}
+  /* Quick links + filters + code/house status (2026-12-16 upgrade) */
+  .quick-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .quick-row .tool-btn{flex:1;min-width:104px;min-height:42px;font-size:13px}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .filter-btn{border:1px solid var(--adm-gold2);background:#FFF9EA;
+    color:var(--adm-gold);border-radius:999px;padding:6px 12px;
+    font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;min-height:38px}
+  .filter-btn[aria-pressed="true"]{
+    background:linear-gradient(135deg,var(--adm-emerald),var(--adm-deep));
+    color:var(--adm-pale)}
+  .filter-btn:focus-visible,.tool-btn:focus-visible,select:focus-visible{
+    outline:2px solid var(--adm-gold2);outline-offset:2px}
+  .sort-row{display:flex;gap:7px;align-items:center;margin-bottom:9px;
+    font-size:12px;font-weight:800;color:var(--adm-gold)}
+  .sort-row select{flex:1;border:1px solid var(--adm-gold2);background:#FFF9EA;
+    color:var(--adm-gold);border-radius:12px;padding:8px 10px;
+    font-family:inherit;font-size:13px;font-weight:800;min-height:40px}
+  .st-ready{background:#2E7D5222;border-color:#2E7D5280;color:#1E5C3A}
+  .st-used{background:#C79A3B26;border-color:var(--adm-gold2);color:var(--adm-gold)}
+  .st-revoked{background:#C0392B18;border-color:#C0392B66;color:#A93226}
+  .code-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}
+  @media(max-width:560px){.code-summary{grid-template-columns:repeat(2,1fr)}}
+  .mini-btn{padding:6px 10px;min-height:36px}
+  /* Admin plus: alerts, global search, growth, tools, action log */
+  .alert-banner{background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));
+    border:1px solid var(--adm-gold2);border-radius:16px;color:#FFF6DE;
+    padding:11px 13px;margin-bottom:10px;box-shadow:0 8px 20px #052E2B2E}
+  .alert-banner h3{margin:0 0 4px;font-family:Amiri,serif;font-size:18px;color:#FFF9EA;
+    display:flex;align-items:center;gap:8px}
+  .alert-banner h3 .count{background:var(--adm-pale);color:#2E1F0E;
+    font-family:Tajawal,sans-serif;font-size:12px;font-weight:800;
+    border-radius:999px;padding:1px 10px}
+  .alert-banner p{margin:0;font-size:12.5px;line-height:1.7;color:#EFE0B8}
+  .alert-row{display:flex;align-items:center;gap:8px;padding:7px 0;
+    border-top:1px solid #C79A3B44;font-size:13.5px;font-weight:700}
+  .alert-row .when{margin-inline-start:auto;font-size:11.5px;color:var(--adm-pale);
+    font-weight:700;white-space:nowrap}
+  .alert-banner .tool-btn{background:rgba(250,240,215,.12);color:#FFF6DE}
+  .global-search{margin-bottom:10px}
+  .global-search .admin-search{margin-bottom:0;min-height:46px;font-size:15px}
+  .gs-group{margin-top:9px}
+  .gs-group h4{margin:0 0 4px;font-size:13px;color:var(--adm-emerald)}
+  .gs-row{display:flex;align-items:center;gap:8px;width:100%;text-align:right;
+    background:#FFF9EA;border:1px solid var(--adm-line);border-radius:12px;
+    padding:9px 11px;margin-bottom:6px;font-family:inherit;cursor:pointer;
+    font-size:13.5px;font-weight:700;color:var(--adm-emerald);min-height:42px}
+  .gs-row small{color:var(--adm-gold);font-weight:700}
+  .gs-row .go{margin-inline-start:auto;color:var(--adm-gold);font-size:12px;white-space:nowrap}
+  .gs-row:focus-visible{outline:2px solid var(--adm-gold2);outline-offset:2px}
+  .growth-chart{display:flex;align-items:flex-end;gap:6px;height:132px;
+    padding-top:16px;border-bottom:2px solid var(--adm-line)}
+  .growth-day{flex:1;min-width:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-end;height:100%}
+  .growth-bars{display:flex;align-items:flex-end;gap:3px;height:92px}
+  .growth-bar{width:13px;border-radius:5px 5px 0 0;position:relative;min-height:2px}
+  .growth-bar.houses{background:linear-gradient(180deg,var(--adm-emerald),var(--adm-deep))}
+  .growth-bar.users{background:linear-gradient(180deg,var(--adm-pale),var(--adm-gold2))}
+  .growth-bar b{position:absolute;top:-16px;inset-inline:0;text-align:center;
+    font-size:11px;color:var(--adm-emerald)}
+  .growth-label{font-size:11px;font-weight:800;color:var(--adm-gold);
+    margin-top:5px;white-space:nowrap}
+  .growth-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;
+    font-weight:800;color:var(--adm-gold);margin:9px 0 0}
+  .growth-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;
+    margin-inline-end:5px;vertical-align:-1px}
   @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}
     .live-dot{animation:none}}
 </style>
@@ -248,6 +313,19 @@
   </div>
 
   <div id="statsBox" class="hidden">
+    <div class="alert-banner hidden" id="alertBanner" role="status" aria-live="polite">
+      <h3>🔔 جديد في أَثَر <span class="count" id="alertCount">0</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="tool-btn mini-btn" id="alertDismiss" type="button">تمام، شفتها</button></h3>
+      <div id="alertList"></div>
+      <p>التنبيه يظهر هنا داخل صفحة الأدمن وهي مفتوحة فقط — مو إشعار على هاتفك.</p>
+    </div>
+    <div class="admin-section global-search">
+      <input class="admin-search" id="globalSearch" type="search"
+        placeholder="🔎 بحث شامل: يوزر بيت أو كود أو اسم مسجل…"
+        aria-label="بحث شامل في البيوت والأكواد والمسجلين">
+      <div id="globalResults" aria-live="polite"></div>
+    </div>
     <nav class="adm-tabs" role="tablist" aria-label="أقسام لوحة الأدمن">
       <button class="adm-tab" type="button" role="tab" id="tab-overview"
         aria-selected="true" aria-controls="panel-overview" data-tab="overview">نظرة عامة</button>
@@ -272,6 +350,28 @@
         <div class="admin-stat"><div class="ic">🏠</div><b id="villageHouses">—</b><span>بيوت القرية</span></div>
         <div class="admin-stat"><div class="ic">🔍</div><b id="investigationsCompleted">—</b><span>تحقيقات مكتملة</span></div>
         <div class="admin-stat"><div class="ic">⭐</div><b id="totalXp">—</b><span>مجموع XP</span></div>
+        <div class="admin-stat"><div class="ic">🔑</div><b id="codesReady">—</b><span>أكواد جاهزة</span></div>
+        <div class="admin-stat"><div class="ic">✅</div><b id="codesUsed">—</b><span>أكواد مستعملة</span></div>
+      </div>
+      <div class="quick-row" aria-label="روابط سريعة">
+        <button class="tool-btn" type="button" data-goto-tab="village">🔑 توليد كود خاص</button>
+        <button class="tool-btn" type="button" data-goto-tab="village">🏠 بيوت القرية</button>
+        <button class="tool-btn" type="button" data-goto-tab="users">✉️ المسجلون</button>
+        <button class="tool-btn" type="button" data-goto-tab="activity">📈 النشاط والأونلاين</button>
+      </div>
+      <div class="admin-section">
+        <h3>📈 نمو آخر 7 أيام</h3>
+        <p class="act-intro">بيوت جديدة ومسجلون جدد كل يوم، بتوقيت دبي.</p>
+        <div id="growthBox"><p class="muted empty">جارٍ جلب النمو…</p></div>
+      </div>
+      <div class="admin-section">
+        <h3>🧰 أدوات المالك</h3>
+        <div class="quick-row" style="margin-top:0">
+          <button class="tool-btn" id="exportVillageCsvBtn" type="button">⬇️ تصدير البيوت والأكواد CSV</button>
+          <button class="tool-btn" id="backupJsonBtn" type="button">💾 نسخة احتياطية JSON</button>
+        </div>
+        <p class="muted">النسخة الاحتياطية بلا إيميلات وبلا أي هاشات أو أسرار — أسماء وبيوت وحالة أكواد فقط.</p>
+        <p class="sec-msg" id="toolsMsg" role="status" aria-live="polite"></p>
       </div>
       <p class="muted" id="updatedAt"></p>
     </section>
@@ -290,13 +390,48 @@
       <div class="admin-section">
         <h3>🏠 إدارة القرية <span class="count" id="housesCount">—</span></h3>
         <form class="code-row" id="villageCodeForm">
-          <input id="villageCodeInput" type="text" placeholder="كلمة سر قرية جديدة (مثال: BADR1447)"
-            minlength="4" maxlength="32" pattern="[A-Za-z0-9_-]{4,32}" autocomplete="off">
-          <button class="tool-btn" type="submit">تغيير الكلمة</button>
+          <input id="villageCodeInput" type="text" placeholder="يوزر إنستغرام لتوليد كوده الخاص (مثال: @username)"
+            maxlength="31" autocomplete="off" dir="ltr">
+          <button class="tool-btn" type="submit">ولّد كودًا خاصًا</button>
         </form>
-        <input class="admin-search" id="housesSearch" type="search" placeholder="ابحث بيوزر البيت…">
+        <p class="muted">كل شخص له كود خاص بيوزره لمرة واحدة. الكود القديم ATHAR2026 ملغي. انسخ الكود المولّد وابعثه لصاحبه.</p>
+        <p class="sec-msg" id="villageMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="admin-section">
+        <h3>🔑 الأكواد الخاصة <span class="count" id="codesCount">—</span></h3>
+        <div class="code-summary" id="codesSummary" aria-label="ملخص الأكواد"></div>
+        <input class="admin-search" id="codesSearch" type="search"
+          placeholder="ابحث بيوزر صاحب الكود…" aria-label="بحث في الأكواد باليوزر">
+        <div class="filter-row" role="group" aria-label="فلترة الأكواد">
+          <button class="filter-btn" type="button" data-code-filter="all" aria-pressed="true">الكل</button>
+          <button class="filter-btn" type="button" data-code-filter="ready" aria-pressed="false">جاهز</button>
+          <button class="filter-btn" type="button" data-code-filter="used" aria-pressed="false">مستعمل</button>
+          <button class="filter-btn" type="button" data-code-filter="revoked" aria-pressed="false">ملغي</button>
+        </div>
+        <div class="scroll-list" id="codesBox"><p class="muted empty">افتح القسم لجلب الأكواد…</p></div>
+        <p class="sec-msg" id="codesMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="admin-section">
+        <h3>🏠 بيوت القرية <span class="count" id="housesCount2">—</span></h3>
+        <input class="admin-search" id="housesSearch" type="search"
+          placeholder="ابحث بيوزر البيت…" aria-label="بحث في البيوت باليوزر">
+        <div class="filter-row" role="group" aria-label="فلترة البيوت">
+          <button class="filter-btn" type="button" data-house-filter="all" aria-pressed="true">الكل</button>
+          <button class="filter-btn" type="button" data-house-filter="bound" aria-pressed="false">مربوط</button>
+          <button class="filter-btn" type="button" data-house-filter="unbound" aria-pressed="false">غير مربوط</button>
+          <button class="filter-btn" type="button" data-house-filter="founding" aria-pressed="false">مؤسسون</button>
+          <button class="filter-btn" type="button" data-house-filter="paid" aria-pressed="false">تيير مدفوع</button>
+        </div>
+        <div class="sort-row">
+          <label for="housesSort">الترتيب</label>
+          <select id="housesSort">
+            <option value="plot">رقم القطعة (الأقدم أولًا)</option>
+            <option value="newest">الأحدث أولًا</option>
+            <option value="username">اليوزر أبجديًا</option>
+            <option value="tier">الأعلى تييرًا أولًا</option>
+          </select>
+        </div>
         <div class="scroll-list" id="housesBox"><p class="muted empty">افتح القسم لجلب البيوت…</p></div>
-        <p class="sec-msg" id="villageMsg"></p>
       </div>
     </section>
 
@@ -320,6 +455,11 @@
         <h3>🕘 آخر ما حدث</h3>
         <p class="act-intro">أحدث الأفعال داخل الموقع، من الأجدد إلى الأقدم، بدون أسماء أو بيانات شخصية.</p>
         <div id="recentBox"><p class="muted empty">افتح القسم للجلب…</p></div>
+      </div>
+      <div class="admin-section">
+        <h3>🧾 سجل إجراءاتك</h3>
+        <p class="act-intro">آخر ما سوّيته من هذه الصفحة: توليد/إلغاء أكواد، تفعيل تيير، فك ربط، حذف بيت.</p>
+        <div id="actionLogBox"><p class="muted empty">افتح القسم للجلب…</p></div>
       </div>
       <div class="admin-section">
         <h3>🏆 أكثر اللاعبين نقاطًا</h3>
