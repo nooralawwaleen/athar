@@ -13,7 +13,12 @@
     --gold:#d9a441; --gold2:#f2c96b; --teal:#177e70; --ink:#2b1d0e;
     --plate:rgba(38,26,14,.82); --plate2:rgba(38,26,14,.92); --cream:#f7ecd4;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:none;}
+  /* scrollable cards still scroll, but pan-y kills double-tap zoom */
+  #panelCard,#mapCard,#startCard,#houseGateCard,#dialog .dText,#camPanel{
+    touch-action:pan-y;overscroll-behavior:contain;}
+  input,textarea,select{touch-action:manipulation;}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a1208;
     font-family:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--cream);
     user-select:none;-webkit-user-select:none;touch-action:none;}
@@ -556,7 +561,7 @@
   html.compactStage #startCard h1{font-size:32px;}
   html.compactStage .lanternLogo{width:27px;height:35px;}
   html.compactStage .startLine{margin:4px 0 8px;font-size:12.5px;}
-  html.compactStage #playerNameInput{min-height:44px;margin-bottom:8px;font-size:15px;}
+  html.compactStage #playerNameInput{min-height:44px;margin-bottom:8px;font-size:16px;}
   html.compactStage .modeBtn{min-height:44px!important;font-size:15px!important;}
   html.compactStage #startBtn{min-height:52px;font-size:20px;}
   html.compactStage .startLinks button{min-height:38px;padding:5px 10px;}
@@ -690,30 +695,47 @@
     border:1.5px solid var(--gold2);font-size:11px;font-weight:800;line-height:16px;
     text-align:center;display:none;}
   html.compactStage #btnQuests{min-width:58px;}
-  #guideArrow{position:fixed;top:132px;left:50%;transform:translateX(-50%);
-    z-index:56;display:none;align-items:center;gap:9px;max-width:calc(var(--stageW,100vw) - 24px);
-    background:var(--plate2);border:1.5px solid var(--gold2);border-radius:99px;
-    padding:6px 8px 6px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:auto;}
+  #guideArrow{position:fixed;top:118px;left:50%;transform:translateX(-50%);
+    z-index:56;display:none;align-items:center;gap:11px;max-width:calc(var(--stageW,100vw) - 20px);
+    background:var(--plate2);border:2px solid var(--gold2);border-radius:99px;
+    padding:7px 9px 7px 16px;box-shadow:0 12px 32px rgba(0,0,0,.55),
+    0 0 0 3px rgba(242,201,107,.18);pointer-events:auto;}
+  #guideArrow.arrived{border-color:#43d17c;box-shadow:0 12px 32px rgba(0,0,0,.55),
+    0 0 0 3px rgba(67,209,124,.3);}
+  #guideArrow.travel{cursor:pointer;}
+  #btnAtlas.guidePulse{animation:guidePulse 1s ease-in-out infinite;
+    border-color:var(--gold2)!important;color:var(--gold2)!important;}
+  @keyframes guidePulse{0%,100%{box-shadow:0 0 0 0 rgba(242,201,107,.75);}
+    50%{box-shadow:0 0 0 9px rgba(242,201,107,0);}}
   html[dir="ltr"] #guideArrow{padding:6px 14px 6px 8px;}
   #guideArrow.show{display:flex;}
   body:not(.started) #guideArrow{display:none!important;}
   body.photoMode #guideArrow{display:none!important;}
-  #guideArrow .gDial{flex:none;width:34px;height:34px;border-radius:50%;
-    border:1.5px solid rgba(242,201,107,.7);background:rgba(23,126,112,.4);
+  #guideArrow .gDial{position:relative;flex:none;width:56px;height:56px;border-radius:50%;
+    border:2px solid var(--gold2);background:rgba(23,126,112,.55);
     display:flex;align-items:center;justify-content:center;}
+  #guideArrow.arrived .gDial{border-color:#43d17c;background:rgba(20,110,60,.6);}
   #guideArrow .gNeedle{display:block;width:0;height:0;
-    border-inline:7px solid transparent;border-bottom:15px solid var(--gold2);
-    filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));transition:transform .12s linear;}
+    border-inline:13px solid transparent;border-bottom:30px solid var(--gold2);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));transition:transform .12s linear;}
+  #guideArrow .gMark{position:absolute;inset:0;display:none;align-items:center;
+    justify-content:center;font-size:27px;font-weight:800;color:#fff;}
+  #guideArrow.arrived .gMark,#guideArrow.travel .gMark{display:flex;}
+  #guideArrow.arrived .gNeedle,#guideArrow.travel .gNeedle{visibility:hidden;}
   #guideArrow .gTxt{min-width:0;line-height:1.25;}
-  #guideArrow .gTitle{display:block;font-size:13.5px;font-weight:800;color:var(--cream);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;}
-  #guideArrow .gSub{display:block;font-size:11.5px;font-weight:700;color:var(--gold2);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;}
+  #guideArrow .gTitle{display:block;font-size:16.5px;font-weight:800;color:var(--cream);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;}
+  #guideArrow .gSub{display:block;font-size:14.5px;font-weight:800;color:var(--gold2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw;}
+  #guideArrow.arrived .gSub{color:#8fe3c0;}
   #guideClose{flex:none;width:32px;height:32px;border-radius:50%;cursor:pointer;
     border:1px solid rgba(247,236,212,.45);background:rgba(247,236,212,.08);
     color:var(--cream);font-family:inherit;font-size:15px;line-height:1;}
-  html.compactStage #guideArrow{top:122px;padding-top:4px;padding-bottom:4px;}
-  html.compactStage #guideArrow .gDial{width:30px;height:30px;}
+  html.compactStage #guideArrow{top:52px;padding-top:5px;padding-bottom:5px;}
+  html.compactStage #guideArrow .gDial{width:48px;height:48px;}
+  html.compactStage #guideArrow .gNeedle{border-inline-width:11px;border-bottom-width:25px;}
+  html.compactStage #guideArrow .gTitle{font-size:15px;}
+  html.compactStage #guideArrow .gSub{font-size:13.5px;}
   .questSec{font-size:14px;font-weight:800;color:var(--gold2);margin:14px 2px 8px;
     display:flex;align-items:center;gap:8px;}
   .questSec::after{content:"";flex:1;height:1px;background:rgba(217,164,65,.35);}
@@ -959,7 +981,7 @@
 </div>
 
 <div id="guideArrow" role="status" aria-live="polite">
-  <span class="gDial" aria-hidden="true"><span class="gNeedle" id="guideNeedle"></span></span>
+  <span class="gDial" aria-hidden="true"><span class="gNeedle" id="guideNeedle"></span><span class="gMark" id="guideMark"></span></span>
   <span class="gTxt"><span class="gTitle" id="guideTitle"></span><span class="gSub" id="guideSub"></span></span>
   <button type="button" id="guideClose" aria-label="إيقاف الإرشاد">✕</button>
 </div>
@@ -1191,6 +1213,81 @@ function parseAtharUrlIdentity(){
   return out;
 }
 var atharUrlIdentity=parseAtharUrlIdentity();
+/* Language priority: ?lang= in the link, then the language saved on the
+   ATHAR site (same localStorage), then the player's previous in-game
+   choice. Choosing English outside must open the whole game in English. */
+function atharNormalizeLang(value){
+  var v=String(value||"").trim().toLowerCase();
+  if(v==="en"||v.indexOf("en-")===0||v==="english")return "en";
+  if(v==="ar"||v.indexOf("ar-")===0||v==="arabic"||v==="العربية")return "ar";
+  return "";
+}
+function atharLangFromJson(raw){
+  try{
+    var o=JSON.parse(raw||"null");
+    if(o&&typeof o==="object")
+      return atharNormalizeLang(o.lang||o.language||
+        (o.profile&&(o.profile.lang||o.profile.language))||
+        (o.settings&&(o.settings.lang||o.settings.language)));
+  }catch(e){}
+  return "";
+}
+function atharSiteLanguage(){
+  try{
+    var fromState=atharLangFromJson(localStorage.getItem("athar"));
+    if(fromState)return fromState;
+    var keys=["athar-lang","athar-language","athar_lang","lang","language"];
+    for(var i=0;i<keys.length;i++){
+      var v=atharNormalizeLang(localStorage.getItem(keys[i]));
+      if(v)return v;
+    }
+    var jsonKeys=["athar-settings","athar-profile","athar-prefs","athar-start"];
+    for(var j=0;j<jsonKeys.length;j++){
+      var jv=atharLangFromJson(localStorage.getItem(jsonKeys[j]));
+      if(jv)return jv;
+    }
+  }catch(e){}
+  return "";
+}
+function atharGameLanguage(){
+  try{ return atharNormalizeLang(localStorage.getItem("athar-game-lang")); }
+  catch(e){ return ""; }
+}
+/* language imposed from outside the game (link or site), if any */
+function atharOutsideLanguage(){
+  return atharUrlIdentity.lang||atharSiteLanguage();
+}
+function atharPreferredLanguage(){
+  return atharOutsideLanguage()||atharGameLanguage();
+}
+var atharInitialLang=atharPreferredLanguage();
+if(atharInitialLang){
+  document.documentElement.lang=atharInitialLang;
+  document.documentElement.dir=atharInitialLang==="en"?"ltr":"rtl";
+}
+/* No page zoom inside the game: double-tap to sprint must never zoom.
+   iOS Safari ignores user-scalable=no, so block its gesture events and
+   multi-touch pinch, and swallow double-tap on the game surface. */
+(function blockPageZoom(){
+  ["gesturestart","gesturechange","gestureend"].forEach(function(type){
+    document.addEventListener(type,function(e){ e.preventDefault(); },
+      {passive:false});
+  });
+  document.addEventListener("touchstart",function(e){
+    if(e.touches&&e.touches.length>1)e.preventDefault();
+  },{passive:false});
+  document.addEventListener("dblclick",function(e){ e.preventDefault(); },
+    {passive:false});
+  var lastTapEnd=0;
+  document.addEventListener("touchend",function(e){
+    var now=Date.now();
+    var t=e.target;
+    var inCard=t&&t.closest&&t.closest(
+      "#panelCard,#mapCard,#startCard,#houseGateCard,#dialog,input,textarea,select,a");
+    if(now-lastTapEnd<350&&!inCard)e.preventDefault();
+    lastTapEnd=now;
+  },{passive:false});
+})();
 var linkedHouseUsername=atharUrlIdentity.house||"";
 /* The open world opens only after building a house in the classic
    ATHAR village: a house parameter from the site, an account-linked
@@ -1242,7 +1339,7 @@ function refreshHouseGate(){
 }
 (function initHouseGate(){
   var gate=document.getElementById("houseGate");
-  if(atharUrlIdentity.lang==="en"){
+  if(atharPreferredLanguage()==="en"){
     document.getElementById("houseGateTitle").textContent=
       "Build your house in Athar Village first";
     document.getElementById("houseGateText").textContent=
@@ -7365,9 +7462,10 @@ document.getElementById("startBtn").addEventListener("click",function(){
      typeof selectCharacter==="function"){
     selectCharacter(atharUrlIdentity.gender==="female"?"noor":"rashid",false);
   }
-  if(atharUrlIdentity.lang&&typeof uiLang!=="undefined"&&
-     uiLang!==atharUrlIdentity.lang&&typeof setLanguage==="function"){
-    setLanguage(atharUrlIdentity.lang);
+  var outsideLang=atharOutsideLanguage();
+  if(outsideLang&&typeof uiLang!=="undefined"&&
+     uiLang!==outsideLang&&typeof setLanguage==="function"){
+    setLanguage(outsideLang);
   }
   applyPlayerHouseMatch();
   if(typeof syncOpenWorldXpAwards==="function")syncOpenWorldXpAwards(true);
@@ -10204,7 +10302,7 @@ function openSettings(){
   var langRow=row("لغة اللعبة","العربية أو الإنجليزية — داخل اللعبة والقوائم والمهام");
   seg(langRow.row,[{value:"ar",label:"العربية"},{value:"en",label:"English"}],
     (typeof uiLang!=="undefined"&&uiLang==="en")?"en":"ar",function(v){
-      setLanguage(v); refreshHUD(); refreshModeUI();
+      setLanguage(v,true); refreshHUD(); refreshModeUI();
       toast(v==="en"?"Language: English":"اللغة: العربية");
       autoSave();
     });
@@ -10731,7 +10829,7 @@ function applySaveData(data){
   var outfit=OUTFITS.filter(function(o){return o.id===data.equipped;})[0];
   if(outfit)equipOutfit(outfit);
   if(data.character)selectCharacter(data.character,false);
-  if(data.lang)setLanguage(data.lang);
+  if(data.lang&&!atharOutsideLanguage())setLanguage(data.lang);
   if(data.craftCounts)state.craftCounts=data.craftCounts;
   state.delivered=data.delivered||0;
   state.booksRead=data.booksRead||{};
@@ -13702,9 +13800,10 @@ function applyAtharUrlIdentityToStart(){
      typeof selectCharacter==="function"){
     selectCharacter(atharUrlIdentity.gender==="female"?"noor":"rashid",false);
   }
-  if(atharUrlIdentity.lang&&typeof uiLang!=="undefined"&&
-     uiLang!==atharUrlIdentity.lang&&typeof setLanguage==="function"){
-    setLanguage(atharUrlIdentity.lang);
+  var outsideLang=atharOutsideLanguage();
+  if(outsideLang&&typeof uiLang!=="undefined"&&
+     uiLang!==outsideLang&&typeof setLanguage==="function"){
+    setLanguage(outsideLang);
   }
   applyPlayerHouseMatch();
   refreshOwnHouseMarker();
@@ -14062,9 +14161,20 @@ function applyLanguage(){
   if(typeof refreshHUD==="function")refreshHUD();
   if(typeof refreshModeUI==="function")refreshModeUI();
 }
-function setLanguage(lang){
+function setLanguage(lang,fromPlayer){
   uiLang=lang==="en"?"en":"ar";
   applyLanguage();
+  if(fromPlayer){
+    /* the player's own choice is saved and shared back to the site */
+    try{
+      localStorage.setItem("athar-game-lang",uiLang);
+      localStorage.setItem("athar-lang",uiLang);
+    }catch(e){}
+    if(typeof atharSiteState!=="undefined"){
+      atharSiteState.lang=uiLang;
+      if(typeof writeAtharSiteState==="function")writeAtharSiteState();
+    }
+  }
 }
 document.getElementById("moreBtn").addEventListener("click",function(){
   var m=document.getElementById("startMore");
@@ -14073,7 +14183,7 @@ document.getElementById("moreBtn").addEventListener("click",function(){
   this.setAttribute("aria-expanded",String(!m.hidden));
 });
 document.getElementById("startLang").addEventListener("click",function(){
-  audio(); setLanguage(uiLang==="en"?"ar":"en"); sCoin();
+  audio(); setLanguage(uiLang==="en"?"ar":"en",true); sCoin();
 });
 document.getElementById("startGfx").addEventListener("click",function(){
   var order=["auto","low","med","high","ultra"];
@@ -14096,7 +14206,8 @@ try{
     if(lastRaw){
       var lastData=JSON.parse(lastRaw);
       if(lastData.character)selectCharacter(lastData.character,false);
-      if(lastData.lang&&lastData.lang!==uiLang)setLanguage(lastData.lang);
+      if(lastData.lang&&lastData.lang!==uiLang&&!atharOutsideLanguage())
+        setLanguage(lastData.lang);
     }
   }
 }catch(e){}
@@ -14110,6 +14221,17 @@ setPlayMode("public");
 refreshStartStats();
 if(typeof applyAtharUrlIdentityToStart==="function")
   applyAtharUrlIdentityToStart();
+var preferredLang=atharPreferredLanguage();
+if(preferredLang&&preferredLang!==uiLang)setLanguage(preferredLang);
+/* site language changed in another tab: follow it live */
+addEventListener("storage",function(e){
+  if(atharUrlIdentity.lang)return;
+  if(e.key&&e.key!=="athar"&&e.key!=="athar-lang"&&e.key!=="athar-language")
+    return;
+  var siteLang=atharSiteLanguage();
+  if(siteLang&&typeof uiLang!=="undefined"&&siteLang!==uiLang)
+    setLanguage(siteLang);
+});
 refreshAtharAccountUI();
 if(typeof loadAtharAccountSave==="function")loadAtharAccountSave();
 setTimeout(function(){
@@ -14338,6 +14460,7 @@ yield; /* let the boot screen breathe between build stages */
    through ow-city-<event>-<date> XP keys, plus Athar stars and coins. */
 var cityEventProgress=cityEventProgress||{};
 var guideTarget=null, guideAcc=0, questBadgeAcc=1;
+var guideArrived=false, guideTravelCity=null;
 var cityEventStationsBuilt={}, cityEventMarkers=[], cityEventGlows=[];
 var CITY_EVENTS=[
  {id:"wisdom",city:"baghdad",x:5.5,z:-238,sign:"بيت الحكمة: ترجمة",trim:0x177e70,prop:"books",
@@ -14442,13 +14565,40 @@ function cityEventRewardText(def){
     L(" XP — مرة باليوم"," XP — once a day");
 }
 function cityEventTitle(def){ return L(def.titleAr,def.titleEn); }
+/* a tall column of golden light over the target, visible from far away */
+var guidePillar=(function(){
+  var g=new THREE.Group();
+  var outer=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.25,1.6,36,18,1,true),
+    new THREE.MeshBasicMaterial({color:0xf2c96b,transparent:true,opacity:0.16,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  outer.position.y=18; outer.renderOrder=40;
+  var inner=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42,0.6,36,12,1,true),
+    new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.34,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  inner.position.y=18; inner.renderOrder=41;
+  var ring=new THREE.Mesh(new THREE.RingGeometry(1.5,2.15,36),
+    new THREE.MeshBasicMaterial({color:0xf2c96b,transparent:true,opacity:0.85,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=0.12; ring.renderOrder=41;
+  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
+    new THREE.MeshBasicMaterial({color:0xffd968,transparent:true,opacity:0.95,
+      depthWrite:false}));
+  gem.position.y=5.2; gem.renderOrder=42;
+  g.add(outer); g.add(inner); g.add(ring); g.add(gem);
+  g.visible=false;
+  scene.add(g);
+  return {group:g,ring:ring,gem:gem,outer:outer};
+})();
 function setGuide(target){
   guideTarget=target;
+  guideArrived=false;
   updateGuide(true);
 }
 function clearGuide(id){
   if(!id||(guideTarget&&guideTarget.id===id)){
-    guideTarget=null; updateGuide(true);
+    guideTarget=null; guideArrived=false; updateGuide(true);
   }
 }
 function cityEventGuideTarget(def){
@@ -15172,7 +15322,8 @@ function openQuestList(){
       audio(); sClick(); closePanel();
       var target=typeof item.guide==="function"?item.guide():item.guide;
       setGuide(target);
-      toast(L("اتبع السهم الذهبي","Follow the golden arrow"),target.title);
+      toast(L("اتبع السهم الذهبي وعمود النور","Follow the golden arrow and the light pillar"),
+        target.title);
     });
     boxEl.appendChild(b);
   }
@@ -15273,42 +15424,102 @@ function countOpenQuests(){
 function updateGuide(){
   var el=document.getElementById("guideArrow");
   if(!el)return;
-  if(!guideTarget||!state.started){ el.classList.remove("show"); return; }
+  var atlasBtn=document.getElementById("btnAtlas");
+  if(!guideTarget||!state.started){
+    el.classList.remove("show","arrived","travel");
+    guidePillar.group.visible=false;
+    guideTravelCity=null;
+    if(atlasBtn)atlasBtn.classList.remove("guidePulse");
+    return;
+  }
   var target=guideTarget;
   if(target.dynamicNpc){
     target.x=target.dynamicNpc.pos.x; target.z=target.dynamicNpc.pos.z;
   }
   var cur=currentZoneId();
-  var tx=target.x,tz=target.z,travelCity=null;
-  if(target.zone&&target.zone!==cur){
-    travelCity=CITIES.filter(function(c){return c.id===target.zone;})[0];
-    if(travelCity){ tx=travelCity.spawn[0]; tz=travelCity.spawn[1]; }
-  }
-  var dx=tx-pPos.x, dz=tz-pPos.z;
-  var dist=Math.hypot(dx,dz);
-  if(!travelCity&&dist<(target.radius||4)){
-    var arrived=target.title;
-    guideTarget=null;
-    el.classList.remove("show");
-    toast(L("وصلت إلى ","You arrived: ")+arrived,
-      target.note||L("أنت عند المكان الآن","You are at the spot now"));
-    tone(784,.35,"sine",.06);
+  var travelCity=null;
+  if(target.zone&&target.zone!==cur)
+    travelCity=CITIES.filter(function(c){return c.id===target.zone;})[0]||null;
+  guideTravelCity=travelCity;
+  var titleEl=document.getElementById("guideTitle");
+  var subEl=document.getElementById("guideSub");
+  var markEl=document.getElementById("guideMark");
+  titleEl.textContent=target.title;
+  if(travelCity){
+    /* other city first: say so plainly, pulse the Atlas button, and
+       point at the Atlas signpost when standing in the village */
+    guideArrived=false;
+    el.classList.remove("arrived"); el.classList.add("travel");
+    if(atlasBtn)atlasBtn.classList.add("guidePulse");
+    if(markEl)markEl.textContent="✈";
+    subEl.textContent=L("سافر بالأطلس إلى ","Atlas to ")+
+      atlasDisplayName(travelCity)+
+      L(" أولًا — اضغط هنا"," first — tap here");
+    var ax=cur==="village"?3.8:null, az=cur==="village"?12.8:null;
+    if(ax!==null){
+      guidePillar.group.visible=true;
+      guidePillar.group.position.set(ax,0,az);
+      var adx=ax-pPos.x, adz=az-pPos.z;
+      var aForward=(typeof camMode!=="undefined"&&camMode==="front")?
+        camYaw:camYaw+Math.PI;
+      var aRel=Math.atan2(adx,adz)-aForward;
+      var aNeedle=document.getElementById("guideNeedle");
+      if(aNeedle)aNeedle.style.transform="rotate("+(-aRel*180/Math.PI)+"deg)";
+      el.classList.remove("travel");
+      if(markEl)markEl.textContent="";
+      subEl.textContent=L("سافر بالأطلس إلى ","Atlas to ")+
+        atlasDisplayName(travelCity)+
+        L(" أولًا — لوحة الأطلس "," first — Atlas signpost ")+
+        arNum(Math.round(Math.hypot(adx,adz)))+L("م","m");
+    }else{
+      guidePillar.group.visible=false;
+    }
+    el.classList.add("show");
     return;
   }
+  el.classList.remove("travel");
+  if(atlasBtn)atlasBtn.classList.remove("guidePulse");
+  var dx=target.x-pPos.x, dz=target.z-pPos.z;
+  var dist=Math.hypot(dx,dz);
+  var radius=target.radius||4;
+  guidePillar.group.visible=true;
+  guidePillar.group.position.set(target.x,0,target.z);
+  if(dist<radius){
+    if(!guideArrived){
+      guideArrived=true;
+      toast(L("وصلت إلى ","You arrived: ")+target.title,
+        L("اضغط «تفاعل» لإكمال المهمة","Tap Interact to continue the quest"));
+      tone(784,.35,"sine",.06);
+      if(typeof haptic==="function")haptic(25);
+    }
+    el.classList.add("arrived");
+    if(markEl)markEl.textContent="✓";
+    subEl.textContent=L("وصلت! اضغط «تفاعل»","You are here! Tap Interact")+
+      (target.note?" — "+target.note:"");
+    el.classList.add("show");
+    return;
+  }
+  guideArrived=false;
+  el.classList.remove("arrived");
+  if(markEl)markEl.textContent="";
   var bearing=Math.atan2(dx,dz);
   var forward=(typeof camMode!=="undefined"&&camMode==="front")?
     camYaw:camYaw+Math.PI;
   var rel=bearing-forward;
   var needle=document.getElementById("guideNeedle");
   if(needle)needle.style.transform="rotate("+(-rel*180/Math.PI)+"deg)";
-  document.getElementById("guideTitle").textContent=target.title;
-  document.getElementById("guideSub").textContent=
-    arNum(Math.round(dist))+L(" خطوة"," steps")+
-    (travelCity?L(" · افتح الأطلس وسافر إلى "," · open the Atlas and travel to ")+
-      atlasDisplayName(travelCity):
-      (target.note?" · "+target.note:""));
+  var place=target.note||target.title;
+  subEl.textContent=L("امشِ نحو ","Walk toward ")+place+" — "+
+    arNum(Math.round(dist))+L("م","m");
   el.classList.add("show");
 }
+/* tapping the guide pill while it asks for travel opens the Atlas */
+document.getElementById("guideArrow").addEventListener("click",function(e){
+  if(e.target&&e.target.id==="guideClose")return;
+  if(guideTravelCity&&typeof openAtlas==="function"){
+    audio(); sClick(); openAtlas();
+  }
+});
 var prevExtraCityEvents=extraUpdate;
 extraUpdate=function(dt){
   prevExtraCityEvents(dt);
@@ -15316,6 +15527,13 @@ extraUpdate=function(dt){
   if(guideAcc>0.12){
     guideAcc=0;
     updateGuide();
+  }
+  if(guidePillar.group.visible){
+    var gp=1+Math.sin(elapsed*3.2)*0.16;
+    guidePillar.ring.scale.set(gp,gp,1);
+    guidePillar.gem.position.y=5.2+Math.sin(elapsed*2.1)*0.55;
+    guidePillar.gem.rotation.y+=dt*2.6;
+    guidePillar.outer.material.opacity=0.13+Math.sin(elapsed*2.4)*0.045;
   }
   questBadgeAcc+=dt;
   if(questBadgeAcc>1){

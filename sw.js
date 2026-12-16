@@ -1,6 +1,6 @@
 /* ATHAR service worker: network-first shell so updates always win,
    cache fallback only when offline. Bump CACHE on each release. */
-var CACHE = "athar-v2026-12-16-admin-confirm";
+var CACHE = "athar-v2026-12-16-lang-zoom-guide";
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "config.js",
   "site.webmanifest", "village3d.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
