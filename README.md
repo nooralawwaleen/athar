@@ -675,3 +675,32 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   and team-1 avatar (cream on light gold), Noor book cover gradient.
   Cache `athar-v2026-12-16-contrast-fix`. Publish: styles.css, sw.js,
   README.md. No SQL.
+
+## House binding reconcile + بيت النور transfer (2026-12-16, local, pending publish)
+- Owner: «شيل الربط من بيت النور واربطها بحسابي» — unbind بيت النور
+  (@nooralawwaleen, plot 0) and bind the same device token to his
+  personal house @sayed._.03. Houses/plots/founding/flag/style/tier
+  are NOT deleted or changed; only `owner_token_hash` moves.
+- New RPC `my_house_by_token(p_token_hash)` in
+  `supabase-village-my-house.sql` (run once; idempotent): returns the
+  username that token hash owns, or null. Hash is the same credential
+  claim/flag/style RPCs accept; the hash itself is never returned.
+- `app.js` `reconcileMyHouse()`: on load and before the village merge,
+  asks the server which house each locally cached token owns and
+  rewrites `myVillageHouse` / `athar-village-owners` to match, so the
+  owner's device stops showing بيت النور as «بيتي» and shows
+  @sayed._.03 instead — no manual cache clearing. All-or-nothing: if
+  the RPC is missing/unreachable the local cache is kept untouched.
+  Authoritative server `owner_bound` now wins in the merge, so an
+  unbound house no longer looks bound from a stale local copy.
+- One-off `supabase-village-transfer-noor-to-sayed.sql`: read-only
+  check first, then a guarded transaction (aborts with no changes if
+  @sayed._.03 is bound to a DIFFERENT token — force-overwrite only on
+  the owner's explicit confirmation), then verification select
+  (nooralawwaleen owner_bound=false, sayed._.03 owner_bound=true).
+- Cache `athar-v2026-12-16-my-house-reconcile`. Publish: app.js, sw.js,
+  README.md, supabase-village-my-house.sql,
+  supabase-village-transfer-noor-to-sayed.sql. Then in Supabase SQL
+  Editor run, in order: (1) supabase-village-my-house.sql once,
+  (2) the transfer file's check, then its transaction + verification.
+  Until (1) runs, reconcile silently keeps the old local binding.

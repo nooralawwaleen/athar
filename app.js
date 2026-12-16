@@ -3784,6 +3784,70 @@
       return { token: token, hash: hash };
     });
   }
+  // ---- Local reconcile: server is the source of truth for binding ----
+  // If a binding moves server-side (admin unbind/transfer, e.g. بيت
+  // النور @nooralawwaleen -> @sayed._.03 on 2026-12-16), this device
+  // still caches the old {username, token} and would keep showing
+  // the old house as «بيتي». Ask my_house_by_token (hash only, see
+  // supabase-village-my-house.sql) which house each local token owns
+  // NOW and rewrite the cache to match. All-or-nothing: if the RPC
+  // is missing (404, SQL not run yet) or unreachable, the local
+  // cache is kept untouched — never wipe a binding on a guess.
+  // Resolves true only when the cached house actually changed.
+  var villageReconcile = null; // in-flight / done promise (per load)
+  function reconcileMyHouse() {
+    if (villageReconcile) return villageReconcile;
+    var mine = myVillageHouse(), owners = villageOwners();
+    var tokens = [], seen = {};
+    function addToken(tok) {
+      if (tok && !seen[tok]) { seen[tok] = true; tokens.push(tok); }
+    }
+    if (mine) addToken(mine.token); // primary first
+    Object.keys(owners).forEach(function (u) { addToken(owners[u]); });
+    if (!tokens.length) {
+      villageReconcile = Promise.resolve(false);
+      return villageReconcile;
+    }
+    villageReconcile = Promise.all(tokens.map(function (tok) {
+      return sha256Hex(tok).then(function (hash) {
+        return villageRest("rpc/my_house_by_token", { method: "POST",
+          body: JSON.stringify({ p_token_hash: hash }) });
+      }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function (v) {
+        // Scalar text/null; tolerate a row shape just in case.
+        var u = typeof v === "string" ? v
+          : (Array.isArray(v) && v[0] ? v[0].username
+          : (v && v.username) || null);
+        u = u ? normUsername(u) : null;
+        return { token: tok, username: validUsername(u || "") ? u : null };
+      });
+    })).then(function (answers) {
+      var next = {}, primary = null;
+      answers.forEach(function (a) {
+        if (!a.username || next[a.username]) return;
+        next[a.username] = a.token;
+        if (!primary) primary = a; // primary token's answer wins
+      });
+      var before = mine ? mine.username : null;
+      var after = primary ? primary.username : null;
+      try {
+        localStorage.setItem("athar-village-owners", JSON.stringify(next));
+        if (primary) {
+          localStorage.setItem("myVillageHouse", JSON.stringify(
+            { username: primary.username, token: primary.token }));
+        } else {
+          localStorage.removeItem("myVillageHouse");
+        }
+      } catch (e) {}
+      return before !== after;
+    }, function () {
+      villageReconcile = null; // retry on a later village load
+      return false;
+    });
+    return villageReconcile;
+  }
   var villageHouses = [], villageLoaded = false, villageLoading = null;
   var villageOffline = false, villageSelected = null, villageSelectedPremium = null, villageBound = false;
   var villageGuidePlace = null; // guide sheet id, re-rendered on language switch
@@ -3999,8 +4063,13 @@
         founding: !!((prev && prev.founding) || h.founding),
         country_code: h.country_code || (prev && prev.country_code) ||
           (isMyHouse(key) ? localVillageFlags()[key] : null) || null,
-        owner_bound: !!(h.owner_bound || (prev && prev.owner_bound) ||
-          isMyHouse(key)),
+        // Authoritative server row: its owner_bound wins outright, so
+        // a house unbound/transferred server-side stops looking bound
+        // here even if a stale local copy said otherwise.
+        owner_bound: (authoritative && h.owner_bound != null)
+          ? !!(h.owner_bound || isMyHouse(key))
+          : !!(h.owner_bound || (prev && prev.owner_bound) ||
+              isMyHouse(key)),
         style_tier: Math.max(0, Math.min(4,
           Number(h.style_tier != null ? h.style_tier
             : (prev && prev.style_tier)) || 0)),
@@ -4056,6 +4125,12 @@
           });
       });
           })
+      .then(function (rows) {
+        // Correct the cached binding against the server BEFORE the
+        // merge reads isMyHouse(), so a transferred house shows as
+        // mine (and the old one stops) on this very load.
+        return reconcileMyHouse().then(function () { return rows; });
+      })
       .then(function (rows) {
         villageOffline = false; villageLoaded = true; villageLoading = null;
         mergeVillageHouses(Array.isArray(rows) ? rows : [], true);
@@ -8711,6 +8786,13 @@
   renderAll();
   applyRoute(true);
   startSitePresence();
+  // Fix a stale cached house binding even if the visitor never opens
+  // the village/profile (admin online list reads the same cache).
+  reconcileMyHouse().then(function (changed) {
+    if (!changed) return;
+    refreshSitePresence();
+    if (villageLoaded) renderVillage(); else renderProfileVillage();
+  });
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").then(function () {}, function () {});
   }
