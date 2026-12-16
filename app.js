@@ -3292,7 +3292,9 @@
       "<p>" + t("reminder_p") + "</p>" +
       '<label class="prog-label">' + t("reminder_time") +
       ' <input type="time" id="reminderTime" class="reminder-time" value="' + esc(state.reminderTime) + '"></label>' +
-      '<div class="share-row"><button class="btn gold" id="icsBtn" type="button">' + t("reminder_ics_btn") +
+      '<div class="share-row"><button class="btn gold" id="pushBtn" type="button">' +
+      (LANG === "en" ? "🔔 Enable daily notifications" : "🔔 فعّل إشعارات يومية") + "</button>" +
+      '<button class="btn" id="icsBtn" type="button">' + t("reminder_ics_btn") +
       "</button></div>" + install + "</div>";
   }
   function renderRetention() {
@@ -3422,6 +3424,7 @@
       if (/^\d{2}:\d{2}$/.test(rt.value)) { state.reminderTime = rt.value; store.set(state); }
     };
     var ib = $("#icsBtn"); if (ib) ib.onclick = downloadIcs;
+    var pb = $("#pushBtn"); if (pb) pb.onclick = function () { enablePush(pb); };
     var ins = $("#installBtn");
     if (ins) ins.onclick = function () {
       if (!deferredInstall) return;
@@ -6679,7 +6682,102 @@
     };
     villageRaf = requestAnimationFrame(loop);
   }
+
+  // ---------- Live village presence (Supabase Realtime) ----------
+  var villageLiveCh = null, villageLiveMe = null;
+  function villageLiveName() {
+    var mine = myVillageHouse();
+    if (mine && mine.username) return "@" + mine.username;
+    if (displayName) return displayName;
+    return LANG === "en" ? "A visitor" : "زائر";
+  }
+  function renderVillageLive(people) {
+    var box = $("#villageLive"), walk = $("#villageWalkers");
+    if (!box || !walk) return;
+    if (!people.length) { box.classList.add("hidden"); walk.innerHTML = ""; return; }
+    box.classList.remove("hidden");
+    box.textContent = "🟢 " + people.length + (LANG === "en" ? " in the village now: " : " في القرية الآن: ") +
+      people.slice(0, 6).map(function (x) { return x.name; }).join("، ");
+    walk.innerHTML = people.slice(0, 12).map(function (x, i) {
+      var left = 8 + (i * 37) % 82, dur = 14 + (i * 7) % 16, delay = -(i * 3.7);
+      return '<span class="village-walker" style="left:' + left + '%;animation-duration:' + dur +
+        's;animation-delay:' + delay + 's"><i>🚶</i><b>' + esc(x.name) + "</b></span>";
+    }).join("");
+  }
+  function startVillageLive() {
+    if (villageLiveCh || !sb || !sb.channel) return;
+    villageLiveMe = "v" + Math.random().toString(36).slice(2, 10);
+    var ch = sb.channel("athar-village-live", { config: { presence: { key: villageLiveMe } } });
+    villageLiveCh = ch;
+    ch.on("presence", { event: "sync" }, function () {
+      var map = {}, out = [];
+      try { map = ch.presenceState() || {}; } catch (e) {}
+      Object.keys(map).forEach(function (k) {
+        var arr = map[k] || [];
+        if (arr[0] && arr[0].name) out.push({ name: String(arr[0].name).slice(0, 30) });
+      });
+      renderVillageLive(out);
+    });
+    ch.subscribe(function (status) {
+      if (status === "SUBSCRIBED") {
+        try { ch.track({ name: villageLiveName(), at: Date.now() }); } catch (e) {}
+      }
+    });
+    var iv = setInterval(function () {
+      if (currentPage !== "village") {
+        clearInterval(iv);
+        try { ch.unsubscribe(); } catch (e) {}
+        if (sb.removeChannel) sb.removeChannel(ch);
+        if (villageLiveCh === ch) villageLiveCh = null;
+        renderVillageLive([]);
+      }
+    }, 4000);
+  }
+  // ---------- Web Push subscription ----------
+  function urlB64ToU8(b64) {
+    var pad = "=".repeat((4 - b64.length % 4) % 4);
+    var raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function enablePush(btn) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      toast(LANG === "en" ? "Push is not supported here — add ATHAR to your home screen first." :
+        "الإشعارات غير مدعومة هنا — أضف أَثَر لشاشتك الرئيسية أولًا."); return;
+    }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== "granted") { toast(LANG === "en" ? "Notifications were not allowed." : "ما سمحت بالإشعارات."); return null; }
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      if (!reg) return null;
+      return reg.pushManager.getSubscription().then(function (sub) {
+        return sub || reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlB64ToU8(C.vapidPublicKey)
+        });
+      });
+    }).then(function (sub) {
+      if (!sub) return;
+      var j = sub.toJSON();
+      return fetch(C.supabaseUrl + "/rest/v1/push_subscriptions", {
+        method: "POST",
+        headers: { apikey: C.supabaseAnonKey, Authorization: "Bearer " + C.supabaseAnonKey,
+          "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+          lang: LANG, reminder_time: state.reminderTime || "20:00" })
+      }).then(function (r) {
+        if (!r.ok) throw new Error("save_failed");
+        toast(LANG === "en" ? "🔔 Daily notifications on" : "🔔 إشعارات يومية مفعّلة");
+        if (btn) btn.textContent = LANG === "en" ? "🔔 Notifications on" : "🔔 الإشعارات مفعّلة";
+        track("push_subscribe", LANG);
+      });
+    }).catch(function () {
+      toast(LANG === "en" ? "Could not enable notifications yet." : "ما قدرنا نفعّل الإشعارات بعد.");
+    });
+  }
   function enterVillage(sub) {
+    startVillageLive();
     bindVillage();
     ensureVillage3D();
     if (village3D && village3D.isReady()) village3D.start();

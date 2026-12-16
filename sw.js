@@ -1,6 +1,6 @@
 /* ATHAR service worker: network-first shell so updates always win,
    cache fallback only when offline. Bump CACHE on each release. */
-var CACHE = "athar-v2026-12-15-kofi-auto";
+var CACHE = "athar-v2026-12-16-live-push";
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "config.js",
   "site.webmanifest", "village3d.js", "atlas.js", "noor-logo.jpg", "rashed.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
@@ -26,5 +26,23 @@ self.addEventListener("fetch", function (e) {
     return caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       return hit || caches.match("index.html");
     });
+  }));
+});
+
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "أَثَر | ATHAR", {
+    body: d.body || "فائدة اليوم وضيف القرية بانتظارك 🌙",
+    icon: "noor-logo.jpg", badge: "favicon.png",
+    data: { url: d.url || "./#/village" }
+  }));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) if ("focus" in cs[i]) { cs[i].navigate(url); return cs[i].focus(); }
+    return clients.openWindow(url);
   }));
 });

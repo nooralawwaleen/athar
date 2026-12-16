@@ -482,3 +482,9 @@ Cache `athar-v2026-12-15-lantern-link-preview`.
 
 ## House customization + paid tiers (2026-12-15)
 Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/door colour, dome/flat roof, palm/olive/none) are owner-token only via `set_house_style` RPC (whitelisted values). Paid tiers $1 grand / $2 grander / $3 royal / $5 legendary render in 3D+2D (gold dome/sign, tower+garden+fountain, mini-palace+star+carpet, two towers/domes+golden gate+glowing name). Payment buttons: Ko-fi https://ko-fi.com/nooralawwaleen (buyer writes username+tier in payment message); Ziina button is «قريبًا» disabled — no Ziina link was known, none invented; set `HOUSE_ZIINA_URL` in app.js when owner provides it. Paid tier activates ONLY manually in admin.html («فعّل بعد الدفع» → `admin_set_house_tier`, owner-gated) after confirmed payment — no webhook/auto-unlock claimed. Requires running `supabase-village-house-style.sql` once in Supabase (adds style_tier/house_style columns + RPCs; recreates admin house list with style_tier). Cache `athar-v2026-12-15-house-customize`.
+
+## Live village + push (2026-12-16, local, pending publish)
+- Village presence: Supabase Realtime channel `athar-village-live`, badge + walking name chips; no DB table.
+- Web Push: button in reminder block, `push_subscriptions` (supabase-push.sql), SW push/click handlers,
+  Edge Function `push-daily` (secrets VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/PUSH_CRON_SECRET, Verify JWT OFF,
+  daily scheduler calls it with x-push-secret). iOS requires home-screen install.

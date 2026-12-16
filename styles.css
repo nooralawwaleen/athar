@@ -1617,3 +1617,9 @@ tr.me td{color:var(--teal)}
 .house-tier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(199,154,59,.55);background:rgba(247,238,216,.7);border-radius:14px;padding:10px 12px;margin:8px 0}
 .house-tier span{flex:1 1 100%;opacity:.85}
 .house-tier.active{border-color:#5F6B3A;background:rgba(95,107,58,.12)}
+.village-live{position:absolute;top:52px;inset-inline-start:12px;z-index:6;max-width:78%;background:rgba(23,79,74,.92);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;pointer-events:none}
+.village-walkers{position:absolute;inset:auto 0 54px 0;height:64px;z-index:4;pointer-events:none;overflow:hidden}
+.village-walker{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;animation-name:villageWalk;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-direction:alternate}
+.village-walker i{font-style:normal;font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.village-walker b{background:rgba(38,54,47,.85);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes villageWalk{from{transform:translateX(-46px)}to{transform:translateX(46px)}}
