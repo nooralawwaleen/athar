@@ -668,3 +668,10 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Cache `athar-v2026-12-16-admin-online`. Publish: app.js,
   admin.html, admin.js, sw.js, README.md, supabase-admin-online.sql;
   then run supabase-admin-online.sql once.
+- Contrast fix (2026-12-16): house-sheet daily word in its lit state
+  had cream text on the light-gold lit background (invisible); lit
+  text is now dark ink/emerald with dark-gold source. Same audit fixed
+  hero eyebrow (olive on emerald), battle/arena question medallions
+  and team-1 avatar (cream on light gold), Noor book cover gradient.
+  Cache `athar-v2026-12-16-contrast-fix`. Publish: styles.css, sw.js,
+  README.md. No SQL.

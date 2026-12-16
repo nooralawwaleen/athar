@@ -1683,10 +1683,21 @@ a{color:var(--emerald)}
 .section>h2::after{margin-inline:auto;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
 .home-compact .section h2::after{margin-inline:0}
 .benefit-text{color:var(--emerald-ink)}
-.house-word{background:linear-gradient(150deg,#0A6B4F,var(--emerald-deep));color:#FFF6DE;border-color:var(--gold2)}
+.house-word{background:linear-gradient(150deg,var(--emerald),var(--emerald-deep));color:#FFF6DE;border-color:var(--gold2)}
 .house-word-h,.house-word-text{color:#FFF9EA}
-.house-word-src,.house-word .source{color:var(--gold-pale)}
+.house-word-src,.house-word .source{color:var(--gold-pale);opacity:1}
 .house-word .athar-ic{color:var(--gold-pale)}
+/* Lit state keeps its light-gold background (higher specificity than
+   .house-word above), so its text must be dark — cream on light gold
+   was invisible (2026-12-16 screenshot). */
+.house-word.lit{background:linear-gradient(135deg,#FFF6DC,#F3E2B8);
+  color:var(--ink);border-color:var(--gold2)}
+.house-word.lit .house-word-h{color:var(--emerald-ink)}
+.house-word.lit .house-word-text,.house-word.lit .house-word-action,
+.house-word.lit .house-word-state{color:var(--ink)}
+.house-word.lit .house-word-src,.house-word.lit .source{color:#5C430B;opacity:1}
+.house-word.lit .athar-ic{color:#8A6414}
+.house-word-src{font-size:12px;font-weight:700}
 
 /* Buttons: gold primary, ivory secondary */
 .btn{background:linear-gradient(180deg,#FFFDF4,#F7EBC9);color:var(--emerald-ink);
@@ -1822,3 +1833,11 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
   background:linear-gradient(145deg,var(--teal2,#0A6B4F),var(--emerald-deep));
   box-shadow:0 0 0 2px rgba(201,151,43,.55),0 8px 18px rgba(5,46,43,.25)}
 .gender-note{max-width:430px;margin:5px auto 0;font-size:13px;text-align:center}
+
+/* Contrast audit fixes (2026-12-16): pale text on light gold / olive
+   on emerald found alongside the house-word lit-state bug. */
+.hero .eyebrow{color:var(--gold-pale)}
+.battle-qmark,.arena-qmark{
+  background:linear-gradient(140deg,#E9CD7E,var(--gold2));color:#332106}
+.battle-av.team-1{background:linear-gradient(140deg,#E9CD7E,var(--gold2));color:#332106}
+.shelf-noor{background:linear-gradient(160deg,#8A6414,var(--gold))}
