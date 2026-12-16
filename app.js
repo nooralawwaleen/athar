@@ -3732,7 +3732,50 @@
     if (mine && mine.username === u) return mine.token;
     return villageOwners()[u] || null;
   }
-  function isMyHouse(username) { return !!ownerTokenFor(username); }
+  // Account-linked house (supabase-village-account-house.sql): one
+  // house per registered account, shown/edited on any signed-in
+  // device even without this device's owner token. Loaded on sign-in
+  // by loadAccountHouse(); null for guests / before the SQL runs.
+  var accountHouse = null, accountHouseFor = null;
+  function isMyHouse(username) {
+    var u = normUsername(username);
+    return accountHouse === u || !!ownerTokenFor(u);
+  }
+  function loadAccountHouse(u) {
+    if (!sb || !u || accountHouseFor === u.id) return;
+    accountHouseFor = u.id;
+    sb.rpc("my_house_by_account").then(function (r) {
+      if (!user || user.id !== u.id) return;
+      var name = (!r.error && typeof r.data === "string")
+        ? normUsername(r.data) : null;
+      if (name && validUsername(name)) {
+        accountHouse = name;
+        renderProfile(); renderProfileVillage();
+        if (villageLoaded) renderVillage();
+        refreshSitePresence();
+        return;
+      }
+      if (r.error) { accountHouseFor = null; return; } // SQL not run yet
+      // No account house yet: if this device owns a house by token,
+      // link it to the account (token proof required server-side),
+      // so it follows the account to other devices.
+      var mine = myVillageHouse();
+      if (!mine) return;
+      ownerHashFor(mine.username, false).then(function (own) {
+        if (!own || !user || user.id !== u.id) return;
+        return sb.rpc("link_house_to_my_account", {
+          p_username: mine.username, p_token_hash: own.hash
+        }).then(function (r2) {
+          if (r2.error || r2.data !== true) return;
+          if (!user || user.id !== u.id) return;
+          accountHouse = mine.username;
+          renderProfile(); renderProfileVillage();
+          if (villageLoaded) renderVillage();
+          refreshSitePresence();
+        });
+      }).catch(function () {});
+    }, function () { accountHouseFor = null; });
+  }
   function saveOwnerToken(username, token) {
     var u = normUsername(username);
     try {
@@ -4300,6 +4343,21 @@
   function saveHouseStyle(house) {
     var style = { wall: $("#hsWall").value, door: $("#hsDoor").value,
       roof: $("#hsRoof").value, tree: $("#hsTree").value };
+    if (accountHouse === normUsername(house.username) && sb && user &&
+        !ownerTokenFor(house.username)) {
+      return sb.rpc("set_house_style_account", {
+        p_username: house.username, p_style: style
+      }).then(function (r) {
+        var ok = !r.error && r.data === true;
+        if (ok) {
+          house.house_style = style;
+          if (village3D && village3D.isReady())
+            village3D.sync(villageHouses, villageSelected, LANG);
+          drawVillage(0); track("village_house_style", style.wall);
+        }
+        return ok;
+      }, function () { return false; });
+    }
     return ownerHashFor(house.username, false).then(function (o) {
       if (!o) return false;
       return villageRest("rpc/set_house_style", { method: "POST",
@@ -6393,6 +6451,17 @@
     }
     renderVillage();
     track("village_flag", code || "none");
+    if (accountHouse === u && sb && user && !ownerTokenFor(u)) {
+      return sb.rpc("set_house_flag_account", {
+        p_username: u, p_country: code
+      }).then(function (r) {
+        if (!r.error && r.data === true) return true;
+        saveLocalVillageFlag(u, prev);
+        if (house) { house.country_code = prev; }
+        renderVillage();
+        return false;
+      }, function () { return true; }); // offline: kept on device
+    }
     return ownerHashFor(u, false).then(function (own) {
       return villageRest("rpc/set_house_flag2", { method: "POST",
         body: JSON.stringify({ p_username: u, p_country: code,
@@ -6450,6 +6519,13 @@
         saveOwnerToken(u, res.own.token);
         saveLocalVillageHouse(row);
         if (country) saveLocalVillageFlag(u, country);
+        if (sb && user && !accountHouse) {
+          sb.rpc("link_house_to_my_account", {
+            p_username: u, p_token_hash: res.own.hash
+          }).then(function (r2) {
+            if (!r2.error && r2.data === true) accountHouse = u;
+          }, function () {});
+        }
       }
       mergeVillageHouses(villageHouses.concat([row]), true);
       renderVillage();
@@ -8071,6 +8147,9 @@
     return html;
   }
   function boundHouse() {
+    if (accountHouse)
+      return { username: accountHouse,
+        token: ownerTokenFor(accountHouse), account: true };
     var mine = myVillageHouse();
     if (!mine) {
       var owners = villageOwners(), keys = Object.keys(owners);
@@ -8377,9 +8456,10 @@
     if (!u) {
       displayName = null; nameLoaded = false; nameLoadedFor = null;
       nameDraft = null; nameMsg = ""; nameMsgOk = false;
+      accountHouse = null; accountHouseFor = null;
     }
     renderAuthBtn();
-    if (u) { hideSavePrompt(); loadDisplayName(u); }
+    if (u) { hideSavePrompt(); loadDisplayName(u); loadAccountHouse(u); }
     refreshSitePresence();
     renderProfile(); renderLeaders(); renderRetention();
     if (!sb || !u || mergingFor === u.id) return;

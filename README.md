@@ -704,3 +704,36 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   Editor run, in order: (1) supabase-village-my-house.sql once,
   (2) the transfer file's check, then its transaction + verification.
   Until (1) runs, reconcile silently keeps the old local binding.
+
+## Account-linked house + بيت النور (2026-12-16)
+- Owner (profile screenshot, signed in as bidounrasmal@gmail.com,
+  profile said «ما عندك بيت في القرية بعد»): «اربط بيت النور بهاذ
+  الحساب». House ownership was device-token only, so a browser
+  without the token showed no house for the account.
+- `supabase-village-account-house.sql` (run once; idempotent):
+  `village_houses.owner_user_id` (one house per account, unique
+  partial index, never publicly selectable); RPCs
+  `my_house_by_account()`, `link_house_to_my_account(username,
+  token_hash)` (token proof required — sign-in alone cannot steal a
+  house), `set_house_flag_account`, `set_house_style_account`
+  (auth.uid() must own the house); `admin_unbind_village_house` now
+  also clears `owner_user_id`. Guarded one-off at the end links
+  بيت النور @nooralawwaleen to bidounrasmal@gmail.com and sets a
+  random unknown token hash so the village code cannot first-bind
+  it; aborts with no changes if the account is missing, already has
+  another house, or بيت النور is linked/token-bound elsewhere.
+  Verification select must show owner_bound=true,
+  account_linked=true, linked_account=bidounrasmal@gmail.com.
+- `app.js`: on sign-in `loadAccountHouse()` reads the account house
+  (profile/village/presence show it on any device; flag + free style
+  edits go through the account RPCs when no device token exists).
+  If the account has no house but this device owns one by token, it
+  auto-links that house to the account; a fresh claim/bind while
+  signed in links too. `boundHouse()` prefers the account house.
+  Note: @sayed._.03 stays token-bound to the owner's device (not
+  unbound by this change); the profile primary house becomes
+  بيت النور once the SQL runs.
+- Cache `athar-v2026-12-16-account-house`. Publish: app.js, sw.js,
+  README.md, supabase-village-account-house.sql; then run the SQL
+  once in Supabase and check its verification row. Until it runs,
+  the site behaves exactly as before.
