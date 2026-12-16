@@ -635,3 +635,36 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Cache `athar-v2026-12-16-admin-activity`. Publish: admin.html,
   admin.js, sw.js, README.md, supabase-admin-activity.sql; then run
   supabase-admin-activity.sql once in Supabase SQL Editor.
+
+## Admin online now with names (2026-12-16, local, pending publish)
+- Owner: «في صفحة الادمن تقدر توريني من الاونلاين؟» + names too,
+  owner only, no emails. Overview gains الأونلاين الآن + في القرية
+  الآن cards; Activity gains «من الأونلاين الآن؟» named list
+  (display name and/or @username, current page chip, في القرية chip,
+  last-heartbeat age, identical tabs grouped ×N, unnamed guests as
+  زائر بدون اسم / مسجل بدون اسم عرض), refreshed every 15s.
+- Village count: existing public `athar-village-live` presence
+  channel, still anonymous timestamp-only payload; admin subscribes
+  without tracking so the owner is not counted.
+- Site names are NEVER put on a public channel. Each visible tab
+  heartbeats every 30s (and on page/name/auth change) into
+  `online_sessions` via `athar_online_heartbeat()`; the table has
+  RLS with no direct policies and each tab row is guarded by a
+  random secret (SHA-256 hash stored). Only the two owner accounts
+  can read via `get_athar_online_now()` (fresh = heartbeat within
+  90s, limit 200, stale rows cleaned after 10 minutes, new-session
+  flood cap 1000 fresh). No emails or user ids stored/returned.
+  Name source: chosen display name, else battle name; username from
+  the bound village house on that device. Hidden tabs drop off
+  after 90s. Counts are tabs/devices, not unique people, and the
+  village presence count vs heartbeat «في القرية» chips can differ
+  briefly (immediate presence vs 90s heartbeat window). A determined
+  anon caller could still submit fake heartbeat names (same as any
+  public presence), bounded by the flood cap; treat names as
+  self-reported.
+- New `supabase-admin-online.sql` — run it once in Supabase SQL
+  Editor (ideally before/with publishing; until then the site
+  heartbeat backs off silently and admin shows the activation hint).
+- Cache `athar-v2026-12-16-admin-online`. Publish: app.js,
+  admin.html, admin.js, sw.js, README.md, supabase-admin-online.sql;
+  then run supabase-admin-online.sql once.

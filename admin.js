@@ -28,6 +28,7 @@
       /not authorized/i.test(r.error.message || ""));
   }
   function deny() {
+    stopOnlineWatch();
     show("statsBox", false);
     show("logoutBtn", false);
     show("loginBox", true);
@@ -127,11 +128,122 @@
       show("statsBox", true);
       msg("");
       show("logoutBtn", true);
+      startOnlineWatch();
       loadEvents();
       loadUsers();
       loadCounts();
       resetTools();
     });
+  }
+
+
+  // ---- Online now (owner only; names/usernames, never emails) ----
+  // Site list comes from the owner-gated get_athar_online_now() RPC
+  // (heartbeat rows, supabase-admin-online.sql). Village count comes
+  // from the public athar-village-live presence channel; this admin
+  // page subscribes WITHOUT tracking, so the owner is not counted.
+  var onlineTimer = null, villageLiveCh = null, onlineWatching = false;
+  var PAGE_LABELS = { home: "الرئيسية", learn: "تعلّم", play: "العب",
+    worship: "عبادة", adhkar: "الأذكار", investigations: "التحقيقات",
+    games: "الألعاب", library: "المكتبة", leaders: "المتصدرون",
+    profile: "الملف الشخصي", path: "مسار 7 أيام", verify: "تحقق من معلومة",
+    reel: "صفحة مقطع", village: "القرية", atlas: "الأطلس" };
+  function onlineAgo(iso) {
+    var secs = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (secs < 20) return "الآن";
+    if (secs < 60) return "قبل " + fmt(secs) + " ثانية";
+    return "قبل " + fmt(Math.round(secs / 60)) + " دقيقة";
+  }
+  function renderOnline(rows) {
+    var box = $("onlineBox");
+    $("onlineNow").textContent = fmt(rows.length);
+    $("onlineCount").textContent = fmt(rows.length);
+    if (!rows.length) {
+      box.innerHTML = '<p class="muted empty">لا أحد أونلاين الآن.</p>';
+      return;
+    }
+    // Group identical tabs (same name/username/page) with a ×N badge;
+    // unnamed guests collapse into one row per page.
+    var groups = {}, order = [];
+    rows.forEach(function (r) {
+      var key = [r.display_name || "", r.username || "",
+        r.registered ? "1" : "0", r.page || ""].join("|");
+      if (!groups[key]) {
+        groups[key] = { row: r, n: 0, last: r.last_seen };
+        order.push(key);
+      }
+      groups[key].n++;
+      if (r.last_seen > groups[key].last) groups[key].last = r.last_seen;
+    });
+    order.sort(function (a, b) {
+      var ga = groups[a], gb = groups[b];
+      var na = ga.row.display_name || ga.row.username ? 0 : 1;
+      var nb = gb.row.display_name || gb.row.username ? 0 : 1;
+      return na - nb || gb.n - ga.n;
+    });
+    box.innerHTML = order.map(function (key) {
+      var g = groups[key], r = g.row;
+      var title = r.display_name || (r.username ? "@" + r.username : null) ||
+        (r.registered ? "مسجل بدون اسم عرض" : "زائر بدون اسم");
+      var chips = "";
+      if (r.display_name && r.username)
+        chips += ' <span class="chip" dir="ltr">@' + esc(r.username) + "</span>";
+      if (r.page === "village") chips += ' <span class="chip">في القرية</span>';
+      else if (r.page) chips += ' <span class="chip">' +
+        esc(PAGE_LABELS[r.page] || r.page) + "</span>";
+      if (g.n > 1) chips += ' <span class="chip">×' + fmt(g.n) + " تبويب</span>";
+      var initial = esc(String(r.display_name || r.username || "؟").trim().charAt(0) || "؟");
+      return '<div class="online-row"><span class="live-dot" aria-hidden="true"></span>' +
+        '<span class="u-ava">' + initial + '</span>' +
+        '<div class="online-main"><div class="online-name">' + esc(title) + chips +
+        '</div><div class="online-meta">آخر نبضة: ' + esc(onlineAgo(g.last)) +
+        "</div></div></div>";
+    }).join("");
+  }
+  function loadOnline() {
+    sb.rpc("get_athar_online_now").then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("onlineNow").textContent = "—";
+        $("onlineCount").textContent = "—";
+        $("onlineBox").innerHTML = '<p class="muted empty">الأونلاين غير مفعّل بعد: نفّذ ملف ' +
+          'supabase-admin-online.sql مرة واحدة في Supabase SQL Editor.</p>';
+        return;
+      }
+      renderOnline(r.data || []);
+    }, function () {});
+  }
+  function startOnlineWatch() {
+    loadOnline();
+    if (onlineWatching) return;
+    onlineWatching = true;
+    onlineTimer = setInterval(loadOnline, 15000);
+    if (sb.channel && !villageLiveCh) {
+      var ch = sb.channel("athar-village-live", {
+        config: { presence: { key: "admin-observer" } } });
+      villageLiveCh = ch;
+      ch.on("presence", { event: "sync" }, function () {
+        var map = {};
+        try { map = ch.presenceState() || {}; } catch (e) {}
+        var count = Object.keys(map).filter(function (k) {
+          return k !== "admin-observer" && (map[k] || []).length;
+        }).length;
+        $("villageOnlineNow").textContent = fmt(count);
+      });
+      ch.subscribe(function (status) {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED")
+          $("villageOnlineNow").textContent = "—";
+      });
+    }
+  }
+  function stopOnlineWatch() {
+    onlineWatching = false;
+    if (onlineTimer) { clearInterval(onlineTimer); onlineTimer = null; }
+    if (villageLiveCh) {
+      try { villageLiveCh.unsubscribe(); } catch (e) {}
+      if (sb.removeChannel) sb.removeChannel(villageLiveCh);
+      villageLiveCh = null;
+    }
   }
 
   var EVENT_LABELS = {
@@ -520,6 +632,7 @@
   function handleSession(session) {
     var email = session && session.user && session.user.email;
     if (!email) {
+      stopOnlineWatch();
       show("statsBox", false);
       show("logoutBtn", false);
       show("loginBox", true);
@@ -560,6 +673,7 @@
   $("refreshBtn").onclick = loadStats;
   $("logoutBtn").onclick = function () {
     sb.auth.signOut().then(function () {
+      stopOnlineWatch();
       show("statsBox", false);
       show("loginBox", true);
       msg("تم تسجيل الخروج.");

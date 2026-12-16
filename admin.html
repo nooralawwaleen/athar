@@ -203,7 +203,21 @@
   .recent-meta{font-size:11.5px;color:#8a6d3b;font-weight:700}
   .xp-bar{height:6px;background:#EAD9B8;border-radius:999px;overflow:hidden;margin:-2px 0 7px 41px}
   .xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--adm-gold2),var(--adm-emerald))}
-  @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}}
+  /* Online now: live dot + named rows (owner only, no emails) */
+  .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:#2E7D52;box-shadow:0 0 0 0 #2E7D5266;animation:livePulse 1.8s infinite}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 #2E7D5266}
+    70%{box-shadow:0 0 0 7px #2E7D5200}100%{box-shadow:0 0 0 0 #2E7D5200}}
+  .admin-stat.online b{color:#2E7D52}
+  .online-row{display:flex;align-items:center;gap:9px;padding:8px 2px;
+    border-bottom:1px solid var(--adm-line)}
+  .online-row:last-child{border-bottom:0}
+  .online-main{flex:1;min-width:0}
+  .online-name{font-weight:800;font-size:14px;color:var(--adm-emerald);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .online-meta{font-size:11.5px;color:#8a6d3b;font-weight:700}
+  @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}
+    .live-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -249,6 +263,8 @@
 
     <section class="adm-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
       <div class="admin-grid">
+        <div class="admin-stat online"><div class="ic">🟢</div><b id="onlineNow">—</b><span>الأونلاين الآن</span></div>
+        <div class="admin-stat online"><div class="ic">🏠</div><b id="villageOnlineNow">—</b><span>في القرية الآن</span></div>
         <div class="admin-stat"><div class="ic">👥</div><b id="visitsToday">—</b><span>زوار اليوم</span></div>
         <div class="admin-stat"><div class="ic">📅</div><b id="visitsWeek">—</b><span>زوار الأسبوع</span></div>
         <div class="admin-stat"><div class="ic">🌙</div><b id="visitsTotal">—</b><span>كل الزيارات</span></div>
@@ -285,6 +301,14 @@
     </section>
 
     <section class="adm-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+      <div class="admin-section">
+        <h3><span class="live-dot" aria-hidden="true"></span> من الأونلاين الآن؟
+          <span class="count" id="onlineCount">—</span></h3>
+        <p class="act-intro">الأسماء واليوزرات هنا للمالك فقط، بدون إيميلات.
+          كل تبويب مفتوح يُحسب مرة، ومن بلا اسم يظهر «زائر بدون اسم».
+          يتحدّث تلقائيًا كل 15 ثانية.</p>
+        <div id="onlineBox"><p class="muted empty">جارٍ جلب الأونلاين…</p></div>
+      </div>
       <div class="admin-section">
         <h3>📈 ماذا فعل الزوار؟</h3>
         <p class="act-intro">هنا ترى ببساطة: كم نشاطًا صار اليوم وهذا الأسبوع،

@@ -6871,6 +6871,67 @@
       }
     }, 4000);
   }
+  // ---------- Site presence for owner admin (names, no emails) ----------
+  // Heartbeat rows are readable ONLY through the owner-gated
+  // get_athar_online_now() RPC (supabase-admin-online.sql): the
+  // online_sessions table has RLS with no direct policies, and each
+  // tab proves ownership of its row with a random secret whose
+  // SHA-256 hash is stored server-side. Names are never put on a
+  // public Realtime channel. The village pill stays anonymous on
+  // athar-village-live (timestamp payload only, count only).
+  var onlineSession = null, onlineTimer = null, onlineFails = 0;
+  function onlineIdentity() {
+    var name = null;
+    try { name = displayName || state.battleName || null; } catch (e) {}
+    var username = null;
+    try {
+      var mine = boundHouse();
+      if (mine && mine.username) username = String(mine.username).slice(0, 30);
+    } catch (e) {}
+    return {
+      name: name ? String(name).trim().slice(0, 30) : null,
+      username: username,
+      registered: !!user
+    };
+  }
+  function getOnlineSession() {
+    if (onlineSession) return onlineSession;
+    try {
+      var raw = sessionStorage.getItem("athar-online-session");
+      var v = raw ? JSON.parse(raw) : null;
+      if (v && v.id && v.secret) { onlineSession = v; return v; }
+    } catch (e) {}
+    onlineSession = { id: newOwnerToken().slice(0, 32), secret: newOwnerToken() };
+    try {
+      sessionStorage.setItem("athar-online-session", JSON.stringify(onlineSession));
+    } catch (e) {}
+    return onlineSession;
+  }
+  function sendOnlineHeartbeat() {
+    if (!sb || !sb.rpc) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    var sess = getOnlineSession(), idn = onlineIdentity();
+    sb.rpc("athar_online_heartbeat", {
+      p_session: sess.id, p_secret: sess.secret,
+      p_name: idn.name, p_username: idn.username,
+      p_page: currentPage || "home", p_registered: idn.registered
+    }).then(function (r) {
+      onlineFails = r.error ? onlineFails + 1 : 0;
+    }, function () { onlineFails++; });
+  }
+  function refreshSitePresence() { sendOnlineHeartbeat(); }
+  function startSitePresence() {
+    if (onlineTimer || !sb) return;
+    sendOnlineHeartbeat();
+    onlineTimer = setInterval(function () {
+      // SQL not run yet: back off instead of hammering every 30s.
+      if (onlineFails >= 3 && onlineFails % 10 !== 0) { onlineFails++; return; }
+      sendOnlineHeartbeat();
+    }, 30000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") sendOnlineHeartbeat();
+    });
+  }
   // ---------- Web Push subscription ----------
   function urlB64ToU8(b64) {
     var pad = "=".repeat((4 - b64.length % 4) % 4);
@@ -7820,6 +7881,7 @@
     if (nameDraft === null) nameDraft = displayName || suggestedName();
     renderAuthBtn();
     renderProfile(); renderLeaders(); renderRetention();
+    refreshSitePresence(); // display name / username may have loaded
   }
   function loadProfileCols(u, cols, fallback) {
     sb.from("profiles").select(cols).eq("id", u.id).maybeSingle()
@@ -7859,7 +7921,7 @@
       if (ok) {
         displayName = name; nameLoaded = true;
         nameMsg = t("name_saved"); nameMsgOk = true;
-        renderAuthBtn();
+        renderAuthBtn(); refreshSitePresence();
         leadersCache = null; leadersAt = 0; fetchLeaders();
       } else { nameMsg = t("name_err_save"); nameMsgOk = false; }
       renderProfile(); renderLeaders();
@@ -8243,6 +8305,7 @@
     }
     renderAuthBtn();
     if (u) { hideSavePrompt(); loadDisplayName(u); }
+    refreshSitePresence();
     renderProfile(); renderLeaders(); renderRetention();
     if (!sb || !u || mergingFor === u.id) return;
     mergingFor = u.id;
@@ -8596,6 +8659,7 @@
     if (r.page !== "village" && village3D) village3D.stop();
     var changed = r.page !== currentPage;
     currentPage = r.page;
+    if (changed) refreshSitePresence();
     var displayPage = r.page;
     document.querySelectorAll("[data-page]").forEach(function (el) {
       el.classList.toggle("active", el.getAttribute("data-page") === displayPage);
@@ -8646,6 +8710,7 @@
   if (window.ATHAR_ICONS) window.ATHAR_ICONS.start();
   renderAll();
   applyRoute(true);
+  startSitePresence();
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register("sw.js").then(function () {}, function () {});
   }
