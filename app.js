@@ -413,12 +413,12 @@
       mosque_poster_cta: "زر مسجد أَثَر واذكر معنا 🌿",
       prayer_names: { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", jumuah: "الجمعة", asr: "العصر", maghrib: "المغرب", isha: "العشاء" },
       day_names: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
-      village_premium_line: "⭐ 10 أراضٍ بريميوم بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.",
-      village_premium_name: "⭐ أرض بريميوم {n}",
-      village_premium_h: "⭐ أرض بريميوم {n} — في قلب قرية أَثَر",
-      village_premium_p: "أرض واسعة فاضية بموقع بريميوم جنب الساحة ومسجد أَثَر — مساحتها ضعف مساحة البيت العادي، فيها مكان لحديقة وحوش واسع. قريبًا للبيع، والسعر يُعلن لاحقًا. صاحبها يقدر يبني بيتًا أفخم من باقي البيوت ويعدّل عليه بشكل خاص.",
+      village_premium_line: "⭐ 10 أراضٍ مميزة بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.",
+      village_premium_name: "⭐ أرض مميزة {n}",
+      village_premium_h: "⭐ أرض مميزة {n} — في قلب قرية أَثَر",
+      village_premium_p: "أرض واسعة فاضية بموقع مميز جنب الساحة ومسجد أَثَر — مساحتها ضعف مساحة البيت العادي، فيها مكان لحديقة وحوش واسع. قريبًا للبيع، والسعر يُعلن لاحقًا. صاحبها يقدر يبني بيتًا أفخم من باقي البيوت ويعدّل عليه بشكل خاص.",
       village_premium_perks: "مزايا قادمة لصاحب الأرض: 🏰 بيت أفخم + حديقة وحوش واسع + تعديلات خاصة — ألوان، قبة/برج، ولافتة ذهبية.",
-      village_premium_cta: "📸 علّق «بريميوم» على إنستغرام",
+      village_premium_cta: "📸 علّق «مميزة» على إنستغرام",
       village_premium_note: "التعليق يسجّل اهتمامك فقط — ما في حجز ولا بيع بعد، والأرض ما تنبني من نموذج «ابنِ بيتي».",
       village_3d_loading: "نبني القرية ثلاثية الأبعاد… 🏜️",
       village_3d_fallback: "تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز، نعرض الخريطة العادية.",
@@ -441,8 +441,8 @@
       village_well_name: "بئر أَثَر",
       village_well_p: "بئر الحي التاريخي في حي بئر أَثَر، عند تقاطع الشوارع الترابية بين البيوت الطينية.",
       village_plaza_name: "الساحة",
-      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت النور والأراضي البريميوم.",
-      village_premium_all: "الأراضي البريميوم",
+      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت النور والأراضي المميزة.",
+      village_premium_all: "الأراضي المميزة",
       village_district_p: "حي مربع مرتب بصفوف بيوت طينية وشوارع ترابية. اضغط أي بيت لترى صاحبه.",
       village_district_houses: "{n} بيت في هذا الحي",
       village_dn_dawn: "🌅 فجر القرية — بتوقيتك",
@@ -886,9 +886,9 @@
       mosque_poster_cta: "Visit Athar Mosque and remember with us 🌿",
       prayer_names: { fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", jumuah: "Jumu'ah", asr: "Asr", maghrib: "Maghrib", isha: "Isha" },
       day_names: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      village_premium_line: "⭐ 10 premium plots in the heart of the village, around the plaza and mosque — coming soon for sale. Tap any golden plot on the map.",
-      village_premium_name: "⭐ Premium plot {n}",
-      village_premium_h: "⭐ Premium plot {n} — in the heart of Athar Village",
+      village_premium_line: "⭐ 10 special plots in the heart of the village, around the plaza and mosque — coming soon for sale. Tap any golden plot on the map.",
+      village_premium_name: "⭐ Special plot {n}",
+      village_premium_h: "⭐ Special plot {n} — in the heart of Athar Village",
       village_premium_p: "A large empty plot in a premium spot beside the plaza and Athar Mosque — twice the area of a normal house, with room for a garden and a spacious courtyard. Coming soon for sale, price to be announced later. Its owner can build a grander house than the rest and customise it specially.",
       village_premium_perks: "Coming perks for the owner: 🏰 a grander house + garden and spacious courtyard + special customisation — colours, dome/tower, and a golden sign.",
       village_premium_cta: "📸 Comment “premium” on Instagram",
@@ -914,8 +914,8 @@
       village_well_name: "Athar Well",
       village_well_p: "The historic neighbourhood well in the Athar Well district, at a dirt-street crossing between the mud houses.",
       village_plaza_name: "The Plaza",
-      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the House of Noor and the premium plots.",
-      village_premium_all: "Premium plots",
+      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the House of Noor and the special plots.",
+      village_premium_all: "Special plots",
       village_district_p: "A tidy square district of mud-house rows and dirt streets. Tap any house to see its owner.",
       village_district_houses: "{n} houses in this district",
       village_dn_dawn: "🌅 Village dawn — your time",
@@ -7660,7 +7660,7 @@
     }
     ctx.restore();
   }
-  // Premium plots: golden outlined empty land + a translucent ghost
+  // Special plots: golden outlined empty land + a translucent ghost
   // of the grander premium house (dome + tower + garden + gold sign),
   // previewing PREMIUM_HOUSE_STYLE until the plot is sold.
   function drawPremiumPlots(ctx, time) {

@@ -400,7 +400,7 @@
   #startBtn:active{filter:brightness(1.12);}
   #startCard .keys{margin-top:6px;font-size:11.5px;color:rgba(247,236,212,.75);line-height:1.7;}
   /* house gate: the open world opens only for classic-village homeowners */
-  #houseGate{position:fixed;inset:0;z-index:80;display:none;align-items:center;
+  #houseGate{position:fixed;inset:0;z-index:86;display:none;align-items:center;
     justify-content:center;padding:18px 14px
     calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:radial-gradient(120% 90% at 50% 0%,rgba(23,94,76,.55),rgba(6,26,20,.88) 70%);}
@@ -787,8 +787,8 @@
   .wideBtn{width:38px;padding:0;}
   .roundBtn svg{display:block;}
   /* daily quest card: smaller, foldable, clear of the bar */
-  #quest{top:50px;padding:5px 9px 7px;
-    max-width:min(210px,calc(var(--stageW,100vw) * .34));}
+  #quest{top:50px;padding:4px 8px 6px;
+    max-width:min(172px,calc(var(--stageW,100vw) * .3));}
   #quest .qHead{display:flex;align-items:center;gap:6px;}
   #quest .qTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;font-size:10.5px;}
@@ -797,10 +797,10 @@
     color:var(--gold2);font-family:inherit;font-size:12px;line-height:1;padding:0;
     pointer-events:auto;transition:transform .2s;}
   #questToggle:active{background:rgba(217,164,65,.35);}
-  #quest .qText{font-size:12.5px;line-height:1.35;}
-  #quest .qBar{height:5px;margin-top:5px;}
-  #quest.collapsed{padding-bottom:5px;
-    max-width:min(190px,calc(var(--stageW,100vw) * .3));}
+  #quest .qText{font-size:11.5px;line-height:1.3;}
+  #quest .qBar{height:4px;margin-top:4px;}
+  #quest.collapsed{padding-bottom:4px;
+    max-width:min(150px,calc(var(--stageW,100vw) * .26));}
   #quest.collapsed .qText,#quest.collapsed .qBar{display:none;}
   #quest.collapsed #questToggle{transform:rotate(90deg);}
   #minimapWrap{top:50px;}
@@ -818,9 +818,11 @@
   html.compactStage .roundBtn{width:36px;height:34px;}
   html.compactStage .wideBtn{width:36px;min-width:0;padding:0;}
   html.compactStage #btnQuests{min-width:0;}
-  html.compactStage #quest{top:48px;padding:4px 8px 6px;
-    max-width:min(196px,calc(var(--stageW,100vw) * .27));}
-  html.compactStage #quest .qText{font-size:12px;}
+  html.compactStage #quest{top:48px;padding:3px 7px 5px;
+    max-width:min(158px,calc(var(--stageW,100vw) * .24));}
+  html.compactStage #quest .qText{font-size:11px;}
+  html.compactStage #quest.collapsed{
+    max-width:min(138px,calc(var(--stageW,100vw) * .22));}
   html.compactStage #minimapWrap{top:48px;
     left:calc(8px + env(safe-area-inset-left,0px));}
   html.compactStage #minimap{width:60px;height:60px;}
@@ -3946,18 +3948,27 @@ function palm(x,z,s){
     box(g,0.66-i*0.045,0.16,0.66-i*0.045,lean*i*i*0.5,0.98+i*0.92,0,0x6b4423,{noShadow:true});
   }
   var topX=lean*36*0.5, topY=6.55;
-  /* two frond layers, each frond in two segments so it arcs and droops */
+  /* frond layers: each frond is one connected arc of three segments
+     chained end-to-end from the crown, so no segment ever floats free */
   function frondLayer(count,len,yBase,tilt,cols){
     for(var f=0;f<count;f++){
       var a=f/count*Math.PI*2+rand(-0.14,0.14);
-      var dx=Math.cos(a), dz=Math.sin(a), fl=len*rand(0.88,1.12);
-      /* three segments arcing up then drooping down like a real palm */
-      box(g,fl*0.42,0.1,0.5,topX+dx*fl*0.2,yBase+tilt*0.32,dz*fl*0.2,
-        cols[f%cols.length],{ry:-a,rz:dx*tilt,rx:-dz*tilt});
-      box(g,fl*0.4,0.09,0.42,topX+dx*fl*0.55,yBase+tilt*0.42,dz*fl*0.55,
-        cols[(f+1)%cols.length],{ry:-a,rz:dx*(tilt+0.38),rx:-dz*(tilt+0.38)});
-      box(g,fl*0.38,0.08,0.3,topX+dx*fl*0.86,yBase+tilt*0.18,dz*fl*0.86,
-        cols[(f+2)%cols.length],{ry:-a,rz:dx*(tilt+0.85),rx:-dz*(tilt+0.85)});
+      var fl=len*rand(0.88,1.12);
+      var fg=new THREE.Group();
+      fg.position.set(topX,yBase,0); fg.rotation.y=-a;
+      fg.userData.static=true; g.add(fg);
+      var angs=[tilt+0.32,tilt-0.08,tilt-0.62];
+      var lens=[fl*0.4,fl*0.36,fl*0.32];
+      var widths=[0.52,0.44,0.32];
+      var px=0,py=0;
+      for(var si=0;si<3;si++){
+        var cx2=px+Math.cos(angs[si])*lens[si]/2;
+        var cy2=py+Math.sin(angs[si])*lens[si]/2;
+        box(fg,lens[si]+0.14,0.1-si*0.015,widths[si],cx2,cy2,0,
+          cols[(f+si)%cols.length],{rz:angs[si]});
+        px+=Math.cos(angs[si])*lens[si];
+        py+=Math.sin(angs[si])*lens[si];
+      }
     }
   }
   frondLayer(10,4.1,topY-0.08,-0.12,[0x1e7a34,0x278a3c,0x2f9440]);
@@ -4196,29 +4207,62 @@ function makePerson(o){
   g.traverse(function(m){ if(m.isMesh)m.castShadow=true; });
   return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head};
 }
-function animateWalk(p,phase,amp){
-  var s=Math.sin(phase)*amp;
-  p.legL.rotation.x=s; p.legR.rotation.x=-s;
-  p.armL.rotation.x=-s*0.82; p.armR.rotation.x=s*0.82;
-  p.armL.rotation.z=0.07+Math.cos(phase)*0.04;
-  p.armR.rotation.z=-0.07-Math.cos(phase)*0.04;
+/* Natural gait: legs and arms swing in counter-phase on a shaped wave
+   whose stance speed stays near-constant (a plain sine drags the planted
+   foot forward, which reads as skating). Amplitude is smoothed per person
+   so starts, stops and speed changes never snap, the body rises lightly
+   as the legs pass each other and settles at each footfall, and the whole
+   figure counter-yaws and weight-shifts a touch with every step.
+   Returns the vertical bob offset for the caller to add to the ground Y. */
+function gaitWave(phase){ return Math.asin(0.92*Math.sin(phase))/1.1677; }
+function animateWalk(p,phase,amp,dt){
+  if(p._ampSm===undefined)p._ampSm=0;
+  if(dt)p._ampSm+=(amp-p._ampSm)*(1-Math.exp(-dt*7));
+  else p._ampSm=amp;
+  var a=p._ampSm, w=gaitWave(phase), sw=Math.sin(phase);
+  var aF=Math.min(1,a*1.6);
+  p.legL.rotation.x=w*a; p.legR.rotation.x=-w*a;
+  var kz=dt?1-Math.exp(-dt*10):1;
+  p.legL.rotation.z+=(-0.015-p.legL.rotation.z)*kz;
+  p.legR.rotation.z+=(0.015-p.legR.rotation.z)*kz;
+  var armA=a*0.78;
+  p.armL.rotation.x=-w*armA-0.04; p.armR.rotation.x=w*armA-0.04;
+  var armSway=Math.cos(phase)*0.02*aF;
+  p.armL.rotation.z=0.055+armSway;
+  p.armR.rotation.z=-0.055+armSway;
   if(p.head){
-    p.head.rotation.y=Math.sin(phase*0.5)*0.06;
-    p.head.rotation.x=0.04+Math.abs(Math.cos(phase))*0.03;
+    p.head.rotation.y=-sw*0.035*aF;
+    p.head.rotation.x=0.03+Math.cos(phase*2)*0.018*aF;
   }
-  p.group.rotation.z=Math.sin(phase)*0.028;
+  p._yawSway=sw*0.05*aF;
+  p._swayZ=sw*0.024*aF;
+  p.group.rotation.z=p._swayZ;
+  /* a whisper of forward lean walking, clearly more when running */
+  p._leanX=0.015+Math.max(0,a-0.55)*0.34;
+  p.group.rotation.x=p._leanX;
+  return -0.03*aF+0.13*a*(0.5+0.5*Math.cos(phase*2));
 }
-function idlePose(p,t){
-  p.legL.rotation.x*=0.82; p.legR.rotation.x*=0.82;
-  p.armL.rotation.x=Math.sin(t*1.5)*0.055;
-  p.armR.rotation.x=-Math.sin(t*1.5)*0.055;
-  p.armL.rotation.z=0.06+Math.sin(t*0.9)*0.02;
-  p.armR.rotation.z=-0.06-Math.sin(t*0.9)*0.02;
+function idlePose(p,t,dt){
+  var d=dt||1/60, k=1-Math.exp(-d*8);
+  function ease(cur,target){ return cur+(target-cur)*k; }
+  p.legL.rotation.x=ease(p.legL.rotation.x,0);
+  p.legR.rotation.x=ease(p.legR.rotation.x,0);
+  p.legL.rotation.z=ease(p.legL.rotation.z,-0.015);
+  p.legR.rotation.z=ease(p.legR.rotation.z,0.015);
+  p.armL.rotation.x=ease(p.armL.rotation.x,Math.sin(t*1.15)*0.028);
+  p.armR.rotation.x=ease(p.armR.rotation.x,-Math.sin(t*1.15)*0.028);
+  p.armL.rotation.z=ease(p.armL.rotation.z,0.055);
+  p.armR.rotation.z=ease(p.armR.rotation.z,-0.055);
   if(p.head){
-    p.head.rotation.y=Math.sin(t*0.55)*0.14;
-    p.head.rotation.x=Math.sin(t*0.8)*0.03;
+    p.head.rotation.y=ease(p.head.rotation.y,Math.sin(t*0.42)*0.09);
+    p.head.rotation.x=ease(p.head.rotation.x,0.01+Math.sin(t*0.7)*0.02);
   }
-  p.group.rotation.z*=0.85;
+  var decay=Math.exp(-d*8);
+  if(p._ampSm!==undefined)p._ampSm*=decay;
+  p._yawSway=(p._yawSway||0)*decay;
+  p._swayZ=(p._swayZ||0)*decay;
+  p._leanX=(p._leanX||0)*decay;
+  p.group.rotation.z=ease(p.group.rotation.z,0);
 }
 /* seated pose: hips on the saddle, legs hugging the barrel with feet in the
    stirrups, hands forward holding the reins, gentle bob with the gait */
@@ -4885,9 +4929,9 @@ function mountain(x,z,r,h,rock){
   /* mountain ring around the village, open toward the sea: pushed well
      back and lowered so it frames the village instead of choking it,
      with two nearer named summit hills that stay climbable */
-  [[-124,-122,36,28],[-62,-152,42,32],[0,-158,46,36],[64,-146,40,30],
-   [124,-116,36,27],[-148,-52,40,30],[158,-44,38,28],[-154,10,38,27],
-   [154,16,38,26],[-150,62,32,23],[150,70,34,23]].forEach(function(m){
+  [[-118,-108,32,26],[-58,-126,34,30],[2,-130,34,32],[70,-126,32,28],
+   [122,-108,32,25],[-132,-54,32,28],[136,-52,30,26],[-136,8,30,25],
+   [136,14,30,24],[-134,64,28,22],[132,72,28,22]].forEach(function(m){
     mountain(m[0],m[1],m[2],m[3]);
   });
   mountain(14,-94,22,17,0x86755f);
@@ -5604,14 +5648,51 @@ function collide(pos,radius,zone){
 
 yield; /* let the boot screen breathe between build stages */
 /* ===== Minimap ===== */
+
+/* Historical map data: water, roads, green and place names per city,
+   shared by the minimap and the big map. [minX,minZ,w,d] rects,
+   labels [text,x,z,priority] (1 = always, 2 = big map / near). */
+var HIST_MAP={
+ baghdad:{
+  water:[[37.2,-285,13.5,110]],
+  roads:[[-4.75,-272,9.5,84],[-42,-232.75,84,9.5],[50,-272,26,84],
+         [33,-254,30,8],[33,-218,20,5]],
+  green:[],
+  labels:[["الكرخ",-24,-204,1],["الرصافة",63,-206,1],["دجلة",44,-264,1],
+   ["المستنصرية",60,-246,1],["المدينة المدوّرة",0,-196,2],
+   ["باب الطاق",34,-210,2],["بيت الحكمة",6,-240,2],
+   ["سوق السراي",58,-219,2],["القبة الخضراء",0,-256,2],
+   ["الجسر العباسي",44,-247,2],["قصر الخلافة",66,-263,2],
+   ["جامع الرصافة",67,-228,2],["سوق الكرخ",-26,-214,2]]},
+ damascus:{
+  water:[[170,-55.75,120,7.5],[175,42.75,110,8.5]],
+  roads:[[225.25,-42,9.5,84],[188,-2.75,84,9.5],[194,-17.75,32,7.5],
+         [198,20.5,64,7]],
+  green:[[274,2,30,48],[252,46,44,14]],
+  labels:[["الجامع الأموي",230,-19,1],["الحميدية",209,-14,1],
+   ["بردى",210,-52,1],["قاسيون",240,-90,1],["قصر العظم",216,2,2],
+   ["البزورية",243,-3,2],["الغوطة",286,24,2],["باب توما",258,-28,2],
+   ["باب شرقي",264,-2,2],["باب كيسان",258,26,2],["الباب الصغير",238,34,2],
+   ["باب الجابية",196,6,2],["باب الفراديس",224,-34,2],
+   ["باب السلام",246,-32,2],["البيمارستان",206,-8,2]]}
+};
+function mapZoneKey(){
+  if(zoneCenter.x===0&&zoneCenter.z===-230)return "baghdad";
+  if(zoneCenter.x===230&&zoneCenter.z===0)return "damascus";
+  return null;
+}
 var mm=document.getElementById("minimap").getContext("2d");
 var minimapCache=null, minimapCacheKey="";
 function drawMinimap(){
-  var S=208, scale=S/(2*(((typeof playMode!=="undefined"&&playMode!=="public"&&zoneCenter.x===0)?142:WORLD)+6));
-  function X(x){return S/2+(x-zoneCenter.x)*scale;} function Y(z){return S/2+(z-zoneCenter.z)*scale;}
-  /* the static village is drawn once and reused: lighter on the phone */
+  var S=208, R=48, scale=S/(2*R);
+  /* player-centred and zoomed in, so streets, houses and place names
+     are actually readable instead of a near-empty sand square */
+  var cx0=Math.round(pPos.x/4)*4, cz0=Math.round(pPos.z/4)*4;
+  function X(x){return S/2+(x-cx0)*scale;}
+  function Y(z){return S/2+(z-cz0)*scale;}
+  var zoneKey=mapZoneKey();
   var cacheKey=[state.night?1:0,basicsMode?1:0,zoneCenter.x,zoneCenter.z,
-    typeof playMode!=="undefined"?playMode:"",colliders.length].join("|");
+    cx0,cz0,colliders.length].join("|");
   if(cacheKey!==minimapCacheKey||!minimapCache){
     minimapCacheKey=cacheKey;
     if(!minimapCache){
@@ -5619,35 +5700,61 @@ function drawMinimap(){
       minimapCache.width=S; minimapCache.height=S;
     }
     var g=minimapCache.getContext("2d");
-  g.fillStyle=state.night?"#31402f":"#f0dcb0"; g.fillRect(0,0,S,S);
-  g.fillStyle=state.night?"#2e3d5c":"#cbb083";
-  g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
-  if(zoneCenter.x===0&&zoneCenter.z===0&&typeof VILLAGE_AVENUES!=="undefined")
-    VILLAGE_AVENUES.forEach(function(r){
-      g.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
+    g.fillStyle=state.night?"#31402f":"#f0dcb0"; g.fillRect(0,0,S,S);
+    var hist=zoneKey?HIST_MAP[zoneKey]:null;
+    if(hist&&hist.green){
+      g.fillStyle=state.night?"#3d5a34":"#8fae5e";
+      hist.green.forEach(function(r){
+        g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+      });
+    }
+    /* streets */
+    g.fillStyle=state.night?"#4a5a44":"#d8bc8a";
+    if(zoneCenter.x===0&&zoneCenter.z===0){
+      g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
+      if(typeof VILLAGE_AVENUES!=="undefined")
+        VILLAGE_AVENUES.forEach(function(r){
+          g.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
+        });
+    }else if(hist){
+      hist.roads.forEach(function(r){
+        g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+      });
+    }
+    /* buildings and walls from their real colliders */
+    g.fillStyle=state.night?"#c9a86f":"#a87f4c";
+    colliders.forEach(function(c){
+      if(c.noMap||(basicsMode&&c.house))return;
+      if(c.maxX<cx0-R||c.minX>cx0+R||c.maxZ<cz0-R||c.minZ>cz0+R)return;
+      g.fillRect(X(c.minX),Y(c.minZ),
+        Math.max(2,(c.maxX-c.minX)*scale),
+        Math.max(2,(c.maxZ-c.minZ)*scale));
     });
-  g.fillStyle="#a87f4c";
-  colliders.forEach(function(c){
-    if(c.noMap||(basicsMode&&c.house))return;
-    g.fillRect(X(c.minX),Y(c.minZ),(c.maxX-c.minX)*scale,(c.maxZ-c.minZ)*scale);
-  });
-  g.fillStyle="#5fb6cf"; g.fillRect(X(-84.2),0,8.4*scale,S);
-  g.fillRect(0,Y(90),S,S-Y(90));
-  g.fillStyle="#d9bd8a"; g.fillRect(X(71.5),Y(-44),13.5*scale,88*scale);
-  g.fillStyle="#7d9a4e"; g.fillRect(X(-73),Y(45),14*scale,12*scale);
-  g.fillStyle="#8a653a";
-  g.fillRect(X(-88),Y(3.4),16*scale,5.2*scale);
-  g.fillRect(X(-88),Y(27.4),16*scale,5.2*scale);
-  g.fillStyle="#bfe3d8"; g.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
-  g.fillStyle="#177e70";
-  g.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
+    /* water */
+    g.fillStyle="#5fb6cf";
+    if(zoneCenter.x===0&&zoneCenter.z===0){
+      g.fillRect(X(-84.2),0,8.4*scale,S);
+      g.fillRect(0,Y(90),S,S-Y(90));
+      g.fillStyle="#d9bd8a"; g.fillRect(X(71.5),Y(-44),13.5*scale,88*scale);
+      g.fillStyle="#7d9a4e"; g.fillRect(X(-73),Y(45),14*scale,12*scale);
+      g.fillStyle="#8a653a";
+      g.fillRect(X(-88),Y(3.4),16*scale,5.2*scale);
+      g.fillRect(X(-88),Y(27.4),16*scale,5.2*scale);
+      g.fillStyle="#bfe3d8"; g.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
+      g.fillStyle="#177e70";
+      g.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
+    }else if(hist){
+      hist.water.forEach(function(r){
+        g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+      });
+    }
   }
   mm.drawImage(minimapCache,0,0);
-  /* summit lanterns: gold peaks on the map until claimed */
+  function inView(x,z){ return Math.abs(x-cx0)<R&&Math.abs(z-cz0)<R; }
   if(zoneCenter.x===0&&zoneCenter.z===0&&typeof SUMMITS!=="undefined"){
     SUMMITS.forEach(function(sm){
+      if(!inView(sm.x,sm.z))return;
       var mx=X(sm.x), my=Y(sm.z);
-      if(mx<6||mx>S-6||my<6||my>S-6)return;
       mm.fillStyle=sm.collected?"rgba(154,130,102,.55)":"#f2c96b";
       mm.strokeStyle="#7a4a12"; mm.lineWidth=1.4;
       mm.beginPath();
@@ -5656,56 +5763,74 @@ function drawMinimap(){
     });
   }
   lanterns.forEach(function(l){
-    if(l.taken)return;
+    if(l.taken||!inView(l.pos.x,l.pos.z))return;
     mm.fillStyle="#f2c96b"; mm.beginPath();
     mm.arc(X(l.pos.x),Y(l.pos.z),4.5,0,7); mm.fill();
     mm.strokeStyle="#a8741f"; mm.lineWidth=1.6; mm.stroke();
   });
-  mm.fillStyle="#fff";
-  npcs.forEach(function(n){ mm.beginPath(); mm.arc(X(n.pos.x),Y(n.pos.z),3.4,0,7); mm.fill(); });
+  if(zoneCenter.x===0&&zoneCenter.z===0){
+    mm.fillStyle="#fff";
+    npcs.forEach(function(n){
+      if(!inView(n.pos.x,n.pos.z))return;
+      mm.beginPath(); mm.arc(X(n.pos.x),Y(n.pos.z),3.4,0,7); mm.fill();
+    });
+  }
+  /* place names: historical landmarks in the cities, key spots at home */
+  mm.textAlign="center"; mm.textBaseline="middle";
+  var labels=zoneKey?HIST_MAP[zoneKey].labels.filter(function(L){
+      return L[3]===1||Math.hypot(L[1]-pPos.x,L[2]-pPos.z)<34;
+    }):(zoneCenter.x===0&&zoneCenter.z===0?
+      [["المسجد",0,-55.8],["النهر",-80,-14],["البحر",0,93],
+       ["المزرعة",-66,44],["السوق",25,6],["الساحة",0,12]]:[]);
+  labels.forEach(function(L){
+    if(!inView(L[1],L[2]))return;
+    mm.font="bold 12px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
+    var tw=mm.measureText(L[0]).width+10;
+    var lx=clamp(X(L[1]),tw/2+3,S-tw/2-3);
+    var ly=clamp(Y(L[2]),11,S-11);
+    mm.fillStyle=state.night?"rgba(18,26,20,.85)":"rgba(250,242,220,.92)";
+    mm.beginPath();
+    if(mm.roundRect)mm.roundRect(lx-tw/2,ly-9,tw,18,9);
+    else mm.rect(lx-tw/2,ly-9,tw,18);
+    mm.fill();
+    mm.strokeStyle="rgba(217,164,65,.7)"; mm.lineWidth=1; mm.stroke();
+    mm.fillStyle=state.night?"#f7ecd4":"#4a3016";
+    mm.fillText(L[0],lx,ly+1);
+  });
+  /* guide target marker */
+  if(typeof guideTarget!=="undefined"&&guideTarget&&
+     inView(guideTarget.x,guideTarget.z)){
+    mm.strokeStyle="#d9a441"; mm.lineWidth=2.5;
+    mm.beginPath();
+    mm.arc(X(guideTarget.x),Y(guideTarget.z),7+Math.sin(elapsed*4)*2,0,7);
+    mm.stroke();
+    mm.fillStyle="#d9a441";
+    mm.beginPath(); mm.arc(X(guideTarget.x),Y(guideTarget.z),3.5,0,7);
+    mm.fill();
+  }
+  if(typeof delivery!=="undefined"&&delivery&&
+     zoneCenter.x===0&&zoneCenter.z===0&&inView(delivery.x,delivery.z)){
+    mm.fillStyle="#b3402e"; mm.strokeStyle="#fff"; mm.lineWidth=2;
+    mm.beginPath(); mm.arc(X(delivery.x),Y(delivery.z),
+      7+Math.sin(elapsed*5)*1.6,0,7);
+    mm.fill(); mm.stroke();
+    mm.fillStyle="#fff"; mm.font="bold 11px sans-serif";
+    mm.fillText("!",X(delivery.x),Y(delivery.z)+4);
+  }
+  if(typeof caravan!=="undefined"&&caravan&&caravan.visible&&
+     zoneCenter.x===0&&inView(caravan.x,caravan.z)){
+    mm.fillStyle="#7a4a6b"; mm.strokeStyle="#f2c96b"; mm.lineWidth=2;
+    mm.beginPath(); mm.arc(X(caravan.x),Y(caravan.z),6,0,7);
+    mm.fill(); mm.stroke();
+  }
   mm.save(); mm.translate(X(pPos.x),Y(pPos.z));
   mm.rotate(Math.atan2(Math.sin(pHeading),-Math.cos(pHeading))+Math.PI);
   mm.fillStyle="#b3402e"; mm.strokeStyle="#fff"; mm.lineWidth=2;
-  mm.beginPath(); mm.moveTo(0,-8); mm.lineTo(5.5,6); mm.lineTo(-5.5,6); mm.closePath();
-  mm.fill(); mm.stroke(); mm.restore();
-  /* delivery destination + caravan markers */
-  if(typeof delivery!=="undefined"&&delivery&&zoneCenter.x===0&&zoneCenter.z===0){
-    mm.fillStyle="#b3402e"; mm.strokeStyle="#fff"; mm.lineWidth=2;
-    mm.beginPath(); mm.arc(X(delivery.x),Y(delivery.z),7+Math.sin(elapsed*5)*1.6,0,7);
-    mm.fill(); mm.stroke();
-    mm.fillStyle="#fff"; mm.font="bold 11px sans-serif"; mm.textAlign="center";
-    mm.fillText("!",X(delivery.x),Y(delivery.z)+4);
-  }
-  if(typeof caravan!=="undefined"&&caravan&&caravan.visible&&zoneCenter.x===0){
-    mm.fillStyle="#7a4a6b"; mm.strokeStyle="#f2c96b"; mm.lineWidth=2;
-    mm.beginPath(); mm.arc(X(caravan.x),Y(caravan.z),6,0,7); mm.fill(); mm.stroke();
-  }
-  if(zoneCenter.x===0&&zoneCenter.z===0){
-    var pulse=6+Math.sin(elapsed*4)*2;
-    mm.strokeStyle="#d9a441"; mm.lineWidth=2.5;
-    mm.beginPath(); mm.arc(X(0),Y(-29),pulse+4,0,7); mm.stroke();
-    mm.fillStyle="#d9a441";
-    mm.beginPath(); mm.arc(X(0),Y(-29),3.5,0,7); mm.fill();
-    mm.font="bold 13px 'Tajawal',sans-serif"; mm.textAlign="center";
-    mm.fillStyle=state.night?"#f7ecd4":"#5d3d1e";
-    mm.fillText("ش",S-14,16);
-  }
-  mm.textAlign="center"; mm.textBaseline="middle";
-  [["المسجد",0,-55.8],["النهر",-80,-14],["البحر",0,93],
-   ["المزرعة",-66,44],["السباق",78,33]].forEach(function(L){
-    if(zoneCenter.x!==0||zoneCenter.z!==0)return;
-    mm.font="bold 12px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
-    var tw=mm.measureText(L[0]).width+10;
-    var cx=clamp(X(L[1]),tw/2+3,S-tw/2-3);
-    var cy=clamp(Y(L[2]),12,S-12);
-    mm.fillStyle=state.night?"rgba(18,26,20,.85)":"rgba(250,242,220,.9)";
-    mm.beginPath();
-    if(mm.roundRect)mm.roundRect(cx-tw/2,cy-9,tw,18,9);
-    else mm.rect(cx-tw/2,cy-9,tw,18);
-    mm.fill();
-    mm.fillStyle=state.night?"#f7ecd4":"#4a3016";
-    mm.fillText(L[0],cx,cy+1);
-  });
+  mm.beginPath(); mm.moveTo(0,-8); mm.lineTo(5.5,6); mm.lineTo(-5.5,6);
+  mm.closePath(); mm.fill(); mm.stroke(); mm.restore();
+  mm.font="bold 13px 'Tajawal',sans-serif"; mm.textAlign="center";
+  mm.fillStyle=state.night?"#f7ecd4":"#5d3d1e";
+  mm.fillText("ش",S-14,16);
 }
 
 yield; /* let the boot screen breathe between build stages */
@@ -5713,14 +5838,16 @@ yield; /* let the boot screen breathe between build stages */
 var mapOpen=false;
 var bigCtx=document.getElementById("bigMap").getContext("2d");
 function drawBigMap(){
-  var S=720, scale=S/(2*(((typeof playMode!=="undefined"&&playMode!=="public"&&zoneCenter.x===0)?142:WORLD)+6));
+  var S=720, scale=S/(2*88);
   function X(x){return S/2+(x-zoneCenter.x)*scale;} function Y(z){return S/2+(z-zoneCenter.z)*scale;}
   var g=bigCtx;
   g.fillStyle=state.night?"#31402f":"#f0dcb0"; g.fillRect(0,0,S,S);
   /* paths */
   g.fillStyle=state.night?"#4a5a44":"#d8bc8a";
-  g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
-  g.fillRect(X(-10),Y(-4),20*scale,20*scale);
+  if(zoneCenter.x===0&&zoneCenter.z===0){
+    g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
+    g.fillRect(X(-10),Y(-4),20*scale,20*scale);
+  }
   if(zoneCenter.x===0&&zoneCenter.z===0&&typeof VILLAGE_AVENUES!=="undefined")
     VILLAGE_AVENUES.forEach(function(r){
       g.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
@@ -5731,6 +5858,25 @@ function drawBigMap(){
     if(c.noMap||(basicsMode&&c.house))return;
     g.fillRect(X(c.minX),Y(c.minZ),Math.max(2,(c.maxX-c.minX)*scale),Math.max(2,(c.maxZ-c.minZ)*scale));
   });
+  /* historical cities: water, roads, green from the shared map data */
+  var histKey=mapZoneKey();
+  if(histKey){
+    var hist=HIST_MAP[histKey];
+    if(hist.green){
+      g.fillStyle=state.night?"#3d5a34":"#8fae5e";
+      hist.green.forEach(function(r){
+        g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+      });
+    }
+    g.fillStyle=state.night?"#4a5a44":"#d8bc8a";
+    hist.roads.forEach(function(r){
+      g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+    });
+    g.fillStyle="#3fa8c9";
+    hist.water.forEach(function(r){
+      g.fillRect(X(r[0]),Y(r[1]),r[2]*scale,r[3]*scale);
+    });
+  }
   /* region tints: river, sea, farm, race arena */
   if(zoneCenter.x===0&&zoneCenter.z===0){
     g.fillStyle="#3fa8c9";
@@ -5742,15 +5888,17 @@ function drawBigMap(){
     g.fillStyle="#d9bd8a"; g.fillRect(X(71.5),Y(-44),13.5*scale,88*scale);
     g.fillStyle="#7d9a4e"; g.fillRect(X(-73),Y(45),14*scale,12*scale);
   }
-  /* mosque + market + fountain + well */
-  g.fillStyle="#bfe3d8"; g.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
-  g.fillStyle="#177e70"; g.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
-  g.fillStyle="#2e8fa8";
-  g.beginPath(); g.arc(X(0),Y(6),3.4*scale,0,7); g.fill();
-  g.beginPath(); g.arc(X(-24),Y(6),1.9*scale,0,7); g.fill();
-  g.strokeStyle="#a68a63"; g.lineWidth=4;
-  g.beginPath(); g.arc(X(0),Y(6),3.4*scale,0,7); g.stroke();
-  g.beginPath(); g.arc(X(-24),Y(6),1.9*scale,0,7); g.stroke();
+  /* mosque + market + fountain + well (village only) */
+  if(zoneCenter.x===0&&zoneCenter.z===0){
+    g.fillStyle="#bfe3d8"; g.fillRect(X(-12.5),Y(-42.5),25*scale,11.5*scale);
+    g.fillStyle="#177e70"; g.fillRect(X(-8),Y(-53.5),16*scale,11*scale);
+    g.fillStyle="#2e8fa8";
+    g.beginPath(); g.arc(X(0),Y(6),3.4*scale,0,7); g.fill();
+    g.beginPath(); g.arc(X(-24),Y(6),1.9*scale,0,7); g.fill();
+    g.strokeStyle="#a68a63"; g.lineWidth=4;
+    g.beginPath(); g.arc(X(0),Y(6),3.4*scale,0,7); g.stroke();
+    g.beginPath(); g.arc(X(-24),Y(6),1.9*scale,0,7); g.stroke();
+  }
   /* mountains around the village: grey peaks you can climb */
   if(typeof MOUNTAINS!=="undefined"){
     MOUNTAINS.forEach(function(m){
@@ -5842,6 +5990,19 @@ function drawBigMap(){
       label("القافلة التجارية",caravan.x,caravan.z-4.5,17,"#7a4a6b");
     if(typeof delivery!=="undefined"&&delivery)
       label("سلّم هنا: "+delivery.toName,delivery.x,delivery.z-4.2,17,"#b3402e");
+  }else if(histKey){
+    HIST_MAP[histKey].labels.forEach(function(L){
+      label(L[0],L[1],L[2],L[3]===1?17:15);
+    });
+    if(typeof CITY_EVENTS!=="undefined")
+      CITY_EVENTS.filter(function(d){return d.city===histKey;})
+        .forEach(function(def){
+          g.fillStyle=cityEventState(def,true).stage==="done"?
+            "rgba(154,130,102,.7)":"#f2c96b";
+          g.strokeStyle="#7a4a12"; g.lineWidth=2;
+          g.beginPath(); g.arc(X(def.x),Y(def.z),7,0,7);
+          g.fill(); g.stroke();
+        });
   }
   /* lanterns, villagers, player */
   lanterns.forEach(function(l){
@@ -5859,6 +6020,19 @@ function drawBigMap(){
   g.beginPath(); g.moveTo(0,-17); g.lineTo(12,13); g.lineTo(-12,13); g.closePath();
   g.fill(); g.stroke(); g.restore();
   label(playerName,pPos.x,pPos.z+3.4,19,"#b3402e");
+  if(histKey){
+    g.font="bold 15px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
+    var note="تمثيل تاريخي تقريبي تعليمي — ليس مسحًا دقيقًا";
+    var nw=g.measureText(note).width+22;
+    g.fillStyle=state.night?"rgba(18,26,20,.9)":"rgba(250,242,220,.94)";
+    g.beginPath();
+    if(g.roundRect)g.roundRect(S/2-nw/2,S-34,nw,26,13);
+    else g.rect(S/2-nw/2,S-34,nw,26);
+    g.fill();
+    g.strokeStyle="rgba(217,164,65,.85)"; g.lineWidth=1.6; g.stroke();
+    g.fillStyle=state.night?"#f7ecd4":"#4a3016";
+    g.fillText(note,S/2,S-20);
+  }
   /* compass */
   g.fillStyle=state.night?"rgba(38,26,14,.85)":"rgba(247,236,212,.9)";
   g.beginPath(); g.arc(S-44,44,30,0,7); g.fill();
@@ -5901,7 +6075,8 @@ function houseAt(px,pz){
   return null;
 }
 /* smooth movement state: velocity eases in/out instead of snapping */
-var pVel={x:0,z:0}, pSpeedNow=0, speedBoostUntil=0, landSquash=0, walkAmpSm=0.5;
+var pVel={x:0,z:0}, pSpeedNow=0, speedBoostUntil=0, landSquash=0;
+var gaitBobSm=0, prevStepIdx=0;
 var slopeLeanSm=0;
 var interactAcc=1, cachedInteract=null;
 yield; /* let the boot screen breathe between build stages */
@@ -6069,18 +6244,30 @@ function update(dt){
     }
   }
   pSpeedNow=Math.hypot(pVel.x,pVel.z);
-  var moving=pSpeedNow>0.35;
-  if(moving){
-    var stride=clamp(pSpeedNow/6.2,0.45,1.7);
-    pPhase+=dt*pSpeedNow*1.55;
-    walkAmpSm+=((0.42+stride*0.3+clamp(slopeGrad,0,1)*0.14)-walkAmpSm)*
-      (1-Math.exp(-dt*7));
-    animateWalk(player,pPhase,walkAmpSm);
-    stepAcc+=dt*pSpeedNow;
-    if(stepAcc>2.45&&grounded&&!mounted){stepAcc=0;sStep(run>1);}
-  }else{
-    idlePose(player,elapsed);
+  var moving=pSpeedNow>0.3;
+  /* gait follows the velocity the body really has along its facing, so
+     turning, reversing and strafing never moonwalk: the step cycle slows,
+     reverses or shrinks instead of skating against the ground */
+  var fwdSpeed=pVel.x*Math.sin(pHeading)+pVel.z*Math.cos(pHeading);
+  var gaitBob=0;
+  if(moving&&!mounted){
+    var ampT=clamp(0.16+pSpeedNow*0.084+clamp(slopeGrad,0,1)*0.05,0.18,0.92);
+    var fwdRatio=clamp(Math.abs(fwdSpeed)/Math.max(pSpeedNow,0.001),0,1);
+    ampT*=0.45+0.55*fwdRatio;
+    if(fwdSpeed<0)ampT*=0.82;              /* shorter steps backwards */
+    if(!grounded)ampT=Math.min(ampT,0.34); /* legs trail in the air */
+    var cadence=Math.min(4.3*Math.sqrt(Math.abs(fwdSpeed)),12.6);
+    pPhase+=dt*cadence*(fwdSpeed<0?-1:1)*(grounded?1:0.45);
+    gaitBob=animateWalk(player,pPhase,ampT,dt);
+    var stepIdx=Math.floor((pPhase-Math.PI/2)/Math.PI);
+    if(stepIdx!==prevStepIdx){
+      prevStepIdx=stepIdx;
+      if(grounded)sStep(run>1);
+    }
+  }else if(!mounted){
+    idlePose(player,elapsed,dt);
   }
+  gaitBobSm+=(gaitBob-gaitBobSm)*(1-Math.exp(-dt*(moving?22:9)));
   if(state.started&&camMode==="first"){
     /* body faces where the eyes look, strafing does not turn it */
     var fh=camYaw+Math.PI, fdh=fh-pHeading;
@@ -6153,17 +6340,20 @@ function update(dt){
     pPos.y=animalY+mountHeight;
   }
   player.group.position.copy(pPos);
-  player.group.rotation.y=pHeading;
+  player.group.rotation.y=pHeading+(mounted?0:(player._yawSway||0));
   if(mounted)poseRider(player,mountAnimal?mountAnimal.phase:0);
-  player.group.position.y=pPos.y+(moving&&grounded&&!mounted?
-    Math.abs(Math.sin(pPhase))*0.09*clamp(pSpeedNow/6.2,0,1.25):0);
+  player.group.position.y=pPos.y+(grounded&&!mounted?gaitBobSm:0);
   applyPose(dt);
-  /* lean into the slope so feet and body read as standing on it */
+  /* lean into the slope so feet and body read as standing on it, plus the
+     gait's own forward lean (stronger the faster the run) */
   if(!mounted&&poseTarget==="stand"&&grounded){
-    var leanTarget=clamp(Math.atan(slopeGrad)*0.5,-0.36,0.36);
+    var leanTarget=moving?clamp(Math.atan(slopeGrad)*0.18,-0.12,0.12):0;
     slopeLeanSm+=(leanTarget-slopeLeanSm)*(1-Math.exp(-dt*7));
-    player.group.rotation.x+=slopeLeanSm;
+    player.group.rotation.x+=slopeLeanSm+(player._leanX||0);
   }else slopeLeanSm*=Math.exp(-dt*7);
+  if(!mounted)
+    player.group.rotation.z=(player._swayZ||0)+
+      (typeof leanSm==="number"?leanSm:0);
 
   /* villagers: walk to an activity, do it (sitting smoothly on chairs and
      benches), then move on — spread out, never clustered */
@@ -6182,7 +6372,8 @@ function update(dt){
       n.pos.z=n.spot.z+Math.cos(sitH)*0.08*eSit;
     }
     if(dialogOpen){
-      if(n.act)npcActivityPose(n,elapsed); else idlePose(n.person,elapsed+n.phase);
+      if(n.act)npcActivityPose(n,elapsed);
+      else idlePose(n.person,elapsed+n.phase,dt);
     }else if(n.target){
       n.props.jar.visible=n.act==="carry";
       n.props.book.visible=false; n.props.broom.visible=false;
@@ -6193,8 +6384,7 @@ function update(dt){
         n.walkT=(n.walkT||0)+dt;
         var dx=n.target.x-n.pos.x, dz=n.target.z-n.pos.z;
         var dist=Math.hypot(dx,dz);
-        if(dist<0.45||n.walkT>22){
-          n.pos.x=n.target.x; n.pos.z=n.target.z;
+        if(dist<0.12||n.walkT>22){
           n.target=null;
           if(n.spot&&Math.hypot(n.spot.x-n.pos.x,n.spot.z-n.pos.z)<0.6){
             n.act=n.spot.act; n.actT=rand(9,20);
@@ -6203,8 +6393,11 @@ function update(dt){
           var th2=Math.atan2(dx,dz);
           var dh3=th2-n.heading;
           while(dh3>Math.PI)dh3-=Math.PI*2; while(dh3<-Math.PI)dh3+=Math.PI*2;
-          n.heading+=dh3*Math.min(1,dt*4);
-          var spd=n.act==="carry"?1.45:n.speed;
+          n.heading+=dh3*(1-Math.exp(-dt*4.5));
+          /* ease in from a standstill and out again at the destination,
+             so nobody pops or skids the last half-step */
+          var spd=(n.act==="carry"?1.45:n.speed)*
+            clamp(n.walkT/0.5,0.25,1)*clamp(dist/0.9,0.35,1);
           n.pos.x+=Math.sin(n.heading)*spd*dt;
           n.pos.z+=Math.cos(n.heading)*spd*dt;
           /* gentle separation so walkers never bunch up */
@@ -6218,11 +6411,12 @@ function update(dt){
             }
           });
           collide(n.pos,0.62);
-          n.phase+=dt*spd*1.7;
-          animateWalk(n.person,n.phase,0.55);
+          n.phase+=dt*Math.min(4.6*Math.sqrt(spd),13.2);
+          n.pos.y+=animateWalk(n.person,n.phase,
+            n.act==="carry"?0.44:0.5,dt);
           if(n.act==="carry"){
             n.person.armR.rotation.x=-2.45; n.person.armR.rotation.z=-0.5;
-            n.person.armL.rotation.x=Math.sin(n.phase)*0.4;
+            n.person.armL.rotation.x=-gaitWave(n.phase)*0.38;
           }
         }
       }
@@ -6231,13 +6425,13 @@ function update(dt){
       if(n.spot){
         var dh4=n.spot.h-n.heading;
         while(dh4>Math.PI)dh4-=Math.PI*2; while(dh4<-Math.PI)dh4+=Math.PI*2;
-        n.heading+=dh4*Math.min(1,dt*3.5);
+          n.heading+=dh4*(1-Math.exp(-dt*3.5));
       }
       npcActivityPose(n,elapsed);
       if(n.act!=="sit"||n.sitT>0.92)n.actT-=dt;
       if(n.actT<=0)npcPickActivity(n);
     }else if(n.wait>0){
-      n.wait-=dt; idlePose(n.person,elapsed+n.phase);
+      n.wait-=dt; idlePose(n.person,elapsed+n.phase,dt);
       if(n.wait<=0)npcPickActivity(n);
     }else{
       npcPickActivity(n);
@@ -6247,9 +6441,11 @@ function update(dt){
       var th=Math.atan2(pPos.x-n.pos.x,pPos.z-n.pos.z);
       var dh2=th-n.heading;
       while(dh2>Math.PI)dh2-=Math.PI*2; while(dh2<-Math.PI)dh2+=Math.PI*2;
-      n.heading+=dh2*Math.min(1,dt*4);
+      n.heading+=dh2*(1-Math.exp(-dt*4));
     }
-    n.person.group.rotation.y=n.heading;
+    if(!n.target&&n.person._yawSway)
+      n.person._yawSway*=Math.exp(-dt*8);
+    n.person.group.rotation.y=n.heading+(n.person._yawSway||0);
   });
 
   lanterns.forEach(function(l){
@@ -6349,7 +6545,7 @@ function update(dt){
     /* cinematic login camera: slow orbit, breathing height and radius,
        gaze drifting between the mosque, the plaza and your character */
     player.group.visible=true;
-    idlePose(player,elapsed);
+    idlePose(player,elapsed,dt);
     player.group.rotation.y=Math.PI+Math.sin(elapsed*0.35)*0.35;
     var a=elapsed*0.055;
     var radius=31+Math.sin(elapsed*0.11)*4;
@@ -12473,6 +12669,11 @@ if(evBtn&&evBtn.parentNode){
 /* daily quest card fold: tap the chevron to clear the scene */
 var questToggleBtn=document.getElementById("questToggle");
 if(questToggleBtn){
+  /* on short landscape phones the card starts folded to one slim line */
+  if(window.innerHeight<560){
+    document.getElementById("quest").classList.add("collapsed");
+    questToggleBtn.setAttribute("aria-expanded","false");
+  }
   questToggleBtn.addEventListener("click",function(){
     var box=document.getElementById("quest");
     var folded=box.classList.toggle("collapsed");
@@ -12700,8 +12901,15 @@ extraUpdate=function(dt){
     }
   });
   caravan.merchants.forEach(function(m){
-    if(caravanMoving)animateWalk(m.person,t*5.2+m.phase,0.55);
-    else idlePose(m.person,t+m.phase);
+    if(caravanMoving){
+      m.phase+=dt*Math.min(4.6*Math.sqrt(3.1),13.2);
+      m.person.group.position.y=animateWalk(m.person,m.phase,0.52,dt);
+      m.person.group.rotation.y=m.person._yawSway||0;
+    }else{
+      idlePose(m.person,t+m.phase,dt);
+      m.person.group.position.y*=Math.exp(-dt*8);
+      m.person.group.rotation.y=m.person._yawSway||0;
+    }
   });
   /* contest clock */
   if(contest.active&&dialogOpen&&elapsed>contest.deadline){
@@ -14276,6 +14484,76 @@ function identitySign(text,x,z,ry){
   addCollider(x+1.7,z,0.35,0.35,{noMap:true});
 }
 var cityIdentityBuilders={};
+/* Historical-layout helpers: gate arches, market arcades and the honest
+   "approximate educational representation" card in each old city. */
+function histGate(x,z,ry,name,trim){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry;
+  g.userData.static=true; scene.add(g);
+  [-2.6,2.6].forEach(function(px){
+    box(g,1.7,6.2,1.7,px,3.1,0,wallMat(0xd9c49a));
+    box(g,2.0,0.5,2.0,px,6.4,0,trim,{noShadow:true});
+    box(g,1.1,1.1,1.1,px,7.15,0,trim,{noShadow:true,ry:Math.PI/4});
+  });
+  box(g,7.0,1.15,1.8,0,5.9,0,wallMat(0xd9c49a));
+  box(g,7.2,0.4,1.95,0,6.65,0,trim,{noShadow:true});
+  var sign=signMesh(name,4.6,1.05);
+  sign.position.set(0,4.55,0.98); g.add(sign);
+  var back=signMesh(name,4.6,1.05);
+  back.position.set(0,4.55,-0.98); back.rotation.y=Math.PI; g.add(back);
+  addCollider(x-Math.cos(ry)*2.6,z+Math.sin(ry)*2.6,1.9,1.9,{noMap:true});
+  addCollider(x+Math.cos(ry)*2.6,z-Math.sin(ry)*2.6,1.9,1.9,{noMap:true});
+}
+function histStall(x,z,ry,trim,cols){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry;
+  g.userData.static=true; scene.add(g);
+  box(g,3.0,0.85,1.4,0,0.43,0,woodMat(0x8a653a));
+  cols.forEach(function(c,i){
+    box(g,0.52,0.55,0.52,-1.05+i*0.7,1.14,0,c,{noShadow:true});
+  });
+  box(g,3.4,0.14,1.9,0,2.35,0,trim,{noShadow:true});
+  [-1.5,1.5].forEach(function(px){
+    box(g,0.14,2.35,0.14,px,1.17,0.8,0x6b4423,{noShadow:true});
+    box(g,0.14,2.35,0.14,px,1.17,-0.8,0x6b4423,{noShadow:true});
+  });
+  addCollider(x,z,3.2,1.7,{noMap:true});
+}
+function histCard(x,z,cityAr,cityEn,textAr,textEn){
+  identitySign("خريطة تاريخية تقريبية",x,z,0);
+  extraInteracts.push({x:x,z:z,r:3.8,
+    label:L("عن خريطة ","About the historical map of ")+L(cityAr,cityEn),
+    fn:function(){
+      showDialog(L("خريطة تاريخية تقريبية: ","Approximate historical map: ")+
+        L(cityAr,cityEn),
+        L(textAr,textEn)+"\n\n"+
+        L("هذه المدينة تمثيل تاريخي تقريبي لأغراض تعليمية: الأماكن والمعالم في مواضعها النسبية المشهورة، وليست مسحًا أثريًا دقيقًا ولا بمقياس حقيقي.",
+          "This city is an approximate historical representation for learning: places and landmarks sit in their well-known relative positions, not an exact archaeological survey or true scale."),
+        [{label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+    }});
+}
+/* Damascus seven gates, in their approximate historic positions */
+var DAMASCUS_GATES=[
+ {name:"باب توما",nameEn:"Bab Tuma",x:258,z:-28,ry:-Math.PI/4,
+  factAr:"باب توما في الشمال الشرقي من سور دمشق، قرب الحي المسيحي القديم.",
+  factEn:"Bab Tuma stands in the north-east of the Damascus wall, by the old Christian quarter."},
+ {name:"باب شرقي",nameEn:"Bab Sharqi",x:266,z:-2,ry:-Math.PI/2,
+  factAr:"الباب الشرقي أقدم أبواب دمشق الباقية، على الطريق المستقيم الروماني.",
+  factEn:"Bab Sharqi is the oldest surviving gate of Damascus, on the Roman Straight Street."},
+ {name:"باب كيسان",nameEn:"Bab Kisan",x:260,z:26,ry:-Math.PI*0.78,
+  factAr:"باب كيسان في الجنوب الشرقي، أُغلق قرونًا ثم فُتح من جديد.",
+  factEn:"Bab Kisan in the south-east was sealed for centuries, then reopened."},
+ {name:"الباب الصغير",nameEn:"Bab as-Saghir",x:238,z:36,ry:0.25,
+  factAr:"الباب الصغير جنوب السور، قرب مقبرة الباب الصغير المشهورة.",
+  factEn:"Bab as-Saghir is south of the wall, by its famous cemetery."},
+ {name:"باب الجابية",nameEn:"Bab al-Jabiya",x:194,z:6,ry:Math.PI/2,
+  factAr:"باب الجابية غرب دمشق، منه يبدأ الطريق المستقيم وسوق الحميدية نحو الأموي.",
+  factEn:"Bab al-Jabiya in the west begins the Straight Street and the Hamidiyah souq toward the Umayyad Mosque."},
+ {name:"باب الفراديس",nameEn:"Bab al-Faradis",x:224,z:-36,ry:0.15,
+  factAr:"باب الفراديس شمال السور، اسمه من البساتين التي كانت خارجه.",
+  factEn:"Bab al-Faradis in the north takes its name from the orchards once outside it."},
+ {name:"باب السلام",nameEn:"Bab as-Salam",x:246,z:-34,ry:-0.35,
+  factAr:"باب السلام في الشمال الشرقي، قرب نهر بردى وبساتين الغوطة.",
+  factEn:"Bab as-Salam in the north-east lies near the Barada and the Ghouta orchards."}
+];
 /* Baghdad — round City of Peace, Dar al-Hikma, Tigris boats */
 cityIdentityBuilders.baghdad=function(){
   var cx=0,cz=-230;
@@ -14304,6 +14582,49 @@ cityIdentityBuilders.baghdad=function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0x177e70);
   });
+  /* ===== Historical Baghdad: Tigris between Karkh (west) and Rusafa
+     (east), round city with Bab at-Taq, Mustansiriya and Saray on the
+     east bank, boat bridges joining the two halves ===== */
+  /* east-bank Rusafa streets and quarter */
+  box(scene,26,0.08,84,cx+63,0.04,cz,pathMat,{noShadow:true});
+  box(scene,30,0.08,8,cx+63,0.045,cz-20,pathMat,{noShadow:true});
+  identitySign("الرصافة",cx+60,cz+24,0);
+  identitySign("الكرخ",cx-26,cz+26,0);
+  identitySign("المدينة المدوّرة",cx-8,cz+34,0);
+  identitySign("مسجد المنصور",cx-17,cz-13,Math.PI/2);
+  identitySign("نهر دجلة",cx+33,cz+24,-Math.PI/2);
+  histGate(cx+34,cz+16,-Math.PI/2,"باب الطاق",0x177e70);
+  /* second boat bridge north, the Abbasid bridge of the caravan event */
+  for(var bi=0;bi<11;bi++)
+    box(scene,1.5,0.22,4.6,cx+36.5+bi*1.55,0.34,cz-20,0x8a653a,
+      {noShadow:true});
+  [[cx+40,cz-20],[cx+46,cz-20]].forEach(function(p){
+    cityBoat(p[0],p[1],0,0xf7ecd4);
+  });
+  identitySign("الجسر العباسي",cx+33,cz-25,-Math.PI/2);
+  /* Mustansiriya madrasa on the east bank, facing the river */
+  house(cx+62,cz-16,12,9,5.2,-Math.PI/2,"المدرسة المستنصرية",
+    {style:"baghdad",tower:true});
+  /* Abbasid palace and Rusafa mosque with minaret */
+  house(cx+68,cz-32,11,8,5.6,-Math.PI/2,"قصر الخلافة",{style:"baghdad"});
+  hall(cx+67,cz+2,10,8,5,0xf2e7d0,0x177e70,"جامع الرصافة",{dome:0x177e70});
+  towerEnterable(cx+73,cz+2,12,0xf2e7d0,0x177e70);
+  house(cx+64,cz+16,8,6,4.6,-Math.PI/2,"بيت الرصافة",{style:"baghdad"});
+  house(cx+64,cz-38,8,6,4.6,-Math.PI/2,"دار الوزير",{style:"baghdad"});
+  /* Suq as-Saray stalls by the Mustansiriya, Karkh market west */
+  [[cx+57,cz+8],[cx+57,cz+13],[cx+70,cz+10]].forEach(function(p){
+    histStall(p[0],p[1],Math.PI/2,0xc98f2e,
+      [0xb3402e,0x177e70,0xd9a441,0x7a4a6b]);
+  });
+  identitySign("سوق السراي",cx+57,cz+18,0);
+  [[cx-26,cz+16],[cx-26,cz+21]].forEach(function(p){
+    histStall(p[0],p[1],Math.PI/2,0x177e70,
+      [0xe07b2a,0x3f7d3a,0xc23b2e,0xd9a441]);
+  });
+  identitySign("سوق الكرخ",cx-26,cz+11,0);
+  histCard(cx+8,cz+29,"بغداد العباسية","Abbasid Baghdad",
+    "دجلة يقسم بغداد: الكرخ والمدينة المدوّرة غربًا، والرصافة شرقًا، تصل بينهما جسور القوارب عند باب الطاق. بيت الحكمة في المدينة المدوّرة، والمستنصرية وسوق السراي على الضفة الشرقية.",
+    "The Tigris divides Baghdad: Karkh and the Round City in the west, Rusafa in the east, joined by boat bridges at Bab at-Taq. The House of Wisdom sits in the Round City; the Mustansiriya and Suq as-Saray stand on the east bank.");
 };
 /* Damascus — Umayyad ablaq, Dome of the Treasury, Barada, jasmine */
 cityIdentityBuilders.damascus=function(){
@@ -14351,6 +14672,71 @@ cityIdentityBuilders.damascus=function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0x2e5f8a);
   });
+  /* ===== Historical Damascus: seven gates in the wall, Hamidiyah souq
+     leading west-to-east into the Umayyad Mosque, Buzuriyah and Azm
+     Palace south of it, Barada north, Ghouta around, Qasioun above ===== */
+  DAMASCUS_GATES.forEach(function(gt){
+    histGate(gt.x,gt.z,gt.ry,gt.name,0x2e5f8a);
+  });
+  identitySign("سور دمشق القديمة",cx+30,cz+33,0);
+  /* covered Hamidiyah arcade from Bab al-Jabiya side to the mosque */
+  box(scene,30,0.08,7.5,cx-21,0.045,cz-14,pathMat,{noShadow:true});
+  for(var hi=0;hi<7;hi++){
+    var hx=cx-34+hi*4.2;
+    box(scene,4.3,0.18,8.6,hx,4.6,cz-14,0x8a715c,{noShadow:true});
+    box(scene,0.3,4.6,0.3,hx-2,2.3,cz-17.8,0x6b4423,{noShadow:true});
+    box(scene,0.3,4.6,0.3,hx-2,2.3,cz-10.2,0x6b4423,{noShadow:true});
+    if(hi%2===0){
+      histStall(hx,cz-18.6,0,0x2e5f8a,[0xc23b2e,0xd9a441,0x177e70,0xe88ab0]);
+      histStall(hx,cz-9.4,Math.PI,0xb3402e,[0xe07b2a,0x3f7d3a,0xf2c96b,0x7a4a6b]);
+    }
+  }
+  identitySign("سوق الحميدية",cx-21,cz-5.5,0);
+  /* Azm Palace south-west of the mosque, by the Buzuriyah */
+  house(cx-14,cz+1,13,9,5,0,"قصر العظم",{style:"damascus",tower:true});
+  identitySign("قصر العظم",cx-14,cz+8.5,0);
+  identitySign("سوق البزورية",cx+12,cz+1,0);
+  identitySign("الجامع الأموي",cx,cz-15.5,0);
+  /* Barada north of the wall, bridge toward Qasioun */
+  box(scene,120,0.13,7.5,cx,0.065,cz-52,waterMatShared,{noShadow:true});
+  box(scene,120,0.09,1.8,cx,0.045,cz-47.6,0xe6cf9e,{noShadow:true});
+  for(var bj=0;bj<6;bj++)
+    box(scene,4.6,0.24,1.5,cx+10,0.34,cz-55.5+bj*1.45,0x8a653a,
+      {noShadow:true});
+  identitySign("نهر بردى",cx-18,cz-46,0);
+  [[cx-30,cz-57],[cx-12,cz-57],[cx+26,cz-57],[cx+42,cz-57]].forEach(
+    function(p){
+      box(scene,0.4,2.4,0.4,p[0],1.2,p[1],0x5d3d1e);
+      box(scene,3.6,2.4,3.6,p[0],3.8,p[1],0x4a8a4a);
+      box(scene,2.8,1.9,2.8,p[0],2.3,p[1],0x5da85d,{noShadow:true});
+      addCollider(p[0],p[1],0.8,0.8,{noMap:true});
+    });
+  /* Ghouta orchards east and south-east outside the wall */
+  [[cx+52,cz+14],[cx+58,cz+26],[cx+48,cz+32],[cx+62,cz+6],
+   [cx+30,cz+52],[cx+44,cz+54]].forEach(function(p){
+    box(scene,0.42,2.2,0.42,p[0],1.1,p[1],0x6b4423);
+    box(scene,3.0,2.2,3.0,p[0],3.4,p[1],0x3f7d3a);
+    box(scene,2.2,1.5,2.2,p[0],4.7,p[1],0x4c8a42,{noShadow:true});
+    [[1.2,0.6],[-1.2,0.3],[0.5,-1.2]].forEach(function(f){
+      var fruit=new THREE.Mesh(new THREE.SphereGeometry(0.27,8,6),
+        new THREE.MeshLambertMaterial({color:0xe8a33a,flatShading:true}));
+      fruit.position.set(p[0]+f[0],3.1+f[1]*0.4,p[1]+f[1]);
+      scene.add(fruit);
+    });
+    addCollider(p[0],p[1],0.9,0.9,{noMap:true});
+  });
+  identitySign("غوطة دمشق",cx+52,cz+40,0);
+  /* Mount Qasioun north of the city, climbable, lantern on top */
+  mountain(cx+10,cz-98,26,21,0x8a7a63);
+  identitySign("جبل قاسيون",cx+10,cz-63,0);
+  var qy=mountainHeightAt(cx+10,cz-98);
+  box(scene,0.22,2.6,0.22,cx+10,qy+1.3,cz-98,0x5d3d1e,{noShadow:true});
+  box(scene,0.85,1.05,0.85,cx+10,qy+3.0,cz-98,
+    mat(0xffd98a,{emissive:0x9a6a1a}),{noShadow:true});
+  box(scene,1.15,0.22,1.15,cx+10,qy+3.65,cz-98,0xa8741f,{noShadow:true});
+  histCard(cx+8,cz+24,"دمشق القديمة","Old Damascus",
+    "الجامع الأموي في الوسط، سوق الحميدية يوصله من باب الجابية غربًا، والبزورية وقصر العظم جنوبه. السور حول المدينة بأبوابه السبعة، وبردى شمالها والغوطة حولها وقاسيون يطل عليها.",
+    "The Umayyad Mosque stands at the centre, reached by the Hamidiyah souq from Bab al-Jabiya in the west, with the Buzuriyah and Azm Palace to its south. The wall rings the city with its seven gates; the Barada flows north, the Ghouta surrounds it, and Qasioun overlooks all.");
 };
 /* Cairo — Citadel walls, Mamluk minarets, sabil, Nile felucca */
 cityIdentityBuilders.cairo=function(){
@@ -14508,7 +14894,7 @@ var CITY_EVENTS=[
   factAr:"بنى الوليد بن عبد الملك الجامع الأموي في دمشق، وزيّنه بالفسيفساء الذهبية التي تصوّر الأشجار والأنهار والمدن، وهو من أقدم المساجد الجامعة الباقية.",
   factEn:"Al-Walid ibn Abd al-Malik built the Umayyad Mosque in Damascus, decorating it with golden mosaics of trees, rivers and cities; it is among the oldest surviving congregational mosques.",
   srcAr:"تاريخ مدينة دمشق لابن عساكر",srcEn:"Tarikh Madinat Dimashq by Ibn Asakir"},
- {id:"buzuriyah",city:"damascus",x:254,z:8,sign:"سوق البزورية",trim:0xb3402e,prop:"spices",
+ {id:"buzuriyah",city:"damascus",x:242,z:-4,sign:"سوق البزورية",trim:0xb3402e,prop:"spices",
   titleAr:"سوق البزورية: تحدّي التوابل",titleEn:"Buzuriyah Market: Spice Challenge",
   placeAr:"دمشق · سوق البزورية",placeEn:"Damascus · Buzuriyah market",
   descAr:"تعرّف على البهار من وصفه ولونه ورائحته عند بائع التوابل",
@@ -14535,8 +14921,119 @@ var CITY_EVENTS=[
   factAr:"أنشأ نور الدين زنكي البيمارستان النوري في دمشق في القرن الثاني عشر، فكان مستشفى ومدرسة للطب يعالج الناس ويعلّم الأطباء.",
   factEn:"Nur al-Din Zengi founded the Nur al-Din Bimaristan in 12th-century Damascus as both a hospital and a school of medicine.",
   srcAr:"عيون الأنباء في طبقات الأطباء لابن أبي أصيبعة",
-  srcEn:"Uyun al-Anba by Ibn Abi Usaybi'a"}
+  srcEn:"Uyun al-Anba by Ibn Abi Usaybi'a"},
+ {id:"mustansiriya",city:"baghdad",x:56,z:-238,sign:"المستنصرية: ترتيب الكتب",trim:0x177e70,prop:"books",
+  titleAr:"المكتبة المستنصرية: ترتيب الكتب",titleEn:"Mustansiriya Library: Shelving the Books",
+  placeAr:"بغداد · المدرسة المستنصرية على دجلة",placeEn:"Baghdad · Mustansiriya Madrasa on the Tigris",
+  descAr:"رتّب كتب المستنصرية على رفوفها حسب العلم: فقه وطب وفلك ولغة",
+  descEn:"Shelve the Mustansiriya books by science: fiqh, medicine, astronomy and language",
+  coins:15,stars:2,xp:12,
+  factAr:"أنشأ الخليفة المستنصر المدرسة المستنصرية على ضفة دجلة الشرقية سنة 631هـ، ودرّست المذاهب الأربعة، وضمت مكتبة عظيمة وخزانة كتب يقصدها العلماء.",
+  factEn:"Caliph al-Mustansir founded the Mustansiriya Madrasa on the Tigris east bank in 631 AH; it taught the four schools of law and held a great library sought by scholars.",
+  srcAr:"رحلة ابن بطوطة",srcEn:"The Travels of Ibn Battuta"},
+ {id:"saray",city:"baghdad",x:54,z:-222,sign:"سوق السراي: مزاد المخطوطات",trim:0xc98f2e,prop:"stall",
+  titleAr:"سوق السراي: مزاد المخطوطات",titleEn:"Suq as-Saray: Manuscript Auction",
+  placeAr:"بغداد · سوق السراي قرب المستنصرية",placeEn:"Baghdad · Suq as-Saray by the Mustansiriya",
+  descAr:"خمّن سعر الكتاب النادر في مزاد سوق السراي من وصفه وندرته",
+  descEn:"Guess the rare book's price at the Saray market auction from its description and rarity",
+  coins:15,stars:2,xp:12,
+  factAr:"سوق السراي قرب المستنصرية من أسواق بغداد المشهورة بالمكتبات والورّاقين، تُباع فيه الكتب والمخطوطات النادرة منذ قرون.",
+  factEn:"Suq as-Saray by the Mustansiriya is one of Baghdad's famed book markets, where rare books and manuscripts have been sold for centuries.",
+  srcAr:"رحلة ابن بطوطة",srcEn:"The Travels of Ibn Battuta"},
+ {id:"abbasid-bridge",city:"baghdad",x:33,z:-250,sign:"الجسر العباسي: القافلة",trim:0x2e8fa8,prop:"river",
+  titleAr:"الجسر العباسي: عبور القافلة",titleEn:"Abbasid Bridge: Caravan Crossing",
+  placeAr:"بغداد · جسر القوارب بين الكرخ والرصافة",placeEn:"Baghdad · Boat bridge between Karkh and Rusafa",
+  descAr:"اعبر دجلة على جسر القوارب مع القافلة وسلّم البضاعة إلى الرصافة",
+  descEn:"Cross the Tigris on the boat bridge with the caravan and deliver the goods to Rusafa",
+  coins:20,stars:2,xp:12,
+  factAr:"كانت جسور بغداد العباسية جسور قوارب تصل الكرخ غربًا بالرصافة شرقًا، تعبر عليها القوافل والبضائع فوق دجلة.",
+  factEn:"Abbasid Baghdad's bridges were bridges of boats linking Karkh in the west to Rusafa in the east, carrying caravans and goods over the Tigris.",
+  srcAr:"تاريخ بغداد للخطيب البغدادي",srcEn:"Tarikh Baghdad by al-Khatib al-Baghdadi"},
+ {id:"baghdad-tour",city:"baghdad",x:8,z:-206,sign:"جولة معالم بغداد",trim:0x177e70,prop:"mosaic",
+  titleAr:"جولة معالم بغداد التاريخية",titleEn:"Historic Baghdad Landmarks Tour",
+  placeAr:"بغداد · المدينة المدوّرة والرصافة",placeEn:"Baghdad · Round City and Rusafa",
+  descAr:"جولة ببطاقات تاريخية: القبة الخضراء وباب الطاق والمستنصرية",
+  descEn:"A tour with history cards: the Green Dome, Bab at-Taq and the Mustansiriya",
+  coins:20,stars:2,xp:12,
+  factAr:"أسس المنصور بغداد مدينة مدوّرة سنة 145هـ، في وسطها قصر القبة الخضراء، وأبوابها تفتح على الطرق والجسور، ومنها باب الطاق نحو دجلة والرصافة.",
+  factEn:"Al-Mansur founded Baghdad as a round city in 145 AH, with the Green Dome palace at its centre and gates opening to the roads and bridges, among them Bab at-Taq toward the Tigris and Rusafa.",
+  srcAr:"تاريخ الطبري",srcEn:"Tarikh al-Tabari"},
+ {id:"azm",city:"damascus",x:216,z:11,sign:"قصر العظم: الكنز المخبأ",trim:0x8a5a2e,prop:"mosaic",
+  titleAr:"قصر العظم: الكنز المخبأ",titleEn:"Azm Palace: The Hidden Treasure",
+  placeAr:"دمشق · قصر العظم جنوب الأموي",placeEn:"Damascus · Azm Palace south of the Umayyad Mosque",
+  descAr:"اتبع الأدلة في غرف قصر العظم وأفنيته حتى تجد الكنز المخبأ",
+  descEn:"Follow the clues through Azm Palace's rooms and courtyards to the hidden treasure",
+  coins:20,stars:2,xp:12,
+  factAr:"بنى أسعد باشا العظم قصره جنوب الجامع الأموي قرب سوق البزورية سنة 1163هـ، وهو من أجمل قصور دمشق القديمة بأفنيته ونوافيره.",
+  factEn:"As'ad Pasha al-Azm built his palace south of the Umayyad Mosque by the Buzuriyah market in 1163 AH; it is among old Damascus's finest palaces, with courtyards and fountains.",
+  srcAr:"خطط الشام لمحمد كرد علي",srcEn:"Khitat ash-Sham by Muhammad Kurd Ali"},
+ {id:"hamidiyah",city:"damascus",x:200,z:-6,sign:"الحميدية: سباق التوصيل",trim:0xb3402e,prop:"stall",
+  titleAr:"سوق الحميدية: سباق التوصيل",titleEn:"Hamidiyah Souq: Delivery Race",
+  placeAr:"دمشق · سوق الحميدية إلى الأموي",placeEn:"Damascus · Hamidiyah Souq to the Umayyad Mosque",
+  descAr:"وصّل طلبات محلات الحميدية الثلاثة على الطريق إلى الجامع الأموي قبل انتهاء الوقت",
+  descEn:"Deliver the three Hamidiyah shop orders along the road to the Umayyad Mosque before time runs out",
+  coins:15,stars:2,xp:12,
+  factAr:"سوق الحميدية سوق مسقوف طويل يصل باب الجابية بالجامع الأموي، بُني في العهد العثماني وما زال قلب أسواق دمشق القديمة.",
+  factEn:"The Hamidiyah is a long covered souq linking Bab al-Jabiya to the Umayyad Mosque, built in the Ottoman era and still the heart of old Damascus's markets.",
+  srcAr:"خطط الشام لمحمد كرد علي",srcEn:"Khitat ash-Sham by Muhammad Kurd Ali"},
+ {id:"gates",city:"damascus",x:262,z:6,sign:"أبواب دمشق السبعة",trim:0x2e5f8a,prop:"mosaic",
+  titleAr:"أبواب دمشق السبعة: جولة الأختام",titleEn:"Seven Gates of Damascus: Stamp Tour",
+  placeAr:"دمشق · سور المدينة القديمة",placeEn:"Damascus · Old city wall",
+  descAr:"زُر أبواب دمشق السبعة في مواضعها حول السور واختم بطاقتك عند كل باب",
+  descEn:"Visit the seven gates of Damascus in their places around the wall and stamp your card at each",
+  coins:20,stars:2,xp:12,
+  factAr:"لسور دمشق القديمة سبعة أبواب مشهورة: توما وشرقي وكيسان والصغير والجابية والفراديس والسلام، لكل باب حيّه وطريقه إلى الغوطة والأسواق.",
+  factEn:"Old Damascus's wall has seven famous gates: Tuma, Sharqi, Kisan, as-Saghir, al-Jabiya, al-Faradis and as-Salam, each with its quarter and road to the Ghouta and markets.",
+  srcAr:"تاريخ مدينة دمشق لابن عساكر",srcEn:"Tarikh Madinat Dimashq by Ibn Asakir"},
+ {id:"qasioun",city:"damascus",x:240,z:-60,sign:"قاسيون: صعود القمة",trim:0x8a7a63,prop:"observatory",
+  titleAr:"جبل قاسيون: صعود القمة والفانوس",titleEn:"Mount Qasioun: Summit & Lantern",
+  placeAr:"دمشق · جبل قاسيون شمال المدينة",placeEn:"Damascus · Mount Qasioun north of the city",
+  descAr:"اعبر بردى واصعد قاسيون إلى الفانوس في القمة وانظر إلى دمشق والغوطة",
+  descEn:"Cross the Barada, climb Qasioun to the summit lantern, and look over Damascus and the Ghouta",
+  coins:20,stars:2,xp:12,
+  factAr:"جبل قاسيون يطل على دمشق من شمالها، على سفوحه أحياء ومقامات، ومن قمته تُرى المدينة القديمة والغوطة الخضراء حولها.",
+  factEn:"Mount Qasioun overlooks Damascus from the north; quarters and shrines dot its slopes, and from its summit the old city and green Ghouta spread below.",
+  srcAr:"معجم البلدان لياقوت الحموي",srcEn:"Mu'jam al-Buldan by Yaqut al-Hamawi"}
 ];
+/* sequential tour / delivery points for the newer city events */
+var TOUR_POINTS={
+ "baghdad-tour":[
+  {x:0,z:-245,nameAr:"القبة الخضراء",nameEn:"the Green Dome",
+   qAr:"قصر المنصور في وسط المدينة المدوّرة تعلوه قبة خضراء. ما اسم القصر؟",
+   qEn:"Al-Mansur's palace at the Round City's centre is topped by a green dome. What is it called?",
+   optsAr:["قصر القبة الخضراء","قصر الخلافة","قصر العظم"],
+   optsEn:["Palace of the Green Dome","Caliphal Palace","Azm Palace"],correct:0},
+  {x:34,z:-214,nameAr:"باب الطاق",nameEn:"Bab at-Taq",
+   qAr:"باب الطاق في شرق المدينة المدوّرة يفتح على ماذا؟",
+   qEn:"Bab at-Taq in the east of the Round City opens toward what?",
+   optsAr:["الصحراء","جسر دجلة والرصافة","الميناء"],
+   optsEn:["The desert","The Tigris bridge and Rusafa","The harbour"],correct:1},
+  {x:55,z:-242,nameAr:"المستنصرية",nameEn:"the Mustansiriya",
+   qAr:"المستنصرية على ضفة دجلة الشرقية. كم مذهبًا درّست؟",
+   qEn:"The Mustansiriya stands on the Tigris east bank. How many schools of law did it teach?",
+   optsAr:["مذهبًا واحدًا","مذهبين","المذاهب الأربعة"],
+   optsEn:["One","Two","The four schools"],correct:2}],
+ "azm":[
+  {x:209,z:-5,nameAr:"الفناء الشمالي",nameEn:"the north courtyard",
+   qAr:"دليل الفناء: نافورة القصر تتوسط فناءً مرصوفًا بالحجر الملوّن. ما اسم هذا الحجر في دمشق؟",
+   qEn:"Courtyard clue: the palace fountain centres a courtyard paved with coloured stone. What is this stonework called in Damascus?",
+   optsAr:["الأبلق","الفسيفساء الذهبية","الرخام الأبيض فقط"],
+   optsEn:["Ablaq","Golden mosaic","Plain white marble"],correct:0},
+  {x:223,z:4,nameAr:"قاعة الاستقبال",nameEn:"the reception hall",
+   qAr:"دليل القاعة: من بنى قصر العظم سنة 1163هـ؟",
+   qEn:"Hall clue: who built Azm Palace in 1163 AH?",
+   optsAr:["نور الدين زنكي","أسعد باشا العظم","الوليد بن عبد الملك"],
+   optsEn:["Nur al-Din Zengi","As'ad Pasha al-Azm","Al-Walid ibn Abd al-Malik"],correct:1},
+  {x:216,z:-6,nameAr:"باب الكنز",nameEn:"the treasure door",
+   qAr:"دليل أخير: قصر العظم يجاور أي سوق مشهور جنوب الأموي؟",
+   qEn:"Final clue: Azm Palace neighbours which famous market south of the Umayyad Mosque?",
+   optsAr:["سوق الحميدية","سوق السراي","سوق البزورية"],
+   optsEn:["Hamidiyah Souq","Suq as-Saray","Buzuriyah Market"],correct:2}],
+ "hamidiyah":[
+  {x:208,z:-14,nameAr:"محل الحلويات",nameEn:"the sweets shop"},
+  {x:216,z:-14,nameAr:"محل الأقمشة",nameEn:"the cloth shop"},
+  {x:224,z:-14,nameAr:"محل العطارة عند الأموي",nameEn:"the perfumer by the mosque"}]
+};
 var WISDOM_PAGES=[[2,-243],[13,-243],[9.5,-231]];
 var UMAYYAD_CLUES=[[223,-8],[237,-8],[251,-15]];
 var APRICOT_TREES=[[218,34,2],[242,34,2],[214,22,1]];
@@ -14630,6 +15127,25 @@ function cityEventGuideTarget(def){
       step=L("شجرة مشمش","an apricot tree"); }
   }else if(def.id==="apricot"&&p.stage==="delivering"){
     x=206; z=8; step=L("سلّم المشمش للسوق","deliver the apricots to the market");
+  }else if(def.id==="abbasid-bridge"&&p.stage==="carrying"){
+    x=58; z=-250;
+    step=L("اعبر جسر القوارب وسلّم البضاعة في الرصافة",
+      "cross the boat bridge and deliver in Rusafa");
+  }else if(def.id==="qasioun"&&p.stage==="climbing"){
+    x=240; z=-98;
+    step=L("اصعد قاسيون إلى فانوس القمة","climb Qasioun to the summit lantern");
+  }else if(def.id==="gates"&&p.stage==="tour"&&p.step<DAMASCUS_GATES.length){
+    x=DAMASCUS_GATES[p.step].x; z=DAMASCUS_GATES[p.step].z;
+    step=L("اختم عند ","stamp at ")+
+      L(DAMASCUS_GATES[p.step].name,DAMASCUS_GATES[p.step].nameEn)+
+      " ("+arNum(p.step+1)+"/7)";
+  }else if(TOUR_POINTS[def.id]&&
+      (p.stage==="tour"||p.stage==="delivering")&&
+      p.step<TOUR_POINTS[def.id].length){
+    var tp=TOUR_POINTS[def.id][p.step];
+    x=tp.x; z=tp.z;
+    step=L(tp.nameAr,tp.nameEn)+" ("+arNum(p.step+1)+"/"+
+      arNum(TOUR_POINTS[def.id].length)+")";
   }
   return {id:"city-"+def.id,title:cityEventTitle(def),zone:def.city,
     x:x,z:z,radius:4.0,note:step};
@@ -14966,6 +15482,157 @@ function openCityEvent(def){
            optsEn:["Chamomile","Mint","Thyme"],correct:2}
         ],function(){ completeCityEvent(def); },0);
       });
+  }else if(def.id==="mustansiriya"){
+    cityEventIntro(def,
+      L("أمين مكتبة المستنصرية: «اختلطت الكتب! رتّب كل كتاب على رف علمه: الفقه والطب والفلك واللغة.»",
+        "The Mustansiriya librarian: “The books are mixed up! Shelve each book by its science: fiqh, medicine, astronomy and language.”"),
+      L("رتّب الكتب","Shelve the books"),function(){
+        runCityQuiz(def,[
+          {qAr:"كتاب «المغني» لابن قدامة في أحكام العبادات والمعاملات. على أي رف؟",
+           qEn:"Ibn Qudama's «Al-Mughni» on rulings of worship and transactions. Which shelf?",
+           optsAr:["رف الفقه","رف الطب","رف الفلك"],
+           optsEn:["Fiqh shelf","Medicine shelf","Astronomy shelf"],correct:0},
+          {qAr:"كتاب «القانون في الطب» لابن سينا. على أي رف؟",
+           qEn:"Ibn Sina's «Canon of Medicine». Which shelf?",
+           optsAr:["رف اللغة","رف الطب","رف الفقه"],
+           optsEn:["Language shelf","Medicine shelf","Fiqh shelf"],correct:1},
+          {qAr:"كتاب «صور الكواكب» للصوفي في النجوم والكوكبات. على أي رف؟",
+           qEn:"As-Sufi's «Book of Fixed Stars» on stars and constellations. Which shelf?",
+           optsAr:["رف الطب","رف اللغة","رف الفلك"],
+           optsEn:["Medicine shelf","Language shelf","Astronomy shelf"],correct:2},
+          {qAr:"كتاب «الكتاب» لسيبويه في قواعد العربية. على أي رف؟",
+           qEn:"Sibawayh's «Al-Kitab» on Arabic grammar. Which shelf?",
+           optsAr:["رف اللغة","رف الفلك","رف الفقه"],
+           optsEn:["Language shelf","Astronomy shelf","Fiqh shelf"],correct:0}
+        ],function(){ completeCityEvent(def); },0);
+      });
+  }else if(def.id==="saray"){
+    cityEventIntro(def,
+      L("دلّال سوق السراي يعرض ثلاثة كتب نادرة. خمّن سعر كل كتاب من وصفه، وأقرب تخمين يفوز بالمزاد.",
+        "The Saray auctioneer offers three rare books. Guess each price from its description; the closest guess wins."),
+      L("ادخل المزاد","Enter the auction"),function(){
+        runCityQuiz(def,[
+          {qAr:"مصحف مذهّب بخط بغدادي قديم، جلده مزخرف. كم يقدّر الدلّال سعره؟",
+           qEn:"A gilded Qur'an in old Baghdadi script, tooled leather binding. The auctioneer's price?",
+           optsAr:["٥٠ دينارًا","٥٠٠ دينار","٥ دنانير"],
+           optsEn:["50 dinars","500 dinars","5 dinars"],correct:1},
+          {qAr:"ديوان شعر منسوخ حديثًا على ورق عادي، نسخ كثيرة منه في السوق. سعره؟",
+           qEn:"A recently copied poetry diwan on plain paper, many copies in the market. Its price?",
+           optsAr:["٣٠٠ دينار","١٠٠ دينار","١٠ دنانير"],
+           optsEn:["300 dinars","100 dinars","10 dinars"],correct:2},
+          {qAr:"كتاب فلك مصوّر بالنجوم، نسخه عالم مشهور ووقّع عليه. سعره؟",
+           qEn:"An illustrated astronomy book, copied and signed by a famous scholar. Its price?",
+           optsAr:["٢٠٠ دينار","٢٠ دينارًا","٢ ديناران"],
+           optsEn:["200 dinars","20 dinars","2 dinars"],correct:0}
+        ],function(){ completeCityEvent(def); },0);
+      });
+  }else if(def.id==="abbasid-bridge"){
+    if(p.stage==="carrying"){
+      cityEventIntro(def,
+        L("بضاعة القافلة معك. اعبر جسر القوارب إلى الرصافة وسلّمها عند علامة التسليم، والسهم يرشدك.",
+          "You carry the caravan goods. Cross the boat bridge to Rusafa and deliver at the marker — the arrow guides you."),
+        L("وجّهني للرصافة","Guide me to Rusafa"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("قافلة الكرخ تنتظر عبور دجلة على جسر القوارب العباسي. احمل بضاعتها وسلّمها في الرصافة شرقًا.",
+          "The Karkh caravan waits to cross the Tigris on the Abbasid boat bridge. Carry its goods and deliver them in Rusafa to the east."),
+        L("احمل البضاعة واعبر","Carry the goods and cross"),function(){
+          p.stage="carrying"; closeDialog(); sPickup();
+          guideToCityEvent(def);
+          toast(L("بضاعة القافلة معك","You carry the caravan goods"),
+            L("اتبع السهم عبر جسر القوارب إلى الرصافة",
+              "Follow the arrow over the boat bridge to Rusafa"));
+        });
+    }
+  }else if(def.id==="baghdad-tour"||def.id==="azm"){
+    var pts=TOUR_POINTS[def.id];
+    if(p.stage==="tour"&&p.step>=pts.length){
+      cityEventIntro(def,
+        L("أكملت الجولة كلها. سلّم بطاقة الجولة هنا.",
+          "You completed the whole tour. Hand in your tour card here."),
+        L("سلّم البطاقة","Hand in the card"),function(){
+          completeCityEvent(def); });
+    }else if(p.stage==="tour"){
+      cityEventIntro(def,
+        L("أنت في الجولة: المحطة ","You are on the tour: stop ")+
+        arNum(p.step+1)+"/"+arNum(pts.length)+" — "+
+        L(pts[p.step].nameAr,pts[p.step].nameEn),
+        L("وجّهني للمحطة","Guide me to the stop"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        def.id==="azm"?
+          L("كنز مخبأ في قصر العظم! ثلاثة أدلة في الفناء والقاعة وباب الكنز تقودك إليه.",
+            "A treasure hides in Azm Palace! Three clues in the courtyard, hall and treasure door lead to it."):
+          L("جولة معالم بغداد ببطاقات تاريخية: القبة الخضراء، ثم باب الطاق، ثم المستنصرية على دجلة.",
+            "A Baghdad landmarks tour with history cards: the Green Dome, then Bab at-Taq, then the Mustansiriya on the Tigris."),
+        L("ابدأ الجولة","Start the tour"),function(){
+          p.stage="tour"; p.step=0; closeDialog(); guideToCityEvent(def);
+          toast(L("بدأت الجولة","The tour begins"),
+            L("اتبع السهم إلى المحطة الأولى","Follow the arrow to the first stop"));
+        });
+    }
+  }else if(def.id==="hamidiyah"){
+    if(p.stage==="delivering"){
+      cityEventIntro(def,
+        L("سباق التوصيل جارٍ: سلّم الطلب ","Delivery race running: deliver order ")+
+        arNum(p.step+1)+"/3 — "+
+        L(TOUR_POINTS.hamidiyah[p.step].nameAr,
+          TOUR_POINTS.hamidiyah[p.step].nameEn),
+        L("وجّهني للمحل","Guide me to the shop"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("ثلاثة محلات في سوق الحميدية تنتظر طلباتها على الطريق إلى الأموي. وصّلها كلها خلال دقيقتين!",
+          "Three Hamidiyah shops await their orders on the road to the Umayyad Mosque. Deliver all within two minutes!"),
+        L("ابدأ سباق التوصيل","Start the delivery race"),function(){
+          p.stage="delivering"; p.step=0; p.startedAt=Date.now();
+          closeDialog(); guideToCityEvent(def);
+          toast(L("بدأ سباق التوصيل","The delivery race begins"),
+            L("اتبع السهم إلى محل الحلويات","Follow the arrow to the sweets shop"));
+        });
+    }
+  }else if(def.id==="gates"){
+    if(p.stage==="tour"&&p.step>=DAMASCUS_GATES.length){
+      cityEventIntro(def,
+        L("ختمت أبواب دمشق السبعة كلها. سلّم بطاقة الأختام هنا.",
+          "You stamped all seven gates of Damascus. Hand in your stamp card here."),
+        L("سلّم البطاقة","Hand in the card"),function(){
+          completeCityEvent(def); });
+    }else if(p.stage==="tour"){
+      cityEventIntro(def,
+        L("أختامك: ","Your stamps: ")+arNum(p.step)+"/7"+L(" — التالي "," — next: ")+
+        L(DAMASCUS_GATES[p.step].name,DAMASCUS_GATES[p.step].nameEn),
+        L("وجّهني للباب","Guide me to the gate"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("بطاقة أختام أبواب دمشق السبعة: توما وشرقي وكيسان والصغير والجابية والفراديس والسلام، في مواضعها حول السور.",
+          "A stamp card for the seven gates of Damascus: Tuma, Sharqi, Kisan, as-Saghir, al-Jabiya, al-Faradis and as-Salam, in their places around the wall."),
+        L("ابدأ جولة الأختام","Start the stamp tour"),function(){
+          p.stage="tour"; p.step=0; closeDialog(); guideToCityEvent(def);
+          toast(L("بدأت جولة الأبواب","The gates tour begins"),
+            L("اتبع السهم إلى باب توما","Follow the arrow to Bab Tuma"));
+        });
+    }
+  }else if(def.id==="qasioun"){
+    if(p.stage==="climbing"){
+      cityEventIntro(def,
+        L("أنت تصعد قاسيون. واصل إلى فانوس القمة، والسهم وعمود النور يرشدانك.",
+          "You are climbing Qasioun. Continue to the summit lantern — the arrow and light pillar guide you."),
+        L("وجّهني للقمة","Guide me to the summit"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("جبل قاسيون يطل على دمشق من شمالها. اعبر بردى واصعد المنحدر إلى الفانوس في القمة، وانظر إلى المدينة والغوطة.",
+          "Mount Qasioun overlooks Damascus from the north. Cross the Barada and climb the slope to the summit lantern, then look over the city and Ghouta."),
+        L("ابدأ الصعود","Start the climb"),function(){
+          p.stage="climbing"; closeDialog(); guideToCityEvent(def);
+          toast(L("اصعد جبل قاسيون","Climb Mount Qasioun"),
+            L("اتبع السهم إلى فانوس القمة","Follow the arrow to the summit lantern"));
+        });
+    }
   }
 }
 function addCityMarker(x,z,color,visibleWhen,y){
@@ -15209,6 +15876,112 @@ function buildCityEventStations(cityId){
         },r:3.8,
         label:L("سلّم مشمش الغوطة للسوق","Deliver the Ghouta apricots to the market"),
         fn:function(){ completeCityEvent(def); }});
+    }else if(def.id==="abbasid-bridge"){
+      box(scene,2.6,0.85,1.2,58,0.43,-247.6,woodMat(0x8a653a));
+      [[57.2,-247.6],[58.8,-247.6]].forEach(function(cp){
+        box(scene,0.72,0.72,0.72,cp[0],1.22,cp[1],0xc98f2e,{noShadow:true});
+      });
+      addCollider(58,-247.6,2.8,1.4,{noMap:true});
+      addCityMarker(58,-250,0x8fe3c0,function(){
+        return cityEventState(def,true).stage==="carrying";
+      },3.4);
+      extraInteracts.push({
+        pos:function(){
+          return cityEventState(def,true).stage==="carrying"?
+            {x:58,z:-250}:null;
+        },r:3.8,
+        label:L("سلّم بضاعة القافلة في الرصافة",
+          "Deliver the caravan goods in Rusafa"),
+        fn:function(){ completeCityEvent(def); }});
+    }else if(def.id==="qasioun"){
+      addCityMarker(240,-98,0xffd98a,function(){
+        return cityEventState(def,true).stage==="climbing";
+      },mountainHeightAt(240,-98)+4.6);
+      extraInteracts.push({
+        pos:function(){
+          return cityEventState(def,true).stage==="climbing"?
+            {x:240,z:-98}:null;
+        },r:5.2,
+        label:L("فانوس قمة قاسيون وإطلالة دمشق",
+          "Qasioun summit lantern and the Damascus view"),
+        fn:function(){ completeCityEvent(def); }});
+    }else if(def.id==="gates"){
+      DAMASCUS_GATES.forEach(function(gt,i){
+        addCityMarker(gt.x,gt.z,0x8fd8ff,function(){
+          var p=cityEventState(def,true);
+          return p.stage==="tour"&&p.step===i;
+        },8.6);
+        extraInteracts.push({
+          pos:function(){
+            var p=cityEventState(def,true);
+            return p.stage==="tour"&&p.step===i?{x:gt.x,z:gt.z}:null;
+          },r:4.2,
+          label:L("اختم بطاقتك عند ","Stamp your card at ")+
+            L(gt.name,gt.nameEn),
+          fn:function(){
+            var p=cityEventState(def);
+            p.step=i+1; sPickup();
+            burst(new THREE.Vector3(gt.x,4.6,gt.z),0x8fd8ff);
+            showDialog(L(gt.name,gt.nameEn)+" ("+arNum(i+1)+"/7)",
+              L(gt.factAr,gt.factEn)+"\n"+
+              (i+1>=7?L("ختمت الأبواب السبعة! ارجع إلى محطة الأبواب وسلّم البطاقة.",
+                "All seven gates stamped! Return to the gates station and hand in the card."):
+                L("التالي: ","Next: ")+
+                L(DAMASCUS_GATES[i+1].name,DAMASCUS_GATES[i+1].nameEn)),
+              [{label:L("تابع","Continue"),fn:function(){
+                  closeDialog(); guideToCityEvent(def); }}]);
+            if(typeof autoSave==="function")autoSave(true);
+          }});
+      });
+    }else if(TOUR_POINTS[def.id]){
+      TOUR_POINTS[def.id].forEach(function(tp,i){
+        addCityMarker(tp.x,tp.z,0xffd98a,function(){
+          var p=cityEventState(def,true);
+          return (p.stage==="tour"||p.stage==="delivering")&&p.step===i;
+        },3.4);
+        extraInteracts.push({
+          pos:function(){
+            var p=cityEventState(def,true);
+            return (p.stage==="tour"||p.stage==="delivering")&&p.step===i?
+              {x:tp.x,z:tp.z}:null;
+          },r:3.8,
+          label:(def.id==="hamidiyah"?
+            L("سلّم الطلب إلى ","Deliver the order to "):
+            L("محطة: ","Stop: "))+L(tp.nameAr,tp.nameEn),
+          fn:function(){
+            var p=cityEventState(def);
+            function advance(){
+              p.step=i+1; sPickup();
+              burst(new THREE.Vector3(tp.x,2.6,tp.z),0xf2c96b);
+              if(p.step>=TOUR_POINTS[def.id].length){
+                if(def.id==="hamidiyah"){
+                  if(Date.now()-(p.startedAt||0)>120000){
+                    p.stage="ready"; p.step=0;
+                    showDialog(cityEventTitle(def),
+                      L("وصلت بعد انتهاء الدقيقتين. أعد سباق التوصيل من محطة الحميدية.",
+                        "You finished after the two minutes. Retry the delivery race from the Hamidiyah station."),
+                      [{label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+                    return;
+                  }
+                  completeCityEvent(def); return;
+                }
+                closeDialog(); guideToCityEvent(def);
+                toast(L("أكملت الجولة","Tour complete"),
+                  L("ارجع إلى محطة الفعالية وسلّم البطاقة",
+                    "Return to the event station and hand in the card"));
+              }else{
+                closeDialog(); guideToCityEvent(def);
+                toast(L(tp.nameAr,tp.nameEn)+" ✓",
+                  L("التالي: ","Next: ")+
+                  L(TOUR_POINTS[def.id][i+1].nameAr,
+                    TOUR_POINTS[def.id][i+1].nameEn));
+              }
+              if(typeof autoSave==="function")autoSave(true);
+            }
+            if(tp.qAr)runCityQuiz(def,[tp],advance,0);
+            else advance();
+          }});
+      });
     }
   });
 }
