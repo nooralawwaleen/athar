@@ -449,7 +449,10 @@
       avatar_saved: "✅ انحفظت صورتك", avatar_err_type: "اختر ملف صورة (JPG أو PNG أو WebP).",
       avatar_err_big: "الصورة كبيرة بزيادة (الحد 8MB) — جرّب صورة أصغر.",
       avatar_err_read: "ما قدرنا نقرأ الصورة — جرّب صورة ثانية.",
-      avatar_names: ["المستكشف", "المؤرخ", "الخطاط", "رحّالة الصحراء", "عالمة الفلك", "أمينة المكتبة", "البحّار"],
+      gender_h: "الجنس", gender_male: "ذكر", gender_female: "أنثى",
+      gender_pick: "اختر الجنس أولًا لعرض الشخصيات المناسبة",
+      gender_note: "اختياري، ويظهر لك فقط — الشخصيات تتغيّر حسب اختيارك.",
+      gender_saved: "✅ انحفظ الجنس والشخصيات",
       q_waiting: "🎉 خلّصت كل الأسئلة! أسئلة جديدة قريبًا إن شاء الله",
       q_waiting_daily: "مهمة تحدي اليوم محسوبة لك، وسلسلتك بأمان — ما نعيد عليك سؤالًا جاوبته.",
       q_daily_done: "✅ أجبت تحدي اليوم — سؤال جديد غدًا إن شاء الله.",
@@ -909,7 +912,10 @@
       avatar_saved: "✅ Your picture is saved", avatar_err_type: "Choose an image file (JPG, PNG or WebP).",
       avatar_err_big: "That photo is too large (8MB max) — try a smaller one.",
       avatar_err_read: "We could not read that photo — try another one.",
-      avatar_names: ["The Explorer", "The Historian", "The Calligrapher", "Desert Traveller", "The Astronomer", "The Librarian", "The Sailor"],
+      gender_h: "Gender", gender_male: "Male", gender_female: "Female",
+      gender_pick: "Choose a gender first to see its characters",
+      gender_note: "Optional and visible only to you — characters follow your choice.",
+      gender_saved: "✅ Gender and characters saved",
       q_waiting: "🎉 You finished every question! New questions coming soon, in shaa Allah",
       q_waiting_daily: "Today's challenge mission counts for you and your streak is safe — we never repeat a question you answered.",
       q_daily_done: "✅ You answered today's challenge — a new question tomorrow, in shaa Allah.",
@@ -963,20 +969,42 @@
   state.freezeGrantedOn = state.freezeGrantedOn || ""; state.reminderTime = state.reminderTime || "20:00";
   state.levelRewards = state.levelRewards || {}; // one-time level gifts already claimed
   state.avatar = state.avatar || null; // {type:"char",id} | {type:"photo",src:dataURL}
+  state.gender = (state.gender === "male" || state.gender === "female") ? state.gender : null;
   state.answeredQ = state.answeredQ || {}; // question id -> answered-at ms (never repeat)
   state.dailyQ = state.dailyQ || null;
   state.adhkar = state.adhkar || null; // {day, morning:{id:n}, evening:{id:n}} // {day, idx} locks today's daily question
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
-  // 7 luxurious faceless characters (inline SVG, emerald/gold). Choice
-  // persists locally for guests; signed-in users also sync to
-  // public.profiles.avatar (see supabase-avatar.sql).
+  // 14 luxurious faceless characters (inline SVG, emerald/gold):
+  // a balanced male set and female set, filtered by the profile
+  // gender. Legacy IDs keep their original character/gender
+  // (astronomer + librarian stay female); new IDs are the matching
+  // counterparts. Choice persists locally for guests; signed-in
+  // users also sync avatar + gender to public.profiles when the
+  // columns exist (supabase-avatar.sql, supabase-profile-gender.sql),
+  // with auth user_metadata as a safe gender fallback.
   var AVATARS = [
-    { id: "explorer" }, { id: "historian" },
-    { id: "calligrapher" }, { id: "traveller" }, { id: "astronomer" },
-    { id: "librarian" }, { id: "sailor" }
+    { id: "explorer", gender: "male", art: "explorer", ar: "المستكشف", en: "The Explorer" },
+    { id: "historian", gender: "male", art: "historian", ar: "المؤرخ", en: "The Historian" },
+    { id: "calligrapher", gender: "male", art: "calligrapher", ar: "الخطاط", en: "The Calligrapher" },
+    { id: "traveller", gender: "male", art: "traveller", ar: "رحّالة الصحراء", en: "Desert Traveller" },
+    { id: "astronomer-m", gender: "male", art: "astronomer", ar: "عالم الفلك", en: "The Astronomer" },
+    { id: "librarian-m", gender: "male", art: "librarian", ar: "أمين المكتبة", en: "The Librarian" },
+    { id: "sailor", gender: "male", art: "sailor", ar: "البحّار", en: "The Sailor" },
+    { id: "explorer-f", gender: "female", art: "explorer", ar: "المستكشفة", en: "The Explorer" },
+    { id: "historian-f", gender: "female", art: "historian", ar: "المؤرخة", en: "The Historian" },
+    { id: "calligrapher-f", gender: "female", art: "calligrapher", ar: "الخطاطة", en: "The Calligrapher" },
+    { id: "traveller-f", gender: "female", art: "traveller", ar: "رحّالة الصحراء", en: "Desert Traveller" },
+    { id: "astronomer", gender: "female", art: "astronomer", ar: "عالمة الفلك", en: "The Astronomer" },
+    { id: "librarian", gender: "female", art: "librarian", ar: "أمينة المكتبة", en: "The Librarian" },
+    { id: "sailor-f", gender: "female", art: "sailor", ar: "البحّارة", en: "The Sailor" }
   ];
+  function validGender(g) { return (g === "male" || g === "female") ? g : null; }
+  function avatarsForGender(g) {
+    return AVATARS.filter(function (a) { return a.gender === g; });
+  }
+  function defaultAvatarId(g) { return g === "female" ? "explorer-f" : "explorer"; }
   function avatarById(id) {
     return AVATARS.filter(function (a) { return a.id === id; })[0] || AVATARS[0];
   }
@@ -986,6 +1014,7 @@
   // character. Bold shapes so each still reads at 26-36px in the
   // header / leaderboard. No facial features anywhere. IDs unchanged.
   function avatarSvg(a) {
+    var art = a.art || a.id, female = a.gender === "female";
     var G = "#C79A3B", GL = "#E9CD7E", GD = "#8A6414", EM = "#065F46",
         ED = "#052E2B", CR = "#FFF6DE";
     function star8(cx, cy, r, fill, op) {
@@ -1042,51 +1071,54 @@
         inner;
     }
     var s = "";
-    if (a.id === "explorer") {
+    if (art === "explorer") {
       s = frame("#0A6B4F", ED) +
         '<path d="M0 84q25-15 50-4t50 2v18H0z" fill="#D9A75A" opacity="0.9"/>' +
         '<path d="M0 93q30-12 58-3t42 1v9H0z" fill="#B9832F"/>' +
         bust(EM, collar('<path d="M26 74l14 26h-9L18 82z" fill="' + GD + '"/>' +
           '<circle cx="50" cy="93" r="3.4" fill="' + G + '"/><circle cx="50" cy="93" r="1.5" fill="' + ED + '"/>')) +
         head("#A96F45", "") +
+        (female ? "" :
         '<path d="M31 34a19 15 0 0 1 38 0z" fill="#6E4520"/>' +
         '<path d="M31 34a19 15 0 0 1 38 0l-3-7a19 12 0 0 0-32 0z" fill="#8A5A2B"/>' +
         '<rect x="30" y="28.5" width="40" height="6.5" rx="3" fill="' + ED + '"/>' +
         '<rect x="30" y="31" width="40" height="1.6" fill="' + G + '"/>' +
         '<ellipse cx="50" cy="35" rx="31" ry="6" fill="#54301B"/>' +
-        '<ellipse cx="50" cy="33.6" rx="31" ry="5.5" fill="#7A4A21"/>' +
+        '<ellipse cx="50" cy="33.6" rx="31" ry="5.5" fill="#7A4A21"/>') +
         medallion(77, 79,
           '<circle cx="77" cy="79" r="9.5" fill="' + CR + '"/>' +
           '<path d="M77 70.5l3 8.5-3 8.5-3-8.5z" fill="' + EM + '"/>' +
           '<path d="M68.5 79h17l-8.5 3zM68.5 79h17l-8.5-3z" fill="#B4552D"/>' +
           '<circle cx="77" cy="79" r="2" fill="' + GD + '"/>');
-    } else if (a.id === "historian") {
+    } else if (art === "historian") {
       s = frame("#0B5C46", "#04352E") +
         '<path d="M3 100V24a9 9 0 0 1 18 0v76zM79 100V24a9 9 0 0 1 18 0v76z" fill="#000" opacity="0.22"/>' +
         '<path d="M6 40h12M6 60h12M82 40h12M82 60h12" stroke="' + G + '" stroke-width="2.4" opacity="0.7"/>' +
         bust("#14532D", collar('<circle cx="50" cy="93" r="3.4" fill="' + G + '"/>')) +
-        head("#E0B088", "#F1E9D6") +
+        head("#E0B088", female ? "" : "#F1E9D6") +
+        (female ? "" :
         '<path d="M34 48c1 13 7 21 16 21s15-8 16-21c-3 8-8 11-16 11s-13-3-16-11z" fill="#E3D8BE"/>' +
         '<path d="M27 38c-2-14 9-23 23-23s25 9 23 23c-7-6-14-8-23-8s-16 2-23 8z" fill="' + CR + '"/>' +
         '<path d="M28 34c7-7 14-10 22-10s15 3 22 10M33 25c5-5 11-7 17-7s12 2 17 7" fill="none" stroke="#D9C69A" stroke-width="3" stroke-linecap="round"/>' +
         '<path d="M27 38c7-6 14-8 23-8s16 2 23 8l-2 4c-6-5-13-7-21-7s-15 2-21 7z" fill="' + G + '"/>' +
-        star8(50, 19, 5, G, 1) + '<circle cx="50" cy="19" r="1.8" fill="' + EM + '"/>' +
+        star8(50, 19, 5, G, 1) + '<circle cx="50" cy="19" r="1.8" fill="' + EM + '"/>') +
         // open scroll with gold rollers
         '<path d="M20 85h60v15H20z" fill="#FFF3D6"/><path d="M20 85h60" stroke="' + G + '" stroke-width="2.6"/>' +
         '<ellipse cx="20" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/><ellipse cx="80" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/>' +
         '<circle cx="20" cy="84" r="2.4" fill="' + GD + '"/><circle cx="80" cy="84" r="2.4" fill="' + GD + '"/>' +
         '<path d="M32 90h36M32 95.5h25" stroke="#B9832F" stroke-width="2.4" stroke-linecap="round"/>';
-    } else if (a.id === "calligrapher") {
+    } else if (art === "calligrapher") {
       s = frame("#075E4A", ED) +
         '<path d="M6 34q10-9 18-2M76 30q10-7 18 2" fill="none" stroke="' + GL + '" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>' +
         '<circle cx="14" cy="46" r="2.2" fill="' + GL + '"/><circle cx="87" cy="44" r="2.2" fill="' + GL + '"/>' +
         bust("#5C430B", collar('<path d="M22 76l20 24h-12L14 84zM78 76L58 100h12l16-16z" fill="#3E2C06"/>')) +
-        head("#B97F52", "#2E1F0E") +
+        head("#B97F52", female ? "" : "#2E1F0E") +
+        (female ? "" :
         '<path d="M31 36a19 17 0 0 1 38 0z" fill="' + EM + '"/>' +
         star8(50, 27, 4.6, GL, 0.95) +
         '<path d="M34 31a17 13 0 0 1 32 0" fill="none" stroke="' + GL + '" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>' +
         '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>' +
-        '<rect x="30" y="36.6" width="40" height="1.4" fill="' + GD + '"/>' +
+        '<rect x="30" y="36.6" width="40" height="1.4" fill="' + GD + '"/>') +
         medallion(78, 78,
           '<path d="M86 68L70 90l-4-2L81 65z" fill="#E8D3A8"/>' +
           '<path d="M86 68l-6-3 1 7z" fill="' + G + '"/>' +
@@ -1095,7 +1127,7 @@
         '<path d="M10 88h21" stroke="' + G + '" stroke-width="2.4"/>' +
         '<ellipse cx="20.5" cy="88" rx="10.5" ry="3.4" fill="#101B16"/>' +
         '<ellipse cx="20.5" cy="87.4" rx="6" ry="1.8" fill="#3E6B63"/>';
-    } else if (a.id === "traveller") {
+    } else if (art === "traveller") {
       s = frame("#0A6B4F", "#04352E") +
         '<circle cx="84" cy="16" r="8" fill="' + GL + '"/><circle cx="84" cy="16" r="12" fill="' + GL + '" opacity="0.3"/>' +
         '<path d="M0 76q28-17 55-5t45 0v29H0z" fill="#DE9E4A" opacity="0.92"/>' +
@@ -1107,51 +1139,62 @@
         '<path d="M30 30v48M70 30v48M26 52h10M64 52h10M28 67h9M63 67h9" stroke="#C9B48A" stroke-width="2.2"/>' +
         '<path d="M25 84l9-6 8 5 8-5 8 5 8-5 9 6v3l-9-6-8 5-8-5-8 5-8-5-9 6z" fill="' + G + '" opacity="0.85"/>' +
         '<ellipse cx="50" cy="43" rx="16" ry="18" fill="#8A5A38"/>' +
+        (female ? "" :
         '<path d="M34 46c1 12 7 20 16 20s15-8 16-20c-3 8-8 11-16 11s-13-3-16-11z" fill="#1E1408"/>' +
         '<path d="M28 33a23 19 0 0 1 44 0" fill="none" stroke="' + ED + '" stroke-width="4.4" stroke-linecap="round"/>' +
-        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="' + G + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="' + G + '" stroke-width="2.6" stroke-linecap="round"/>') +
         medallion(20, 79,
           '<path d="M20 68v3M15 74h10l-1.6 13h-6.8z" fill="none" stroke="' + GL + '" stroke-width="2.2"/>' +
           '<circle cx="20" cy="80.5" r="3.6" fill="' + GL + '"/>' +
           '<path d="M14.5 89.5h11" stroke="' + G + '" stroke-width="2.4" stroke-linecap="round"/>');
-    } else if (a.id === "astronomer") {
+    } else if (art === "astronomer") {
       s = frame("#123B4F", "#071E2B") +
         '<path d="M88 50a11 11 0 1 1-9-15 13 13 0 1 0 9 15z" fill="' + GL + '"/>' +
         star8(16, 26, 4, GL, 0.9) + star8(24, 48, 3, CR, 0.8) +
         '<circle cx="76" cy="58" r="1.8" fill="' + CR + '"/><circle cx="10" cy="70" r="1.6" fill="' + CR + '"/>' +
         bust("#0B3D5C", collar(star8(30, 88, 5, GL, 0.95) + star8(64, 84, 4, GL, 0.9))) +
+        (female ?
         '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="' + EM + '"/>' +
         '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
         '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="' + ED + '" stroke-width="2.6" stroke-linecap="round"/>' +
         star8(31, 82, 3.6, GL, 0.9) + star8(69, 82, 3.6, GL, 0.9) +
         '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#D9A878"/>' +
         '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="' + ED + '"/>' +
-        star8(68, 31, 4.6, GL, 1) +
+        star8(68, 31, 4.6, GL, 1)
+        : head("#D9A878", "#2E1F0E") +
+        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#0B3D5C"/>' +
+        star8(50, 27, 4.6, GL, 0.95) +
+        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>') +
         medallion(78, 79,
           '<circle cx="78" cy="79" r="9.5" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
           '<circle cx="78" cy="79" r="5.6" fill="none" stroke="' + GL + '" stroke-width="1.6"/>' +
           '<path d="M70 86L86 72" stroke="' + GL + '" stroke-width="2.2" stroke-linecap="round"/>' +
           '<circle cx="78" cy="79" r="2" fill="' + GL + '"/>');
-    } else if (a.id === "librarian") {
+    } else if (art === "librarian") {
       s = frame("#075E4A", "#04352E") +
         '<path d="M2 100V16h14v84zM84 100V16h14v84z" fill="#000" opacity="0.24"/>' +
         '<path d="M5 22h3v11H5zM9.5 22h3v11h-3zM87.5 22h3v11h-3zM92 22h3v11h-3z" fill="' + GL + '"/>' +
         '<path d="M4 42h10M4 64h10M86 42h10M86 64h10" stroke="' + G + '" stroke-width="2.6" opacity="0.8"/>' +
         '<path d="M5 48h3v11H5zM92 48h3v11h-3z" fill="#B4552D"/>' +
         bust("#5C2E3E", collar('<circle cx="50" cy="92" r="3.6" fill="' + G + '"/><circle cx="50" cy="92" r="1.5" fill="' + ED + '"/>')) +
+        (female ?
         '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#7A3B4A"/>' +
         '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
         '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#5C2E3E" stroke-width="2.6" stroke-linecap="round"/>' +
         '<path d="M33 94l4-6 4 6v6h-8z" fill="' + G + '"/>' +
         '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#C98A5A"/>' +
         '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#5C2E3E"/>' +
-        star8(68, 33, 4.4, GL, 1) + '<circle cx="68" cy="33" r="1.5" fill="' + CR + '"/>' +
+        star8(68, 33, 4.4, GL, 1) + '<circle cx="68" cy="33" r="1.5" fill="' + CR + '"/>'
+        : head("#C98A5A", "#2E1F0E") +
+        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#5C2E3E"/>' +
+        star8(50, 27, 4.6, GL, 0.95) +
+        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>') +
         // stack of gilt books
         '<path d="M56 100v-9h38v9z" fill="' + EM + '"/><path d="M59 91v-8h32v8z" fill="#B4552D"/>' +
         '<path d="M62 83v-8h26v8z" fill="' + G + '"/>' +
         '<path d="M60 95h30M63 87h24M66 79h18" stroke="' + CR + '" stroke-width="2.2" stroke-linecap="round"/>' +
         '<path d="M56 91h38M59 83h32M62 75h26" stroke="' + GD + '" stroke-width="1.4"/>';
-    } else if (a.id === "sailor") {
+    } else if (art === "sailor") {
       s = frame("#0B5C5E", "#04352E") +
         '<path d="M80 4l15 34H80z" fill="' + CR + '"/><path d="M76 12L64 38h12z" fill="#F3E3BC"/>' +
         '<path d="M80 4v34" stroke="' + GD + '" stroke-width="2.2"/>' +
@@ -1160,16 +1203,29 @@
         '<path d="M0 94q12-8 25 0t25 0 25 0 25 0v6H0z" fill="' + ED + '"/>' +
         '<path d="M6 88q6-4 12 0M56 88q6-4 12 0" fill="none" stroke="' + GL + '" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
         bust(EM, collar('<path d="M12 84h76" stroke="' + GL + '" stroke-width="3" opacity="0.7"/>')) +
-        head("#6E4526", "#140D06") +
+        head("#6E4526", female ? "" : "#140D06") +
+        (female ? "" :
         '<path d="M29 35a21 16 0 0 1 42 0z" fill="' + CR + '"/>' +
         '<path d="M32 29a19 13 0 0 1 36 0" fill="none" stroke="#D9C69A" stroke-width="3"/>' +
         '<rect x="28" y="33" width="44" height="7.5" rx="3.5" fill="' + ED + '"/>' +
         '<rect x="28" y="33" width="44" height="1.8" fill="' + G + '"/>' +
         '<circle cx="50" cy="25" r="5.4" fill="' + G + '"/>' +
-        '<path d="M50 21.4v7.2M46.4 25.6q3.6 4.2 7.2 0M46.8 23h6.4" fill="none" stroke="' + ED + '" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<path d="M50 21.4v7.2M46.4 25.6q3.6 4.2 7.2 0M46.8 23h6.4" fill="none" stroke="' + ED + '" stroke-width="1.7" stroke-linecap="round"/>') +
         medallion(19, 76,
           '<circle cx="19" cy="76" r="8.6" fill="none" stroke="' + G + '" stroke-width="3"/>' +
           '<circle cx="19" cy="76" r="4.4" fill="none" stroke="' + GL + '" stroke-width="2.4"/>');
+    }
+    if (female && art !== "astronomer" && art !== "librarian") {
+      var hijab = { explorer: "#0F766E", historian: "#7A3B4A",
+        calligrapher: "#14532D", traveller: "#8A5A2B", sailor: "#0B3D5C" }[art];
+      var skin = { explorer: "#A96F45", historian: "#E0B088",
+        calligrapher: "#B97F52", traveller: "#8A5A38", sailor: "#6E4526" }[art];
+      s += '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="' + hijab + '"/>' +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
+        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="' + skin + '"/>' +
+        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#000" opacity="0.28"/>' +
+        star8(68, 32, 4.4, GL, 1) + '<circle cx="68" cy="32" r="1.5" fill="' + CR + '"/>';
     }
     // outer medallion ring: double gold over emerald edge
     s += '<rect x="1.6" y="1.6" width="96.8" height="96.8" fill="none" stroke="' + G + '" stroke-width="3.2"/>' +
@@ -1187,7 +1243,70 @@
       return { type: "photo", src: v.src };
     return null;
   }
-  function myAvatar() { return validAvatar(state.avatar) || { type: "char", id: "explorer" }; }
+  // Explicit choice wins; otherwise infer from a chosen character so
+  // existing users keep their set. A photo-only user has no gender
+  // until they pick one (picker asks first, upload still works).
+  function myGender() {
+    if (validGender(state.gender)) return state.gender;
+    var av = validAvatar(state.avatar);
+    if (av && av.type === "char") return avatarById(av.id).gender;
+    return null;
+  }
+  function myAvatar() {
+    return validAvatar(state.avatar) ||
+      { type: "char", id: defaultAvatarId(myGender()) };
+  }
+  // Apply a gender locally; a character from the other set is swapped
+  // for that set's first character (a photo is kept as-is).
+  function applyGender(g) {
+    g = validGender(g); if (!g) return false;
+    state.gender = g;
+    var av = validAvatar(state.avatar);
+    if (av && av.type === "char" && avatarById(av.id).gender !== g)
+      state.avatar = { type: "char", id: defaultAvatarId(g) };
+    store.set(state);
+    return true;
+  }
+  function setGender(g) {
+    if (!applyGender(g)) return;
+    avatarMsg = t("gender_saved"); avatarMsgOk = true;
+    renderHeaderAvatar(); renderProfile();
+    if (sb && user) { saveGenderToServer(); saveAvatarToServer(); }
+  }
+  // profiles.gender when the column exists; auth user_metadata as a
+  // safe fallback so the choice still follows the account before
+  // supabase-profile-gender.sql is run. Never blocks the local choice.
+  function saveGenderToServer() {
+    if (!sb || !user || !validGender(state.gender)) return;
+    var g = state.gender;
+    function metaFallback() {
+      try {
+        sb.auth.updateUser({ data: { gender: g } })
+          .then(function () {}, function () {});
+      } catch (e) {}
+    }
+    sb.from("profiles").update({ gender: g }).eq("id", user.id).select("gender")
+      .then(function (r) {
+        if (r.error) { metaFallback(); return; }
+        if (r.data && r.data.length) return;
+        sb.from("profiles").upsert({ id: user.id, gender: g },
+          { onConflict: "id" }).then(function (r2) {
+            if (r2.error) metaFallback();
+          }, metaFallback);
+      }, metaFallback);
+  }
+  function genderRowHtml() {
+    var g = myGender();
+    return '<div class="gender-row" role="group" aria-label="' + esc(t("gender_h")) + '">' +
+      '<span class="gender-label">' + esc(t("gender_h")) + "</span>" +
+      ["male", "female"].map(function (v) {
+        var sel = g === v;
+        return '<button type="button" class="gender-choice' + (sel ? " selected" : "") +
+          '" data-gender="' + v + '" aria-pressed="' + sel + '">' +
+          esc(t(v === "male" ? "gender_male" : "gender_female")) + "</button>";
+      }).join("") + "</div>" +
+      '<p class="muted gender-note">' + esc(t("gender_note")) + "</p>";
+  }
   function avatarHtml(cls, value) {
     var av = validAvatar(value) || myAvatar();
     if (av.type === "photo")
@@ -1209,10 +1328,13 @@
     if (l) { l.textContent = user ? "" : (LANG === "en" ? "Sign in" : "دخول"); l.hidden = !!user; }
   }
   function setAvatar(av, msg) {
-    state.avatar = validAvatar(av); store.set(state);
+    state.avatar = validAvatar(av);
+    if (state.avatar && state.avatar.type === "char")
+      state.gender = avatarById(state.avatar.id).gender;
+    store.set(state);
     avatarMsg = msg || t("avatar_saved"); avatarMsgOk = true;
     renderHeaderAvatar(); renderProfile();
-    if (sb && user) saveAvatarToServer();
+    if (sb && user) { saveAvatarToServer(); saveGenderToServer(); }
   }
   function saveAvatarToServer() {
     if (!sb || !user) return;
@@ -1227,16 +1349,18 @@
   }
   function avatarPickerHtml() {
     if (!avatarPickerOpen) return "";
-    var av = myAvatar(), names = t("avatar_names") || [];
+    var av = myAvatar(), g = myGender();
+    var grid = g
+      ? '<div class="avatar-grid">' + avatarsForGender(g).map(function (a) {
+          var sel = av.type === "char" && av.id === a.id;
+          return '<button type="button" class="avatar-choice' + (sel ? " selected" : "") +
+            '" data-avatar="' + a.id + '" aria-pressed="' + sel + '">' +
+            '<span class="avatar-choice-img">' + avatarSvg(a) + "</span><small>" +
+            esc(LANG === "en" ? a.en : a.ar) + "</small></button>";
+        }).join("") + "</div>"
+      : '<p class="muted">' + esc(t("gender_pick")) + "</p>";
     return '<div class="avatar-picker"><h3>' + esc(t("avatar_h")) + "</h3>" +
-      '<p class="muted">' + esc(t("avatar_pick")) + "</p>" +
-      '<div class="avatar-grid">' + AVATARS.map(function (a, i) {
-        var sel = av.type === "char" && av.id === a.id;
-        return '<button type="button" class="avatar-choice' + (sel ? " selected" : "") +
-          '" data-avatar="' + a.id + '" aria-pressed="' + sel + '">' +
-          '<span class="avatar-choice-img">' + avatarSvg(a) + "</span><small>" +
-          esc(names[i] || a.id) + "</small></button>";
-      }).join("") + "</div>" +
+      '<p class="muted">' + esc(t("avatar_pick")) + "</p>" + grid +
       '<div class="share-row"><label class="btn gold avatar-upload">' + esc(t("avatar_upload")) +
       '<input type="file" id="avatarFile" accept="image/*" hidden></label>' +
       (av.type === "photo"
@@ -7668,46 +7792,58 @@
     var n = String(m.full_name || m.name || "").trim().slice(0, 30);
     return n.length >= 2 ? n : "";
   }
-  function loadDisplayNameOnly(u) {
-    // avatar column not added yet (supabase-avatar.sql not run)
-    sb.from("profiles").select("display_name").eq("id", u.id).maybeSingle()
+  // Profile row load with graceful column fallbacks:
+  // display_name+avatar+gender -> display_name+avatar -> display_name.
+  // Server gender/avatar win; a guest/local choice is pushed up when
+  // the account has none. Auth user_metadata.gender is read as the
+  // fallback written before supabase-profile-gender.sql runs.
+  function adoptServerProfile(u, data) {
+    nameLoaded = true;
+    var serverAvatar = null;
+    try { serverAvatar = validAvatar(JSON.parse(data && data.avatar || "null")); } catch (e) {}
+    if (serverAvatar) state.avatar = serverAvatar;
+    var metaGender = validGender(u.user_metadata && u.user_metadata.gender);
+    var serverGender = validGender(data && data.gender) || metaGender;
+    if (serverGender) {
+      applyGender(serverGender); // swaps a mismatched character, keeps photo
+    } else if (validGender(state.gender)) {
+      saveGenderToServer(); // guest choice moves into the account
+    }
+    store.set(state); renderHeaderAvatar();
+    if (!serverAvatar && state.avatar) saveAvatarToServer();
+    else if (serverAvatar && validGender(state.gender) &&
+             serverAvatar.type === "char" &&
+             avatarById(serverAvatar.id).gender !== state.gender)
+      saveAvatarToServer(); // persist the gender-matched swap
+    displayName = (data && data.display_name &&
+      String(data.display_name).trim()) ? String(data.display_name).trim() : null;
+    if (nameDraft === null) nameDraft = displayName || suggestedName();
+    renderAuthBtn();
+    renderProfile(); renderLeaders(); renderRetention();
+  }
+  function loadProfileCols(u, cols, fallback) {
+    sb.from("profiles").select(cols).eq("id", u.id).maybeSingle()
       .then(function (r) {
         if (!user || user.id !== u.id) return;
-        nameLoaded = true;
-        displayName = (!r.error && r.data && r.data.display_name &&
-          String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
-        if (nameDraft === null) nameDraft = displayName || suggestedName();
-        renderAuthBtn();
-        renderProfile(); renderLeaders(); renderRetention();
+        if (r.error) {
+          if (fallback) { fallback(); return; }
+          nameLoaded = true; renderProfile(); renderLeaders(); return;
+        }
+        adoptServerProfile(u, r.data || {});
       }, function () {
         if (!user || user.id !== u.id) return;
+        if (fallback) { fallback(); return; }
         nameLoaded = true; renderProfile(); renderLeaders();
       });
   }
   function loadDisplayName(u) {
     if (!sb || !u || nameLoadedFor === u.id) return;
     nameLoadedFor = u.id;
-    sb.from("profiles").select("display_name,avatar").eq("id", u.id).maybeSingle()
-      .then(function (r) {
-        if (!user || user.id !== u.id) return;
-        if (r.error) { loadDisplayNameOnly(u); return; }
-        nameLoaded = true;
-        var serverAvatar = null;
-        try { serverAvatar = validAvatar(JSON.parse(r.data && r.data.avatar || "null")); } catch (e) {}
-        if (serverAvatar) {
-          state.avatar = serverAvatar; store.set(state); renderHeaderAvatar();
-        } else if (state.avatar) {
-          saveAvatarToServer(); // guest choice moves into the account
-        }
-        displayName = (!r.error && r.data && r.data.display_name &&
-          String(r.data.display_name).trim()) ? String(r.data.display_name).trim() : null;
-        if (nameDraft === null) nameDraft = displayName || suggestedName();
-        renderAuthBtn();
-        renderProfile(); renderLeaders(); renderRetention();
-      }, function () {
-        if (!user || user.id !== u.id) return;
-        nameLoaded = true; renderProfile(); renderLeaders();
+    loadProfileCols(u, "display_name,avatar,gender", function () {
+      loadProfileCols(u, "display_name,avatar", function () {
+        loadProfileCols(u, "display_name", null);
       });
+    });
   }
   function saveDisplayName() {
     if (!sb || !user || nameSaving) return;
@@ -7929,7 +8065,7 @@
       '<div class="profile-chips"><span class="badge">' + streakText() + "</span>" +
       '<span class="badge">' + t("inv_done") + doneCount + "</span></div>" +
       '<p class="profile-village-mini" id="profileVillageMini">' +
-      profileVillageMiniHtml() + "</p>" + avatarPickerHtml() +
+      profileVillageMiniHtml() + "</p>" + genderRowHtml() + avatarPickerHtml() +
       '<nav class="profile-actions">' +
       '<a class="btn gold" href="' + houseHref + '">' + t("profile_act_house") + "</a>" +
       '<a class="btn" href="#/home">' + t("profile_act_missions") + "</a>" +
@@ -8026,10 +8162,15 @@
     document.querySelectorAll("[data-avatar]").forEach(function (b) {
       b.onclick = function () { setAvatar({ type: "char", id: b.dataset.avatar }); };
     });
+    document.querySelectorAll("[data-gender]").forEach(function (b) {
+      b.onclick = function () { setGender(b.dataset.gender); };
+    });
     var af = $("#avatarFile");
     if (af) af.onchange = function () { handleAvatarFile(af.files && af.files[0]); };
     var ar = $("#avatarRemove");
-    if (ar) ar.onclick = function () { setAvatar({ type: "char", id: "explorer" }); };
+    if (ar) ar.onclick = function () {
+      setAvatar({ type: "char", id: defaultAvatarId(myGender()) });
+    };
   }
 
   // ---------- Render all / language switch ----------

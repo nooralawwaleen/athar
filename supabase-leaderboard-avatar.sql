@@ -7,7 +7,8 @@
 -- Replaces get_leaderboard() to also return each leader's chosen
 -- avatar (built-in character JSON or their own small photo data URI)
 -- so it can show beside their name. Only validated values pass:
--- known character ids, or jpeg/png/webp data URIs within the stored
+-- known character ids (male + female sets, incl. legacy ids), or
+-- jpeg/png/webp data URIs within the stored
 -- length cap. Still no email, no user id.
 
 drop function if exists public.get_leaderboard();
@@ -32,7 +33,7 @@ as $body$
       when p.avatar is not null
        and char_length(p.avatar) <= 130000
        and (
-         p.avatar ~ '^\{"type":"char","id":"(rashed|explorer|historian|calligrapher|traveller|astronomer|librarian|sailor)"\}$'
+         p.avatar ~ '^\{"type":"char","id":"(rashed|explorer|historian|calligrapher|traveller|astronomer|librarian|sailor|explorer-f|historian-f|calligrapher-f|traveller-f|sailor-f|astronomer-m|librarian-m)"\}$'
          or p.avatar ~ '^\{"type":"photo","src":"data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+"\}$'
        )
       then p.avatar

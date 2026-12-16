@@ -30,6 +30,7 @@
 - `supabase-analytics.sql` — يُنفَّذ مرة واحدة في Supabase SQL Editor
 - `supabase-leaderboard.sql` — دالة `get_leaderboard()` لقاعة المتصدرين الحقيقية (أعلى 50 بالـXP، الاسم الظاهر فقط بلا إيميل)؛ يُنفَّذ مرة واحدة، وقبل تنفيذه تظهر رسالة «غير متاحة الآن» دون كسر الموقع
 - `supabase-leaderboard-avatar.sql` — يعيد إنشاء `get_leaderboard()` مع صورة/شخصية كل متصدر (قيم موثقة فقط) لتظهر جنب اسمه؛ يُنفَّذ مرة واحدة بعد `supabase-avatar.sql`، ولا تُعد تنفيذ ملفي المتصدرين/الاسم الظاهر بعده
+- `supabase-profile-gender.sql` — عمود `profiles.gender` (ذكر/أنثى، اختياري، للمالك فقط ولا يظهر بالمتصدرين) + تحديث `get_leaderboard()` لقبول كل معرّفات الشخصيات الـ14؛ يُنفَّذ مرة واحدة بعد ملفي الصورة/شخصية المتصدرين، وقبله يحفظ الموقع الجنس محليًا أو في بيانات الحساب دون كسر شيء
 - `supabase-display-name.sql` — عمود `profiles.display_name` + RLS للصف الخاص فقط + تعبئة من اسم جوجل + إعادة إنشاء `get_leaderboard()` بالاسم الظاهر؛ يُنفَّذ مرة واحدة بعد ملف المتصدرين، وقبل تنفيذه تبقى الأسماء «محقق أثر #…» ويظهر خطأ حفظ لطيف دون كسر الموقع
 - `supabase-events.sql` — أحداث استخدام مجهولة (بدء/إكمال تحقيق، تسجيل، مشاركة)؛ يُنفَّذ مرة واحدة
 - `supabase-admin-users.sql` — دالة `get_registered_users()` لقائمة المسجلين في `admin.html` (إيميل/اسم ظاهر/XP/تاريخ تسجيل/طريقة دخول) + توسيع حراسة دوال الإحصاء لحسابي المالك؛ يُنفَّذ مرة واحدة **بعد** `supabase-analytics.sql` و`supabase-events.sql` و`supabase-display-name.sql`، ولا تُعد تنفيذ ملفي analytics/events بعده (يرجعان حراسة الحساب الواحد). الحماية خادمية: غير المالك يُرفض بـ`not authorized` وanon بلا تنفيذ أصلًا، ولا إيميلات مالك في كود الواجهة
@@ -562,3 +563,37 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   double gold ring on profile/header/bottom-nav/leaderboard avatars.
 - Cache `athar-v2026-12-16-luxury-avatars`. Publish: app.js,
   styles.css, sw.js, README.md.
+
+## Profile gender + gendered characters (2026-12-16, local, pending publish)
+- Owner: «ضيف ذكر او انثى للملف الشخصي ف الموقع وخلي الشخصيات بناء
+  على الجنس». Profile card now has an always-visible compact
+  ذكر/أنثى segmented selector (optional, visible only to the owner);
+  the character picker shows only that gender's set.
+- Balanced luxurious faceless sets, 7 + 7, same emerald/gold
+  medallion art: male explorer/historian/calligrapher/traveller/
+  astronomer-m/librarian-m/sailor; female explorer-f/historian-f/
+  calligrapher-f/traveller-f/astronomer/librarian/sailor-f. Legacy
+  IDs keep their character and gender (astronomer + librarian stay
+  female); female counterparts wear a gold-trimmed hijab, male
+  astronomer/librarian get cap + beard. Arabic names are gendered
+  (المستكشفة، المؤرخة، الخطاطة، عالمة الفلك، أمينة المكتبة، البحّارة).
+- Existing users: gender is inferred from a chosen character until
+  they pick explicitly; a photo-only user is asked to choose before
+  the character grid shows (upload still works). Switching gender
+  swaps a mismatched character for that set's first character and
+  keeps an uploaded photo. Picking a character also sets the gender.
+- Storage: guest = localStorage `state.gender`; signed-in syncs to
+  `public.profiles.gender` when the column exists, else falls back
+  to auth `user_metadata.gender` (read back on sign-in, local choice
+  pushed up when the account has none). Profile load falls back
+  gracefully: display_name+avatar+gender → +avatar → display_name.
+  Gender is never exposed on the leaderboard or to other users.
+- New `supabase-profile-gender.sql` (run once after avatar +
+  leaderboard-avatar SQL): adds `profiles.gender` with a
+  male/female check, own-row column grants, and refreshes
+  `get_leaderboard()` to validate all 14 character IDs.
+  `supabase-leaderboard-avatar.sql` regex updated to match.
+- Cache `athar-v2026-12-16-profile-gender`. Publish: app.js,
+  styles.css, sw.js, README.md, supabase-profile-gender.sql,
+  supabase-leaderboard-avatar.sql; then run
+  supabase-profile-gender.sql once in Supabase SQL Editor.

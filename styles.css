@@ -1809,3 +1809,16 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
   .avatar-choice{transition:none}
   .avatar-choice:hover{transform:none}
 }
+
+/* Profile gender selector (2026-12-16): compact emerald/gold segmented */
+.gender-row{display:flex;align-items:center;gap:8px;margin:12px auto 0;max-width:430px}
+.gender-label{font-weight:900;color:var(--emerald-ink);margin-inline-end:2px}
+.gender-choice{flex:1;min-height:44px;border:1px solid rgba(201,151,43,.62);
+  background:linear-gradient(165deg,#FFFDF4,#FBF1D6);border-radius:999px;
+  font-family:inherit;font-weight:900;font-size:15px;color:var(--emerald-ink);
+  cursor:pointer;box-shadow:inset 0 0 0 3px rgba(250,240,215,.72),0 4px 12px rgba(74,53,5,.10)}
+.gender-choice:hover{border-color:var(--emerald)}
+.gender-choice.selected{color:#FFF6DE;border-color:var(--gold2);
+  background:linear-gradient(145deg,var(--teal2,#0A6B4F),var(--emerald-deep));
+  box-shadow:0 0 0 2px rgba(201,151,43,.55),0 8px 18px rgba(5,46,43,.25)}
+.gender-note{max-width:430px;margin:5px auto 0;font-size:13px;text-align:center}
