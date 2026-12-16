@@ -535,3 +535,14 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Approved demo applied to the real site with identical content/order/DOM: saturated emerald + antique gold, Amiri headings, gold inner-frame cards, subtle eight-point star pattern, emerald header/bottom-nav with gold active pill, gold primary buttons, gold medallion home-tile icons (prepared SVG icons in icons.js unchanged).
 - Implemented as a final override layer in styles.css so village/games/assistant/compact layout behaviour is untouched; theme-color updated to deep emerald in index/admin/privacy.
 - Cache `athar-v2026-12-16-luxury-redesign`. Publish together with the pending compact-icons set (app.js, icons.js, index.html, admin.html, styles.css, sw.js, village3d.js, README.md) plus privacy.html.
+
+## Assistant removed from site (2026-12-16, local, pending publish)
+- Owner order «احذف المساعد من الموقع خلاص»: Rashed assistant UI removed
+  from the public site — floating button, popup panel, `#/assistant`
+  route/page, and both «اسأل راشد» hub tiles (Learn + Worship), plus its
+  JS block, i18n strings and CSS. Old `#/assistant` links fall back to home.
+- Data/functions untouched: `assistant_chats` table/SQL, Edge Function
+  `athar-assistant`, admin chat counts/titles, and rashed.jpg file all stay;
+  rashed.jpg only dropped from the SW shell. Cache
+  `athar-v2026-12-16-no-assistant`. Publish: index.html, app.js,
+  styles.css, sw.js, README.md (with the pending redesign set).

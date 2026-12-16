@@ -1258,113 +1258,6 @@ tr.me td{color:var(--teal)}
 .home-compact #dailyCard{margin-top:0}
 .home-compact #dailySection{padding-bottom:22px}
 
-/* --- مساعد أَثَر AI assistant (2026-12-14) --- */
-.home-tile-assistant{grid-column:span 6;border:2px solid var(--gold2);background:linear-gradient(160deg,#FFF9EA,#F1E3C4)}
-@media(min-width:760px){.home-tiles{grid-template-columns:repeat(6,1fr)}.home-tile-assistant{grid-column:auto}}
-/* Assistant lives on FAB popup + homepage tile only (no top/bottom nav) */
-.assistant-page .sub{max-width:620px}
-.assistant-card{max-width:720px;margin:14px auto 0;padding:14px}
-.assistant-head{display:flex;align-items:center;gap:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}
-.assistant-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid var(--gold2);flex:0 0 auto;background:var(--beige,#F1E3C4)}
-.assistant-avatar-lg{width:48px;height:48px}
-.assistant-head-text{display:flex;flex-direction:column;gap:1px;min-width:0}
-.assistant-head-text strong{color:var(--teal);font-size:18px;line-height:1.3}
-.assistant-head-text small{opacity:.78;font-size:12.5px;line-height:1.4}
-.assistant-msgs{display:flex;flex-direction:column;gap:10px;max-height:52dvh;min-height:220px;overflow-y:auto;padding:14px 2px;scroll-behavior:smooth}
-.assistant-row{display:flex;gap:8px;align-items:flex-end;max-width:92%}
-.assistant-row.assistant{align-self:flex-start}
-.assistant-row.user{align-self:flex-end;flex-direction:row-reverse}
-.assistant-bubble{padding:10px 14px;border-radius:16px;line-height:1.75;font-size:15.5px;overflow-wrap:anywhere;white-space:normal}
-.assistant-row.assistant .assistant-bubble{background:#FFFDF6;border:1px solid var(--line);border-end-start-radius:5px;color:var(--ink)}
-.assistant-row.user .assistant-bubble{background:linear-gradient(135deg,var(--teal2,#1E655E),var(--teal));color:#FFF6DE;border-end-end-radius:5px}
-.assistant-typing{display:inline-flex;gap:4px;vertical-align:middle;margin-inline-end:6px}
-.assistant-typing i{width:7px;height:7px;border-radius:50%;background:var(--gold2,#C79A3B);animation:assistantBlink 1.1s infinite}
-.assistant-typing i:nth-child(2){animation-delay:.18s}
-.assistant-typing i:nth-child(3){animation-delay:.36s}
-@keyframes assistantBlink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.assistant-suggested{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 11px}
-.assistant-chip{border:1px solid var(--gold2);background:#FFF9EA;color:var(--brown);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:38px}
-.assistant-chip:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
-.assistant-chip:disabled{opacity:.55;cursor:default}
-.assistant-form{display:flex;gap:8px}
-.assistant-form input{flex:1;min-width:0;min-height:50px;border:1px solid var(--gold2);border-radius:13px;padding:10px 14px;font:inherit;font-size:15.5px;background:#FFFDF6;color:var(--ink)}
-.assistant-form input:focus{outline:2px solid var(--teal);outline-offset:1px}
-.assistant-form .btn{min-height:50px;padding:10px 20px;flex:0 0 auto}
-.assistant-form .btn:disabled{opacity:.55}
-.assistant-disclaimer{font-size:12.5px;line-height:1.6;margin:10px 2px 0;text-align:center}
-@media(max-width:760px){
- .assistant-card{padding:12px}
- .assistant-msgs{max-height:48dvh}
- .assistant-row{max-width:96%}
- .assistant-form .btn{padding:10px 14px}
-}
-@media(prefers-reduced-motion:reduce){
- .assistant-typing i{animation:none}
- .assistant-msgs{scroll-behavior:auto}
-}
-
-/* Floating assistant button: bottom-right on every page (hidden on #/assistant) */
-.assistant-fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:95;width:60px;height:60px;border-radius:50%;display:block;border:3px solid var(--gold2,#C79A3B);background:var(--teal,#174F4A);box-shadow:0 10px 26px #26362F55;text-decoration:none}
-.assistant-fab img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center;display:block}
-.assistant-fab-badge{position:absolute;inset-inline-end:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#FFF9EA;border:2px solid var(--gold2,#C79A3B);display:grid;place-items:center;font-size:14px;line-height:1}
-.assistant-fab:hover{transform:translateY(-2px)}
-.assistant-fab:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:3px}
-.assistant-fab.hidden{display:none}
-@media(max-width:760px){
-  /* above the fixed bottom nav */
-  .assistant-fab{width:56px;height:56px;right:calc(14px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom))}
-}
-@media(prefers-reduced-motion:reduce){.assistant-fab:hover{transform:none}}
-
-/* Assistant popup panel: FAB toggles it open/closed (not a full page).
-   Desktop = card bottom-right; mobile = bottom sheet ~75dvh above nav.
-   FAB stays on top of the panel corner so the same button closes it. */
-.assistant-panel{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:94;width:min(400px,calc(100vw - 32px));height:min(640px,75dvh);display:flex;flex-direction:column;background:linear-gradient(180deg,#FFF9EA,#F7EED8);border:2px solid var(--gold2,#C79A3B);border-radius:22px;box-shadow:0 22px 55px #26362F66;padding:14px 14px 78px;animation:assistantPanelIn .22s ease-out}
-.assistant-panel.hidden{display:none}
-@keyframes assistantPanelIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.assistant-panel-head{flex:0 0 auto}
-.assistant-close{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold2,#C79A3B);background:#FFFDF6;color:var(--brown,#6B3F24);font:inherit;font-size:17px;font-weight:800;cursor:pointer;flex:0 0 auto}
-.assistant-close:hover{border-color:var(--teal);color:var(--teal)}
-.assistant-close:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:2px}
-.assistant-panel .assistant-msgs{flex:1 1 auto;min-height:0;max-height:none}
-.assistant-panel .assistant-suggested{flex:0 0 auto;max-height:96px;overflow-y:auto}
-.assistant-panel .assistant-form{flex:0 0 auto}
-.assistant-panel .assistant-disclaimer{flex:0 0 auto;font-size:11.5px}
-.assistant-fab{z-index:96;cursor:pointer;padding:0;font:inherit}
-.assistant-fab.open{border-color:var(--teal,#174F4A)}
-.assistant-fab.open .assistant-fab-badge{background:var(--teal,#174F4A);color:#FFF6DE;font-size:13px;font-weight:800}
-@media(max-width:760px){
-  .assistant-panel{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));width:auto;height:75dvh;border-radius:22px;padding:12px 12px 72px}
-  .assistant-panel .assistant-msgs{max-height:none}
-}
-@media(prefers-reduced-motion:reduce){.assistant-panel{animation:none}}
-
-/* Assistant chat history drawer (per account / guest device) */
-.assistant-head-actions{display:flex;gap:7px;margin-inline-start:auto;flex:0 0 auto}
-.assistant-icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold2,#C79A3B);background:#FFFDF6;color:var(--brown,#6B3F24);font:inherit;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
-.assistant-icon-btn:hover{border-color:var(--teal);color:var(--teal)}
-.assistant-icon-btn:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:2px}
-.assistant-panel .assistant-close{margin-inline-start:7px}
-.assistant-drawer{margin-top:11px;border:1px solid var(--line);border-radius:16px;background:#FFFDF6;padding:12px;max-height:46dvh;overflow-y:auto}
-.assistant-drawer.hidden{display:none}
-.assistant-drawer-panel{position:absolute;inset:0;z-index:3;margin:0;border:0;border-radius:22px;max-height:none;background:linear-gradient(180deg,#FFF9EA,#F7EED8);padding:16px 14px 84px}
-.assistant-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.assistant-drawer-head strong{color:var(--teal);font-size:17px}
-.assistant-new-chat{border:1px solid var(--gold2,#C79A3B);background:linear-gradient(135deg,var(--teal2,#1E655E),var(--teal));color:#FFF6DE;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;min-height:40px}
-.assistant-new-chat:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:2px}
-.assistant-drawer-note{font-size:12.5px;opacity:.8;margin:8px 2px 10px;line-height:1.6}
-.assistant-chat-list{display:flex;flex-direction:column;gap:8px}
-.assistant-drawer-empty{font-size:14px;opacity:.8;text-align:center;padding:18px 8px;line-height:1.7;margin:0}
-.assistant-chat-item{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:14px;background:#FFF9EA;overflow:hidden}
-.assistant-chat-item.active{border-color:var(--gold2,#C79A3B);box-shadow:inset 0 0 0 1px var(--gold2,#C79A3B)}
-.assistant-chat-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;font:inherit;text-align:start;padding:10px 12px;cursor:pointer;min-height:52px}
-.assistant-chat-title{font-weight:700;color:var(--ink);font-size:14.5px;line-height:1.45;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.assistant-chat-open small{opacity:.72;font-size:12px}
-.assistant-chat-del{flex:0 0 auto;width:46px;border:0;border-inline-start:1px solid var(--line);background:none;font:inherit;font-size:16px;cursor:pointer}
-.assistant-chat-del:hover{background:#F7E3D8}
-.assistant-chat-open:focus-visible,.assistant-chat-del:focus-visible{outline:3px solid var(--teal,#174F4A);outline-offset:-3px}
-
-
 /* --- Hubs + adhkar + 5-item bottom nav (2026-12-15 restructure) --- */
 .home-hubs{grid-template-columns:repeat(3,1fr)!important}
 .home-hubs .home-tile{grid-column:auto!important}
@@ -1712,7 +1605,7 @@ h1 .athar-ic,h2 .athar-ic,h3 .athar-ic,.btn .athar-ic{color:inherit}
 /* ===== Luxurious redesign approved 2026-12-16 =====
    Same content/order/DOM as before. Saturated emerald + antique gold,
    Amiri headings, gold inner-frame cards, subtle eight-point star
-   pattern. Final layer only, so village/games/assistant behaviour and
+   pattern. Final layer only, so village/games behaviour and
    compact mobile layout stay exactly as they were. */
 :root{
   --cream:#FAF0D7;--beige:#EBD9AE;
@@ -1775,7 +1668,7 @@ a{color:var(--emerald)}
 
 /* Cards: ivory, gold inner frame, clean shadow */
 .card,.home-tile,.lb-row,.level-step,.mission,.badge-item,.order-item,
-.mosque-prayer,.mosque-dhikr,.assistant-drawer,.assistant-chat-item{
+.mosque-prayer,.mosque-dhikr{
   background:linear-gradient(165deg,#FFFDF4,#FBF1D6);
   border:1px solid rgba(201,151,43,.62);
   box-shadow:inset 0 0 0 1px rgba(255,253,244,.9),inset 0 0 0 5px rgba(250,240,215,.72),inset 0 0 0 6px rgba(201,151,43,.34),0 14px 32px rgba(74,53,5,.13);
@@ -1820,9 +1713,9 @@ a{color:var(--emerald)}
 .progress-bar{background:#E7D6AC;box-shadow:inset 0 1px 3px rgba(74,53,5,.22)}
 .progress-bar i{background:linear-gradient(90deg,var(--emerald),var(--gold2))}
 input,select,textarea{accent-color:var(--emerald)}
-.lib-search,.modal-box input,.assistant-form input,.prog-select{
+.lib-search,.modal-box input,.prog-select{
   background:#FFFDF4;border-color:rgba(201,151,43,.72);color:var(--ink)}
-.lib-search:focus,.modal-box input:focus,.assistant-form input:focus{
+.lib-search:focus,.modal-box input:focus{
   outline:2px solid var(--emerald);outline-offset:1px}
 
 /* Home tiles: gold medallion icons */
@@ -1835,26 +1728,18 @@ input,select,textarea{accent-color:var(--emerald)}
 .home-tile-ic .athar-ic{width:23px;height:23px;color:#8A6414}
 .home-tile strong{color:var(--emerald-ink)}
 .home-tile-village,.home-tile-atlas{border:2px solid var(--gold2)}
-.home-tile-assistant{background:linear-gradient(150deg,#0A6B4F,var(--emerald-deep));color:#FFF6DE}
-.home-tile-assistant strong{color:#FFF9EA}
-.home-tile-assistant small{color:#EFE0B8;opacity:1}
 .mission:hover{border-color:var(--emerald)}
 .mission.done{background:linear-gradient(165deg,#EDF5E4,#DDEBD2);border-color:var(--emerald)}
 .chest{border-color:var(--gold2);background:linear-gradient(165deg,#FFF6DC,#F3E2B8)}
 .level-step.current{border-color:var(--emerald);background:linear-gradient(165deg,#EDF5E4,#FBF1D6)}
 .lb-top1{background:linear-gradient(135deg,#FFF0C4,#EFD9A0);border-color:var(--gold2)}
 
-/* Sheets, modal, assistant */
-.village-sheet,.modal-box,.assistant-panel,.assistant-drawer-panel{
+/* Sheets, modal */
+.village-sheet,.modal-box{
   background:linear-gradient(180deg,#FFF9EA,#FAF0D7);
   border:2px solid rgba(201,151,43,.82);
   box-shadow:inset 0 0 0 1px rgba(255,253,244,.9),inset 0 0 0 5px rgba(250,240,215,.72),inset 0 0 0 6px rgba(201,151,43,.30),0 24px 55px rgba(5,46,43,.38)}
 .village-sheet h3{color:var(--emerald-ink)}
-.assistant-row.assistant .assistant-bubble{background:#FFFDF6;border-color:rgba(201,151,43,.55)}
-.assistant-row.user .assistant-bubble{background:linear-gradient(145deg,var(--teal2),var(--emerald-deep))}
-.assistant-chip{background:#FFF9EA;border-color:rgba(201,151,43,.75);color:var(--emerald-ink)}
-.assistant-fab{border-color:var(--gold-soft);background:var(--emerald-deep);
-  box-shadow:0 0 0 3px rgba(227,194,106,.30),0 14px 30px rgba(5,46,43,.42)}
 .toast{background:linear-gradient(145deg,var(--emerald),var(--emerald-deep));color:#FFF6DE;border:1px solid var(--gold2)}
 .save-banner{background:linear-gradient(165deg,#FFF9EA,#F3E2B8);border-color:var(--gold2)}
 footer{background:linear-gradient(180deg,rgba(5,46,43,.96),var(--emerald-deep));color:#EFE0B8;border-top:2px solid var(--gold2)}
@@ -1878,6 +1763,6 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
   .btn,.home-tile{transition:none}
   .btn:hover,.home-tile:hover{transform:none}
 }
-.hero .athar-ic,footer .athar-ic,.home-tile-assistant .athar-ic{color:var(--gold-pale)}
+.hero .athar-ic,footer .athar-ic{color:var(--gold-pale)}
 .hero .btn.gold .athar-ic{color:#332106}
 .hero .btn.ghost{color:#FFF6DE;border-color:var(--gold-soft)}

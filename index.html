@@ -97,7 +97,6 @@
     <a class="home-tile" href="#/atlas"><span class="home-tile-ic">🗺️</span><strong data-i18n="nav_atlas">الأطلس</strong><small data-i18n="hub_atlas_sub">مدن صنعت التاريخ</small></a>
     <a class="home-tile" href="#/path"><strong data-i18n="path_cta">مسار 7 أيام</strong><small data-i18n="hub_path_sub">قصة وفائدة وسؤال كل يوم</small></a>
     <a class="home-tile" href="#/verify"><span class="home-tile-ic">🔎</span><strong data-i18n="nav_verify">تحقق</strong><small data-i18n="hub_verify_sub">تحقق قبل أن تنشر</small></a>
-    <a class="home-tile" href="#/assistant"><span class="home-tile-ic">🤖</span><strong data-i18n="tile_assistant">اسأل راشد</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></a>
   </nav>
 </section>
 
@@ -120,7 +119,6 @@
     <a class="home-tile" href="#/adhkar"><span class="home-tile-ic">🌅</span><strong data-i18n="nav_adhkar">الأذكار</strong><small data-i18n="hub_adhkar_sub">صباحًا ومساءً بعدّاد</small></a>
     <a class="home-tile" href="#/home"><strong data-i18n="wird_h">ورد القراءة اليومي</strong><small data-i18n="hub_wird_sub">وردك اليومي في الرئيسية</small></a>
     <a class="home-tile" href="#/home"><strong data-i18n="benefit_h">فائدة اليوم</strong><small data-i18n="hub_benefit_sub">فائدة صغيرة تطبقها اليوم</small></a>
-    <a class="home-tile" href="#/assistant"><span class="home-tile-ic">🤖</span><strong data-i18n="tile_assistant">اسأل راشد</strong><small data-i18n="tile_assistant_sub">اسأل عن دينك… بإجابة موثقة بالمصدر</small></a>
   </nav>
 </section>
 
@@ -282,33 +280,6 @@
 </section>
 
 
-<section class="section page assistant-page" id="assistant" data-page="assistant">
-  <h2 data-i18n="assistant_h">🤖 راشد — مساعد أَثَر</h2>
-  <p class="sub" data-i18n="assistant_sub">مساعد متخصص بالأمور الدينية فقط، يجيب من مصادر سنية موثوقة ويذكر مصدره.</p>
-  <div class="card assistant-card">
-    <div class="assistant-head">
-      <img class="assistant-avatar assistant-avatar-lg" src="rashed.jpg" alt="راشد" width="48" height="48">
-      <div class="assistant-head-text">
-        <strong data-i18n="assistant_name">راشد — مساعد أَثَر</strong>
-        <small data-i18n="assistant_status">مصادر سنية موثوقة · مع ذكر المصدر</small>
-      </div>
-      <div class="assistant-head-actions">
-        <button class="assistant-icon-btn" type="button" data-assistant-chats-btn aria-haspopup="true" aria-expanded="false" aria-label="محادثاتي" title="محادثاتي">☰</button>
-        <button class="assistant-icon-btn" type="button" data-assistant-new-btn aria-label="محادثة جديدة" title="محادثة جديدة">＋</button>
-      </div>
-    </div>
-    <div class="assistant-drawer hidden" data-assistant-drawer></div>
-    <div class="assistant-msgs" id="assistantMsgs" data-assistant-msgs aria-live="polite"></div>
-    <div class="assistant-suggested" id="assistantSuggested" data-assistant-suggested></div>
-    <form class="assistant-form" id="assistantForm" data-assistant-form>
-      <input id="assistantInput" data-assistant-input type="text" maxlength="500" autocomplete="off"
-        data-i18n-ph="assistant_ph" placeholder="اكتب سؤالك الديني… (500 حرف كحد أقصى)"
-        aria-label="سؤالك الديني">
-      <button class="btn gold" id="assistantSend" data-assistant-send type="submit" data-i18n="assistant_send">إرسال</button>
-    </form>
-    <p class="muted assistant-disclaimer" data-i18n="assistant_disclaimer">تنبيه: المساعد للتعليم العام من مصادر موثوقة، وليس بديلًا عن أهل العلم. للفتوى في حالتك الخاصة اسأل عالمًا تثق به.</p>
-  </div>
-</section>
 
 <section class="section page" id="profile" data-page="profile">
   <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
@@ -335,31 +306,6 @@
   <a href="#/village" data-page-link="village"><span>🏜️</span><small data-i18n="bn_village">قرية أَثَر</small></a>
   <a href="#/profile" data-page-link="profile"><span id="bnProfileIcon">👤</span><small data-i18n="bn_profile">ملفي</small></a>
 </nav>
-<aside class="assistant-panel hidden" id="assistantPanel" role="dialog" aria-modal="false" aria-labelledby="assistantPanelTitle">
-  <div class="assistant-head assistant-panel-head">
-    <img class="assistant-avatar assistant-avatar-lg" src="rashed.jpg" alt="راشد" width="48" height="48">
-    <div class="assistant-head-text">
-      <strong id="assistantPanelTitle" data-i18n="assistant_name">راشد — مساعد أَثَر</strong>
-      <small data-i18n="assistant_status">مصادر سنية موثوقة · مع ذكر المصدر</small>
-    </div>
-      <div class="assistant-head-actions">
-        <button class="assistant-icon-btn" type="button" data-assistant-chats-btn aria-haspopup="true" aria-expanded="false" aria-label="محادثاتي" title="محادثاتي">☰</button>
-        <button class="assistant-icon-btn" type="button" data-assistant-new-btn aria-label="محادثة جديدة" title="محادثة جديدة">＋</button>
-      </div>
-    <button class="assistant-close" id="assistantClose" type="button" aria-label="إغلاق" title="إغلاق">✕</button>
-  </div>
-  <div class="assistant-drawer assistant-drawer-panel hidden" data-assistant-drawer></div>
-  <div class="assistant-msgs" data-assistant-msgs aria-live="polite"></div>
-  <div class="assistant-suggested" data-assistant-suggested></div>
-  <form class="assistant-form" data-assistant-form>
-    <input data-assistant-input type="text" maxlength="500" autocomplete="off"
-      data-i18n-ph="assistant_ph" placeholder="اكتب سؤالك الديني… (500 حرف كحد أقصى)"
-      aria-label="سؤالك الديني">
-    <button class="btn gold" data-assistant-send type="submit" data-i18n="assistant_send">إرسال</button>
-  </form>
-  <p class="muted assistant-disclaimer" data-i18n="assistant_disclaimer">تنبيه: المساعد للتعليم العام من مصادر موثوقة، وليس بديلًا عن أهل العلم. للفتوى في حالتك الخاصة اسأل عالمًا تثق به.</p>
-</aside>
-<button class="assistant-fab" id="assistantFab" type="button" aria-haspopup="dialog" aria-controls="assistantPanel" aria-expanded="false" aria-label="راشد — مساعد أَثَر" title="راشد — مساعد أَثَر"><img src="rashed.jpg" alt="" width="56" height="56"><span class="assistant-fab-badge" aria-hidden="true">🤖</span></button>
 <div class="toast hidden" id="toast" role="status"></div>
 
 <div class="modal hidden" id="authModal" role="dialog" aria-modal="true">
