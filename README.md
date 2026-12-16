@@ -761,3 +761,70 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   iframe and fullscreen/standalone buttons were removed.
   Cache `athar-v2026-12-16-open-world-page`. Publish: index.html,
   app.js, styles.css, sw.js, README.md.
+
+## Classic village matched to open-world buildings (2026-12-16)
+- Owner: «خلي شكل البيت القرية القديمة شكل القرية نفس الشكل اللي في
+  عالم المفتوح من ناحية البنايات وكمان ارتب العالم المفتوح من حيث
+  الاماكن رتب البنايات رتب القرى رتب الاحياء». Local edit only in
+  `village3d.js` (+ sw.js cache + this note); no app.js/styles.css
+  change, open-world.html untouched.
+- Houses now use the open-world identity: saturated mud palette
+  (texture from MUD d29a58/c78a4a/dda763/bf7f42/d8a55e), accent
+  colour per house (177e70/b3402e/c98f2e/2e5f8a/7a4a6b/14665a),
+  parapet with accent cap + merlons on every house, stepped voxel
+  dome (accent; gold tier>=1; teal House of Noor), woven roof
+  runner on flat roofs, corner stones, bigger arched wooden door
+  with sign board, striped door awning on posts, lantern pair
+  (night glow), stepping stones, clay pots, accent window frames.
+  house_style wall/door/roof/tree and paid tiers still honoured.
+- Mosque: cream walls, teal/gold trim, gold dome rings, twin
+  minarets with trim bands, entrance portico, sahn courtyard with
+  low walls, gate pillars + gold finials + lanterns, diamond inlay.
+- Arrangement: wider avenues/grid streets, stone plaza with diamond
+  inlay + benches + lanterns, district signs moved to outer corners
+  (no longer over house labels), house labels slightly smaller and
+  height-staggered by plot parity. Premium ghost house and market
+  stalls matched too (stepped dome, accent band, merlons, striped
+  awning). All functions preserved: names, flags, search/fly, tap
+  house/mosque/premium, premium plots, day/sunset/night, fullscreen,
+  tour, instancing + adaptive quality, 2D fallback.
+- Verified: node --check; stub-THREE Node harness ran init +
+  buildStatic/mosque/houses with 24 houses, sync (language rebuild,
+  selection, shrink, empty, refill), day/night, fly/zoom/resize,
+  dispose — all OK; local http.server served index/village3d/
+  open-world 200. NOT visually verified (no browser in this
+  environment): colours/overlap need the owner's phone check.
+- Cache `athar-v2026-12-16-village-match` (supersedes the local
+  unpublished `athar-v2026-12-16-open-world-page` name — publish
+  village3d.js + sw.js + README.md together with the parent's
+  pending index/app/styles changes under this one cache).
+
+## Open world linked to the real village + account (2026-12-16)
+- open-world.html now loads the REAL village_houses live from Supabase
+  (23 houses at publish; @username, district, flag, founder badge,
+  بيت النور plot 0, «بيتك» marker), distributed over the four
+  districts; embedded snapshot fallback; basics-only room/offline
+  stays houseless. New houses appear automatically.
+- Site passes name/house/gender/lang + goto (house/@user/word/guest)
+  + photo=1 (1080x1920 story capture) to the game. Village card shows
+  real house count + live presence count; «بيتي بالعالم المفتوح» and
+  story-photo buttons; username search links to that house in-game.
+- Account link (all six approved): XP read from shared localStorage
+  "athar", game missions award ow-* XP through the same state and,
+  when signed in, xp_transactions + progress REST inserts; level +
+  badges; daily word at the house door (benefit-<date>, 5 XP once,
+  lantern lights); weekly guest in the mosque (guest-<week>, 10 XP);
+  house customization (house_style + style_tier) rendered in-game;
+  progress/نجوم أَثَر saved to open_world_saves per account
+  (supabase-open-world.sql: own-row RLS + anon select grants on
+  style_tier/house_style, which previously returned 42501).
+- Atlas cities in-game follow the site: fetched from atlas.js,
+  only published cities open (Baghdad + Damascus at publish;
+  Cairo/Cordoba locked «قريبًا»); new site cities unlock automatically.
+- Live presence: game joins athar-village-live (count only, no names).
+- Daily push now opens open-world.html?goto=word (push-daily function
+  redeployed). Game page prefetched from village page; service worker
+  serves open-world.html stale-while-revalidate for instant re-entry.
+- Honest limits: real multiplayer/public server/25-person rooms are
+  still not server-backed; account save/XP/presence were source- and
+  logic-tested, not driven with a real signed-in session in audit.

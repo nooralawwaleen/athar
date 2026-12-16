@@ -315,6 +315,10 @@
       open_world_badge: "جديد",
       open_world_btn: "ادخل العالم المفتوح",
       open_world_note: "تفتح بصفحة جديدة — الأفضل بالوضع الأفقي",
+      open_world_my_house: "🏠 بيتي بالعالم المفتوح",
+      open_world_photo: "📸 صورة بيتي ستوري",
+      open_world_stats: "🏠 {n} بيت حقيقي · 🟢 {a} في القرية الآن",
+      open_world_visit: "🌍 زور بيته بالعالم المفتوح",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
@@ -783,6 +787,10 @@
       open_world_badge: "New",
       open_world_btn: "Enter the open world",
       open_world_note: "Opens in a new page — best in landscape",
+      open_world_my_house: "🏠 My house in the open world",
+      open_world_photo: "📸 My house photo for Story",
+      open_world_stats: "🏠 {n} real houses · 🟢 {a} in the village now",
+      open_world_visit: "🌍 Visit their house in the open world",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
@@ -6415,7 +6423,10 @@
     }
     if (st.kind === "found") {
       box.innerHTML = '<p class="village-msg ok">' +
-        esc(fmt(t("village_found"), null, null, null, st.u)) + "</p>"; return;
+        esc(fmt(t("village_found"), null, null, null, st.u)) + "</p>" +
+        '<p class="village-msg"><a class="btn gold" target="_blank" rel="noopener" href="open-world.html?goto=' +
+        encodeURIComponent("@" + st.u) + "&lang=" + (LANG === "en" ? "en" : "ar") +
+        '">' + esc(t("open_world_visit")) + "</a></p>"; return;
     }
     box.innerHTML = '<div class="village-notfound"><h3>' + esc(t("village_notfound_h")) + "</h3><p>" +
       esc(fmt(t("village_notfound_p"), null, null, null, st.u)) + "</p>" +
@@ -6688,6 +6699,7 @@
     var countEl = $("#villageCount");
     if (countEl) countEl.textContent = fmt(t("village_count"), null, null, count) +
       (villageOffline && villageLoaded ? " · ⚠️" : "");
+    renderOpenWorldStats();
     var searchInp = $("#villageSearchInput");
     if (searchInp) searchInp.placeholder = t("village_search_ph");
     var claimInp = $("#villageClaimInput");
@@ -6768,9 +6780,47 @@
       track("village_tour", villageTouring ? "on" : "off");
     };
     var owStage = $("#openWorldStage");
-    if (owStage) owStage.addEventListener("click", function () {
-      track("open_world_start", "village-new-page");
+    function openWorldUrl(extra) {
+      var q = [];
+      if (extra) q.push(extra);
+      var nm = (displayName || state.battleName || "").trim();
+      if (nm) q.push("name=" + encodeURIComponent(nm.slice(0, 30)));
+      var mine = null;
+      try { mine = boundHouse(); } catch (e) {}
+      if (mine && mine.username)
+        q.push("house=" + encodeURIComponent(mine.username));
+      var g = null;
+      try { g = myGender(); } catch (e) {}
+      if (g === "male" || g === "female") q.push("gender=" + g);
+      q.push("lang=" + (LANG === "en" ? "en" : "ar"));
+      return "open-world.html" + (q.length ? "?" + q.join("&") : "");
+    }
+    if (owStage) {
+      owStage.setAttribute("href", openWorldUrl());
+      owStage.addEventListener("click", function () {
+        // Refresh at click time: profile name/house may have loaded
+        // after the village page first rendered.
+        owStage.setAttribute("href", openWorldUrl());
+        track("open_world_start", "village-new-page");
+      });
+    }
+    [["#openWorldMyHouse", "goto=house"],
+     ["#openWorldPhoto", "goto=house&photo=1"]].forEach(function (pair) {
+      var a = $(pair[0]); if (!a) return;
+      a.setAttribute("href", openWorldUrl(pair[1]));
+      a.addEventListener("click", function () {
+        a.setAttribute("href", openWorldUrl(pair[1]));
+        track("open_world_start", pair[1]);
+      });
     });
+    // Warm the game page in the background so entering feels instant;
+    // the service worker then serves it stale-while-revalidate.
+    if (!document.querySelector('link[data-ow-prefetch]')) {
+      var pf = document.createElement("link");
+      pf.rel = "prefetch"; pf.href = "open-world.html";
+      pf.setAttribute("data-ow-prefetch", "1");
+      document.head.appendChild(pf);
+    }
     var guideBtn = $("#villageGuideBtn"), guideMenu = $("#villageGuideMenu");
     if (guideBtn && guideMenu) guideBtn.onclick = function () {
       var open = guideMenu.classList.toggle("hidden") === false;
@@ -6990,10 +7040,17 @@
   }
 
   // ---------- Live village presence (Supabase Realtime) ----------
-  var villageLiveCh = null, villageLiveMe = null;
+  var villageLiveCh = null, villageLiveMe = null, villageLiveCount = 0;
+  function renderOpenWorldStats() {
+    var el = $("#openWorldStats"); if (!el) return;
+    el.textContent = fmt(t("open_world_stats"), villageLiveCount, null,
+      villageHouses.length, null);
+  }
   // Count only (2026-12-16): no names are sent, shown or labelled —
   // presence payload is just a timestamp, walkers are anonymous.
   function renderVillageLive(count) {
+    villageLiveCount = count || 0;
+    renderOpenWorldStats();
     var box = $("#villageLive"), walk = $("#villageWalkers");
     if (!box || !walk) return;
     if (!count) { box.classList.add("hidden"); walk.innerHTML = ""; return; }

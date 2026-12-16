@@ -29,6 +29,47 @@
   .stat .ico{width:16px;height:16px;flex:none;}
   .stat b{font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center;}
   button.stat{font-family:inherit;color:var(--cream);cursor:pointer;pointer-events:auto;}
+  #xpChip .xpWord{color:var(--gold2);font-size:11px;letter-spacing:.04em;}
+  #atharLevel{color:rgba(247,236,212,.88);font-size:12px;white-space:nowrap;}
+  #accountLine{margin:-6px auto 10px;max-width:560px;padding:6px 10px;border-radius:11px;
+    background:rgba(23,126,112,.22);border:1px solid rgba(242,201,107,.35);
+    color:rgba(247,236,212,.94);font-size:12.5px;font-weight:700;line-height:1.55;}
+  #accountLine b{color:var(--gold2);}
+  #presenceChip .liveDot{width:8px;height:8px;border-radius:50%;background:#43d17c;
+    box-shadow:0 0 0 3px rgba(67,209,124,.18);flex:none;}
+  #presenceChip .presenceWord{font-size:12px;white-space:nowrap;}
+  @media (max-width:900px){#presenceChip .presenceWord{display:none;}}
+  #bootLoading{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;text-align:center;
+    background:radial-gradient(circle at 50% 38%,#14524a 0,#0d2f2a 48%,#1a1208 100%);
+    color:var(--cream);transition:opacity .35s;}
+  #bootLoading.done{opacity:0;pointer-events:none;}
+  #bootLoading .bootLantern{width:58px;height:74px;animation:lanternGlow 1.6s ease-in-out infinite;}
+  #bootLoading .bootTitle{font-family:Amiri,serif;font-size:34px;font-weight:700;color:var(--gold2);}
+  #bootLoading .bootText{font-size:15px;font-weight:700;opacity:.92;}
+  #bootLoading .bootBar{width:min(260px,70vw);height:7px;border-radius:99px;overflow:hidden;
+    background:rgba(247,236,212,.18);border:1px solid rgba(242,201,107,.35);}
+  #bootLoading .bootBar i{display:block;height:100%;width:42%;border-radius:99px;
+    background:linear-gradient(90deg,var(--teal),var(--gold2));animation:bootSlide 1.15s ease-in-out infinite alternate;}
+  @keyframes bootSlide{from{transform:translateX(120%);}to{transform:translateX(-145%);}}
+  #photoBar{position:fixed;z-index:90;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:18px;background:rgba(38,26,14,.9);border:1.5px solid rgba(242,201,107,.65);
+    box-shadow:0 12px 34px rgba(0,0,0,.38);max-width:calc(100vw - 24px);}
+  body.photoMode #photoBar{display:flex;}
+  body.photoMode #hudTop,body.photoMode #quest,body.photoMode #minimapWrap,
+  body.photoMode #dpad,body.photoMode #btns,body.photoMode #prompt{display:none!important;}
+  #photoCaption{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #photoCaption small{display:block;color:var(--gold2);font-size:12px;direction:ltr;text-align:center;}
+  .photoBtn{min-height:48px;border-radius:13px;border:1.5px solid var(--gold2);cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:900;padding:8px 16px;color:#2b1d0e;
+    background:linear-gradient(180deg,#f2c96b,#d9a441);}
+  .photoBtn.ghost{color:var(--cream);background:rgba(247,236,212,.1);border-color:rgba(247,236,212,.45);}
+  @media (prefers-reduced-motion:reduce){
+    #bootLoading .bootLantern,#bootLoading .bootBar i{animation:none;}
+  }
+  html.compactStage #accountLine{grid-column:1/-1;margin:0 0 7px;padding:4px 9px;font-size:11.5px;}
+  @media (max-width:760px){#atharLevel{display:none;}}
   #topBtns{display:flex;gap:6px;pointer-events:auto;}
   .roundBtn{width:38px;height:38px;border-radius:11px;border:1px solid rgba(217,164,65,.5);
     background:var(--plate);color:var(--cream);font-size:17px;cursor:pointer;
@@ -519,17 +560,30 @@
   /* start card: two columns so it sits low and wide in landscape */
   html.compactStage #startCard{display:grid;align-items:center;
     grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);
+    grid-auto-rows:min-content;row-gap:5px;
     column-gap:18px;width:min(720px,calc(var(--stageW,100vw) - 36px));
-    text-align:center;}
-  html.compactStage .startHead{grid-column:1/-1;}
-  html.compactStage .startLine{grid-column:1/-1;}
-  html.compactStage #playerNameInput{grid-column:1;max-width:none;margin:0 0 8px;}
-  html.compactStage .modeRow{grid-column:1;max-width:none;margin:0 0 8px;}
-  html.compactStage #savesRow,html.compactStage #roomRow{grid-column:1;max-width:none;}
-  html.compactStage #startBtn{grid-column:2;grid-row:3/span 2;max-width:none;
-    height:100%;min-height:104px;}
-  html.compactStage .startLinks{grid-column:1/-1;margin-top:0;}
-  html.compactStage #startMore{grid-column:1/-1;}
+    max-height:calc(var(--stageH,100dvh) - 16px);
+    padding:10px 16px 9px;text-align:center;}
+  html.compactStage .startHead{grid-column:1/-1;grid-row:1;}
+  html.compactStage #startCard h1{font-size:34px;}
+  html.compactStage .lanternLogo{width:28px;height:36px;}
+  html.compactStage .startLine{grid-column:1/-1;grid-row:2;margin:0;font-size:12.5px;}
+  html.compactStage #accountLine{grid-row:3;margin:0;padding:3px 9px;
+    font-size:11px;line-height:1.35;}
+  html.compactStage #playerNameInput{grid-column:1;grid-row:4;max-width:none;
+    min-height:42px;margin:0;font-size:15px;}
+  html.compactStage .modeRow{grid-column:1;grid-row:5;max-width:none;margin:0;}
+  html.compactStage .modeBtn{min-height:42px!important;font-size:14.5px!important;}
+  html.compactStage #worldTypeRow{grid-row:6;}
+  html.compactStage #savesRow,html.compactStage #roomRow{grid-column:1;grid-row:6;max-width:none;}
+  html.compactStage #startBtn{grid-column:2;grid-row:4/span 2;max-width:none;
+    height:100%;min-height:89px;font-size:21px;}
+  html.compactStage .startLinks{grid-column:1/-1;grid-row:7;margin-top:0;}
+  html.compactStage .startLinks button{min-height:34px;padding:4px 9px;}
+  html.compactStage .mainMenu{grid-row:8;}
+  html.compactStage #startMore{grid-column:1/-1;grid-row:9;}
+  html.compactStage #startCard .keys{grid-column:1/-1;grid-row:10;margin-top:0;
+    font-size:10.5px;line-height:1.35;}
   html.compactStage .genderRow,html.compactStage .charRow,
   html.compactStage .startSettings{max-width:520px;}
   /* panels & settings: two columns, no tall scrolling in landscape */
@@ -566,7 +620,7 @@
   .mainMenu button:active{background:rgba(217,164,65,.4);transform:scale(.97);}
   html.compactStage .mainMenu{grid-column:1/-1;grid-template-columns:repeat(7,1fr);
     margin-top:8px;}
-  html.compactStage .mainMenu button{min-height:46px;font-size:11.5px;}
+  html.compactStage .mainMenu button{min-height:42px;font-size:11.5px;padding:4px 2px;}
   html.compactStage .mainMenu button svg{width:19px;height:19px;}
   /* top bar in landscape: atlas / events / search text never squeezed */
   .wideBtn{white-space:nowrap;display:inline-flex;align-items:center;
@@ -641,6 +695,20 @@
 </script>
 </head>
 <body>
+<div id="bootLoading" role="status" aria-live="polite">
+  <svg class="bootLantern" viewBox="0 0 58 74" aria-hidden="true">
+    <circle cx="29" cy="7" r="4.5" fill="none" stroke="#d9a441" stroke-width="3"/>
+    <path d="M17 16h24l4 8H13z" fill="#a8741f"/>
+    <path d="M15 24h28l3 30H12z" fill="#3a2a12" stroke="#d9a441" stroke-width="2.4"/>
+    <path d="M20 29h18l2 20H18z" fill="#f2c96b"/>
+    <path d="M29 33l3.2 6.5L29 46l-3.2-6.5z" fill="#fff3d0"/>
+    <path d="M12 54h34l-4 8H16z" fill="#a8741f"/>
+    <circle cx="29" cy="67" r="3.4" fill="#d9a441"/>
+  </svg>
+  <div class="bootTitle">قرية أَثَر</div>
+  <div class="bootText" id="bootText">جارٍ فتح القرية…</div>
+  <div class="bootBar" aria-hidden="true"><i></i></div>
+</div>
 <div id="stage">
 <div id="game"></div>
 
@@ -658,8 +726,15 @@
       <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="#f2c96b" stroke="#a8741f" stroke-width="1.4" stroke-linejoin="round"/></svg>
       <b id="stars">0</b>
     </button>
+    <button type="button" class="stat" id="xpChip" title="نقاط خبرة أَثَر والمستوى" aria-label="نقاط خبرة أَثَر والمستوى">
+      <span class="xpWord">XP</span><b id="atharXp">0</b><span id="atharLevel"></span>
+    </button>
     <div class="stat" title="الصلاة القادمة"><span id="prayerChip">الصلاة بعد --:--</span></div>
     <span class="stat" id="modeChip">أونلاين عام</span>
+    <span class="stat" id="presenceChip" title="الحضور الحي في قرية أَثَر">
+      <span class="liveDot" aria-hidden="true"></span><b id="presenceCount">…</b>
+      <span class="presenceWord">في القرية الآن</span>
+    </span>
   </div>
   <div id="topBtns">
     <button class="roundBtn wideBtn" id="btnAtlas" aria-label="الأطلس والسفر">الأطلس</button>
@@ -764,6 +839,12 @@
   </div>
 </div>
 
+<div id="photoBar" aria-label="وضع صورة الستوري">
+  <div id="photoCaption"><span id="photoName">قرية أَثَر</span><small id="photoHandles">@nooralawwaleen</small></div>
+  <button type="button" class="photoBtn" id="photoCapture">التقط وشارك</button>
+  <button type="button" class="photoBtn ghost" id="photoClose">إغلاق</button>
+</div>
+
 <div id="dialog">
   <div class="dName" id="dName"></div>
   <div class="dText" id="dText"></div>
@@ -789,8 +870,9 @@
       <h1>قرية أَثَر</h1>
     </div>
     <div class="startLine"><b id="statHouses">…</b> بيت · الصلاة القادمة <b id="statPrayer">…</b></div>
-    <input id="playerNameInput" type="text" maxlength="18" autocomplete="off"
-      placeholder="اكتب اسمك أو يوزرك (مثال: @noor_athar)" aria-label="اسمك في القرية">
+    <div id="accountLine" role="status">جارٍ ربط حساب أَثَر…</div>
+    <input id="playerNameInput" type="text" maxlength="40" autocomplete="off"
+      placeholder="اكتب اسمك أو يوزرك (مثال: @nooralawwaleen)" aria-label="اسمك في القرية">
     <div class="modeRow" role="group" aria-label="وضع اللعب">
       <button type="button" class="modeBtn active" id="modePublic">أونلاين عام<span>السيرفر الأساسي</span></button>
       <button type="button" class="modeBtn" id="modeOffline">أوفلاين<span>بناء وتكسير</span></button>
@@ -857,6 +939,300 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function lerp(a,b,t){return a+(b-a)*t;}
 function rand(a,b){return a+Math.random()*(b-a);}
 function L(ar,en){ return (typeof uiLang!=="undefined"&&uiLang==="en")?en:ar; }
+
+/* ===== ATHAR account bridge =====
+   Published as open-world.html on the ATHAR domain, so the game shares the
+   site's localStorage: "athar" holds XP/awards and Supabase keeps its own
+   session key. Only name, house username, gender and language may arrive in
+   URL parameters. The session token stays in memory for REST calls and is
+   never copied into a game save. */
+var ATHAR_SUPABASE_URL="https://njcimzujzztbedblmafg.supabase.co";
+var ATHAR_SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qY2ltenVqenp0YmVkYmxtYWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNjYxMjgsImV4cCI6MjExMjc0MjEyOH0.E_oHX9VswOhk9lO_x7RpMSBgJEzxc6dTs7k7oL3SgFs";
+function atharCleanText(value,max){
+  return String(value||"").replace(/[<>&\"']/g,"").trim()
+    .replace(/\s+/g," ").slice(0,max||40);
+}
+function atharNormalizeUsername(value){
+  var username=String(value||"").trim().replace(/^@/,"").toLowerCase();
+  return /^[a-z0-9._-]{1,40}$/.test(username)?username:"";
+}
+function parseAtharUrlIdentity(){
+  var out={name:"",house:"",gender:"",lang:"",goto:"",photo:false};
+  try{
+    var params=new URLSearchParams(window.location.search||"");
+    out.name=atharCleanText(params.get("name"),40);
+    out.house=atharNormalizeUsername(params.get("house"));
+    var gender=String(params.get("gender")||"").toLowerCase();
+    if(gender==="male"||gender==="female")out.gender=gender;
+    var lang=String(params.get("lang")||"").toLowerCase();
+    if(lang==="ar"||lang==="en")out.lang=lang;
+    var go=String(params.get("goto")||"").trim().toLowerCase();
+    if(go==="house"||go==="word"||go==="guest")out.goto=go;
+    else if(go){
+      var target=atharNormalizeUsername(go);
+      if(target)out.goto="@"+target;
+    }
+    var photo=String(params.get("photo")||"").toLowerCase();
+    out.photo=photo==="1"||photo==="true"||photo==="yes";
+  }catch(e){}
+  return out;
+}
+var atharUrlIdentity=parseAtharUrlIdentity();
+var linkedHouseUsername=atharUrlIdentity.house||"";
+function normalizeAtharSiteState(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={};
+  raw.xp=Math.max(0,Math.floor(Number(raw.xp)||0));
+  if(!raw.awarded||typeof raw.awarded!=="object"||Array.isArray(raw.awarded))
+    raw.awarded={};
+  if(!raw.awardAmounts||typeof raw.awardAmounts!=="object"||
+     Array.isArray(raw.awardAmounts))raw.awardAmounts={};
+  if(!raw.days||typeof raw.days!=="object"||Array.isArray(raw.days))raw.days={};
+  if(!raw.frozenDays||typeof raw.frozenDays!=="object"||
+     Array.isArray(raw.frozenDays))raw.frozenDays={};
+  if(!raw.done||typeof raw.done!=="object"||Array.isArray(raw.done))raw.done={};
+  return raw;
+}
+function readAtharSiteState(){
+  try{ return normalizeAtharSiteState(JSON.parse(localStorage.getItem("athar")||"{}")); }
+  catch(e){ return normalizeAtharSiteState({}); }
+}
+var atharSiteState=readAtharSiteState();
+function mergeAtharSiteStateFromStorage(){
+  var memory=atharSiteState, disk=readAtharSiteState();
+  Object.keys(memory.awarded||{}).forEach(function(key){
+    disk.awarded[key]=true;
+    if(memory.awardAmounts[key])disk.awardAmounts[key]=memory.awardAmounts[key];
+  });
+  ["days","frozenDays"].forEach(function(field){
+    Object.keys(memory[field]||{}).forEach(function(key){ disk[field][key]=true; });
+  });
+  disk.xp=Math.max(disk.xp||0,memory.xp||0);
+  atharSiteState=disk;
+  return atharSiteState;
+}
+function writeAtharSiteState(){
+  try{ localStorage.setItem("athar",JSON.stringify(atharSiteState)); return true; }
+  catch(e){ return false; }
+}
+function readAtharSession(){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var key=localStorage.key(i);
+      if(!key||!/^sb-.*-auth-token$/.test(key))continue;
+      var parsed=JSON.parse(localStorage.getItem(key)||"null");
+      var session=parsed&&(parsed.currentSession||parsed.session||parsed);
+      if(!session||typeof session.access_token!=="string"||
+         !session.user||typeof session.user.id!=="string")continue;
+      if(session.expires_at&&Number(session.expires_at)*1000<Date.now()-30000)
+        continue;
+      return {accessToken:session.access_token,userId:session.user.id};
+    }
+  }catch(e){}
+  return null;
+}
+var atharSession=readAtharSession();
+var atharAccountSaveLoading=!!atharSession;
+var atharAccountSaveStatus=atharSession?"loading":"guest";
+var atharAccountWrapper=null;
+var atharAccountSaveDirty=false, atharAccountSaveInFlight=false;
+var atharAccountLastSaveAt=0, atharAccountSaveTimer=null, atharPendingStart=false;
+function atharRestRaw(path,opts){
+  opts=opts||{};
+  if(typeof fetch!=="function")return Promise.resolve(null);
+  var headers={
+    apikey:ATHAR_SUPABASE_ANON_KEY,
+    Authorization:"Bearer "+(opts.session&&atharSession?
+      atharSession.accessToken:ATHAR_SUPABASE_ANON_KEY)
+  };
+  if(opts.body!==undefined)headers["Content-Type"]="application/json";
+  if(opts.prefer)headers.Prefer=opts.prefer;
+  var controller=null,timer=null;
+  try{ if(typeof AbortController!=="undefined")controller=new AbortController(); }
+  catch(e){ controller=null; }
+  if(controller&&!opts.keepalive){
+    timer=setTimeout(function(){
+      try{ controller.abort(); }catch(e){}
+    },opts.timeout||6000);
+  }
+  return fetch(ATHAR_SUPABASE_URL+"/rest/v1/"+path,{
+    method:opts.method||"GET",
+    headers:headers,
+    body:opts.body===undefined?undefined:JSON.stringify(opts.body),
+    signal:controller?controller.signal:undefined,
+    keepalive:!!opts.keepalive
+  }).then(function(res){
+    if(timer)clearTimeout(timer);
+    return res;
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    return null;
+  });
+}
+function atharRestJson(path,opts){
+  return atharRestRaw(path,opts).then(function(res){
+    if(!res||!res.ok)return null;
+    if(res.status===204)return null;
+    return res.json().catch(function(){ return null; });
+  });
+}
+var ATHAR_LEVEL_XP=[0,50,100,250,375,500,700,900,1150,1400];
+var ATHAR_LEVEL_ICONS=["🌱","🔎","🧭","📚","🔦","🕵️","🏺","📜","🗝️","👑"];
+var ATHAR_LEVEL_NAMES_AR=["مبتدئ","مستكشف الطريق","مستكشف","باحث","محقق الطريق",
+  "محقق","مؤرخ الطريق","مؤرخ","حارس الطريق","حارس الأثر"];
+var ATHAR_LEVEL_NAMES_EN=["Beginner","Path Explorer","Explorer","Researcher",
+  "Path Investigator","Investigator","Path Historian","Historian",
+  "Path Guardian","Guardian of Athar"];
+function atharLevel(xp){
+  xp=Math.max(0,Math.floor(Number(xp)||0));
+  var names=L(ATHAR_LEVEL_NAMES_AR,ATHAR_LEVEL_NAMES_EN),cur=0,next=null;
+  for(var i=0;i<ATHAR_LEVEL_XP.length;i++){
+    if(xp>=ATHAR_LEVEL_XP[i])cur=i;
+    else{ next={xp:ATHAR_LEVEL_XP[i],name:names[i],num:i+1}; break; }
+  }
+  return {num:cur+1,name:names[cur],icon:ATHAR_LEVEL_ICONS[cur],
+    floor:ATHAR_LEVEL_XP[cur],next:next,xp:xp};
+}
+function atharDayKey(offset){
+  var d=new Date(); d.setDate(d.getDate()+(offset||0));
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+}
+function atharActiveDay(key){
+  return !!(atharSiteState.days[key]||atharSiteState.frozenDays[key]);
+}
+function atharStreak(){
+  var n=0,i=atharActiveDay(atharDayKey(0))?0:-1;
+  while(atharActiveDay(atharDayKey(i))){ n++; i--; }
+  return n;
+}
+function atharWeekActiveCount(){
+  var dow=(new Date().getDay()+6)%7,n=0;
+  for(var i=0;i<=dow;i++)if(atharActiveDay(atharDayKey(-i)))n++;
+  return n;
+}
+function atharSiteBadges(){
+  var doneCount=Object.keys(atharSiteState.done||{}).length;
+  var streak=atharStreak();
+  return [
+    {icon:"🗂️",label:L("أول ملف","First case file"),earned:doneCount>=1},
+    {icon:"🔥",label:L("3 أيام متتالية","3-day streak"),earned:streak>=3},
+    {icon:"🌙",label:L("7 أيام متتالية","7-day streak"),earned:streak>=7},
+    {icon:"🏆",label:L("كل الملفات","All case files"),earned:doneCount>=3},
+    {icon:"⭐",label:"100 XP",earned:atharSiteState.xp>=100},
+    {icon:"🎯",label:L("هدف الأسبوع: 5 أيام","Weekly goal: 5 days"),
+      earned:atharWeekActiveCount()>=5}
+  ];
+}
+function atharLevelLabel(){
+  var lv=atharLevel(atharSiteState.xp);
+  return lv.icon+" "+L("مستوى ","Level ")+lv.num+" · "+lv.name;
+}
+function atharPlayerLabelSub(){
+  var icons=atharSiteBadges().filter(function(b){return b.earned;})
+    .map(function(b){return b.icon;}).join(" ");
+  return atharLevelLabel()+" · "+atharSiteState.xp+" XP"+(icons?" · "+icons:"");
+}
+var atharPlayerLabelKey="";
+function refreshAtharPlayerLabel(){
+  if(typeof playerLabel==="undefined"||!playerLabel||
+     typeof playerName==="undefined"||typeof nameSprite!=="function")return;
+  var sub=atharPlayerLabelSub();
+  var key=playerName+"|"+sub+"|"+L("ar","en");
+  if(key===atharPlayerLabelKey)return;
+  atharPlayerLabelKey=key;
+  var fresh=nameSprite(playerName,"#f2c96b",sub);
+  playerLabel.material.map=fresh.material.map;
+  playerLabel.material.needsUpdate=true;
+  playerLabel.scale.copy(fresh.scale);
+  playerLabel.userData.baseScale=fresh.scale.clone();
+}
+function atharAccountStatusText(){
+  var lv=atharLevelLabel()+" · "+atharSiteState.xp+" XP";
+  var house=linkedHouseUsername?
+    " · "+L("بيتك @","Your house @")+linkedHouseUsername:"";
+  if(!atharSession){
+    return L("ضيف على هذا الجهاز · سجّل دخولك في موقع أَثَر ليُحفظ تقدمك على حسابك",
+      "Guest on this device · sign in on the ATHAR site to save progress to your account")+
+      " · "+lv+house;
+  }
+  if(atharAccountSaveStatus==="loading")
+    return L("حساب أَثَر مرتبط · جارٍ تحميل حفظ حسابك…",
+      "ATHAR account linked · loading your account save…")+" · "+lv+house;
+  if(atharAccountSaveStatus==="saving")
+    return L("حساب أَثَر مرتبط · جارٍ الحفظ على حسابك…",
+      "ATHAR account linked · saving to your account…")+" · "+lv+house;
+  if(atharAccountSaveStatus==="error")
+    return L("حساب أَثَر مرتبط · الحفظ المحلي يعمل، وتعذّر حفظ الحساب الآن",
+      "ATHAR account linked · local save works; account save is unavailable right now")+
+      " · "+lv+house;
+  return L("حساب أَثَر مرتبط · الحفظ على حسابك يعمل",
+    "ATHAR account linked · account save is on")+" · "+lv+house;
+}
+function refreshAtharAccountUI(){
+  mergeAtharSiteStateFromStorage();
+  var xpEl=document.getElementById("atharXp");
+  if(xpEl)xpEl.textContent=String(atharSiteState.xp);
+  var levelEl=document.getElementById("atharLevel");
+  if(levelEl)levelEl.textContent=atharLevelLabel();
+  var chip=document.getElementById("xpChip");
+  if(chip)chip.title=atharLevelLabel()+" · "+atharSiteState.xp+" XP";
+  var line=document.getElementById("accountLine");
+  if(line)line.textContent=atharAccountStatusText();
+  refreshAtharPlayerLabel();
+  if(typeof refreshOwnHouseMarker==="function")refreshOwnHouseMarker();
+  if(typeof refreshDailyWordLantern==="function")refreshDailyWordLantern();
+}
+function setAtharAccountSaveStatus(status){
+  atharAccountSaveStatus=status;
+  refreshAtharAccountUI();
+}
+function awardAtharXp(key,amount,reason,opts){
+  opts=opts||{};
+  key=String(key||"");
+  amount=Math.max(0,Math.floor(Number(amount)||0));
+  if(!/^[A-Za-z0-9._-]{1,80}$/.test(key)||!amount)return 0;
+  mergeAtharSiteStateFromStorage();
+  if(atharSiteState.awarded[key]){
+    refreshAtharAccountUI();
+    return 0;
+  }
+  var before=atharLevel(atharSiteState.xp).num;
+  atharSiteState.awarded[key]=true;
+  atharSiteState.awardAmounts[key]=amount;
+  atharSiteState.xp+=amount;
+  atharSiteState.days[atharDayKey(0)]=true;
+  writeAtharSiteState();
+  refreshAtharAccountUI();
+  if(atharSession){
+    atharRestRaw("xp_transactions",{
+      method:"POST",session:true,prefer:"return=minimal",
+      body:{user_id:atharSession.userId,amount:amount,
+        reason:reason||key,source_key:key}
+    });
+    atharRestRaw("progress?on_conflict=user_id,item_key",{
+      method:"POST",session:true,
+      prefer:"resolution=merge-duplicates,return=minimal",
+      body:{user_id:atharSession.userId,item_key:key,status:"completed",
+        score:amount,completed_at:new Date().toISOString()}
+    });
+  }
+  if(typeof queueAccountSave==="function")queueAccountSave(false);
+  var after=atharLevel(atharSiteState.xp);
+  if(!opts.silent&&typeof toast==="function"){
+    if(after.num>before){
+      toast(L("فتحت مستوى جديدًا! ","New level unlocked! ")+after.icon+" "+after.name,
+        "+"+amount+" XP · "+atharSiteState.xp+" XP");
+    }else{
+      toast("+"+amount+" XP",atharLevelLabel()+" · "+atharSiteState.xp+" XP");
+    }
+  }
+  return amount;
+}
+var atharXpChip=document.getElementById("xpChip");
+if(atharXpChip)atharXpChip.addEventListener("click",function(){
+  if(typeof audio==="function")audio();
+  if(typeof openAchievementsMenu==="function")openAchievementsMenu();
+});
 
 /* ===== Audio: soft natural sounds, no music =====
    Three buses (effects / ambience / interface) into a master with a gentle
@@ -1332,8 +1708,8 @@ var sandTex=canvasTex(512,512,function(g,w,h){
     g.stroke();
   }
 });
-sandTex.wrapS=sandTex.wrapT=THREE.RepeatWrapping; sandTex.repeat.set(68,68);
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(1100,1100),
+sandTex.wrapS=sandTex.wrapT=THREE.RepeatWrapping; sandTex.repeat.set(148,148);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),
   new THREE.MeshLambertMaterial({map:sandTex}));
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 
@@ -1369,6 +1745,43 @@ path(50,7,-58,6);            /* west road to the river bridge */
 path(50,7,-58,30);           /* west road to the second bridge */
 path(8,54,0,63);             /* south road to the port and sea */
 path(36,6,-49,44);           /* road to the palm farm */
+/* Final village plan (the reference layout): mosque apart to the north;
+   plaza, market, library and well in the centre; real houses on the four
+   district edges, reached by straight wide avenues that never cross a plot. */
+var VILLAGE_AVENUES=[
+  [-17.6,-34,-12.4,-12],    /* Ansar approach, north-west */
+  [-15.4,-12,-10.4,6],      /* Ansar connector to the centre */
+  [-47.2,-32.8,-10,-29.2],    /* Ansar north street */
+  [8,-12,38,-8],            /* Nakhil approach, north-east */
+  [34.1,-36,37.5,-2],       /* Nakhil east street */
+  [12,-38.7,46,-34.3],      /* Nakhil north street */
+  [6,18,11,58],             /* Souq approach, south-east */
+  [8,23.7,38,27.3],         /* Souq middle street */
+  [33.6,10,38,38],          /* Souq inner east street */
+  [35,33,52.4,36.6],        /* Souq cross street */
+  [48.4,33,52.4,58],        /* Souq outer east street */
+  [-30.9,-4,-27.1,38],      /* Bir inner west street, south-west */
+  [-35,30.3,-8,33.7],       /* Bir middle street */
+  [-48,34,-44,58],          /* Bir outer west street */
+  [-48,55.8,52.4,60.2]      /* south ring joining Bir and Souq */
+];
+function pointOnVillageAvenue(x,z,pad){
+  pad=pad||0;
+  return VILLAGE_AVENUES.some(function(r){
+    return x>=r[0]-pad&&x<=r[2]+pad&&z>=r[1]-pad&&z<=r[3]+pad;
+  });
+}
+VILLAGE_AVENUES.forEach(function(r){
+  path(r[2]-r[0],r[3]-r[1],(r[0]+r[2])/2,(r[1]+r[3])/2);
+  var horizontal=(r[2]-r[0])>=(r[3]-r[1]);
+  if(horizontal){
+    box(scene,r[2]-r[0],0.14,0.3,(r[0]+r[2])/2,0.07,r[1]+0.18,0xd9c49a,{noShadow:true});
+    box(scene,r[2]-r[0],0.14,0.3,(r[0]+r[2])/2,0.07,r[3]-0.18,0xd9c49a,{noShadow:true});
+  }else{
+    box(scene,0.3,0.14,r[3]-r[1],r[0]+0.18,0.07,(r[1]+r[3])/2,0xd9c49a,{noShadow:true});
+    box(scene,0.3,0.14,r[3]-r[1],r[2]-0.18,0.07,(r[1]+r[3])/2,0xd9c49a,{noShadow:true});
+  }
+});
 /* pale stone edging + a patterned runner down the main street */
 [-5.15,5.15].forEach(function(x){ box(scene,0.32,0.14,104,x,0.07,0,0xd9c49a,{noShadow:true}); });
 [0.85,11.15].forEach(function(z){ box(scene,104,0.14,0.32,0,0.07,z,0xd9c49a,{noShadow:true}); });
@@ -1431,7 +1844,7 @@ for(var pz=-44;pz<=44;pz+=4){
 /* ===== Houses ===== */
 var windowMats=[];
 var lampGlowMats=[];
-function drawSignBoard(g,w,h,text){
+function drawSignBoard(g,w,h,text,sub){
   var grad=g.createLinearGradient(0,0,0,h);
   grad.addColorStop(0,"#7a5228"); grad.addColorStop(0.5,"#5d3d1e"); grad.addColorStop(1,"#4a3016");
   g.fillStyle=grad; g.fillRect(0,0,w,h);
@@ -1458,20 +1871,81 @@ function drawSignBoard(g,w,h,text){
   }
   diamond(34,h/2,7); diamond(w-34,h/2,7);
   /* auto-fit text with a soft shadow */
-  var size=h*0.52;
   g.textAlign="center"; g.textBaseline="middle";
-  do{
+  function fitText(value,start,maxWidth,weight){
+    var size=start;
+    do{
+      g.font=(weight||"bold")+" "+size+"px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
+      if(g.measureText(value).width<=maxWidth)break;
+      size-=3;
+    }while(size>16);
+    return size;
+  }
+  if(sub){
+    var mainSize=fitText(text,h*0.4,w-104,"bold");
+    g.font="bold "+mainSize+"px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
+    g.fillStyle="rgba(20,10,2,.65)";
+    g.fillText(text,w/2,h*0.36+3);
+    g.fillStyle="#f9efD6";
+    g.fillText(text,w/2,h*0.36);
+    var subSize=fitText(sub,h*0.27,w-104,"700");
+    g.font="700 "+subSize+"px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
+    g.fillStyle="rgba(20,10,2,.65)";
+    g.fillText(sub,w/2,h*0.73+2);
+    g.fillStyle="#f2c96b";
+    g.fillText(sub,w/2,h*0.73);
+  }else{
+    var size=fitText(text,h*0.52,w-118,"bold");
     g.font="bold "+size+"px 'Tajawal','IBM Plex Sans Arabic',sans-serif";
-    if(g.measureText(text).width<=w-118)break;
-    size-=4;
-  }while(size>18);
-  g.fillStyle="rgba(20,10,2,.65)";
-  g.fillText(text,w/2,h/2+4);
-  g.fillStyle="#f9efD6";
-  g.fillText(text,w/2,h/2+1);
+    g.fillStyle="rgba(20,10,2,.65)";
+    g.fillText(text,w/2,h/2+4);
+    g.fillStyle="#f9efD6";
+    g.fillText(text,w/2,h/2+1);
+  }
 }
-function signTex(text){
-  return canvasTex(512,128,function(g,w,h){ drawSignBoard(g,w,h,text); });
+function signTex(text,sub){
+  return canvasTex(512,128,function(g,w,h){ drawSignBoard(g,w,h,text,sub); });
+}
+function flagEmoji(code){
+  code=String(code||"").trim().toUpperCase();
+  if(!/^[A-Z]{2}$/.test(code))return "";
+  return String.fromCodePoint(0x1F1E6+code.charCodeAt(0)-65,
+    0x1F1E6+code.charCodeAt(1)-65);
+}
+var flagTexCache={};
+function flagTex(code){
+  if(flagTexCache[code])return flagTexCache[code];
+  var emoji=flagEmoji(code);
+  var tex=canvasTex(160,112,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.textAlign="center"; g.textBaseline="middle";
+    g.font="92px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+    g.fillText(emoji,w/2,h/2+4);
+  });
+  flagTexCache[code]=tex;
+  return tex;
+}
+var foundingStarTex=null;
+function foundingBadgeTex(){
+  if(foundingStarTex)return foundingStarTex;
+  foundingStarTex=canvasTex(160,160,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.translate(w/2,h/2+2);
+    g.beginPath();
+    for(var i=0;i<10;i++){
+      var angle=-Math.PI/2+i*Math.PI/5;
+      var radius=i%2?34:68;
+      var px=Math.cos(angle)*radius, py=Math.sin(angle)*radius;
+      if(i===0)g.moveTo(px,py); else g.lineTo(px,py);
+    }
+    g.closePath();
+    g.fillStyle="#f2c96b"; g.fill();
+    g.lineWidth=7; g.strokeStyle="#7a4a12"; g.stroke();
+    g.beginPath(); g.arc(0,0,15,0,7);
+    g.fillStyle="#fff3d6"; g.fill();
+    g.lineWidth=3; g.strokeStyle="#a8741f"; g.stroke();
+  });
+  return foundingStarTex;
 }
 /* a sign readable from both sides: two boards back to back, never mirrored */
 function signMesh(text,w,h){
@@ -1496,13 +1970,98 @@ function addLocalCollider(hx,hz,ry,lx,lz,w,d,opts){
   var swap=Math.abs(sn)>0.5;
   addCollider(wx,wz,swap?d:w,swap?w:d,opts);
 }
+var HOUSE_WALL_COLORS={sand:0xd29a58,cream:0xf0e2c4,rose:0xd9a08a,
+  olive:0xb7b07a,clay:0xa96f45};
+var HOUSE_DOOR_COLORS={brown:0x6b4423,teal:0x177e70,olive:0x6b7a3a,
+  maroon:0x7a2e35};
+var HOUSE_TIER_LABELS=["","فخم","أفخم","ملكي","أسطوري"];
+var HOUSE_TIER_LABELS_EN=["","Luxury","Grand","Royal","Legendary"];
+var houseTierHalos=[];
+function sanitizeHouseStyle(style){
+  var out={};
+  if(!style||typeof style!=="object"||Array.isArray(style))return out;
+  if(HOUSE_WALL_COLORS[style.wall])out.wall=style.wall;
+  if(HOUSE_DOOR_COLORS[style.door])out.door=style.door;
+  if(style.roof==="dome"||style.roof==="flat")out.roof=style.roof;
+  if(style.tree==="palm"||style.tree==="olive"||style.tree==="none")
+    out.tree=style.tree;
+  return out;
+}
+function houseTierLabel(tier){
+  tier=clamp(Math.floor(Number(tier)||0),0,4);
+  return tier?L(HOUSE_TIER_LABELS[tier],HOUSE_TIER_LABELS_EN[tier]):"";
+}
+function addHouseDome(g,cx,cz,baseY,color,scale){
+  scale=scale||1;
+  box(g,2.5*scale,0.55,2.5*scale,cx,baseY+0.28,cz,color);
+  box(g,1.95*scale,0.55,1.95*scale,cx,baseY+0.8,cz,color);
+  box(g,1.35*scale,0.55,1.35*scale,cx,baseY+1.32,cz,color);
+  box(g,0.75*scale,0.5,0.75*scale,cx,baseY+1.82,cz,color);
+  box(g,0.16,0.75,0.16,cx,baseY+2.4,cz,0xd9a441,{noShadow:true});
+  box(g,0.42,0.42,0.42,cx,baseY+2.85,cz,0xf2c96b,
+    {noShadow:true,ry:Math.PI/4});
+}
+function addHouseTower(g,cx,cz,baseY,wallM,accent,gold){
+  box(g,1.7,2.6,1.7,cx,baseY+1.3,cz,wallM);
+  box(g,1.95,0.3,1.95,cx,baseY+2.75,cz,gold?0xd9a441:accent);
+  box(g,1.45,0.5,1.45,cx,baseY+3.12,cz,gold?0xf2c96b:accent);
+  box(g,0.9,0.45,0.9,cx,baseY+3.58,cz,gold?0xd9a441:accent);
+  box(g,0.14,0.7,0.14,cx,baseY+4.1,cz,0xd9a441,{noShadow:true});
+  box(g,0.38,0.38,0.38,cx,baseY+4.55,cz,0xf2c96b,
+    {noShadow:true,ry:Math.PI/4});
+  box(g,1.1,1.5,0.12,cx,baseY+1.6,cz+0.86,0x3a2a16,{noShadow:true});
+  box(g,0.12,1.5,1.1,cx+0.86,baseY+1.6,cz,0x3a2a16,{noShadow:true});
+  box(g,1.3,0.18,0.2,cx,baseY+2.42,cz+0.88,gold?0xf2c96b:accent,
+    {noShadow:true});
+  box(g,0.2,0.18,1.3,cx+0.88,baseY+2.42,cz,gold?0xf2c96b:accent,
+    {noShadow:true});
+}
+function addHouseTree(g,hx,hz,ry,lx,lz,kind){
+  if(kind!=="palm"&&kind!=="olive")return;
+  box(g,0.95,0.55,0.95,lx,0.28,lz,0xa85f38);
+  box(g,0.78,0.22,0.78,lx,0.64,lz,0x7a4a24,{noShadow:true});
+  if(kind==="palm"){
+    for(var i=0;i<5;i++){
+      box(g,0.34,0.72,0.34,lx+i*0.09,0.95+i*0.62,lz,
+        i%2?0x8a653a:0x75512e);
+    }
+    var topX=lx+0.42,topY=4.15;
+    for(var f=0;f<8;f++){
+      var a=f*Math.PI/4;
+      var frond=new THREE.Mesh(boxGeo(1.75,0.13,0.34),
+        mat(f%2?0x2e8a3c:0x3da34a));
+      frond.position.set(topX+Math.cos(a)*0.78,topY-Math.abs(Math.sin(a))*0.08,
+        lz+Math.sin(a)*0.78);
+      frond.rotation.y=-a;
+      frond.rotation.z=Math.cos(a)*0.28;
+      frond.castShadow=true;
+      g.add(frond);
+    }
+    box(g,0.34,0.34,0.34,topX-0.22,topY-0.38,lz+0.18,0xe07b2a,
+      {noShadow:true});
+    box(g,0.34,0.34,0.34,topX+0.2,topY-0.42,lz-0.15,0xc96a24,
+      {noShadow:true});
+  }else{
+    box(g,0.42,1.55,0.42,lx,1.35,lz,0x6b4a2e);
+    box(g,0.3,1.05,0.3,lx-0.34,2.05,lz,0x75512e,{rz:0.42});
+    box(g,0.3,1.05,0.3,lx+0.34,2.05,lz,0x75512e,{rz:-0.42});
+    box(g,1.75,1.25,1.75,lx,3.0,lz,0x5d7a3a);
+    box(g,1.3,1.0,1.3,lx-0.55,3.55,lz+0.25,0x6f8f45);
+    box(g,1.25,0.95,1.25,lx+0.58,3.5,lz-0.22,0x4c6b34);
+    [[-0.65,2.75,0.55],[0.1,3.25,0.72],[0.68,2.9,0.45],
+     [-0.25,3.8,-0.45],[0.45,3.75,0.35]].forEach(function(p){
+      box(g,0.2,0.2,0.2,lx+p[0],p[1],lz+p[2],0x2e4a22,{noShadow:true});
+    });
+  }
+  addLocalCollider(hx,hz,ry,lx,lz,0.95,0.95,{noMap:true});
+}
 function house(x,z,w,d,h,ry,name,opts){
   opts=opts||{};
   /* houses sized generously against the character, not the other way round */
   w*=1.22; d*=1.22; h*=1.32;
   var idx=houseSeq++;
   var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; g.userData.static=true; scene.add(g);
-  var isVillageHouse=Math.abs(x)<62&&Math.abs(z)<62;
+  var isVillageHouse=!!opts.villageHouse||(Math.abs(x)<62&&Math.abs(z)<62);
   if(isVillageHouse){ g.userData.houseGroup=true; houseGroups.push(g); g.visible=!basicsMode; }
   houseBuildTag=isVillageHouse;
   var wall=MUD[idx%MUD.length];
@@ -1513,6 +2072,10 @@ function house(x,z,w,d,h,ry,name,opts){
   if(style==="damascus"){ accent=0x2e5f8a; wall=0xe3d5b8; }
   if(style==="cairo"){ accent=0xb3402e; wall=0xd8b078; }
   if(style==="cordoba"){ accent=0xc23b2e; wall=0xf0e2c4; }
+  var houseStyle=sanitizeHouseStyle(opts.houseStyle);
+  var styleTier=clamp(Math.floor(Number(opts.styleTier)||0),0,4);
+  if(houseStyle.wall)wall=HOUSE_WALL_COLORS[houseStyle.wall];
+  if(styleTier>=3)accent=0xc98f2e;
   var wallM=wallMat(wall);
   /* Door is taller and wider than the character (~3.15 tall, ~1.65 wide),
      and the house is hollow so you can walk straight in. */
@@ -1573,16 +2136,20 @@ function house(x,z,w,d,h,ry,name,opts){
     box(g,0.42,0.42,0.34,mx2,h+1.24,(d+0.7)/2-0.15,wallM,{noShadow:true});
     box(g,0.42,0.42,0.34,mx2,h+1.24,-(d+0.7)/2+0.15,wallM,{noShadow:true});
   }
-  /* stepped voxel dome on some houses, rooftop jars and a pergola on others */
-  if(idx%3===1&&!opts.tower){
-    var domeX=-w/2+1.7, domeZ=-d/2+1.7;
-    box(g,2.5,0.55,2.5,domeX,h+0.68,domeZ,accent);
-    box(g,1.95,0.55,1.95,domeX,h+1.2,domeZ,accent);
-    box(g,1.35,0.55,1.35,domeX,h+1.72,domeZ,accent);
-    box(g,0.75,0.5,0.75,domeX,h+2.22,domeZ,accent);
-    box(g,0.16,0.75,0.16,domeX,h+2.8,domeZ,0xd9a441,{noShadow:true});
-    box(g,0.42,0.42,0.42,domeX,h+3.25,domeZ,0xf2c96b,{noShadow:true,ry:Math.PI/4});
-  }else if(idx%3===2){
+  /* Real-house roof choice and paid tiers: tier 1 gets a golden dome,
+     tier 3 a royal central dome, tier 4 two domes. A chosen flat roof is
+     respected below tier 1; ordinary houses keep their varied roofs. */
+  var domeColor=styleTier>=1?0xd9a441:accent;
+  if(styleTier>=4){
+    addHouseDome(g,-w/2+1.85,-d/2+1.85,h+0.42,domeColor,1);
+    addHouseDome(g,w/2-1.85,-d/2+1.85,h+0.42,domeColor,1);
+  }else if(styleTier>=3){
+    addHouseDome(g,0,-d/2+2.0,h+0.42,domeColor,1.18);
+  }else if(styleTier>=1||houseStyle.roof==="dome"){
+    addHouseDome(g,-w/2+1.7,-d/2+1.7,h+0.42,domeColor,1);
+  }else if(houseStyle.roof!=="flat"&&idx%3===1&&!opts.tower){
+    addHouseDome(g,-w/2+1.7,-d/2+1.7,h+0.42,accent,1);
+  }else if(houseStyle.roof!=="flat"&&idx%3===2){
     [[-w/2+1.1,-d/2+1.0],[w/2-1.1,-d/2+1.0],[-w/2+1.1,d/2-1.6]].forEach(function(p){
       box(g,0.62,0.85,0.62,p[0],h+0.85,p[1],0xa85f38);
       box(g,0.44,0.3,0.44,p[0],h+1.42,p[1],0x96532f,{noShadow:true});
@@ -1600,22 +2167,31 @@ function house(x,z,w,d,h,ry,name,opts){
     beam.castShadow=true; g.add(beam);
   }
   /* private homes (@owner or the player's) get a real closed door */
-  var isPrivate=!!(name&&name.charAt(0)==="@")||!!opts.own;
+  var isPrivate=!!opts.private||!!(name&&name.charAt(0)==="@")||!!opts.own;
   var doorPivot=null;
   if(isPrivate){
     doorPivot=new THREE.Group();
     doorPivot.position.set(-doorW/2,0,d/2-t/2); g.add(doorPivot);
-    var doorPanel=new THREE.Mesh(boxGeo(doorW-0.06,doorH-0.08,0.14),woodMat(0x6b4423));
+    var doorColor=houseStyle.door?HOUSE_DOOR_COLORS[houseStyle.door]:0x6b4423;
+    var doorPanel=new THREE.Mesh(boxGeo(doorW-0.06,doorH-0.08,0.14),
+      woodMat(doorColor));
     doorPanel.position.set(doorW/2,(doorH-0.08)/2,0);
     doorPanel.castShadow=true; doorPivot.add(doorPanel);
     [-0.62,0,0.62].forEach(function(dx){
-      var brace=new THREE.Mesh(boxGeo(0.16,doorH-0.5,0.06),woodMat(0x5d3d1e));
+      var brace=new THREE.Mesh(boxGeo(0.16,doorH-0.5,0.06),
+        woodMat(styleTier>=1?0xd9a441:0x5d3d1e));
       brace.position.set(doorW/2+dx,(doorH-0.08)/2,0.1); doorPivot.add(brace);
     });
     var knob=new THREE.Mesh(boxGeo(0.16,0.16,0.16),mat(0xd9a441));
     knob.position.set(doorW-0.32,1.6,0.16); doorPivot.add(knob);
     var lockPlate=new THREE.Mesh(boxGeo(0.3,0.42,0.07),mat(0xa8741f));
     lockPlate.position.set(doorW-0.32,1.6,0.1); doorPivot.add(lockPlate);
+    if(opts.founding){
+      var foundingBadge=new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.72),
+        new THREE.MeshLambertMaterial({map:foundingBadgeTex(),transparent:true}));
+      foundingBadge.position.set(doorW/2,2.82,0.16);
+      doorPivot.add(foundingBadge);
+    }
   }
   /* doorway frame, open door panel flat against the inner front wall, step */
   box(g,0.2,doorH+0.1,0.56,-(doorW/2+0.1),(doorH+0.1)/2,d/2-0.1,0x5d3d1e);
@@ -1716,23 +2292,118 @@ function house(x,z,w,d,h,ry,name,opts){
     box(g,0.34,0.34,0.34,w/2+2.2,2.2,d/2-0.5,0xe07b2a,{noShadow:true});
     box(g,0.34,0.34,0.34,w/2+0.9,2.9,d/2-1.9,0xe07b2a,{noShadow:true});
   }
-  if(opts.tower){
-    var tx=w/2-1.1;
-    box(g,1.7,2.6,1.7,tx,h+1.6,0,wallM);
-    box(g,1.95,0.3,1.95,tx,h+3.05,0,accent);
-    box(g,1.45,0.5,1.45,tx,h+3.42,0,accent);
-    box(g,0.9,0.45,0.9,tx,h+3.88,0,accent);
-    box(g,0.14,0.7,0.14,tx,h+4.4,0,0xd9a441,{noShadow:true});
-    box(g,1.1,1.5,0.12,tx,h+1.9,0.86,0x3a2a16,{noShadow:true});
-    box(g,0.12,1.5,1.1,tx+0.86,h+1.9,0,0x3a2a16,{noShadow:true});
-    box(g,1.3,0.18,0.2,tx,h+2.72,0.88,accent,{noShadow:true});
-    box(g,0.2,0.18,1.3,tx+0.88,h+2.72,0,accent,{noShadow:true});
+  var hasTower=!!opts.tower||styleTier>=2;
+  if(hasTower)addHouseTower(g,w/2-1.1,0,h+0.3,wallM,accent,styleTier>=2);
+  if(styleTier>=4)addHouseTower(g,-w/2+1.1,0,h+0.3,wallM,accent,true);
+  if(houseStyle.tree)addHouseTree(g,x,z,ry,-w/2-0.78,0.15,houseStyle.tree);
+  if(styleTier>=2){
+    /* garden beds along the front wall and a fountain in the side yard */
+    [-1,1].forEach(function(sgn){
+      var gx=sgn*(doorW/2+1.35);
+      box(g,1.75,0.28,0.62,gx,0.16,d/2+0.38,0x6b4a2e);
+      box(g,1.62,0.34,0.5,gx,0.42,d/2+0.38,0x3f7d3a,{noShadow:true});
+      [-0.55,0,0.55].forEach(function(off,fi){
+        box(g,0.27,0.27,0.27,gx+off,0.72,d/2+0.42,
+          [0xe88ab0,0xf2c96b,0xc23b2e][fi],{noShadow:true});
+      });
+    });
+    var fx=w/2+0.88,fz=0.85;
+    box(g,1.65,0.55,1.65,fx,0.3,fz,texMat(stoneTex,0xd9c49a));
+    box(g,1.38,0.18,1.38,fx,0.64,fz,0x35a3b8,{noShadow:true});
+    box(g,0.34,1.15,0.34,fx,1.05,fz,0xd9a441);
+    box(g,0.72,0.24,0.72,fx,1.72,fz,0xf2c96b,{noShadow:true});
+    box(g,0.18,0.62,0.18,fx,2.05,fz,0x7ec8e8,{noShadow:true});
+    addLocalCollider(x,z,ry,fx,fz,1.75,1.75,{noMap:true});
+  }
+  if(styleTier>=3){
+    /* royal approach: red carpet, gold columns and a gold star */
+    box(g,1.72,0.07,2.35,0,0.075,d/2+1.25,0xd9a441,{noShadow:true});
+    box(g,1.45,0.09,2.2,0,0.09,d/2+1.25,0xb3402e,{noShadow:true});
+    [-1,1].forEach(function(sgn){
+      box(g,0.34,3.55,0.34,sgn*(doorW/2+0.48),1.78,d/2+0.42,0xf2e7d0);
+      box(g,0.52,0.3,0.52,sgn*(doorW/2+0.48),3.68,d/2+0.42,0xd9a441,
+        {noShadow:true});
+      box(g,0.52,0.3,0.52,sgn*(doorW/2+0.48),0.16,d/2+0.42,0xd9a441,
+        {noShadow:true});
+      addLocalCollider(x,z,ry,sgn*(doorW/2+0.48),d/2+0.42,0.5,0.5,
+        {noMap:true});
+    });
+    var royalStar=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.05),
+      new THREE.MeshLambertMaterial({map:foundingBadgeTex(),transparent:true,
+        side:THREE.DoubleSide}));
+    royalStar.position.set(0,doorH+1.48,d/2+0.24);
+    g.add(royalStar);
+  }
+  if(styleTier>=4){
+    /* legendary golden gate and a halo that wakes up at night */
+    var gateZ=d/2+2.25;
+    [-1,1].forEach(function(sgn){
+      box(g,0.42,3.25,0.42,sgn*1.42,1.63,gateZ,0xf2e7d0);
+      box(g,0.62,0.34,0.62,sgn*1.42,3.42,gateZ,0xd9a441,{noShadow:true});
+      box(g,0.48,0.48,0.48,sgn*1.42,3.86,gateZ,0xf2c96b,
+        {noShadow:true,ry:Math.PI/4});
+      box(g,0.12,2.15,0.9,sgn*1.02,1.18,gateZ+0.28,0xd9a441,
+        {ry:sgn*0.62,noShadow:true});
+      addLocalCollider(x,z,ry,sgn*1.42,gateZ,0.58,0.58,{noMap:true});
+    });
+    box(g,3.35,0.36,0.46,0,3.55,gateZ,0xd9a441);
+    box(g,2.65,0.24,0.38,0,3.92,gateZ,0xf2c96b,{noShadow:true});
+    var haloMat=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,
+      opacity:0.22,depthWrite:false});
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(2.35,0.075,8,42),haloMat);
+    halo.rotation.x=Math.PI/2;
+    halo.position.set(0,h+4.15,0);
+    g.add(halo);
+    houseTierHalos.push(haloMat);
   }
   if(name){
-    var s=new THREE.Mesh(new THREE.PlaneGeometry(2.7,0.68),
-      new THREE.MeshLambertMaterial({map:signTex(name)}));
-    s.position.set(0,Math.min(doorH+0.78,h-0.55),d/2+0.16); g.add(s);
-    box(g,2.85,0.12,0.1,0,Math.min(doorH+0.78,h-0.55)+0.4,d/2+0.1,woodMat(0x5d3d1e),{noShadow:true});
+    var signW=opts.signSub?3.15:2.7, signH=opts.signSub?0.78:0.68;
+    var signY=Math.min(doorH+0.82,h-0.5);
+    if(styleTier>=1){
+      box(g,signW+0.34,signH+0.3,0.08,0,signY,d/2+0.09,0xd9a441,
+        {noShadow:true});
+      var tierLamp=mat(0xffd98a,{emissive:0xc98f2e});
+      lampGlowMats.push(tierLamp);
+      [-1,1].forEach(function(sgn){
+        box(g,0.34,0.48,0.34,sgn*(signW/2+0.38),signY,d/2+0.3,tierLamp,
+          {noShadow:true});
+        box(g,0.46,0.12,0.46,sgn*(signW/2+0.38),signY+0.31,d/2+0.3,
+          0xa8741f,{noShadow:true});
+      });
+    }
+    var s=new THREE.Mesh(new THREE.PlaneGeometry(signW,signH),
+      new THREE.MeshLambertMaterial({map:signTex(opts.signText||name,opts.signSub||"")}));
+    s.position.set(0,signY,d/2+0.16); g.add(s);
+    box(g,signW+0.15,0.12,0.1,0,signY+signH/2+0.06,d/2+0.1,woodMat(0x5d3d1e),{noShadow:true});
+  }
+  if(opts.labelText&&typeof nameSprite==="function"&&
+     typeof allNameLabels!=="undefined"&&Array.isArray(allNameLabels)){
+    var houseLabel=nameSprite(opts.labelText,
+      styleTier>=4?"#fff3d0":(opts.founding?"#f2c96b":"#d9a441"),
+      opts.labelSub||"");
+    houseLabel.position.set(0,h+(hasTower?5.15:3.55),0);
+    if(styleTier>=4){
+      houseLabel.material.color=new THREE.Color(0xfff0b8);
+      var labelGlowMat=new THREE.MeshBasicMaterial({color:0xffd98a,
+        transparent:true,opacity:0.2,depthWrite:false});
+      var labelGlow=new THREE.Mesh(new THREE.TorusGeometry(1.65,0.045,8,36),
+        labelGlowMat);
+      labelGlow.position.copy(houseLabel.position);
+      labelGlow.position.y-=0.05;
+      g.add(labelGlow);
+      houseTierHalos.push(labelGlowMat);
+    }
+    g.add(houseLabel);
+  }
+  if(opts.countryCode&&flagEmoji(opts.countryCode)){
+    var flagX=-w/2+0.68, flagZ=d/2-0.68;
+    box(g,0.11,2.5,0.11,flagX,h+2.05,flagZ,0x5d3d1e,{noShadow:true});
+    box(g,0.28,0.28,0.28,flagX,h+3.38,flagZ,0xf2c96b,{noShadow:true,ry:Math.PI/4});
+    var countryFlag=new THREE.Mesh(new THREE.PlaneGeometry(1.25,0.88),
+      new THREE.MeshLambertMaterial({map:flagTex(opts.countryCode),
+        transparent:true,side:THREE.DoubleSide}));
+    countryFlag.position.set(flagX+0.68,h+2.82,flagZ);
+    g.add(countryFlag);
   }
   /* striped awning over the door, hanging carpet, planters, lantern pair */
   for(var aw=0;aw<6;aw++){
@@ -1827,45 +2498,331 @@ function house(x,z,w,d,h,ry,name,opts){
   var entry={x:x,z:z,w:swap?d:w,d:swap?w:d,h:h,name:name||"بيت",ry:ry,accent:accent,
     doorX:x+Math.sin(ry)*(d/2),doorZ:z+Math.cos(ry)*(d/2),
     outX:Math.sin(ry),outZ:Math.cos(ry),
-    private:isPrivate,own:!!opts.own,doorPivot:doorPivot,doorOpen:0};
+    private:isPrivate,own:!!opts.own,doorPivot:doorPivot,doorOpen:0,
+    villageHouse:isVillageHouse,realVillage:!!opts.realVillage,
+    username:opts.username||"",displayName:opts.displayName||"",
+    district:opts.district||"",districtLabel:opts.districtLabel||"",
+    plotIndex:typeof opts.plotIndex==="number"?opts.plotIndex:null,
+    founding:!!opts.founding,countryCode:opts.countryCode||"",
+    ownerBound:!!opts.ownerBound,group:g,rawW:w,rawD:d,
+    styleTier:styleTier,houseStyle:houseStyle,
+    displayLabel:opts.displayLabel||name||"بيت",
+    mapName:opts.mapName||name||"بيت"};
   houses.push(entry); houseBuildTag=false;
   if(isPrivate){
     var dcx=x+Math.sin(ry)*(d/2-t/2), dcz=z+Math.cos(ry)*(d/2-t/2);
     var doorCol={minX:dcx-(swap?0.4:(doorW/2+0.15)),maxX:dcx+(swap?0.4:(doorW/2+0.15)),
       minZ:dcz-(swap?(doorW/2+0.15):0.4),maxZ:dcz+(swap?(doorW/2+0.15):0.4),
-      noMap:true,doorHouse:entry,house:Math.abs(x)<62&&Math.abs(z)<62};
+      noMap:true,doorHouse:entry,house:isVillageHouse};
     colliders.push(doorCol); entry.doorCollider=doorCol;
   }
   return g;
 }
-/* Houses live in four neighborhoods spread out to the village edges;
-   the centre itself is only for the mosque, plaza, market, library and well. */
-house(-23,-24.5,8,7,5.2,0,"@noor_athar",{tower:true});    /* حي الياسمين — بعد الساحة */
-house(-39.5,-13,8,7,6.2,Math.PI/2,"@karam_ksa",{tower:true});
-house(-30,-15.5,7,6,4.4,-Math.PI/2,"@safa.moon");
-house(19,-26,7,6,4.4,0,"@salam_07");                        /* حي الفانوس — بعد الساحة */
-house(29,-25,8,7,5.2,0,"@huda.light");
-house(13,-17,7,6,6.0,Math.PI/2,"@barakah_1",{tower:true});
-house(13,-8,7,6,4.4,Math.PI/2,"@hikmah_99");
-house(-40,4,7,6,4.4,Math.PI/2,"@zaytouna");                 /* حي النخيل — الجنوب الغربي */
-house(-24.5,44,8,7,5.8,-Math.PI/2,"@nakheel_uae",{tower:true});
-house(-39,48,8,7,5.0,Math.PI,"@fajr_alkhair");
-house(-15,47,7,6,4.6,-Math.PI/2,"@maghrib_5");
-house(-15,35,8,7,5.6,Math.PI,"@athar_fan",{tower:true});
-house(33,24,7,6,5.0,Math.PI/2,"@rahmah_22");                /* حي البحر — الجنوب الشرقي */
-house(25,35,8,7,5.2,0,"@yasmin_jo");
-house(32,44,7,6,4.4,-Math.PI/2,"@afiyah_3");
-house(19,50,8,7,5.4,Math.PI,"@sakinah_8");
-/* one clear name sign at each neighborhood entrance, away from house signs */
-[["حي الياسمين",-16,-26,0],["حي الفانوس",11,-27,0],
- ["حي النخيل",-15,40,0],["حي البحر",25,42.5,0]].forEach(function(ns){
+/* ===== Real ATHAR village houses =====
+   The open world uses the same houses as the classic village: live rows from
+   village_houses, ordered by plot_index and distributed by their real
+   district. The snapshot below is only an offline/error fallback. */
+var REAL_VILLAGE_DISTRICTS={
+  ansar:{label:"حيّ الأنصار",sx:-1,sz:-1},
+  nakhil:{label:"بستان النخيل",sx:1,sz:-1},
+  souq:{label:"سوق المدينة",sx:1,sz:1},
+  bir:{label:"بئر أَثَر",sx:-1,sz:1}
+};
+/* Curated first plots keep the current 23 real houses clear of the mosque,
+   plaza, market, library, workshops, guest house and the player's house.
+   Later rows use generated plots in the same district quadrant. */
+var REAL_VILLAGE_SLOTS={
+  ansar:[
+    [-23,-24.5,8,7,5.2,0,true],
+    [-30,-15.5,7,6,4.4,Math.PI/2,false],
+    [-39.5,-13,8,7,6.2,-Math.PI/2,true],
+    [-23,-38,7,6,4.8,0,false],
+    [-51,-25,7,6,5.0,Math.PI/2,false],
+    [-40,-38,8,7,5.4,Math.PI/2,true]
+  ],
+  nakhil:[
+    [42,-6,7,6,4.4,-Math.PI/2,false],
+    [13,-17.5,7,6,6.0,-Math.PI/2,true],
+    [18,-28,7,6,4.6,0,false],
+    [29,-28,8,7,5.2,Math.PI,false],
+    [42,-17,7,6,5.0,-Math.PI/2,true],
+    [42,-29,8,7,5.6,Math.PI/2,false]
+  ],
+  souq:[
+    [43,48,7,6,5.0,Math.PI/2,false],
+    [25,35,8,7,5.2,0,false],
+    [32,44,7,6,4.4,-Math.PI/2,false],
+    [19,50,8,7,5.4,Math.PI,true],
+    [43,15,7,6,4.8,-Math.PI/2,false],
+    [43,27,8,7,5.4,Math.PI/2,true]
+  ],
+  bir:[
+    [-40,4,7,6,4.4,Math.PI/2,false],
+    [-40,27,7,6,4.8,Math.PI/2,false],
+    [-25.5,44,8,7,5.8,Math.PI/2,true],
+    [-39,48,8,7,5.0,Math.PI,false],
+    [-16,51,7,6,4.6,Math.PI/2,false]
+  ]
+};
+var REAL_VILLAGE_FALLBACK=[
+  {username:"nooralawwaleen",display_name:"بيت النور",district:"ansar",plot_index:0,founding:true,country_code:"TJ",owner_bound:true},
+  {username:"charlen_moore",display_name:"",district:"nakhil",plot_index:1,founding:true,country_code:"",owner_bound:false},
+  {username:"yahia.las.41",display_name:"",district:"souq",plot_index:2,founding:true,country_code:"",owner_bound:false},
+  {username:"alislamj",display_name:"",district:"bir",plot_index:3,founding:true,country_code:"",owner_bound:false},
+  {username:"salsa_bil_zer",display_name:"",district:"ansar",plot_index:4,founding:true,country_code:"",owner_bound:false},
+  {username:"sami_dsi2025",display_name:"",district:"nakhil",plot_index:5,founding:true,country_code:"",owner_bound:false},
+  {username:"hamed_makahleh",display_name:"",district:"souq",plot_index:6,founding:true,country_code:"",owner_bound:false},
+  {username:"sjhmd849",display_name:"",district:"bir",plot_index:7,founding:true,country_code:"",owner_bound:false},
+  {username:"mw_pro30",display_name:"",district:"ansar",plot_index:8,founding:true,country_code:"",owner_bound:false},
+  {username:"mo23_mmm_",display_name:"",district:"nakhil",plot_index:9,founding:true,country_code:"",owner_bound:false},
+  {username:"sxdr0ne",display_name:"",district:"souq",plot_index:10,founding:true,country_code:"",owner_bound:false},
+  {username:"adamkhattab_7",display_name:"",district:"bir",plot_index:11,founding:true,country_code:"EG",owner_bound:true},
+  {username:"mo7a_778",display_name:"",district:"ansar",plot_index:12,founding:true,country_code:"",owner_bound:false},
+  {username:"bwn_smyl",display_name:"",district:"nakhil",plot_index:13,founding:true,country_code:"",owner_bound:false},
+  {username:"f3_za07",display_name:"",district:"souq",plot_index:14,founding:true,country_code:"TJ",owner_bound:false},
+  {username:"h25.10a",display_name:"",district:"bir",plot_index:15,founding:true,country_code:"",owner_bound:false},
+  {username:"_ii7fai",display_name:"",district:"ansar",plot_index:16,founding:true,country_code:"SA",owner_bound:true},
+  {username:"_maamouri_",display_name:"",district:"nakhil",plot_index:17,founding:true,country_code:"",owner_bound:false},
+  {username:"nina937969",display_name:"",district:"souq",plot_index:18,founding:true,country_code:"",owner_bound:false},
+  {username:"sayed._.03",display_name:"",district:"bir",plot_index:19,founding:true,country_code:"TJ",owner_bound:true},
+  {username:"m7w_7",display_name:"",district:"ansar",plot_index:20,founding:false,country_code:"PS",owner_bound:true},
+  {username:"a9lix.1",display_name:"",district:"nakhil",plot_index:21,founding:false,country_code:"TJ",owner_bound:true},
+  {username:"meow",display_name:"",district:"souq",plot_index:22,founding:false,country_code:"SY",owner_bound:true}
+];
+var realVillageHouses=[];
+var realVillageHouseCount=null;
+var realVillageBuilt=false;
+var realVillageSource="";
+function realVillageSlotRect(slot){
+  var w=slot[2]*1.22, d=slot[3]*1.22;
+  var swap=Math.abs(Math.sin(slot[5]))>0.5;
+  var fw=swap?d:w, fd=swap?w:d;
+  return {minX:slot[0]-fw/2,maxX:slot[0]+fw/2,minZ:slot[1]-fd/2,maxZ:slot[1]+fd/2};
+}
+function pointInRealVillagePlot(x,z,pad){
+  pad=pad||0;
+  return Object.keys(REAL_VILLAGE_SLOTS).some(function(id){
+    return REAL_VILLAGE_SLOTS[id].some(function(slot){
+      var r=realVillageSlotRect(slot);
+      return x>=r.minX-pad&&x<=r.maxX+pad&&z>=r.minZ-pad&&z<=r.maxZ+pad;
+    });
+  });
+}
+function villageRectsOverlap(a,b,pad){
+  pad=pad||0;
+  return a.minX-pad<b.maxX&&a.maxX+pad>b.minX&&a.minZ-pad<b.maxZ&&a.maxZ+pad>b.minZ;
+}
+function normalizeVillageUsername(value){
+  return String(value||"").trim().replace(/^@/,"").toLowerCase();
+}
+function applyPlayerHouseMatch(){
+  var mine=normalizeVillageUsername(typeof playerName!=="undefined"?playerName:"");
+  var linked=atharNormalizeUsername(linkedHouseUsername);
+  realVillageHouses.forEach(function(hh){
+    var username=normalizeVillageUsername(hh.username);
+    hh.own=!!username&&(username===linked||username===mine);
+    hh.linkedOwn=!!username&&username===linked;
+  });
+  if(typeof refreshOwnHouseMarker==="function")refreshOwnHouseMarker();
+  if(typeof refreshDailyWordLantern==="function")refreshDailyWordLantern();
+  if(typeof refreshAtharAccountUI==="function")refreshAtharAccountUI();
+}
+function realVillageLabelParts(row,district){
+  var bits=[];
+  if(row.display_name&&row.plot_index!==0)bits.push(row.display_name);
+  if(row.country_code&&flagEmoji(row.country_code))bits.push(flagEmoji(row.country_code));
+  if(row.founding)bits.push("⭐ من المؤسسين");
+  if(row.style_tier>0)bits.push("⭐ "+houseTierLabel(row.style_tier));
+  if(!bits.length)bits.push(district.label);
+  return bits.join(" · ");
+}
+function generatedRealVillageSlot(districtId,index,occupied,colliderSnapshot){
+  var cfg=REAL_VILLAGE_DISTRICTS[districtId];
+  var reserved=[
+    [-6,-58,6,58],[-58,0,58,12],[-19,-34,-13,6],[-44,26.5,26,33.5],
+    [22,4,28,28],[18,34.5,98,41.5],[-83,2.5,-33,9.5],[-83,26.5,-33,33.5],
+    [-4,36,4,90],[-67,41,-31,47],[-14,-56,14,-29],[16,-24,36,-12],
+    [14,-6,36,24],[-28,-2,-20,12],[-45,-32,-31,-19],[-42,10,-34,18],
+    [-20,34,-12,40],[-14,34,-3,47],[-6,42,6,49],[4,9,11,18],
+    [66,-46,88,46],[-88,-66,-72,66],[-72,42,-56,60],[-100,79,100,104]
+  ].concat(VILLAGE_AVENUES).map(function(r){ return {minX:r[0],minZ:r[1],maxX:r[2],maxZ:r[3]}; });
+  var candidates=[];
+  for(var ix=0;ix<14;ix++)for(var iz=0;iz<14;iz++){
+    var x=cfg.sx*(16+ix*11.8);
+    var z=cfg.sz*((districtId==="souq"||districtId==="bir")?18+iz*10.8:8+iz*10.8);
+    if(Math.abs(x)>92||Math.abs(z)>92)continue;
+    if(cfg.sx<0&&x<-70)continue;
+    if(cfg.sx>0&&x>64)continue;
+    if(cfg.sz>0&&z>76)continue;
+    if(cfg.sz<0&&z<-76)continue;
+    candidates.push({x:x,z:z,score:ix+iz*1.15+Math.abs(ix-iz)*0.08});
+  }
+  candidates.sort(function(a,b){ return a.score-b.score; });
+  for(var ci=0;ci<candidates.length;ci++){
+    var c=candidates[ci];
+    var w=index%2?7:8, d=index%2?6:7, h=4.4+(index%4)*0.45;
+    var ry;
+    if(districtId==="ansar")ry=index%2?Math.PI/2:0;
+    else if(districtId==="nakhil")ry=index%2?-Math.PI/2:0;
+    else if(districtId==="souq")ry=index%2?-Math.PI/2:Math.PI;
+    else ry=index%2?Math.PI/2:Math.PI;
+    var slot=[c.x,c.z,w,d,h,ry,index%3===0];
+    var rect=realVillageSlotRect(slot);
+    if(reserved.some(function(r){ return villageRectsOverlap(rect,r,0.8); }))continue;
+    if(occupied.some(function(r){ return villageRectsOverlap(rect,r,1.0); }))continue;
+    if(colliderSnapshot.some(function(col){
+      return villageRectsOverlap(rect,col,0.55);
+    }))continue;
+    if(typeof mountainHeightAt==="function"){
+      var peak=Math.max(mountainHeightAt(c.x,c.z),
+        mountainHeightAt(rect.minX,rect.minZ),mountainHeightAt(rect.maxX,rect.minZ),
+        mountainHeightAt(rect.minX,rect.maxZ),mountainHeightAt(rect.maxX,rect.maxZ));
+      if(peak>0.35)continue;
+    }
+    return slot;
+  }
+  /* Never drop a real row if the village grows past the generated plots. */
+  var ring=Math.floor(index/8)+1, step=index%8;
+  return [cfg.sx*(58+ring*12+(step%4)*3),
+    cfg.sz*(58+ring*11+Math.floor(step/4)*12),
+    7,6,4.8,cfg.sz<0?0:Math.PI,index%3===0];
+}
+function buildRealVillageHouses(rows,source){
+  if(realVillageBuilt)return;
+  var seen={}, clean=[];
+  (rows||[]).forEach(function(row){
+    if(!row||typeof row.username!=="string")return;
+    var username=row.username.trim().replace(/^@/,"");
+    var key=username.toLowerCase();
+    if(!/^[A-Za-z0-9._-]{1,40}$/.test(username)||seen[key])return;
+    seen[key]=true;
+    var plot=Number(row.plot_index);
+    if(!isFinite(plot))plot=clean.length;
+    var district=REAL_VILLAGE_DISTRICTS[row.district]?row.district:
+      ["ansar","nakhil","souq","bir"][Math.abs(Math.round(plot))%4];
+    var country=String(row.country_code||"").trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(country))country="";
+    clean.push({
+      username:username,
+      display_name:typeof row.display_name==="string"?
+        row.display_name.replace(/[<>&"']/g,"").trim().slice(0,40):"",
+      district:district,plot_index:plot,founding:!!row.founding,
+      country_code:country,owner_bound:!!row.owner_bound,
+      style_tier:clamp(Math.floor(Number(row.style_tier)||0),0,4),
+      house_style:sanitizeHouseStyle(row.house_style)
+    });
+  });
+  if(!clean.length){
+    if(source!=="fallback")buildRealVillageHouses(REAL_VILLAGE_FALLBACK,"fallback");
+    return;
+  }
+  clean.sort(function(a,b){
+    return a.plot_index-b.plot_index||a.username.localeCompare(b.username);
+  });
+  realVillageBuilt=true;
+  realVillageSource=source||"live";
+  realVillageHouseCount=clean.length;
+  var byDistrict={ansar:[],nakhil:[],souq:[],bir:[]};
+  clean.forEach(function(row){ byDistrict[row.district].push(row); });
+  var occupied=[];
+  Object.keys(REAL_VILLAGE_SLOTS).forEach(function(id){
+    REAL_VILLAGE_SLOTS[id].forEach(function(slot){
+      occupied.push(realVillageSlotRect(slot));
+    });
+  });
+  houses.forEach(function(hh){
+    if(hh&&isFinite(hh.x)&&isFinite(hh.z)&&hh.w&&hh.d){
+      occupied.push({minX:hh.x-hh.w/2,maxX:hh.x+hh.w/2,
+        minZ:hh.z-hh.d/2,maxZ:hh.z+hh.d/2});
+    }
+  });
+  var colliderSnapshot=colliders.slice();
+  var built=[];
+  clean.forEach(function(row){
+    var district=REAL_VILLAGE_DISTRICTS[row.district];
+    var districtIndex=byDistrict[row.district].indexOf(row);
+    var slot=REAL_VILLAGE_SLOTS[row.district][districtIndex]||
+      generatedRealVillageSlot(row.district,districtIndex,occupied,colliderSnapshot);
+    occupied.push(realVillageSlotRect(slot));
+    var isNoor=row.plot_index===0;
+    var at="@"+row.username;
+    var labelSub=realVillageLabelParts(row,district);
+    var signSub=isNoor?at+(labelSub?" · "+labelSub:""):labelSub;
+    var displayLabel=isNoor?"بيت النور "+at:at;
+    house(slot[0],slot[1],slot[2],slot[3],slot[4],slot[5],displayLabel,{
+      tower:!!slot[6],villageHouse:true,realVillage:true,private:true,
+      username:row.username,displayName:row.display_name,
+      district:row.district,districtLabel:district.label,
+      plotIndex:row.plot_index,founding:row.founding,
+      countryCode:row.country_code,ownerBound:row.owner_bound,
+      styleTier:row.style_tier,houseStyle:row.house_style,
+      displayLabel:displayLabel,mapName:isNoor?"بيت النور":at,
+      signText:isNoor?"بيت النور":at,signSub:signSub,
+      labelText:isNoor?"بيت النور":at,
+      labelSub:isNoor?at+" · "+labelSub:labelSub
+    });
+    var entry=houses[houses.length-1];
+    built.push(entry);
+    realVillageHouses.push(entry);
+  });
+  finalizeStatic();
+  built.forEach(function(hh){
+    if(typeof registerNeighbourVisit==="function")registerNeighbourVisit(hh);
+    if(typeof registerHouseKnock==="function")registerHouseKnock(hh);
+  });
+  applyPlayerHouseMatch();
+  if(typeof refreshStartStats==="function")refreshStartStats();
+  if(typeof refreshAtharAccountUI==="function")refreshAtharAccountUI();
+  if(typeof applyAtharGoto==="function")applyAtharGoto();
+}
+function loadRealVillageHouses(){
+  var base="village_houses?select=username,display_name,district,plot_index,"+
+    "founding,country_code,owner_bound";
+  var styledUrl=base+",style_tier,house_style&order=plot_index.asc&limit=5000";
+  var plainUrl=base+"&order=plot_index.asc&limit=5000";
+  var done=false,timer=null;
+  function finish(rows,source){
+    if(done)return;
+    done=true;
+    if(timer)clearTimeout(timer);
+    try{ buildRealVillageHouses(rows,source); }
+    catch(e){
+      if(source!=="fallback")buildRealVillageHouses(REAL_VILLAGE_FALLBACK,"fallback");
+    }
+  }
+  function fallback(){ finish(REAL_VILLAGE_FALLBACK,"fallback"); }
+  if(typeof fetch!=="function"){ fallback(); return; }
+  timer=setTimeout(fallback,6500);
+  function request(path){
+    return atharRestRaw(path,{timeout:4500}).then(function(res){
+      if(!res||!res.ok)throw new Error("village_houses");
+      return res.json();
+    });
+  }
+  request(styledUrl).then(function(rows){
+    finish(rows,"live");
+  }).catch(function(){
+    if(done)return;
+    /* If the style-column grant has not been applied yet, the real houses
+       still load live without customization instead of dropping to the
+       snapshot. */
+    request(plainUrl).then(function(rows){
+      finish(rows,"live");
+    }).catch(fallback);
+  });
+}
+loadRealVillageHouses();
+/* one clear name sign at each real district entrance, away from house signs */
+[["حيّ الأنصار",-8.2,-18,0],["بستان النخيل",11,-6.8,0],
+ ["بئر أَثَر",-11,28.5,0],["سوق المدينة",11,29.5,0]].forEach(function(ns){
   var ng=new THREE.Group(); ng.position.set(ns[1],0,ns[2]); ng.rotation.y=ns[3];
   ng.userData.static=true; scene.add(ng);
-  box(ng,0.2,2.7,0.2,-1.55,1.35,0,woodMat(0x6b4423));
-  box(ng,0.2,2.7,0.2,1.55,1.35,0,woodMat(0x6b4423));
-  var nsign=signMesh(ns[0],3.5,0.88); nsign.position.set(0,2.75,0); ng.add(nsign);
-  addCollider(ns[1]-1.55,ns[2],0.4,0.4,{noMap:true});
-  addCollider(ns[1]+1.55,ns[2],0.4,0.4,{noMap:true});
+  box(ng,0.22,3.1,0.22,-1.85,1.55,0,woodMat(0x6b4423));
+  box(ng,0.22,3.1,0.22,1.85,1.55,0,woodMat(0x6b4423));
+  box(ng,4.15,0.24,0.24,0,3.28,0,woodMat(0x5d3d1e));
+  var nsign=signMesh(ns[0],4.1,1.02); nsign.position.set(0,2.72,0); ng.add(nsign);
+  addCollider(ns[1]-1.85,ns[2],0.42,0.42,{noMap:true});
+  addCollider(ns[1]+1.85,ns[2],0.42,0.42,{noMap:true});
 });
 
 /* ===== Mosque ===== */
@@ -2385,7 +3342,7 @@ function palm(x,z,s){
   addCollider(x,z,1.1,1.1);
 }
 [[-7.8,-24],[7.8,-24],[-7.8,14],[7.8,14],[-7.8,36],[7.8,36],[-17,6],[17.5,25],[-17,-14],[17,-24],
- [-30,20],[30,24],[-30,-30],[36,6],[-36,-6],[14,38],[-16.5,-9],[30,-24]].forEach(function(p){
+ [-30,20],[28.5,29],[-30,-30],[36,6],[-36,-6],[14,38],[-16.5,-9],[35.5,-31]].forEach(function(p){
   palm(p[0],p[1],rand(0.85,1.2));
 });
 
@@ -2415,6 +3372,7 @@ function lampPost(x,z){
 for(var i=0;i<46;i++){
   var bx=rand(-41,55), bz=rand(-55,45);
   if(Math.abs(bx)<7.2||Math.abs(bz-6)<7.2)continue;
+  if(pointInRealVillagePlot(bx,bz,0.8)||pointOnVillageAvenue(bx,bz,0.8))continue;
   if(houses.some(function(hh){return Math.abs(bx-hh.x)<hh.w/2+0.6&&Math.abs(bz-hh.z)<hh.d/2+0.6;}))continue;
   var bush=new THREE.Group(); bush.position.set(bx,0,bz); bush.userData.static=true; scene.add(bush);
   var bs=rand(0.85,1.45);
@@ -2429,6 +3387,7 @@ for(var i=0;i<46;i++){
 for(var r=0;r<26;r++){
   var rx=rand(-58,58), rz=rand(-58,58);
   if(Math.abs(rx)<47&&Math.abs(rz)<47&&Math.random()<0.6)continue;
+  if(pointInRealVillagePlot(rx,rz,0.8)||pointOnVillageAvenue(rx,rz,0.8))continue;
   if(houses.some(function(hh){return Math.abs(rx-hh.x)<hh.w/2+0.6&&Math.abs(rz-hh.z)<hh.d/2+0.6;}))continue;
   var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.4,1.5),0),
     new THREE.MeshLambertMaterial({color:0x9a8a76,flatShading:true}));
@@ -2736,8 +3695,8 @@ var NPC_DEFS=[
   say:"بالليل تصير القرية أجمل مع الفوانيس. جرّب زر الليل فوق!",
   fact:"فائدة: «من صلّى البردين دخل الجنة» — متفق عليه. البردان: الفجر والعصر."}
 ];
-var WAYPOINTS=[[0,-20],[0,15],[0,24],[-15,6],[15,6],[25,6],[-24,6],[0,-27],[-27,-24],[24,-31],
- [-27,27],[27,34],[0,44],[-9,6],[9,6],[0,-8],[-24,-11],[24,-11],[0,34],[-42,6]];
+var WAYPOINTS=[[0,-20],[0,15],[0,24],[-15,6],[15,6],[25,6],[-24,6],[0,-27],[-16,-24],[23,-34],
+ [-27,27],[21,29],[0,44],[-9,6],[9,6],[0,-8],[-24,-11],[24,-11],[0,34],[-42,6]];
 /* chairs for villagers who sit: seat, backrest, legs and side rails */
 function makeChair(x,z,ry){
   var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry;
@@ -3085,10 +4044,10 @@ function mountain(x,z,r,h,rock){
   }
   district(0,78,"الميناء",4.8,78,-0.4);
   district(25,6,"سوق القرية",15.5,6,-Math.PI/2);
-  palm(-31,-28,1.05); palm(25,-27,1.0); palm(-31,31,1.1); palm(31,38,1.0);
-  lampPost(-16,-20); lampPost(11,-23); lampPost(-23,23); lampPost(23,37);
-  makeChair(-20,-22,0.6); makeChair(24.5,-30,-0.6);
-  makeChair(-25,29,2.6); makeChair(25,32,3.6);
+  palm(-31,-28,1.05); palm(23,-34.5,1.0); palm(-31,31,1.1); palm(31,38,1.0);
+  lampPost(-16,-20); lampPost(11,-23); lampPost(-23,23); lampPost(30.5,31);
+  makeChair(-14.5,-18,0.6); makeChair(35,-34,-0.6);
+  makeChair(-25,29,2.6); makeChair(21,29,3.6);
 })();
 /* characters with a clear role and a matching activity */
 function rolePerson(x,z,h,def,act){
@@ -3141,7 +4100,7 @@ rolePerson(-62.5,45.5,Math.PI/2,{name:"الحاجّة سلمى",role:"مزارع
 rolePerson(-71.5,2.2,-Math.PI/2,{name:"حارس الجسر",role:"حارس القرية",thobe:0x14665a,cap:"taqiyah",capColor:0xd9a441,beard:true,
   say:"قف عند الجسر وقل السلام، فالقرية آمنة بأهلها.",
   fact:"فائدة: قال ﷺ: «أفشوا السلام بينكم» — رواه مسلم."},"guard");
-rolePerson(-25.5,-21,0.8,{name:"بائعة الياسمين",role:"من حي الياسمين",thobe:0xe88ab0,cap:"hijab",capColor:0xffffff,skin:0xd9a878,
+rolePerson(-25.5,-21,0.8,{name:"بائعة الياسمين",role:"من حيّ الأنصار",thobe:0xe88ab0,cap:"hijab",capColor:0xffffff,skin:0xd9a878,
   say:"ياسمين طازج من حيّنا، ريحته تملأ الزقاق كله!",
   fact:"فائدة: كان ﷺ يحب الطيب ويكره الريح الخبيثة — رواه مسلم."},"sell");
 rolePerson(22.5,-10.8,Math.PI,{name:"الخطّاط عمر",role:"خطّاط المكتبة",thobe:0x7a4a6b,cap:"turban",capColor:0xf7ecd4,
@@ -3263,6 +4222,7 @@ function refreshHUD(){
   document.getElementById("lanterns").textContent=arNum(state.lanterns);
   var starsEl=document.getElementById("stars");
   if(starsEl)starsEl.textContent=arNum(state.stars||0);
+  if(typeof refreshAtharAccountUI==="function")refreshAtharAccountUI();
   var cur=null;
   for(var i=0;i<QUESTS.length;i++) if(!QUESTS[i].done()){cur=QUESTS[i];break;}
   if(cur){
@@ -3279,7 +4239,13 @@ function refreshHUD(){
 var toastTimer=null;
 function toast(main,sub){
   var t=document.getElementById("toast");
-  t.innerHTML=main+(sub?"<small>"+sub+"</small>":"");
+  t.textContent="";
+  t.appendChild(document.createTextNode(String(main||"")));
+  if(sub){
+    var small=document.createElement("small");
+    small.textContent=String(sub);
+    t.appendChild(small);
+  }
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){t.classList.remove("show");},3400);
@@ -3289,12 +4255,17 @@ function checkQuests(){
     if(q.done()&&!questRewarded[q.id]){
       questRewarded[q.id]=true;
       state.coins+=q.reward; state.stars=(state.stars||0)+2;
+      var xp=awardAtharXp("ow-quest-"+q.id,10,
+        "open-world-quest-"+q.id,{silent:true});
       sQuest();
       burst(new THREE.Vector3(pPos.x,2.6,pPos.z),0xf2c96b);
-      toast(L("أنجزت مهمة! +","Quest complete! +")+arNum(q.reward)+L(" عملات"," coins"),
-        L("بارك الله فيك يا ","May Allah bless you, ")+playerName);
+      toast(L("أنجزت مهمة! +","Quest complete! +")+arNum(q.reward)+
+          L(" عملات"," coins")+(xp?" · +"+xp+" XP":""),
+        L("بارك الله فيك يا ","May Allah bless you, ")+playerName+" · "+
+          atharLevelLabel());
     }
   });
+  if(typeof syncOpenWorldXpAwards==="function")syncOpenWorldXpAwards(false);
   refreshHUD();
 }
 function addCoins(n){ state.coins+=n; refreshHUD(); }
@@ -3336,6 +4307,7 @@ function nearestInteract(){
   consider(0,-46,3.9,"سبِّح في المسجد",openMosque);
   consider(0,-51,3.9,"سبِّح في المسجد",openMosque);
   extraInteracts.forEach(function(e){
+    if(basicsMode&&e.villageHouse)return;
     var p=e.pos?e.pos():e;
     if(p)consider(p.x,p.z,e.r,typeof e.label==="function"?e.label():e.label,e.fn);
   });
@@ -3356,6 +4328,9 @@ function openMosque(){
         tasbihEl.textContent=arNum(state.tasbih);
         if(state.tasbih===10)checkQuests(); else refreshHUD();
         if(state.tasbih>=33)toast("ما شاء الله، 33 تسبيحة!","تقبّل الله منك");
+     }},
+     {label:L("ضيف القرية هذا الأسبوع","This week's village guest"),fn:function(){
+        if(typeof openVillageGuest==="function")openVillageGuest();
      }},
      {label:"إغلاق",ghost:true,fn:closeDialog}],true);
 }
@@ -3602,6 +4577,13 @@ document.getElementById("btnSound").addEventListener("click",function(){
 });
 
 document.getElementById("startBtn").addEventListener("click",function(){
+  if(atharAccountSaveLoading){
+    atharPendingStart=true;
+    toast(L("جارٍ تحميل حفظ حسابك…","Loading your account save…"),
+      L("لحظة واحدة حتى نختار الأحدث بين الجهاز والحساب",
+        "One moment while we choose the newest save"));
+    return;
+  }
   if(window.__lockLandscape)window.__lockLandscape(true);
   audio(); state.started=true;
   document.getElementById("start").style.display="none";
@@ -3654,6 +4636,10 @@ function drawMinimap(){
   mm.fillStyle=state.night?"#31402f":"#f0dcb0"; mm.fillRect(0,0,S,S);
   mm.fillStyle=state.night?"#2e3d5c":"#cbb083";
   mm.fillRect(X(-5),0,10*scale,S); mm.fillRect(0,Y(1),S,10*scale);
+  if(zoneCenter.x===0&&zoneCenter.z===0&&typeof VILLAGE_AVENUES!=="undefined")
+    VILLAGE_AVENUES.forEach(function(r){
+      mm.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
+    });
   mm.fillStyle="#a87f4c";
   colliders.forEach(function(c){
     if(c.noMap||(basicsMode&&c.house))return;
@@ -3733,9 +4719,11 @@ function drawBigMap(){
   /* paths */
   g.fillStyle=state.night?"#4a5a44":"#d8bc8a";
   g.fillRect(X(-5),0,10*scale,S); g.fillRect(0,Y(1),S,10*scale);
-  g.fillRect(X(-24.5),Y(-29),5*scale,34*scale); g.fillRect(X(19.5),Y(-29),5*scale,34*scale);
-  g.fillRect(X(-24),Y(-28.5),48*scale,5*scale); g.fillRect(X(-24),Y(27.5),48*scale,5*scale);
   g.fillRect(X(-10),Y(-4),20*scale,20*scale);
+  if(zoneCenter.x===0&&zoneCenter.z===0&&typeof VILLAGE_AVENUES!=="undefined")
+    VILLAGE_AVENUES.forEach(function(r){
+      g.fillRect(X(r[0]),Y(r[1]),(r[2]-r[0])*scale,(r[3]-r[1])*scale);
+    });
   /* walls (houses show their doorway gap) */
   g.fillStyle=state.night?"#c9a86f":"#a87f4c";
   colliders.forEach(function(c){
@@ -3807,13 +4795,15 @@ function drawBigMap(){
     g.fillText(text,cx,cy+1);
   }
   houses.forEach(function(hh){
+    if(basicsMode&&hh.villageHouse)return;
     if(Math.abs(hh.x-zoneCenter.x)>52||Math.abs(hh.z-zoneCenter.z)>52)return;
-    label(hh.name,hh.x,hh.z,12.5);
+    label(hh.mapName||hh.name,hh.x,hh.z,12.5);
   });
   if(zoneCenter.x===0&&zoneCenter.z===0){
     label("سوق القرية",25,6,20);
-    label("حي الياسمين",-28,-20,17); label("حي الفانوس",22,-24,17);
-    label("حي النخيل",-28,40,17); label("حي البحر",27,34,17);
+    label("مكتبة أَثَر",26,-18,17);
+    label("حيّ الأنصار",-29,-32.2,17); label("بستان النخيل",35.5,-23,17);
+    label("بئر أَثَر",-29,38,17); label("سوق المدينة",35.8,34,17);
     label("ساحة المسجد",0,-36.5,16);
     label("الميناء والبحر",0,84,18); label("النهر",-80,-14,17);
     label("البئر",-24,10.5,17);
@@ -3886,6 +4876,7 @@ var insideHouse=null;
 function houseAt(px,pz){
   for(var i=0;i<houses.length;i++){
     var hh=houses[i];
+    if(basicsMode&&hh.villageHouse)continue;
     if(Math.abs(px-hh.x)<hh.w/2-0.25&&Math.abs(pz-hh.z)<hh.d/2-0.25)return hh;
   }
   return null;
@@ -3932,6 +4923,7 @@ function cameraBlockT(ax,ay,az,bx,by,bz){
   var best=1,i,hh,t;
   for(i=0;i<houses.length;i++){
     hh=houses[i];
+    if(basicsMode&&hh.villageHouse)continue;
     if(Math.abs(hh.x-ax)>34&&Math.abs(hh.x-bx)>34)continue;
     if(Math.abs(hh.z-az)>34&&Math.abs(hh.z-bz)>34)continue;
     /* standing inside this building: its own walls are handled by the
@@ -4671,13 +5663,14 @@ function buildCity(cx,cz,cfg){
   if(cfg.role)rolePerson(cx+cfg.role[0],cz+cfg.role[1],cfg.role[2],cfg.role[3],cfg.role[4]);
 }
 var CITIES=[
- {id:"village",name:"قرية أَثَر",desc:"بيتك وأهلك والسوق والمسجد",cx:0,cz:0,spawn:[0,20]},
- {id:"baghdad",name:"بغداد",desc:"مدينة السلام المدوّرة: القبة الخضراء ودار الحكمة وجسر دجلة وسفنها",cx:0,cz:-230,spawn:[0,-230+19]},
- {id:"damascus",name:"دمشق",desc:"الجامع الأموي بالأبلق ومآذنه الثلاث وبردى والياسمين",cx:230,cz:0,spawn:[230,19]},
- {id:"cairo",name:"القاهرة",desc:"مدينة الألف مئذنة: قلعة صلاح الدين والمآذن المملوكية والنيل والأهرام",cx:-230,cz:0,spawn:[-230,19]},
- {id:"cordoba",name:"قرطبة",desc:"جامع قرطبة بأقواسه الحمراء والبيضاء والجسر الروماني وبرتقالها",cx:0,cz:230,spawn:[0,230+19]}
+ {id:"village",name:"قرية أَثَر",nameEn:"Athar Village",desc:"بيتك وأهلك والسوق والمسجد",descEn:"Your home, people, market and mosque",cx:0,cz:0,spawn:[0,20]},
+ {id:"baghdad",name:"بغداد",nameEn:"Baghdad",desc:"مدينة السلام المدوّرة: القبة الخضراء ودار الحكمة وجسر دجلة وسفنها",descEn:"The round City of Peace: Green Dome, House of Wisdom and Tigris bridge",cx:0,cz:-230,spawn:[0,-230+19]},
+ {id:"damascus",name:"دمشق",nameEn:"Damascus",desc:"الجامع الأموي بالأبلق ومآذنه الثلاث وبردى والياسمين",descEn:"Umayyad Mosque, three minarets, Barada river and jasmine",cx:230,cz:0,spawn:[230,19]},
+ {id:"cairo",name:"القاهرة",nameEn:"Cairo",desc:"مدينة الألف مئذنة: قلعة صلاح الدين والمآذن المملوكية والنيل والأهرام",descEn:"City of a thousand minarets",cx:-230,cz:0,spawn:[-230,19]},
+ {id:"cordoba",name:"قرطبة",nameEn:"Cordoba",desc:"جامع قرطبة بأقواسه الحمراء والبيضاء والجسر الروماني وبرتقالها",descEn:"Great Mosque, Roman bridge and oranges",cx:0,cz:230,spawn:[0,230+19]}
 ];
-buildCity(0,-230,{
+var ATLAS_CITY_CONFIGS={
+baghdad:{
   name:"بغداد",trim:0x177e70,wall:0xc9a86f,roundWall:true,style:"baghdad",
   houses:["بيت الكرخ","بيت الرصافة","دار الحكمة","بيت الورّاقين","دار السلام","بيت النهر"],
   greeter:{name:"أبو جعفر البغدادي",thobe:0xe8dcc0,cap:"turban",capColor:0x177e70,beard:true,
@@ -4697,10 +5690,10 @@ buildCity(0,-230,{
   role:[-8,9,0.8,{name:"ورّاق بغداد",role:"من دار الحكمة",thobe:0x177e70,cap:"turban",capColor:0xe8dcc0,beard:true,
     say:"في دار الحكمة تُترجم كتب العالم كله، تعال واقرأ معنا.",
     fact:"فائدة: أسس الخليفة المأمون دار الحكمة في بغداد فصارت أعظم مكتبة في عصرها."},"read"]
-});
-buildCity(230,0,{
+},
+damascus:{
   name:"دمشق",trim:0x2e5f8a,wall:0xbfae94,style:"damascus",
-  houses:["@yasmin_jo","بيت الشام","دار الأمويين","بيت الغوطة","بيت بردى","دار العابدين"],
+  houses:["بيت الياسمين","بيت الشام","دار الأمويين","بيت الغوطة","بيت بردى","دار العابدين"],
   greeter:{name:"الحاج أبو الشام",thobe:0xfaf3e2,cap:"ghutra",beard:true,
     say:"يا هلا في دمشق! الجامع الأموي أمامك بمآذنه الثلاث، وكل أبوابه مفتوحة لك.",
     fact:"فائدة: الجامع الأموي بُني في عهد الوليد بن عبد الملك، وهو من أقدم المساجد الجامعة في الإسلام."},
@@ -4724,8 +5717,8 @@ buildCity(230,0,{
   role:[8,8,-0.7,{name:"بائعة الياسمين الشامي",role:"من دمشق",thobe:0xe88ab0,cap:"hijab",capColor:0xffffff,skin:0xd9a878,
     say:"ياسمين الشام ما له مثيل، خذ باقة وادعُ لنا.",
     fact:"فائدة: اشتهرت دمشق بياسمينها وغوطتها الخضراء على ضفاف بردى."},"sell"]
-});
-buildCity(-230,0,{
+},
+cairo:{
   name:"القاهرة",trim:0xb3402e,wall:0xc9a86f,style:"cairo",
   houses:["بيت النيل","بيت الأزهر","دار المماليك","بيت الفسطاط","بيت القلعة","دار العلم"],
   greeter:{name:"الشيخ الأزهري",thobe:0xfaf3e2,cap:"turban",capColor:0xb3402e,beard:true,
@@ -4752,8 +5745,8 @@ buildCity(-230,0,{
   role:[-9,10,0.7,{name:"الخطّاط القاهري",role:"من القاهرة",thobe:0xb3402e,cap:"turban",capColor:0xf7ecd4,beard:true,
     say:"القاهرة مدينة الألف مئذنة، وكل مئذنة تحكي قصة.",
     fact:"فائدة: بُني الجامع الأزهر في القاهرة قبل أكثر من ألف سنة وما زال منارة للعلم."},"read"]
-});
-buildCity(0,230,{
+},
+cordoba:{
   name:"قرطبة",trim:0xc23b2e,wall:0xd9c49a,style:"cordoba",
   houses:["بيت الأندلس","دار الزهراء","بيت البرتقال","دار الحكم","بيت الوادي","دار الأقواس"],
   greeter:{name:"أبو الوليد القرطبي",thobe:0xe8dcc0,cap:"taqiyah",capColor:0xc23b2e,beard:true,
@@ -4790,10 +5783,304 @@ buildCity(0,230,{
   role:[9,6,-0.8,{name:"بائع البرتقال",role:"من قرطبة",thobe:0xe07b2a,cap:"taqiyah",capColor:0xc23b2e,
     say:"برتقال قرطبة حلو كأيامها، تفضّل وذُق.",
     fact:"فائدة: كانت قرطبة في عهد الأمويين من أكبر مدن العالم وأغناها بالمكتبات."},"sell"]
-});
+}
+};
+/* ===== Atlas unlocking: only cities published on the ATHAR site =====
+   The site list is fetched as text and parsed, never executed. Baghdad
+   and Damascus are the safe fallback; Cairo/Cordoba stay locked until
+   they appear in ATLAS_CITIES. Future cities open automatically. */
+var atlasUnlocked={baghdad:true,damascus:true};
+var atlasCityMeta={
+  baghdad:{slug:"baghdad",nameAr:"بغداد",nameEn:"Baghdad",
+    tagAr:"مدينة السلام وبيت الحكمة",tagEn:"City of Peace and the House of Wisdom"},
+  damascus:{slug:"damascus",nameAr:"دمشق",nameEn:"Damascus",
+    tagAr:"عاصمة الأمويين وأقدم عواصم الإسلام",
+    tagEn:"Capital of the Umayyads"}
+};
+var atlasBuilt={}, atlasIdentityBuilt={}, atlasFetchDone=false;
+var atlasGenericPositions=[
+  [230,-230],[-230,-230],[230,230],[-230,230],
+  [460,0],[-460,0],[0,-460],[0,460],
+  [460,-230],[-460,-230],[460,230],[-460,230],
+  [230,-460],[-230,-460],[230,460],[-230,460],
+  [460,-460],[-460,-460],[460,460],[-460,460]
+];
+function atlasCityUnlocked(id){
+  return id==="village"||!!atlasUnlocked[id];
+}
+function currentZoneId(){
+  var found=CITIES.filter(function(c){
+    return c.cx===zoneCenter.x&&c.cz===zoneCenter.z;
+  })[0];
+  return found?found.id:"village";
+}
+function atlasCityForSave(data){
+  if(!data||!data.zoneId)return null;
+  return CITIES.filter(function(c){return c.id===data.zoneId;})[0]||null;
+}
+function atlasDisplayName(city){
+  var meta=atlasCityMeta[city.id];
+  if(city.id==="village")return L("قرية أَثَر","Athar Village");
+  return L((meta&&meta.nameAr)||city.name,
+    (meta&&meta.nameEn)||city.nameEn||city.name);
+}
+function atlasDisplayDesc(city){
+  var meta=atlasCityMeta[city.id];
+  if(city.id==="village")
+    return L("بيتك وأهلك والسوق والمسجد","Your home, people, market and mosque");
+  if(!atlasCityUnlocked(city.id))
+    return L("قريبًا — تنفتح لما تنزل في أطلس أَثَر",
+      "Coming soon — unlocks when it is published in the ATHAR Atlas");
+  return L((meta&&meta.tagAr)||city.desc,
+    (meta&&meta.tagEn)||city.descEn||city.desc);
+}
+function atlasHash(text){
+  var h=0;
+  for(var i=0;i<text.length;i++)h=((h<<5)-h+text.charCodeAt(i))|0;
+  return Math.abs(h);
+}
+function genericAtlasConfig(city){
+  var meta=atlasCityMeta[city.id]||{};
+  var nameAr=meta.nameAr||city.name;
+  var tagAr=meta.tagAr||city.desc||"مدينة من مدن أطلس أَثَر";
+  var trims=[0x177e70,0x2e5f8a,0xb3402e,0x6b4a8a,0x3f7d3a,0xc98f2e];
+  var trim=trims[atlasHash(city.id)%trims.length];
+  return {
+    name:nameAr,trim:trim,wall:0xd9c49a,style:"generic",
+    houses:["بيت "+nameAr,"دار العلم","بيت السوق","دار الضيافة",
+      "بيت الحرفيين","دار النور"],
+    greeter:{name:"مرشد "+nameAr,thobe:0xf2e7d0,cap:"turban",
+      capColor:trim,beard:true,
+      say:"أهلًا بك في "+nameAr+"! "+tagAr+". تجوّل في بيوتها وسوقها وقاعتها الكبيرة.",
+      fact:"فائدة: "+tagAr+"."},
+    landmark:function(cx,cz){
+      hall(cx,cz-24,18,11,7,0xf2e7d0,trim,"قاعة "+nameAr,{dome:trim});
+      towerEnterable(cx+13.5,cz-24,12,0xf2e7d0,trim);
+      towerEnterable(cx-13.5,cz-24,10,0xe8dcc0,trim);
+      /* fountain */
+      box(scene,4.4,0.8,4.4,cx,0.4,cz-8,stoneMat());
+      box(scene,3.7,0.3,3.7,cx,0.85,cz-8,waterMatShared,{noShadow:true});
+      box(scene,0.45,1.6,0.45,cx,1.45,cz-8,0xd9c49a);
+      box(scene,1.3,0.32,1.3,cx,2.35,cz-8,trim,{noShadow:true});
+      addCollider(cx,cz-8,4.7,4.7,{noMap:true});
+      /* market stalls + garden */
+      [[-10,8],[10,8],[-10,16],[10,16]].forEach(function(p,i){
+        box(scene,3.2,0.9,1.6,cx+p[0],0.45,cz+p[1],woodMat(0x8a653a));
+        box(scene,3.6,0.18,2.0,cx+p[0],2.25,cz+p[1],
+          i%2?trim:0xf2e7d0,{noShadow:true});
+        [[-1.5,-0.8],[1.5,-0.8],[-1.5,0.8],[1.5,0.8]].forEach(function(q){
+          box(scene,0.14,2.25,0.14,cx+p[0]+q[0],1.12,cz+p[1]+q[1],
+            0x6b4423,{noShadow:true});
+        });
+        addCollider(cx+p[0],cz+p[1],3.4,1.9,{noMap:true});
+      });
+      [[-16,-2],[16,-2],[-16,22],[16,22]].forEach(function(p){
+        box(scene,0.38,1.7,0.38,cx+p[0],0.85,cz+p[1],0x6b4423);
+        box(scene,2.2,1.9,2.2,cx+p[0],2.6,cz+p[1],0x3f7d3a);
+        box(scene,0.32,0.32,0.32,cx+p[0]+0.8,2.2,cz+p[1]+0.6,
+          0xe07b2a,{noShadow:true});
+        addCollider(cx+p[0],cz+p[1],0.9,0.9,{noMap:true});
+      });
+      [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
+        if(typeof cityBanner==="function")cityBanner(cx+p[0]*1.35,cz+p[1],trim);
+      });
+    },
+    role:[8,2,-0.7,{name:"راوي "+nameAr,role:"من أطلس أَثَر",
+      thobe:trim,cap:"turban",capColor:0xf7ecd4,beard:true,
+      say:tagAr+".",fact:"فائدة: "+tagAr+"."},"read"]
+  };
+}
+function ensureAtlasCityBuilt(city){
+  if(!city||city.id==="village")return true;
+  if(!atlasCityUnlocked(city.id))return false;
+  if(!atlasBuilt[city.id]){
+    var cfg=ATLAS_CITY_CONFIGS[city.id]||genericAtlasConfig(city);
+    buildCity(city.cx,city.cz,cfg);
+    atlasBuilt[city.id]=true;
+  }
+  if(!atlasIdentityBuilt[city.id]&&
+     typeof cityIdentityBuilders!=="undefined"&&
+     cityIdentityBuilders&&cityIdentityBuilders[city.id]){
+    cityIdentityBuilders[city.id]();
+    atlasIdentityBuilt[city.id]=true;
+  }
+  finalizeStatic();
+  if(typeof applyWorldType==="function")applyWorldType();
+  return true;
+}
+function buildUnlockedAtlasCitiesDeferred(){
+  var queue=CITIES.filter(function(c){
+    return c.id!=="village"&&atlasCityUnlocked(c.id)&&!atlasBuilt[c.id];
+  });
+  function next(){
+    if(!queue.length)return;
+    ensureAtlasCityBuilt(queue.shift());
+    setTimeout(next,450);
+  }
+  setTimeout(next,650);
+}
+function atlasUnescape(value){
+  try{ return JSON.parse("\""+value+"\""); }
+  catch(e){ return value.replace(/\\"/g,"\"").replace(/\\\\/g,"\\"); }
+}
+function stripJsComments(text){
+  var out="",i=0,quote=null;
+  while(i<text.length){
+    var ch=text[i],next=text[i+1]||"";
+    if(quote){
+      out+=ch;
+      if(ch==="\\"&&i+1<text.length){ out+=text[++i]; }
+      else if(ch===quote)quote=null;
+      i++;continue;
+    }
+    if(ch==="\""||ch==="'"||ch==="`"){ quote=ch;out+=ch;i++;continue; }
+    if(ch==="/"&&next==="*"){
+      i+=2;
+      while(i<text.length&&!(text[i]==="*"&&text[i+1]==="/"))i++;
+      i+=2;out+=" ";continue;
+    }
+    if(ch==="/"&&next==="/"){
+      while(i<text.length&&text[i]!=="\n")i++;
+      continue;
+    }
+    out+=ch;i++;
+  }
+  return out;
+}
+function parseAtlasCitiesText(text){
+  if(typeof text!=="string")return [];
+  var marker=text.indexOf("ATLAS_CITIES");
+  if(marker<0)return [];
+  var start=text.indexOf("[",marker);
+  if(start<0)return [];
+  var depth=0,quote=null,end=-1;
+  for(var i=start;i<text.length;i++){
+    var ch=text[i],next=text[i+1]||"";
+    if(quote){
+      if(ch==="\\")i++;
+      else if(ch===quote)quote=null;
+      continue;
+    }
+    if(ch==="\""||ch==="'"||ch==="`"){ quote=ch;continue; }
+    if(ch==="/"&&next==="*"){
+      i+=2;
+      while(i<text.length&&!(text[i]==="*"&&text[i+1]==="/"))i++;
+      i++;continue;
+    }
+    if(ch==="/"&&next==="/"){
+      while(i<text.length&&text[i]!=="\n")i++;
+      continue;
+    }
+    if(ch==="[")depth++;
+    else if(ch==="]"){
+      depth--;
+      if(depth===0){ end=i;break; }
+    }
+  }
+  if(end<0)return [];
+  var body=stripJsComments(text.slice(start,end+1));
+  var slugRe=/slug\s*:\s*(["'])([a-z0-9][a-z0-9-]{0,60})\1/g;
+  var hits=[],m;
+  while((m=slugRe.exec(body))!==null)
+    hits.push({slug:m[2],index:m.index});
+  var out=[],seen={};
+  hits.forEach(function(hit,idx){
+    if(hit.slug==="example-city"||seen[hit.slug])return;
+    seen[hit.slug]=true;
+    var chunk=body.slice(hit.index,
+      idx+1<hits.length?hits[idx+1].index:body.length);
+    function field(lang,key){
+      var re=new RegExp(lang+"\\s*:\\s*\\{\\s*name\\s*:\\s*\"((?:\\\\.|[^\"])*)\""+
+        "\\s*,\\s*tag\\s*:\\s*\"((?:\\\\.|[^\"])*)\"");
+      var found=chunk.match(re);
+      if(!found)return "";
+      return atharCleanText(atlasUnescape(key==="name"?found[1]:found[2]),
+        key==="name"?60:180);
+    }
+    out.push({slug:hit.slug,nameAr:field("ar","name"),
+      tagAr:field("ar","tag"),nameEn:field("en","name"),
+      tagEn:field("en","tag")});
+  });
+  return out;
+}
+function applyAtlasCityList(list){
+  var valid=(list||[]).filter(function(c){
+    return c&&/^[a-z0-9][a-z0-9-]{0,60}$/.test(c.slug)&&
+      c.slug!=="example-city";
+  });
+  if(!valid.length)
+    valid=[{slug:"baghdad"},{slug:"damascus"}];
+  atlasUnlocked={};
+  valid.forEach(function(meta){
+    atlasUnlocked[meta.slug]=true;
+    atlasCityMeta[meta.slug]=Object.assign(
+      {},atlasCityMeta[meta.slug]||{},meta);
+    var city=CITIES.filter(function(c){return c.id===meta.slug;})[0];
+    if(!city){
+      var pos=null;
+      for(var i=0;i<atlasGenericPositions.length;i++){
+        var candidate=atlasGenericPositions[i];
+        var occupied=CITIES.some(function(c){
+          return Math.abs(c.cx-candidate[0])<100&&
+            Math.abs(c.cz-candidate[1])<100;
+        });
+        if(!occupied){ pos=candidate;break; }
+      }
+      if(!pos){
+        var n=CITIES.length;
+        pos=[230*(1+(n%4)),230*(1+Math.floor(n/4))];
+      }
+      city={id:meta.slug,
+        name:meta.nameAr||meta.slug,
+        nameEn:meta.nameEn||meta.slug,
+        desc:meta.tagAr||"مدينة من أطلس أَثَر",
+        descEn:meta.tagEn||"A city from the ATHAR Atlas",
+        cx:pos[0],cz:pos[1],spawn:[pos[0],pos[1]+19]};
+      CITIES.push(city);
+    }else{
+      if(meta.nameAr)city.name=meta.nameAr;
+      if(meta.nameEn)city.nameEn=meta.nameEn;
+      if(meta.tagAr)city.desc=meta.tagAr;
+      if(meta.tagEn)city.descEn=meta.tagEn;
+    }
+  });
+  atlasFetchDone=true;
+  buildUnlockedAtlasCitiesDeferred();
+}
+function loadAtlasCities(){
+  var fallback=function(){
+    applyAtlasCityList([{slug:"baghdad"},{slug:"damascus"}]);
+  };
+  if(typeof fetch!=="function"){ fallback();return; }
+  var controller=(typeof AbortController!=="undefined")?
+    new AbortController():null;
+  var timer=controller?setTimeout(function(){controller.abort();},6000):null;
+  fetch("https://athar-phi-lake.vercel.app/atlas.js",{
+    cache:"no-cache",
+    signal:controller?controller.signal:undefined
+  }).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(!res.ok)throw new Error("atlas "+res.status);
+    return res.text();
+  }).then(function(text){
+    var list=parseAtlasCitiesText(text);
+    if(list.length)applyAtlasCityList(list);
+    else fallback();
+  }).catch(function(){
+    if(timer)clearTimeout(timer);
+    fallback();
+  });
+}
+
 function travelTo(city){
+  if(city.id!=="village"&&!atlasCityUnlocked(city.id)){
+    toast(L("🔒 قريبًا","🔒 Coming soon"),
+      L("تنفتح لما تنزل في أطلس أَثَر",
+        "It unlocks when published in the ATHAR Atlas"));
+    return;
+  }
   closePanel();
-  if(city.id!=="village"&&typeof buildAllCities==="function")buildAllCities();
+  if(city.id!=="village")ensureAtlasCityBuilt(city);
   if(mounted)dismount();
   zoneCenter={x:city.cx,z:city.cz}; zoneName=city.name;
   pPos.set(city.spawn[0],0,city.spawn[1]); pVelY=0; grounded=true;
@@ -4803,16 +6090,29 @@ function travelTo(city){
   sQuest();
   if(city.id!=="village"){
     state.traveled=true; checkQuests();
-    toast("وصلت إلى "+city.name,city.desc+" — كل المباني أبوابها مفتوحة");
+    toast(L("وصلت إلى ","You arrived in ")+atlasDisplayName(city),
+      atlasDisplayDesc(city)+L(" — كل المباني أبوابها مفتوحة",
+        " — every building is open"));
   }else{
-    toast("رجعت إلى قرية أَثَر","أهلًا بعودتك يا "+playerName);
+    toast(L("رجعت إلى قرية أَثَر","Back in Athar Village"),
+      L("أهلًا بعودتك يا ","Welcome back, ")+playerName);
   }
   refreshHUD();
 }
 function openAtlas(){
-  openPanel("أطلس أَثَر","سافر إلى مدن التاريخ الإسلامي وامشِ فيها بنفسك. أنت الآن في: "+zoneName,
+  var here=CITIES.filter(function(c){
+    return c.cx===zoneCenter.x&&c.cz===zoneCenter.z;
+  })[0];
+  openPanel(L("أطلس أَثَر","ATHAR Atlas"),
+    L("المدن المفتوحة هي المنشورة في أطلس أَثَر فقط. أنت الآن في: ",
+      "Only cities published in the ATHAR Atlas are open. You are in: ")+
+      (here?atlasDisplayName(here):zoneName),
     CITIES.map(function(c){
-      return {name:c.name,desc:c.desc,go:"سافر",here:zoneName===c.name,
+      var unlocked=atlasCityUnlocked(c.id);
+      return {name:(unlocked?"":"🔒 ")+atlasDisplayName(c),
+        desc:atlasDisplayDesc(c),
+        go:unlocked?L("سافر","Travel"):L("قريبًا","Soon"),
+        here:!!here&&here.id===c.id,
         fn:function(){ travelTo(c); }};
     }));
 }
@@ -4942,29 +6242,48 @@ function drawHomeSign(){
   homeSignTex.needsUpdate=true;
 }
 function setPlayerName(raw){
-  var name=String(raw||"").trim().replace(/\s+/g," ").slice(0,18);
-  playerName=name||"راشد";
-  var fresh=nameSprite(playerName,"#f2c96b","أنت");
-  playerLabel.material.map=fresh.material.map;
-  playerLabel.material.needsUpdate=true;
-  playerLabel.scale.copy(fresh.scale);
-  playerLabel.userData.baseScale=fresh.scale.clone();
+  var name=atharCleanText(raw,40);
+  playerName=name||(linkedHouseUsername?"@"+linkedHouseUsername:"راشد");
+  atharPlayerLabelKey="";
+  refreshAtharPlayerLabel();
   drawHomeSign();
   houses.forEach(function(hh){
     if(hh.x===-22.5&&hh.z===14)hh.name="بيت "+playerName;
   });
+  applyPlayerHouseMatch();
 }
 drawHomeSign();
 document.getElementById("startBtn").addEventListener("click",function(){
-  var typed=document.getElementById("playerNameInput").value.trim();
+  if(atharAccountSaveLoading)return;
+  var typed=atharCleanText(document.getElementById("playerNameInput").value,40);
+  if(!typed&&atharUrlIdentity.name)typed=atharUrlIdentity.name;
+  if(!typed&&linkedHouseUsername)typed="@"+linkedHouseUsername;
   if(!typed&&typeof CHARACTERS!=="undefined"){
     var c=CHARACTERS.filter(function(x){return x.id===selectedCharacter;})[0];
     if(c)typed=(typeof uiLang!=="undefined"&&uiLang==="en")?c.nameEn:c.name;
   }
   setPlayerName(typed);
   if(playMode==="offline"&&!activeVillageId)createVillage("قريتي الأولى",true);
-  var hadSave=!!readSlot(currentSaveKey())||!!readSlot(saveKey(playerName));
+  var hadSave=!!readSlot(currentSaveKey())||!!readSlot(saveKey(playerName))||
+    !!(typeof accountSaveCandidate==="function"&&accountSaveCandidate());
   loadSlotOrFresh();
+  /* Identity carried from ATHAR wins over an older game save, while a name
+     the player edited in the box remains editable and is kept. */
+  if(typed){
+    setPlayerName(typed);
+    document.getElementById("playerNameInput").value=typed;
+  }
+  if(atharUrlIdentity.gender&&typeof selectedGender!=="undefined"&&
+     selectedGender!==atharUrlIdentity.gender&&
+     typeof selectCharacter==="function"){
+    selectCharacter(atharUrlIdentity.gender==="female"?"noor":"rashid",false);
+  }
+  if(atharUrlIdentity.lang&&typeof uiLang!=="undefined"&&
+     uiLang!==atharUrlIdentity.lang&&typeof setLanguage==="function"){
+    setLanguage(atharUrlIdentity.lang);
+  }
+  applyPlayerHouseMatch();
+  if(typeof syncOpenWorldXpAwards==="function")syncOpenWorldXpAwards(true);
   if(playMode==="public")
     toast(hadSave?"أهلًا بعودتك يا "+playerName:"أهلًا بك يا "+playerName,
       "أنت في الأونلاين العام — السيرفر الأساسي لقرية أَثَر");
@@ -4974,7 +6293,10 @@ document.getElementById("startBtn").addEventListener("click",function(){
     toast("غرفة "+roomCode,"حتى "+ROOM_MAX+" لاعبًا · ابنِ واكسر بحرية داخل الغرفة");
   applyWorldType();
   refreshBuildUI();
+  refreshAtharAccountUI();
+  if(typeof applyAtharGoto==="function")applyAtharGoto();
   autoSave();
+  if(typeof queueAccountSave==="function")queueAccountSave(true);
   if(typeof saveStartPrefs==="function")saveStartPrefs();
   if(!hadSave)setTimeout(showTutorial,700);
   if(basicsMode)toast("أرض أساسية ","المسجد والساحة والطبيعة جاهزة — ابنِ بيتك بزر «بناء»");
@@ -4984,7 +6306,7 @@ function openNameChange(){
   showDialog("غيّر اسمك","اكتب اسمك أو يوزرك الجديد، وسيظهر فوق رأسك وعلى باب بيتك.",
     [{label:"إغلاق",ghost:true,fn:closeDialog}]);
   var input=document.createElement("input");
-  input.type="text"; input.maxLength=18; input.value=playerName;
+  input.type="text"; input.maxLength=40; input.value=playerName;
   input.placeholder="اسمك أو يوزرك";
   input.style.cssText="flex:1 1 100%;min-height:50px;border-radius:12px;border:2px solid #d9a441;"+
     "background:rgba(247,236,212,.12);color:#f7ecd4;font-family:inherit;font-size:17px;"+
@@ -4993,7 +6315,11 @@ function openNameChange(){
   save.className="dBtn"; save.textContent="حفظ الاسم";
   save.addEventListener("click",function(){
     setPlayerName(input.value); sQuest();
-    toast("صار اسمك "+playerName,"واسم بيتك: بيت "+playerName);
+    var matchedHouse=realVillageHouses.filter(function(hh){ return hh.own; })[0];
+    toast("صار اسمك "+playerName,matchedHouse?
+      "وبيتك الحقيقي "+matchedHouse.displayLabel+" مفتوح لك":
+      "واسم بيتك: بيت "+playerName);
+    autoSave(true);
     closeDialog();
   });
   dRow.insertBefore(save,dRow.firstChild);
@@ -5561,6 +6887,7 @@ var flowers=new THREE.Group(); scene.add(flowers);
   for(var fi=0;fi<140&&spots.length<90;fi++){
     var fx=rand(-44,44), fz=rand(-44,44);
     if(Math.abs(fx)<5||Math.abs(fz-6)<5)continue;
+    if(pointInRealVillagePlot(fx,fz,0.8)||pointOnVillageAvenue(fx,fz,0.8))continue;
     if(houses.some(function(hh){
       return Math.abs(fx-hh.x)<hh.w/2+0.8&&Math.abs(fz-hh.z)<hh.d/2+0.8;
     }))continue;
@@ -6862,34 +8189,68 @@ var VISIT_FACTS=[
   "قال ﷺ: «المسلم من سلم المسلمون من لسانه ويده» — متفق عليه.",
   "قال ﷺ: «من غدا إلى المسجد أو راح أعدّ الله له في الجنة نزلًا» — متفق عليه."
 ];
-houses.slice().forEach(function(hh){
-  if(!hh.name||hh.name.charAt(0)!=="@")return;
-  var dx=hh.doorX+hh.outX*1.7, dz=hh.doorZ+hh.outZ*1.7;
-  extraInteracts.push({x:dx,z:dz,r:2.9,label:"زر بيت "+hh.name,fn:function(){
-    sTalk();
-    var first=!state.visits[hh.name];
-    var fact=VISIT_FACTS[Math.abs(hh.name.length+Object.keys(state.visits).length)%VISIT_FACTS.length];
-    showDialog("بيت "+hh.name,
-      hh.name+": «يا هلا يا "+playerName+"! تفضّل، البيت بيتك. شاي ولا قهوة عربية؟»\n"+fact,
-      [{label:first?"اقبل الهدية":"اشرب الشاي",fn:function(){
+function registerNeighbourVisit(hh){
+  if(!hh||(!hh.realVillage&&(!hh.name||hh.name.charAt(0)!=="@")))return;
+  var dx=hh.doorX+hh.outX*2.6, dz=hh.doorZ+hh.outZ*2.6;
+  extraInteracts.push({
+    x:dx,z:dz,r:3.0,villageHouse:!!hh.villageHouse,
+    label:function(){
+      return hh.own?"ادخل بيتك "+(hh.mapName||hh.name):
+        "زر بيت "+(hh.mapName||hh.name);
+    },
+    fn:function(){
+      sTalk();
+      var key=hh.username||hh.name;
+      var first=!state.visits[key];
+      var fact=VISIT_FACTS[Math.abs(key.length+Object.keys(state.visits).length)%VISIT_FACTS.length];
+      var details=[];
+      if(hh.districtLabel)details.push(hh.districtLabel);
+      if(hh.displayName&&hh.plotIndex!==0)details.push(hh.displayName);
+      if(hh.countryCode&&flagEmoji(hh.countryCode))details.push(flagEmoji(hh.countryCode));
+      if(hh.founding)details.push("⭐ من المؤسسين");
+      if(typeof houseStyleSummary==="function")
+        details.push(houseStyleSummary(hh));
+      var invited=!!(state.invitedHouses&&state.invitedHouses[key]);
+      var buttons=[];
+      if(!hh.own){
+        buttons.push({label:first?"اقبل الهدية":"اشرب الشاي",fn:function(){
           if(first){
-            state.visits[hh.name]=true;
+            state.visits[key]=true;
             state.inv.dates+=2; addCoins(4); sQuest(); checkQuests(); refreshHUD();
             burst(new THREE.Vector3(pPos.x,2.6,pPos.z),0xe07b2a);
-            toast("هدية من "+hh.name,"+2 تمر و+4 عملات، بارك الله في الجيران");
+            toast("هدية من "+hh.displayLabel,"+2 تمر و+4 عملات، بارك الله في الجيران");
           }else{
             speedBoostUntil=elapsed+40; sCook();
             toast("شاي الجيران أطيب","نشاطك زاد قليلًا");
           }
           closeDialog();
-        }},
-       {label:"ادخل وتجوّل في البيت",fn:function(){
-          closeDialog();
-          toast("ادخل من الباب","بيت "+hh.name+" مفتوح لك، تجوّل بأدب");
-        }},
-       {label:"إغلاق",ghost:true,fn:closeDialog}]);
-  }});
-});
+        }});
+      }
+      if(hh.own&&typeof openDailyWord==="function"){
+        buttons.push({label:"كلمة اليوم وفانوس بيتك",
+          fn:function(){ openDailyWord(); }});
+      }
+      buttons.push({
+        label:(hh.own||invited)?"ادخل وتجوّل في البيت":"اطلب الإذن بالدخول",
+        fn:function(){
+          if(hh.own||invited){
+            closeDialog();
+            toast("ادخل من الباب","بيت "+hh.displayLabel+" مفتوح لك، تجوّل بأدب");
+          }else if(typeof knockHouse==="function"){
+            knockHouse(hh);
+          }
+        }});
+      buttons.push({label:"إغلاق",ghost:true,fn:closeDialog});
+      showDialog(
+        hh.own?"بيتك الحقيقي — "+hh.displayLabel:"بيت "+hh.displayLabel,
+        (hh.own?
+          "هذا بيتك في قرية أَثَر الحقيقية، تفضّل بالدخول متى شئت.":
+          hh.displayLabel+": «يا هلا يا "+playerName+"! تفضّل، البيت بيتك. شاي ولا قهوة عربية؟»")+
+        (details.length?"\n"+details.join(" · "):"")+"\n"+fact,
+        buttons);
+    }});
+}
+houses.slice().forEach(registerNeighbourVisit);
 /* crafted pieces appear in your own house */
 var homeCraftMeshes={};
 (function(){
@@ -7120,8 +8481,8 @@ function deliveryDestinations(){
       pos:function(){ return {x:n.pos.x,z:n.pos.z}; }});
   });
   houses.forEach(function(hh){
-    if(hh.name&&hh.name.charAt(0)==="@"){
-      dests.push({toName:"بيت "+hh.name,
+    if(!basicsMode&&(hh.realVillage||(hh.name&&hh.name.charAt(0)==="@"))){
+      dests.push({toName:hh.plotIndex===0?hh.displayLabel:"بيت "+hh.displayLabel,
         pos:function(){ return {x:hh.doorX+hh.outX*2.6,z:hh.doorZ+hh.outZ*2.6}; }});
     }
   });
@@ -7415,6 +8776,7 @@ extraInteracts.push({x:5.2,z:13.6,r:4.8,label:"شارك في مسابقات ال
     for(var i=0;i<count*3&&spots.length<count;i++){
       var x=rand(-41,56),z=rand(-56,46);
       if(avoidPath&&(Math.abs(x)<5.8||Math.abs(z-6)<5.8))continue;
+      if(pointInRealVillagePlot(x,z,0.7)||pointOnVillageAvenue(x,z,0.7))continue;
       if(houses.some(function(hh){
         return Math.abs(x-hh.x)<hh.w/2+0.7&&Math.abs(z-hh.z)<hh.d/2+0.7;
       }))continue;
@@ -7791,19 +9153,61 @@ function openAccountMenu(){
   try{ saved=readSlot(currentSaveKey()); }catch(e){}
   var ch=(typeof CHARACTERS!=="undefined")?
     CHARACTERS.filter(function(c){return c.id===selectedCharacter;})[0]:null;
+  refreshAtharAccountUI();
+  var ownHouse=(typeof ownRealHouse==="function")?ownRealHouse():null;
+  var daily=dailyBenefitInfo();
+  var guest=villageGuestInfo(true);
+  var badges=atharSiteBadges().filter(function(b){return b.earned;})
+    .map(function(b){return b.icon+" "+b.label;}).join(" · ");
   openPanel(L("حسابي","My account"),
     L("أهلًا ","Welcome ")+menuName()+" · "+modeLabel()+
     (ch?" · "+L("شخصيتك: ","Character: ")+(uiLang==="en"?ch.nameEn:ch.name):""),
     [
+    {name:atharLevelLabel()+" · "+arNum(atharSiteState.xp)+" XP",
+     desc:atharAccountStatusText()+(badges?"\n"+badges:""),
+     go:L("الإنجازات","Achievements"),fn:openAchievementsMenu},
+    {name:L("كلمة اليوم عند باب بيتك","Daily word at your door"),
+     desc:(uiLang==="en"?daily.benefit.text:daily.benefit.text)+" — "+
+       daily.benefit.source+" · "+
+       (daily.done?L("طبّقتها وفانوسك مشتعل ✓","Applied — your lantern is lit ✓")
+                  :L("زر «طبّقتها» يعطيك +5 XP","“I applied it” gives +5 XP")),
+     go:L("افتح","Open"),fn:function(){ openDailyWord(); }},
+    {name:(uiLang==="en"?guest.guest.nameEn:guest.guest.nameAr)+" · "+
+       L("ضيف القرية","Village guest"),
+     desc:(guest.done?L("أجبت سؤال هذا الأسبوع ✓","This week's question is answered ✓")
+                     :L("موجود في المسجد، وسؤاله يعطيك +10 XP",
+                         "Waiting in the mosque; his question gives +10 XP")),
+     go:L("كلّمه","Talk"),fn:function(){ openVillageGuest(); }},
+    {name:L("الحضور الحي","Live presence"),
+     desc:presenceText()+L(" — عدد فقط، بلا أسماء"," — count only, no names"),
+     go:L("تمام","OK"),fn:closePanel},
     {name:L("عملاتي ونجومي","My coins & stars"),
      desc:arNum(state.coins)+L(" عملة · "," coins · ")+arNum(state.stars||0)+
        L(" نجمة أَثَر · "," Athar stars · ")+arNum(state.lanterns)+"/8 "+
        L("فوانيس ذهبية","golden lanterns"),
      go:L("استخدم النجوم","Spend stars"),fn:openStarsPanel},
     {name:L("بيتي في القرية","My house in the village"),
-     desc:L("بيت النور مرتبط بحسابك — ادخله وعدّله من الداخل على ذوقك",
-            "Bayt al-Noor is linked to your account — enter and decorate it inside"),
-     go:L("العب","Play"),fn:function(){ closePanel(); if(!state.started)document.getElementById("startBtn").click(); }},
+     desc:ownHouse?
+       ((ownHouse.plotIndex===0?L("بيت النور","Bayt al-Noor"):ownHouse.displayLabel)+
+        " · "+(ownHouse.districtLabel||"")+" · "+houseStyleSummary(ownHouse)+
+        L(" — علامة «بيتك» فوقه"," — marked “Your house”")):
+       (linkedHouseUsername?
+         L("بيتك @","Your house @")+linkedHouseUsername+
+           L(" يُربط عند اكتمال تحميل البيوت"," will link when houses finish loading"):
+         L("بيتك الذي تختار اسمه موجود في القرية — ادخله وعدّله من الداخل",
+           "Your named house is in the village — enter and decorate it inside")),
+     go:ownHouse?L("اذهب لبيتي","Go to my house"):L("العب","Play"),
+     fn:function(){
+       closePanel();
+       if(!state.started){ document.getElementById("startBtn").click(); return; }
+       if(basicsMode){
+         toast(L("وضع الأساسيات فقط بلا بيوت","Basics-only mode has no houses"),
+           L("بدّل لقرية كاملة لزيارة بيتك","Switch to the full village to visit it"));
+         return;
+       }
+       if(ownHouse&&typeof positionAtHouseDoor==="function")
+         positionAtHouseDoor(ownHouse,4.2,true);
+     }},
     {name:L("تقدمي المحفوظ","My saved progress"),
      desc:saved?L("عندك تقدم محفوظ باسمك — أكمل من حيث وقفت",
                   "You have progress saved under your name — continue where you left off")
@@ -7870,6 +9274,27 @@ function openNewsMenu(){
   openPanel(L("أخبار القرية","Village news"),
     gregDateStr(gameClock.date)+" · "+hijriDateStr(gameClock.date),
     [
+    {name:L("في القرية الآن","In the village now"),
+     desc:presenceText()+L(" — عدد فقط، بلا أسماء"," — count only, no names"),
+     go:L("تمام","OK"),fn:closePanel},
+    {name:L("كلمة اليوم","Daily word"),
+     desc:(function(){var d=dailyBenefitInfo();
+       return d.benefit.text+" — "+d.benefit.source+" · "+
+         (d.done?L("طبّقتها وفانوس بيتك مشتعل ✓","Applied — your house lantern is lit ✓")
+                :L("عند باب بيتك، وزر «طبّقتها» +5 XP","At your door; “I applied it” gives +5 XP"));})(),
+     go:L("افتح","Open"),fn:function(){ openDailyWord(); }},
+    {name:L("ضيف القرية هذا الأسبوع","This week's village guest"),
+     desc:(function(){var g=villageGuestInfo(true);
+       return (uiLang==="en"?g.guest.nameEn:g.guest.nameAr)+" · "+
+         (g.done?L("أجبت سؤاله ✓","Question answered ✓")
+                :L("في المسجد، وسؤاله +10 XP","In the mosque; his question gives +10 XP"));})(),
+     go:L("كلّمه","Talk"),fn:function(){ openVillageGuest(); }},
+    {name:L("مدن الأطلس المفتوحة","Open Atlas cities"),
+     desc:CITIES.filter(function(c){return c.id!=="village"&&atlasCityUnlocked(c.id);})
+       .map(function(c){return atlasDisplayName(c);}).join(" · ")+
+       L(" — وغير المنشورة بالموقع مقفلة قريبًا",
+         " — unpublished cities stay locked as coming soon"),
+     go:L("الأطلس","Atlas"),fn:openAtlas},
     {name:L("الصلاة القادمة: ","Next prayer: ")+prayerNameEn(np.name),
      desc:L("الساعة ","At ")+fmtClock(np.at)+L(" — تُرفع تلقائيًا في وقتها، وصلِّ مع الجماعة في المسجد",
             " — called automatically at its time; pray with the congregation at the mosque"),
@@ -7892,32 +9317,42 @@ function openNewsMenu(){
     ]);
 }
 function openAchievementsMenu(){
-  var books=Object.keys(state.booksRead||{}).length;
-  var list=[
-    [L("جامع الفوانيس","Lantern collector"),state.lanterns>=5,arNum(Math.min(state.lanterns,8))+"/8"],
-    [L("ذاكر الله","Remembrance"),state.tasbih>=10,arNum(Math.min(state.tasbih,10))+"/10"],
-    [L("صديق الأهالي","Friend of the villagers"),state.talked>=3,arNum(Math.min(state.talked,3))+"/3"],
-    [L("تاجر السوق","Market trader"),!!(state.bought&&state.sold),L("شراء وبيع","Buy & sell")],
-    [L("صاحب بيت","Home owner"),!!state.homeEdited,L("عدّل بيتك من الداخل","Decorate your house")],
-    [L("نجم الفعاليات","Event star"),!!state.eventDone,L("شارك في فعالية","Join an event")],
-    [L("رحّالة الأطلس","Atlas traveller"),!!state.traveled,L("سافر لمدينة أخرى","Travel to another city")],
-    [L("صيّاد البركة","Pond fisher"),!!state.fished,L("اصطد سمكة","Catch a fish")],
-    [L("زارع النخيل","Palm farmer"),!!state.farmed,L("ازرع واحصد","Plant & harvest")],
-    [L("مصلّي الجماعة","Congregation prayer"),!!state.prayed,L("صلِّ عند الأذان","Pray at adhan")],
-    [L("صانع بيديه","Hand crafter"),!!state.crafted,L("اصنع في ورشة","Craft at a workshop")],
-    [L("موصّل الطرود","Parcel courier"),(state.delivered||0)>0,arNum(state.delivered||0)],
-    [L("قارئ المكتبة","Library reader"),books>0,arNum(books)],
-    [L("بطل المسابقات","Contest champion"),!!state.contested,L("شارك في مسابقة","Join a contest")]
-  ];
-  var done=list.filter(function(a){return a[1];}).length;
+  refreshAtharAccountUI();
+  if(typeof syncOpenWorldXpAwards==="function")syncOpenWorldXpAwards(false);
+  var game=(typeof openWorldAchievements==="function")?
+    openWorldAchievements():[];
+  var site=atharSiteBadges();
+  var done=game.filter(function(a){return a.earned;}).length;
+  var rows=[{
+    name:atharLevelLabel()+" · "+arNum(atharSiteState.xp)+" XP",
+    desc:atharAccountStatusText(),here:true,go:"XP",
+    fn:function(){ toast(atharLevelLabel(),
+      arNum(atharSiteState.xp)+" XP"); }
+  }];
+  site.forEach(function(b){
+    rows.push({name:b.icon+" "+b.label,
+      desc:L("شارة من موقع أَثَر","Badge from the ATHAR site"),
+      here:b.earned,go:b.earned?L("تم ✓","Done ✓"):L("لسه","Not yet"),
+      fn:function(){ toast(b.icon+" "+b.label,
+        b.earned?L("حصلت عليها في موقع أَثَر","Earned on the ATHAR site")
+                :L("أكملها في موقع أَثَر","Complete it on the ATHAR site")); }});
+  });
+  game.forEach(function(a){
+    var key="ow-achievement-"+a.id;
+    rows.push({name:a.label,
+      desc:a.desc+" · "+(atharSiteState.awarded[key]?
+        L("+5 XP انمنحت ✓","+5 XP awarded ✓"):L("إنجازها يعطي +5 XP","Earning it gives +5 XP")),
+      here:a.earned,go:a.earned?L("تم ✓","Done ✓"):L("لسه","Not yet"),
+      fn:function(){ toast(a.label,
+        a.earned?L("أنجزته، بارك الله فيك","Completed — may Allah bless you"):a.desc); }});
+  });
   openPanel(L("الإنجازات","Achievements"),
-    L("أنجزت ","You completed ")+arNum(done)+"/"+arNum(list.length)+
-    L(" · كل مهمة تنجزها تعطيك نجمتين"," · every quest gives you 2 stars"),
-    list.map(function(a){
-      return {name:a[0],desc:a[2],here:a[1],
-        go:a[1]?L("تم ✓","Done ✓"):L("لسه","Not yet"),
-        fn:function(){ toast(a[0],a[1]?L("أنجزته، بارك الله فيك","Completed — may Allah bless you"):a[2]); }};
-    }));
+    atharLevelLabel()+" · "+arNum(atharSiteState.xp)+" XP · "+
+    L("إنجازات العالم المفتوح ","Open-world achievements ")+
+    arNum(done)+"/"+arNum(game.length)+
+    L(" · المهام +10 XP والإنجازات +5 XP",
+      " · quests +10 XP, achievements +5 XP"),
+    rows);
 }
 function openHelpMenu(){
   openPanel(L("مساعدة","Help"),
@@ -7947,6 +9382,18 @@ function openHelpMenu(){
      desc:L("العملات للسوق والحرف، ونجوم أَثَر من المهام والفوانيس — اضغط عدّاد النجوم لاستخدامها",
             "Coins for the market and crafts; Athar stars from quests and lanterns — tap the star counter to spend them"),
      go:L("النجوم","Stars"),fn:openStarsPanel},
+    {name:L("حساب أَثَر وبيتك","ATHAR account & your house"),
+     desc:L("XP والمستوى والشارات من موقع أَثَر، وبيتك الحقيقي عليه علامة «بيتك». كلمة اليوم عند بابه وفانوسه يشتعل عند تطبيقها، وضيف الأسبوع في المسجد.",
+            "XP, level and badges come from ATHAR; your real house is marked “Your house”. The daily word is at its door, its lantern lights when applied, and the weekly guest is in the mosque."),
+     go:L("حسابي","Account"),fn:openAccountMenu},
+    {name:L("ترتيب القرية والأطلس","Village layout & Atlas"),
+     desc:L("المسجد شمالًا بساحته، وحوله الساحة والسوق والمكتبة والبئر. البيوت الحقيقية بأحياء الأنصار والنخيل والسوق والبئر على شوارع واسعة. مدن الأطلس لا تنفتح إلا بعد نشرها بموقع أَثَر.",
+            "Mosque and courtyard are north; plaza, market, library and well are central. Real houses sit in Ansar, Nakhil, Souq and Bir districts on wide streets. Atlas cities unlock only after publication on ATHAR."),
+     go:L("الأطلس","Atlas"),fn:openAtlas},
+    {name:L("الحضور الحي","Live presence"),
+     desc:L("عداد «في القرية الآن» يجمع موقع أَثَر والعالم المفتوح، وهو عدد فقط بلا أسماء.",
+            "The “here now” counter combines ATHAR and the open world — count only, no names."),
+     go:L("تمام","OK"),fn:closePanel},
     {name:L("الصوت واللغة","Sound & language"),
      desc:L("من الإعدادات: مستويات الصوت والصدى، والعربية أو الإنجليزية داخل اللعبة",
             "In Settings: volume levels and echo, plus Arabic or English in-game"),
@@ -8020,7 +9467,7 @@ function openStarsPanel(){
        sPickup(); autoSave();
        toast(L("أضيفت لحقيبتك: 3 تمر و1 عسل","Added to your bag: 3 dates and 1 honey"));
      }},
-    {name:L("فوانيس بيت النور","Bayt al-Noor lanterns"),
+    {name:L("فوانيس بيتك","Your house lanterns"),
      desc:(typeof homeLanterns!=="undefined"&&homeLanterns.visible)?
        L("فوانيس بيتك مشتعلة أصلًا","Your house lanterns are already lit"):
        L("10 نجوم تشعل فوانيس بيتك من الخارج دائمًا",
@@ -8032,7 +9479,7 @@ function openStarsPanel(){
        if(!spendStars(10))return;
        if(typeof homeLanterns!=="undefined")homeLanterns.visible=true;
        sBell(); autoSave();
-       toast(L("اشتعلت فوانيس بيت النور","Bayt al-Noor lanterns are lit"));
+       toast(L("اشتعلت فوانيس بيتك","Your house lanterns are lit"));
      }}
     ]);
 }
@@ -8056,7 +9503,7 @@ function openStoreMenu(){
      desc:L("أزياء وشخصيات جديدة لأهل القرية",
             "New outfits and characters for the village"),
      go:L("قريبًا","Soon"),fn:soon},
-    {name:L("حزمة أثاث بيت النور","Bayt al-Noor furniture pack"),
+    {name:L("حزمة أثاث بيتك","Your house furniture pack"),
      desc:L("سجاد وأثاث وفوانيس لتزيين بيتك من الداخل والخارج",
             "Rugs, furniture and lanterns to decorate your house inside and out"),
      go:L("قريبًا","Soon"),fn:soon},
@@ -8106,7 +9553,12 @@ function makeSaveData(){
     booksRead:state.booksRead,bookPages:state.bookPages,
     contestBest:state.contestBest,visits:state.visits,
     guestSigned:state.guestSigned,guestChest:guestChestOpened,
-    zone:zoneName,pos:[Math.round(pPos.x*10)/10,Math.round(pPos.z*10)/10],
+    zone:zoneName,
+    zoneId:(typeof currentZoneId==="function"?currentZoneId():"village"),
+    accountHouse:linkedHouseUsername||"",
+    gender:(typeof selectedGender!=="undefined"?selectedGender:"male"),
+    atharXp:(typeof atharSiteState!=="undefined"?atharSiteState.xp:0),
+    pos:[Math.round(pPos.x*10)/10,Math.round(pPos.z*10)/10],
     heading:pHeading,
     clock:{date:gameClock.date.toISOString(),minutes:Math.floor(gameClock.minutes)},
     character:selectedCharacter,lang:uiLang,
@@ -8198,7 +9650,16 @@ function applySaveData(data){
     leafPoints.visible=weather.season===2;
     if(WEATHERS[data.weather.kind])setWeather(data.weather.kind,false);
   }
-  var city=CITIES.filter(function(c){return c.name===data.zone;})[0]||CITIES[0];
+  if(!atharUrlIdentity.house&&data.accountHouse){
+    linkedHouseUsername=atharNormalizeUsername(data.accountHouse);
+  }
+  var city=(typeof atlasCityForSave==="function"?
+    atlasCityForSave(data):null)||
+    CITIES.filter(function(c){return c.name===data.zone;})[0]||CITIES[0];
+  if(city.id!=="village"&&typeof atlasCityUnlocked==="function"&&
+     !atlasCityUnlocked(city.id))city=CITIES[0];
+  if(city.id!=="village"&&typeof ensureAtlasCityBuilt==="function")
+    ensureAtlasCityBuilt(city);
   zoneCenter={x:city.cx,z:city.cz}; zoneName=city.name;
   var px=data.pos?data.pos[0]:city.spawn[0], pz=data.pos?data.pos[1]:city.spawn[1];
   pPos.set(clamp(px,city.cx-WORLD,city.cx+WORLD),0,clamp(pz,city.cz-WORLD,city.cz+WORLD));
@@ -8215,6 +9676,7 @@ function applySaveData(data){
   if(data.worldType)worldTypeSel=data.worldType;
   rebuildBlocks(data.blocks||[]);
   refreshHomeCrafts();
+  applyPlayerHouseMatch();
   refreshHUD();
 }
 function saveKey(name){ return "athar-save:"+String(name||"").trim().toLowerCase(); }
@@ -8253,6 +9715,7 @@ function autoSave(force){
       found.updated=Date.now();
       setVillageIndex(list);
     }
+    if(typeof queueAccountSave==="function")queueAccountSave(!!force,!!force);
   }catch(e){}
 }
 function readSlot(key){
@@ -8288,10 +9751,18 @@ function freshData(){
 function loadSlotOrFresh(){
   var data=readSlot(currentSaveKey());
   if(!data&&playMode!=="room")data=readSlot(saveKey(playerName)); /* legacy save */
+  var accountData=(typeof accountSaveCandidate==="function")?
+    accountSaveCandidate():null;
+  if(accountData&&(!data||
+     (Number(accountData.updated)||0)>(Number(data.updated)||0))){
+    data=accountData;
+    try{ localStorage.setItem(currentSaveKey(),JSON.stringify(data)); }catch(e){}
+  }
   var keepMode=playMode, keepRoom=roomCode;
   try{ applySaveData(data||freshData()); }
   catch(e){ applySaveData(freshData()); }
   setPlayMode(keepMode,keepRoom);
+  if(typeof queueAccountSave==="function")queueAccountSave(false);
 }
 function switchMode(mode,code){
   if(state.started)autoSave();
@@ -8435,6 +9906,9 @@ function applyWorldType(){
   houseGroups.forEach(function(g){ g.visible=!basicsMode; });
   npcs.forEach(function(n){ n.person.group.visible=!basicsMode; });
   greeters.forEach(function(person){ person.group.visible=!basicsMode; });
+  if(typeof refreshOwnHouseMarker==="function")refreshOwnHouseMarker();
+  if(typeof refreshDailyWordLantern==="function")refreshDailyWordLantern();
+  if(typeof refreshVillageGuest==="function")refreshVillageGuest();
 }
 function setPlayMode(mode,code){
   playMode=(mode==="offline"||mode==="room")?mode:"public";
@@ -8508,54 +9982,72 @@ applyQuality(false);
 
 /* ===== House locks: only the owner and the invited may enter ===== */
 state.invitedHouses=state.invitedHouses||{};
+function houseInviteKey(hh){ return hh.username||hh.name; }
 function doorPassable(hh){
   if(!hh||!hh.private)return true;
   if(hh.own)return true;
-  if(state.invitedHouses&&state.invitedHouses[hh.name])return true;
+  if(state.invitedHouses&&state.invitedHouses[houseInviteKey(hh)])return true;
   /* never trap the player inside */
   return Math.abs(pPos.x-hh.x)<hh.w/2-0.2&&Math.abs(pPos.z-hh.z)<hh.d/2-0.2;
 }
 function knockHouse(hh){
   sTalk();
-  if(state.invitedHouses[hh.name]){
-    showDialog("بيت "+hh.name,"أنت مدعو إلى هذا البيت، تفضّل بالدخول متى شئت.",
+  var key=houseInviteKey(hh);
+  var label=hh.displayLabel||hh.name;
+  if(hh.own){
+    showDialog("بيتك الحقيقي — "+label,
+      "هذا بيتك في قرية أَثَر الحقيقية، ادخل من الباب متى شئت."+
+      (typeof houseStyleSummary==="function"?"\n"+houseStyleSummary(hh):""),
+      [{label:"كلمة اليوم وفانوس بيتك",fn:function(){ openDailyWord(); }},
+       {label:"تمام",ghost:true,fn:closeDialog}]);
+    return;
+  }
+  if(state.invitedHouses[key]){
+    showDialog("بيت "+label,"أنت مدعو إلى هذا البيت، تفضّل بالدخول متى شئت.",
       [{label:"تمام",fn:closeDialog}]);
     return;
   }
-  showDialog("باب بيت "+hh.name,
+  showDialog("باب بيت "+label,
     "هذا بيت خاص، لا يدخله إلا صاحبه والمدعو. اطرق الباب واطلب الإذن، أو قدّم هدية صغيرة.",
     [{label:"اطلب الإذن بالدخول",fn:function(){
         if(state.talked>=3){
-          state.invitedHouses[hh.name]=true;
+          state.invitedHouses[key]=true;
           sQuest(); autoSave();
-          showDialog(hh.name,"أهلًا بك يا "+playerName+"، سمعنا عنك خيرًا. تفضّل، أنت مدعو عندنا دائمًا.",
+          showDialog(label,"أهلًا بك يا "+playerName+"، سمعنا عنك خيرًا. تفضّل، أنت مدعو عندنا دائمًا.",
             [{label:"شكرًا لكم",fn:closeDialog}]);
         }else{
-          showDialog(hh.name,"عفوًا، لا نعرفك بعد. تعرّف على أهالي القرية أولًا ثم عد إلينا.",
+          showDialog(label,"عفوًا، لا نعرفك بعد. تعرّف على أهالي القرية أولًا ثم عد إلينا.",
             [{label:"حسنًا",fn:closeDialog}]);
         }
       }},
      {label:"قدّم هدية (5 عملات)",fn:function(){
         if(state.coins<5){
-          showDialog(hh.name,"هديتك مقبولة بنيتك، لكن عملاتك لا تكفي الآن.",
+          showDialog(label,"هديتك مقبولة بنيتك، لكن عملاتك لا تكفي الآن.",
             [{label:"حسنًا",fn:closeDialog}]);
           return;
         }
         addCoins(-5);
-        state.invitedHouses[hh.name]=true;
+        state.invitedHouses[key]=true;
         sQuest(); autoSave();
-        showDialog(hh.name,"جزاك الله خيرًا على الهدية يا "+playerName+"! البيت بيتك، تفضّل بالدخول متى شئت.",
+        showDialog(label,"جزاك الله خيرًا على الهدية يا "+playerName+"! البيت بيتك، تفضّل بالدخول متى شئت.",
           [{label:"بارك الله فيكم",fn:closeDialog}]);
       }},
      {label:"إغلاق",ghost:true,fn:closeDialog}]);
 }
-houses.forEach(function(hh){
-  if(!hh.private||hh.own)return;
+function registerHouseKnock(hh){
+  if(!hh||!hh.private||(hh.own&&!hh.realVillage))return;
   extraInteracts.push({
-    x:hh.doorX+hh.outX*1.7,z:hh.doorZ+hh.outZ*1.7,r:2.7,
-    label:function(){ return state.invitedHouses[hh.name]?"ادخل بيت "+hh.name:"اطرق باب "+hh.name; },
+    x:hh.doorX+hh.outX*1.25,z:hh.doorZ+hh.outZ*1.25,r:2.2,
+    villageHouse:!!hh.villageHouse,
+    label:function(){
+      if(hh.own)return "ادخل بيتك";
+      return state.invitedHouses[houseInviteKey(hh)]?
+        "ادخل بيت "+(hh.mapName||hh.name):
+        "اطرق باب "+(hh.mapName||hh.name);
+    },
     fn:function(){ knockHouse(hh); }});
-});
+}
+houses.forEach(registerHouseKnock);
 function inviteNPC(n){
   closeDialog();
   var home=houses.filter(function(hh){return hh.own;})[0];
@@ -9656,7 +11148,11 @@ function saveStartPrefs(){
 (function restoreStart(){
   if(startPrefs.nightHome)document.body.classList.add("nightHome");
   if(startPrefs.worldType)worldTypeSel=startPrefs.worldType;
-  if(startPrefs.mode&&startPrefs.mode!=="public")
+  var deepLink=typeof atharUrlIdentity!=="undefined"&&
+    (atharUrlIdentity.photo||atharUrlIdentity.goto==="house"||
+     atharUrlIdentity.goto==="word"||
+     (atharUrlIdentity.goto&&atharUrlIdentity.goto.charAt(0)==="@"));
+  if(startPrefs.mode&&startPrefs.mode!=="public"&&!deepLink)
     setTimeout(function(){ setPlayMode(startPrefs.mode); },60);
   var nameInput=document.getElementById("playerNameInput");
   if(nameInput&&startPrefs.name&&!nameInput.value)nameInput.value=startPrefs.name;
@@ -9685,8 +11181,8 @@ var PLACES=[
   ["النهر والجسر",-74,6],["الميناء والبحر",0,82],["مزرعة النخيل",-66,48],
   ["سباق الخيل",78,38],["بركة الصيد",-38,-25],["الواحة الشمالية",-62,-98],
   ["جزيرة البحر",34,118],["غابة الصنوبر",105,-55],["مرج الزهور",-105,70],
-  ["البحيرة",88,66],["الوادي والكهف",70,-80],["حي الياسمين",-28,-20],
-  ["حي الفانوس",22,-24],["حي النخيل",-28,40],["حي البحر",27,34]
+  ["البحيرة",88,66],["الوادي والكهف",70,-80],["حيّ الأنصار",-15,-18],
+  ["بستان النخيل",23,-10],["بئر أَثَر",-29,32],["سوق المدينة",23,25.5]
 ];
 function openPlaceSearch(){
   openPanel("ابحث عن مكان","اختر مكانًا وسنرشدك إليه بعلامة على الخريطة",
@@ -9979,6 +11475,1053 @@ extraUpdate=function(dt){
   }
 };
 
+
+/* ===== ATHAR account link: XP, daily word, weekly guest, account save =====
+   The site and game share localStorage on the ATHAR domain. XP awards use
+   the site's exact keys, so benefit/guest rewards cannot repeat between the
+   site and the game. Public presence carries a timestamp only: no names. */
+var ATHAR_BENEFITS_AR=[{"text":"إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى","source":"صحيح البخاري 1؛ صحيح مسلم 1907","meaning":"قيمة عملك عند الله تبدأ من نيتك قبل صورته.","action":"قبل أول عمل اليوم، سمِّ نيتك في قلبك: لمن ولماذا؟"},{"text":"لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه","source":"صحيح البخاري 13؛ صحيح مسلم 45","meaning":"كمال الإيمان أن تتمنى الخير لغيرك كما تتمناه لنفسك.","action":"ادعُ اليوم لشخص بخير تتمناه لنفسك، أو شاركه فرصة نافعة."},{"text":"الدين النصيحة","source":"صحيح مسلم 55","meaning":"الدين إخلاص وصدق ونصح لله ولكتابه وللناس.","action":"قدّم نصيحة صادقة بلطف لشخص واحد اليوم، أو اقبل نصيحة دون دفاع."},{"text":"الحلال بيّن والحرام بيّن، وبينهما أمور مشتبهات","source":"صحيح البخاري 52؛ صحيح مسلم 1599","meaning":"من ترك الشبهات حفظ دينه وعرضه وقلبه.","action":"اترك اليوم شيئًا واحدًا تشك في حلّه، ولو كان صغيرًا."},{"text":"من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت","source":"صحيح البخاري؛ صحيح مسلم","meaning":"كلامك إما بناء أو صمت يحفظك.","action":"قبل أن ترد على رسالة مستفزة، انتظر دقيقة واختر كلمة طيبة أو الصمت."},{"text":"من حسن إسلام المرء تركه ما لا يعنيه","source":"سنن الترمذي","meaning":"ترك الفضول علامة حسن الإسلام وراحة القلب.","action":"أغلق اليوم باب فضول واحد: خبر أو حساب لا ينفعك."},{"text":"ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب","source":"صحيح البخاري؛ صحيح مسلم","meaning":"القوة الحقيقية ضبط النفس وقت الغضب.","action":"إذا غضبت اليوم: اسكت، غيّر مكانك، وتوضأ إن استطعت."},{"text":"يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا","source":"صحيح البخاري 69؛ صحيح مسلم 1733","meaning":"الدعوة والتعليم والقيادة بالتيسير والبشارة.","action":"بسّط اليوم مهمة على شخص، وابدأ معه بكلمة تشجيع."},{"text":"الطهور شطر الإيمان، والحمد لله تملأ الميزان","source":"صحيح مسلم 223","meaning":"الطهارة والحمد والصلاة والصدقة والصبر نور وبرهان.","action":"جدّد وضوءك اليوم وقل الحمد لله بتدبر مرة واحدة على الأقل."},{"text":"إن الدين يسر، ولن يشاد الدين أحد إلا غلبه","source":"صحيح البخاري 39","meaning":"الاستمرار المعتدل خير من الحماس المنقطع.","action":"اختر عبادة صغيرة تستطيع الدوام عليها، وابدأها اليوم."},{"text":"من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة","source":"صحيح مسلم 2699","meaning":"طلب العلم طريق ميسّر إلى الجنة.","action":"اقرأ أو اسمع درسًا موثقًا 10 دقائق اليوم ودوّن فائدة واحدة."},{"text":"كن في الدنيا كأنك غريب أو عابر سبيل","source":"صحيح البخاري","meaning":"الدنيا محطة عبور، فلا تجعلها كل همك.","action":"راجع اليوم شيئًا تتشبث به: هل ينفعك في آخرتك؟ خفف منه خطوة."},{"text":"احفظ الله يحفظك، احفظ الله تجده تجاهك","source":"سنن الترمذي 2516","meaning":"من حفظ حدود الله حفظه الله في دينه ودنياه.","action":"احفظ اليوم حدًا واحدًا: صلاة في وقتها، أو نظر، أو لسان."},{"text":"خيركم من تعلّم القرآن وعلّمه","source":"صحيح البخاري 5027","meaning":"أفضل الناس من جمع بين تعلم القرآن وتعليمه.","action":"اقرأ صفحة من القرآن اليوم وعلّم آية أو معناها لشخص."},{"text":"أحب الأعمال إلى الله أدومها وإن قلّ","source":"صحيح البخاري؛ صحيح مسلم","meaning":"القليل الدائم أحب من الكثير المنقطع.","action":"ثبّت عملًا صغيرًا يوميًا: ركعتين، صفحة، أو ذكرًا بعدد ثابت."},{"text":"تبسّمك في وجه أخيك صدقة","source":"سنن الترمذي","meaning":"أبواب الصدقة واسعة، ومنها البشاشة.","action":"ابتسم اليوم في وجه ثلاثة أشخاص وسلّم عليهم."},{"text":"إماطة الأذى عن الطريق صدقة","source":"صحيح البخاري؛ صحيح مسلم","meaning":"إزالة ما يؤذي الناس عبادة وصدقة.","action":"أزل اليوم أذى من طريق أو مكان عام، أو نظّف موضعًا مشتركًا."},{"text":"سبعة يظلهم الله في ظله يوم لا ظل إلا ظله","source":"صحيح البخاري 660؛ صحيح مسلم 1031","meaning":"منهم شاب نشأ في عبادة الله، ورجل قلبه معلق بالمساجد، ومتصدق أخفى صدقته.","action":"تصدق اليوم بشيء صغير سرًا لا يعلمه إلا الله."},{"text":"الرجل على دين خليله، فلينظر أحدكم من يخالل","source":"سنن أبي داود؛ سنن الترمذي","meaning":"الصحبة تصنع الدين والخلق دون أن تشعر.","action":"تواصل اليوم مع صديق صالح، وقلل وقت صحبة تجرّك للغفلة."},{"text":"اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن","source":"سنن الترمذي","meaning":"تقوى في السر والعلن، وتوبة عملية، وخلق حسن.","action":"إذا أخطأت اليوم فأتبع الخطأ فورًا بحسنة: استغفار أو صدقة أو اعتذار."},{"text":"إن من أحبكم إليّ وأقربكم مني مجلسًا يوم القيامة أحاسنكم أخلاقًا","source":"سنن الترمذي","meaning":"حسن الخلق طريق القرب من النبي ﷺ يوم القيامة.","action":"اختر خلقًا واحدًا اليوم: لين كلام، أو وفاء بوعد، أو كظم غيظ."},{"text":"لا تحاسدوا ولا تناجشوا ولا تباغضوا ولا تدابروا، وكونوا عباد الله إخوانًا","source":"صحيح مسلم","meaning":"الأخوة تُحفظ بترك الحسد والبغضاء والقطيعة.","action":"صِل اليوم شخصًا بينك وبينه جفاء برسالة طيبة قصيرة."},{"text":"المسلم أخو المسلم: لا يظلمه ولا يسلمه","source":"صحيح البخاري؛ صحيح مسلم","meaning":"من فرّج عن مسلم كربة فرّج الله عنه كربة من كرب يوم القيامة.","action":"فرّج اليوم كربة صغيرة عن شخص: قضاء حاجة أو كلمة تثبيت."},{"text":"اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه","source":"صحيح مسلم 804","meaning":"القرآن صاحب وشفيع لمن صاحبه في الدنيا.","action":"اقرأ اليوم ما تيسر من القرآن ولو خمس آيات بتدبر."},{"text":"كلمتان خفيفتان على اللسان، ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم","source":"صحيح البخاري 6406؛ صحيح مسلم 2694","meaning":"ذكر يسير وأجر عظيم.","action":"قلها اليوم مئة مرة في طريقك أو عملك."},{"text":"والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة","source":"صحيح البخاري","meaning":"الاستغفار عادة النبي ﷺ اليومية رغم عصمته.","action":"استغفر اليوم سبعين مرة على الأقل، موزعة على يومك."},{"text":"لا حول ولا قوة إلا بالله كنز من كنوز الجنة","source":"صحيح البخاري؛ صحيح مسلم","meaning":"تفويض الأمر لله كنز لا يفنى.","action":"عند كل همّ اليوم قلها بيقين، ثم خذ بسبب واحد عملي."},{"text":"إن الله رفيق يحب الرفق في الأمر كله","source":"صحيح البخاري؛ صحيح مسلم","meaning":"الرفق زينة كل أمر وسبب البركة فيه.","action":"عالج اليوم موقفًا مزعجًا برفق بدل الشدة، ولاحظ الفرق."},{"text":"الحياء شعبة من الإيمان","source":"صحيح البخاري 9؛ صحيح مسلم 35","meaning":"الحياء خلق يحفظ صاحبه من القبيح.","action":"اترك اليوم فعلًا تستحي أن يراك الله عليه، ولو في خلوتك."},{"text":"من غدا إلى المسجد أو راح أعدّ الله له في الجنة نزلًا كلما غدا أو راح","source":"صحيح البخاري؛ صحيح مسلم","meaning":"خطواتك إلى المسجد ضيافة معدة في الجنة.","action":"صلِّ اليوم فرضًا واحدًا على الأقل في المسجد إن استطعت."}];
+var ATHAR_BENEFITS_EN=[{"text":"Actions are but by intentions, and every person shall have only that which he intended.","source":"Sahih al-Bukhari 1; Sahih Muslim 1907","meaning":"The value of your deed begins with your intention, before its outward form.","action":"Before your first task today, name your intention in your heart: for whom, and why?"},{"text":"None of you truly believes until he loves for his brother what he loves for himself.","source":"Sahih al-Bukhari 13; Sahih Muslim 45","meaning":"Complete faith wishes good for others as you wish it for yourself.","action":"Pray today for someone to receive a good you wish for yourself, or share a useful opportunity."},{"text":"Religion is sincere advice.","source":"Sahih Muslim 55","meaning":"Religion is sincerity and honest counsel toward Allah, His Book, and people.","action":"Give one sincere, gentle piece of advice today — or accept one without defending yourself."},{"text":"The lawful is clear and the unlawful is clear, and between them are doubtful matters.","source":"Sahih al-Bukhari 52; Sahih Muslim 1599","meaning":"Whoever avoids doubtful matters protects his religion, honour and heart.","action":"Leave one doubtful thing today, even if it seems small."},{"text":"Whoever believes in Allah and the Last Day, let him speak good or remain silent.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Your words either build, or your silence protects you.","action":"Before replying to a provocative message, wait a minute and choose a kind word or silence."},{"text":"Part of the excellence of a person's Islam is leaving what does not concern him.","source":"Sunan al-Tirmidhi","meaning":"Leaving idle curiosity is a sign of sound Islam and a rested heart.","action":"Close one door of curiosity today: a feed or account that does not benefit you."},{"text":"The strong is not the one who wrestles others down; the strong is the one who controls himself in anger.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Real strength is self-control at the moment of anger.","action":"If you get angry today: stay silent, change your place, and make wudu if you can."},{"text":"Make things easy and do not make them difficult; give glad tidings and do not repel people.","source":"Sahih al-Bukhari 69; Sahih Muslim 1733","meaning":"Teaching, calling and leading are done with ease and encouragement.","action":"Simplify a task for someone today, and start with a word of encouragement."},{"text":"Purity is half of faith, and Alhamdulillah fills the scale.","source":"Sahih Muslim 223","meaning":"Purity, praise, prayer, charity and patience are light and proof.","action":"Renew your wudu today and say Alhamdulillah with reflection at least once."},{"text":"Religion is ease, and no one overburdens himself in religion except that it overwhelms him.","source":"Sahih al-Bukhari 39","meaning":"Steady moderation beats bursts of enthusiasm that stop.","action":"Choose a small act of worship you can keep up, and start it today."},{"text":"Whoever travels a path seeking knowledge, Allah makes easy for him a path to Paradise.","source":"Sahih Muslim 2699","meaning":"Seeking knowledge is a path made easy toward Paradise.","action":"Read or listen to a sourced lesson for 10 minutes today and note one benefit."},{"text":"Be in this world as if you were a stranger or a traveller on a road.","source":"Sahih al-Bukhari","meaning":"This world is a passing stop; do not make it your whole concern.","action":"Review one thing you cling to today: does it help your Hereafter? Loosen it one step."},{"text":"Guard Allah and He will guard you; guard Allah and you will find Him before you.","source":"Sunan al-Tirmidhi 2516","meaning":"Whoever guards Allah's limits, Allah guards him in religion and world.","action":"Guard one limit today: a prayer on time, your gaze, or your tongue."},{"text":"The best of you are those who learn the Qur'an and teach it.","source":"Sahih al-Bukhari 5027","meaning":"The best people combine learning the Qur'an with teaching it.","action":"Read a page of Qur'an today and teach a verse or its meaning to someone."},{"text":"The most beloved deeds to Allah are the most consistent, even if small.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Small and constant beats large and interrupted.","action":"Fix a small daily deed: two rak'ahs, a page, or a set count of dhikr."},{"text":"Your smile in your brother's face is charity.","source":"Sunan al-Tirmidhi","meaning":"The doors of charity are wide, and cheerfulness is one of them.","action":"Smile at three people today and greet them with salam."},{"text":"Removing something harmful from the road is charity.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Removing what harms people is worship and charity.","action":"Remove a hazard from a path or shared place today, or tidy a shared spot."},{"text":"Seven will be shaded by Allah on the Day when there is no shade but His.","source":"Sahih al-Bukhari 660; Sahih Muslim 1031","meaning":"Among them: a youth raised in worship, a heart attached to mosques, and one who hides his charity.","action":"Give a small charity in secret today, known to Allah alone."},{"text":"A man follows the religion of his close friend, so let each of you look at whom he befriends.","source":"Sunan Abi Dawud; Sunan al-Tirmidhi","meaning":"Company shapes religion and character without you noticing.","action":"Reach out to a righteous friend today, and reduce time with company that pulls you to heedlessness."},{"text":"Fear Allah wherever you are, follow a bad deed with a good one to erase it, and treat people with good character.","source":"Sunan al-Tirmidhi","meaning":"God-consciousness in private and public, practical repentance, and good character.","action":"If you slip today, follow it at once with a good deed: istighfar, charity, or an apology."},{"text":"Among the most beloved of you to me and closest to me on the Day of Resurrection are the best of you in character.","source":"Sunan al-Tirmidhi","meaning":"Good character is a path to closeness to the Prophet ﷺ on that Day.","action":"Pick one trait today: gentle speech, keeping a promise, or swallowing anger."},{"text":"Do not envy one another, do not hate one another, do not turn away from one another; be, O servants of Allah, brothers.","source":"Sahih Muslim","meaning":"Brotherhood is kept by leaving envy, hatred and cutting ties.","action":"Reconnect today with someone you have drifted from, with a short kind message."},{"text":"A Muslim is the brother of a Muslim: he does not wrong him nor abandon him.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Whoever relieves a Muslim's hardship, Allah relieves one of his hardships on the Day of Resurrection.","action":"Relieve a small hardship for someone today: run an errand or offer steadying words."},{"text":"Read the Qur'an, for it will come on the Day of Resurrection as an intercessor for its companions.","source":"Sahih Muslim 804","meaning":"The Qur'an is a companion and intercessor for whoever keeps its company.","action":"Read what is easy of the Qur'an today, even five verses with reflection."},{"text":"Two words light on the tongue, heavy in the scale: Subhanallahi wa bihamdih, Subhanallahil-Azim.","source":"Sahih al-Bukhari 6406; Sahih Muslim 2694","meaning":"An easy remembrance with a great reward.","action":"Say them one hundred times today, on your way or at work."},{"text":"By Allah, I seek Allah's forgiveness and repent to Him more than seventy times a day.","source":"Sahih al-Bukhari","meaning":"Seeking forgiveness was the Prophet's ﷺ daily habit, despite his protection from sin.","action":"Say astaghfirullah at least seventy times today, spread through your day."},{"text":"La hawla wa la quwwata illa billah is a treasure from the treasures of Paradise.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Entrusting your affair to Allah is a treasure that never runs out.","action":"With every worry today, say it with certainty, then take one practical step."},{"text":"Allah is Gentle and loves gentleness in all matters.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Gentleness adorns every matter and brings blessing to it.","action":"Handle an annoying situation gently today instead of harshly, and notice the difference."},{"text":"Modesty is a branch of faith.","source":"Sahih al-Bukhari 9; Sahih Muslim 35","meaning":"Modesty is a trait that guards its owner from ugliness.","action":"Leave one act today that you would be ashamed for Allah to see, even in private."},{"text":"Whoever goes to the mosque morning or evening, Allah prepares for him a place in Paradise each time.","source":"Sahih al-Bukhari; Sahih Muslim","meaning":"Your steps to the mosque are hospitality prepared in Paradise.","action":"Pray at least one obligatory prayer in the mosque today if you can."}];
+var ATHAR_VILLAGE_GUESTS=[{"id":"salman","icon":"🌴","nameAr":"سلمان الفارسي رضي الله عنه","nameEn":"Salman al-Farsi (may Allah be pleased with him)","storyAr":"ترك سلمان بلاده فارس باحثًا عن الحق، وتنقّل بين الرهبان حتى وصل إلى المدينة وأسلم. ويوم الخندق أشار على النبي ﷺ بحفر خندق حول المدينة، فكانت فكرته سببًا في حمايتها.","storyEn":"Salman left Persia searching for the truth, travelling between monks until he reached Madinah and embraced Islam. At the Battle of the Trench he advised the Prophet ﷺ to dig a trench around Madinah, and his idea helped protect the city.","qAr":"ما الاقتراح الذي قدّمه سلمان يوم الخندق؟","qEn":"What did Salman suggest at the Battle of the Trench?","optsAr":["حفر خندق حول المدينة","بناء سور من الطين","الخروج لقتال قريش في الصحراء"],"optsEn":["Digging a trench around Madinah","Building a mud wall","Marching out to fight Quraysh in the desert"],"correct":0,"src":"سيرة ابن هشام · سير أعلام النبلاء للذهبي"},{"id":"bilal","icon":"🕌","nameAr":"بلال بن رباح رضي الله عنه","nameEn":"Bilal ibn Rabah (may Allah be pleased with him)","storyAr":"عُذّب بلال في مكة لأنه أسلم، فكان يردّد: «أحدٌ أحد». وبعد الهجرة صار أول مؤذن في الإسلام، يرفع الأذان بصوته من فوق مسجد النبي ﷺ في المدينة.","storyEn":"Bilal was tortured in Makkah for embracing Islam, repeating: 'Ahad, Ahad' (One, One). After the Hijrah he became the first mu'adhdhin in Islam, calling the adhan from atop the Prophet's Mosque in Madinah.","qAr":"من أول مؤذن في الإسلام؟","qEn":"Who was the first mu'adhdhin in Islam?","optsAr":["زيد بن حارثة","بلال بن رباح","عمار بن ياسر"],"optsEn":["Zayd ibn Harithah","Bilal ibn Rabah","Ammar ibn Yasir"],"correct":1,"src":"سيرة ابن هشام · سير أعلام النبلاء للذهبي"},{"id":"suhayb","icon":"🏺","nameAr":"صهيب الرومي رضي الله عنه","nameEn":"Suhayb ar-Rumi (may Allah be pleased with him)","storyAr":"لما أراد صهيب الهجرة إلى المدينة اعترضته قريش، فدلّهم على مكان ماله في مكة وترك لهم ثروته كلها مقابل أن يخلّوا سبيله، وهاجر بدينه.","storyEn":"When Suhayb wanted to migrate to Madinah, Quraysh stopped him, so he told them where his wealth was in Makkah and left them all of it in exchange for letting him go, migrating with his faith.","qAr":"ماذا ترك صهيب لقريش ليهاجر إلى المدينة؟","qEn":"What did Suhayb leave to Quraysh so he could migrate to Madinah?","optsAr":["بيته فقط","حصانه وسيفه","ماله وثروته كلها"],"optsEn":["Only his house","His horse and sword","All his wealth"],"correct":2,"src":"سيرة ابن هشام · سير أعلام النبلاء للذهبي"},{"id":"abubakr","icon":"🌙","nameAr":"أبو بكر الصديق رضي الله عنه","nameEn":"Abu Bakr as-Siddiq (may Allah be pleased with him)","storyAr":"رافق أبو بكر النبي ﷺ في الهجرة إلى المدينة، واختبأ معه في غار ثور، فقال له النبي ﷺ: «لا تحزن إن الله معنا»، وذكره الله في القرآن ثاني اثنين إذ هما في الغار.","storyEn":"Abu Bakr accompanied the Prophet ﷺ on the Hijrah to Madinah and hid with him in the cave of Thawr, where the Prophet ﷺ told him: 'Do not grieve; Allah is with us.' Allah mentioned him in the Quran as the second of two in the cave.","qAr":"من صاحب النبي ﷺ في غار ثور؟","qEn":"Who was the Prophet's ﷺ companion in the cave of Thawr?","optsAr":["عمر بن الخطاب","أبو بكر الصديق","علي بن أبي طالب"],"optsEn":["Umar ibn al-Khattab","Abu Bakr as-Siddiq","Ali ibn Abi Talib"],"correct":1,"src":"سورة التوبة · سيرة ابن هشام"}];
+
+function ownRealHouse(){
+  return realVillageHouses.filter(function(hh){ return hh.own; })[0]||null;
+}
+function separatePlayerHouse(){
+  return houses.filter(function(hh){ return hh.x===-22.5&&hh.z===14; })[0]||null;
+}
+function houseByUsername(username){
+  var key=atharNormalizeUsername(username);
+  if(!key)return null;
+  return realVillageHouses.filter(function(hh){
+    return atharNormalizeUsername(hh.username)===key;
+  })[0]||null;
+}
+function houseStyleSummary(hh){
+  if(!hh)return "";
+  var bits=[];
+  if(hh.styleTier>0)bits.push("⭐ "+houseTierLabel(hh.styleTier));
+  var st=hh.houseStyle||{};
+  var wallNames={sand:L("جدران رملية","sand walls"),cream:L("جدران كريمية","cream walls"),
+    rose:L("جدران وردية","rose walls"),olive:L("جدران زيتونية","olive walls"),
+    clay:L("جدران طينية","clay walls")};
+  var doorNames={brown:L("باب بني","brown door"),teal:L("باب أخضر","teal door"),
+    olive:L("باب زيتوني","olive door"),maroon:L("باب عنابي","maroon door")};
+  if(wallNames[st.wall])bits.push(wallNames[st.wall]);
+  if(doorNames[st.door])bits.push(doorNames[st.door]);
+  if(st.roof==="dome")bits.push(L("قبة","dome"));
+  if(st.roof==="flat")bits.push(L("سطح مستوٍ","flat roof"));
+  if(st.tree==="palm")bits.push(L("نخلة","palm tree"));
+  if(st.tree==="olive")bits.push(L("شجرة زيتون","olive tree"));
+  return bits.join(" · ");
+}
+
+var ownHouseMarker=null, ownHouseMarkerKey="";
+function refreshOwnHouseMarker(){
+  if(typeof nameSprite!=="function"||typeof scene==="undefined")return;
+  if(!ownHouseMarker){
+    ownHouseMarker=nameSprite(L("بيتك","Your house"),"#43d17c","");
+    ownHouseMarker.visible=false;
+    scene.add(ownHouseMarker);
+  }
+  var hh=ownRealHouse();
+  if(!hh||basicsMode){ ownHouseMarker.visible=false; return; }
+  var key=hh.username+"|"+L("ar","en");
+  if(key!==ownHouseMarkerKey){
+    ownHouseMarkerKey=key;
+    var fresh=nameSprite(L("بيتك","Your house"),"#43d17c","@"+hh.username);
+    var idx=allNameLabels.indexOf(fresh);
+    if(idx>=0)allNameLabels.splice(idx,1);
+    ownHouseMarker.material.map=fresh.material.map;
+    ownHouseMarker.material.needsUpdate=true;
+    ownHouseMarker.scale.copy(fresh.scale);
+    ownHouseMarker.userData.baseScale=fresh.scale.clone();
+  }
+  ownHouseMarker.position.set(hh.x,hh.h+6.25,hh.z);
+  ownHouseMarker.visible=true;
+}
+
+/* Daily word at the player's door, with a lantern that lights once applied. */
+function dailyBenefitInfo(){
+  var list=L(ATHAR_BENEFITS_AR,ATHAR_BENEFITS_EN);
+  var idx=Math.floor(Date.now()/86400000)%list.length;
+  var key="benefit-"+atharDayKey(0);
+  mergeAtharSiteStateFromStorage();
+  return {benefit:list[idx],index:idx,key:key,done:!!atharSiteState.awarded[key]};
+}
+var dailyWordGroup=new THREE.Group();
+var dailyWordSignAr=null, dailyWordSignEn=null;
+var dailyLanternGlass=null, dailyLanternGlow=null, dailyLanternLight=null;
+var dailyWordHouse=null;
+(function buildDailyWord(){
+  dailyWordGroup.visible=false;
+  scene.add(dailyWordGroup);
+  function dbox(w,h,d,x,y,z,c){
+    var m=new THREE.Mesh(boxGeo(w,h,d),typeof c==="object"?c:mat(c));
+    m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
+    dailyWordGroup.add(m); return m;
+  }
+  /* sign on one side of the door */
+  dbox(0.18,2.35,0.18,-2.85,1.18,0,woodMat(0x6b4423));
+  dbox(0.18,2.35,0.18,-1.25,1.18,0,woodMat(0x6b4423));
+  dbox(1.95,0.18,0.2,-2.05,2.48,0,woodMat(0x5d3d1e));
+  dailyWordSignAr=signMesh("كلمة اليوم",1.95,0.62);
+  dailyWordSignAr.position.set(-2.05,1.92,0);
+  dailyWordGroup.add(dailyWordSignAr);
+  dailyWordSignEn=signMesh("Daily word",1.95,0.62);
+  dailyWordSignEn.position.set(-2.05,1.92,0);
+  dailyWordSignEn.visible=false;
+  dailyWordGroup.add(dailyWordSignEn);
+  /* lantern on the other side */
+  dbox(0.2,2.75,0.2,2.05,1.38,0,woodMat(0x4a3016));
+  dbox(0.72,0.34,0.72,2.05,0.17,0,texMat(stoneTex,0xa68a63));
+  dbox(0.12,0.12,0.72,2.05,2.78,0.28,0x4a3016);
+  dbox(0.08,0.42,0.08,2.05,2.58,0.58,0x4a3016);
+  dailyLanternGlass=new THREE.MeshLambertMaterial({
+    color:0x6b6252,emissive:0x1a1408,transparent:true,opacity:0.96});
+  var glass=new THREE.Mesh(boxGeo(0.56,0.78,0.56),dailyLanternGlass);
+  glass.position.set(2.05,2.02,0.58); glass.castShadow=true;
+  dailyWordGroup.add(glass);
+  dbox(0.74,0.16,0.74,2.05,2.48,0.58,0xa8741f);
+  dbox(0.64,0.14,0.64,2.05,1.58,0.58,0xa8741f);
+  dbox(0.34,0.34,0.34,2.05,2.72,0.58,0xf2c96b).rotation.y=Math.PI/4;
+  dailyLanternGlow=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTex,transparent:true,depthWrite:false,opacity:0,color:0xffd98a}));
+  dailyLanternGlow.scale.set(2.7,2.7,1);
+  dailyLanternGlow.position.set(2.05,2.02,0.72);
+  dailyWordGroup.add(dailyLanternGlow);
+  dailyLanternLight=new THREE.PointLight(0xffc98a,0,10,1.8);
+  dailyLanternLight.position.set(2.05,2.1,0.9);
+  dailyWordGroup.add(dailyLanternLight);
+  extraInteracts.push({
+    pos:function(){
+      if(!dailyWordHouse||basicsMode)return null;
+      var rightX=Math.cos(dailyWordHouse.ry), rightZ=-Math.sin(dailyWordHouse.ry);
+      return {
+        x:dailyWordHouse.doorX+dailyWordHouse.outX*0.9-rightX*2.05,
+        z:dailyWordHouse.doorZ+dailyWordHouse.outZ*0.9-rightZ*2.05
+      };
+    },
+    r:2.7,villageHouse:true,
+    label:function(){ return L("اقرأ كلمة اليوم عند باب بيتك","Read today's word at your door"); },
+    fn:function(){ openDailyWord(); }
+  });
+})();
+function refreshDailyWordLantern(){
+  if(!dailyWordGroup)return;
+  var hh=ownRealHouse()||separatePlayerHouse();
+  dailyWordHouse=hh;
+  if(!hh||basicsMode){ dailyWordGroup.visible=false; return; }
+  dailyWordGroup.position.set(
+    hh.doorX+hh.outX*0.38,0,hh.doorZ+hh.outZ*0.38);
+  dailyWordGroup.rotation.y=hh.ry;
+  dailyWordGroup.visible=true;
+  if(dailyWordSignAr)dailyWordSignAr.visible=L(true,false);
+  if(dailyWordSignEn)dailyWordSignEn.visible=L(false,true);
+  var info=dailyBenefitInfo();
+  if(dailyLanternGlass){
+    dailyLanternGlass.color.setHex(info.done?0xffd98a:0x6b6252);
+    dailyLanternGlass.emissive.setHex(info.done?0xc98f2e:0x1a1408);
+    dailyLanternGlass.emissiveIntensity=info.done?1.65:0.35;
+  }
+  if(dailyLanternGlow)dailyLanternGlow.material.opacity=info.done?0.82:0;
+  if(dailyLanternLight)dailyLanternLight.intensity=info.done?20:0;
+}
+function openDailyWord(note){
+  var info=dailyBenefitInfo(), b=info.benefit;
+  var hh=ownRealHouse()||separatePlayerHouse();
+  var where=hh?(hh.displayLabel||hh.name):L("بيتك","your house");
+  var text=(note?note+"\n":"")+"«"+b.text+"»\n"+
+    L("المصدر: ","Source: ")+b.source+"\n"+
+    L("المعنى: ","Meaning: ")+b.meaning+"\n"+
+    L("تطبيق اليوم: ","Today's action: ")+b.action+"\n"+
+    (info.done?
+      L("طبّقتها اليوم، وفانوس بيتك مشتعل. +5 XP محفوظة في حساب أَثَر.",
+        "Applied today — your house lantern is lit. +5 XP is saved in ATHAR."):
+      L("طبّقها اليوم وخذ +5 XP مرة واحدة، ويشتعل فانوس بيتك.",
+        "Apply it today for +5 XP once, and your house lantern will light."));
+  var buttons=[];
+  if(!info.done){
+    buttons.push({label:L("✅ طبّقتها اليوم (+5 XP)","✅ I applied it today (+5 XP)"),
+      fn:function(){
+        var got=awardAtharXp(info.key,5,L("فائدة اليوم","Benefit of the day"),
+          {silent:true});
+        refreshDailyWordLantern();
+        if(got){
+          sQuest();
+          burst(new THREE.Vector3(pPos.x,2.7,pPos.z),0xf2c96b);
+          openDailyWord(L("بارك الله فيك! اشتعل فانوس بيتك. +5 XP",
+            "May Allah bless you! Your house lantern is lit. +5 XP"));
+        }else{
+          openDailyWord(L("طبّقتها من قبل اليوم، فلا تتكرر النقاط.",
+            "Already applied today, so the XP does not repeat."));
+        }
+      }});
+  }
+  buttons.push({label:L("إغلاق","Close"),ghost:true,fn:closeDialog});
+  showDialog(L("كلمة اليوم عند باب ","Daily word at ")+where,text,buttons);
+}
+
+/* Weekly village guest inside the mosque. */
+function dubaiDateParts(){
+  try{
+    var parts=new Intl.DateTimeFormat("en-CA",{
+      timeZone:"Asia/Dubai",year:"numeric",month:"2-digit",day:"2-digit"
+    }).formatToParts(new Date());
+    var out={};
+    parts.forEach(function(p){ out[p.type]=Number(p.value); });
+    if(out.year&&out.month&&out.day)return out;
+  }catch(e){}
+  var d=new Date();
+  return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};
+}
+var villageGuestCache=null, villageGuestCacheAt=0;
+function villageGuestInfo(force){
+  if(villageGuestCache&&!force&&Date.now()-villageGuestCacheAt<30000){
+    villageGuestCache.done=!!atharSiteState.awarded[villageGuestCache.key];
+    return villageGuestCache;
+  }
+  var now=dubaiDateParts();
+  var today=Date.UTC(now.year,now.month-1,now.day);
+  var anchor=Date.UTC(2026,11,14); /* Monday: Salman week */
+  var week=Math.floor((today-anchor)/(7*86400000));
+  var idx=((week%ATHAR_VILLAGE_GUESTS.length)+ATHAR_VILLAGE_GUESTS.length)%
+    ATHAR_VILLAGE_GUESTS.length;
+  var monday=new Date(anchor+week*7*86400000);
+  var key="guest-"+monday.getUTCFullYear()+"-"+
+    String(monday.getUTCMonth()+1).padStart(2,"0")+"-"+
+    String(monday.getUTCDate()).padStart(2,"0");
+  mergeAtharSiteStateFromStorage();
+  villageGuestCache={guest:ATHAR_VILLAGE_GUESTS[idx],key:key,week:week,
+    done:!!atharSiteState.awarded[key]};
+  villageGuestCacheAt=Date.now();
+  return villageGuestCache;
+}
+var villageGuestPeople=[];
+(function buildVillageGuests(){
+  var outfits={
+    salman:{thobe:0x177e70,cap:"turban",capColor:0xf2e7d0,beard:true,skin:0xc98d5f,trim:0xd9a441},
+    bilal:{thobe:0xfaf3e2,cap:"taqiyah",capColor:0x177e70,beard:true,skin:0x6b4423,trim:0x177e70},
+    suhayb:{thobe:0x7a2e35,cap:"turban",capColor:0xe8dcc0,beard:true,skin:0xe0b48a,trim:0xd9a441},
+    abubakr:{thobe:0xe8dcc0,cap:"ghutra",capColor:0xffffff,beard:true,skin:0xd9a878,trim:0x8a653a}
+  };
+  ATHAR_VILLAGE_GUESTS.forEach(function(g){
+    var person=makePerson(outfits[g.id]||outfits.salman);
+    person.group.position.set(-6.7,0,-44.4);
+    person.group.rotation.y=0.65;
+    person.group.visible=false;
+    var label=nameSprite(g.icon+" "+g.nameAr,"#f2c96b","ضيف القرية");
+    label.position.y=3.95;
+    person.group.add(label);
+    scene.add(person.group);
+    villageGuestPeople.push({guest:g,person:person,label:label,labelKey:""});
+  });
+  extraInteracts.push({
+    x:-6.7,z:-44.4,r:3.6,
+    label:function(){
+      var info=villageGuestInfo();
+      return L("كلّم ضيف القرية: ","Talk to the village guest: ")+
+        L(info.guest.nameAr,info.guest.nameEn);
+    },
+    fn:function(){ openVillageGuest(); }
+  });
+})();
+function refreshVillageGuest(force){
+  var info=villageGuestInfo(force);
+  villageGuestPeople.forEach(function(entry){
+    var active=entry.guest.id===info.guest.id;
+    entry.person.group.visible=active;
+    if(active){
+      var key=info.guest.id+"|"+L("ar","en")+"|"+info.key;
+      if(key!==entry.labelKey){
+        entry.labelKey=key;
+        var fresh=nameSprite(info.guest.icon+" "+L(info.guest.nameAr,info.guest.nameEn),
+          "#f2c96b",L("ضيف القرية","Village guest"));
+        var idx=allNameLabels.indexOf(fresh);
+        if(idx>=0)allNameLabels.splice(idx,1);
+        entry.label.material.map=fresh.material.map;
+        entry.label.material.needsUpdate=true;
+        entry.label.scale.copy(fresh.scale);
+        entry.label.userData.baseScale=fresh.scale.clone();
+      }
+    }
+  });
+  return info;
+}
+function openVillageGuest(note){
+  var info=refreshVillageGuest(), g=info.guest;
+  var opts=L(g.optsAr,g.optsEn);
+  var text=(note?note+"\n":"")+
+    L(g.storyAr,g.storyEn)+"\n"+
+    L("المصدر: ","Source: ")+g.src+"\n"+
+    L("السؤال: ","Question: ")+L(g.qAr,g.qEn)+
+    (info.done?
+      "\n"+L("أجبت هذا الأسبوع، و+10 XP محفوظة. الإجابة الصحيحة: ",
+        "\nAnswered this week; +10 XP is saved. Correct answer: ")+opts[g.correct]:
+      "\n"+L("الإجابة الصحيحة تعطيك +10 XP مرة واحدة هذا الأسبوع.",
+        "The correct answer gives +10 XP once this week."));
+  var buttons=[];
+  if(!info.done){
+    opts.forEach(function(opt,i){
+      buttons.push({label:opt,fn:function(){
+        if(i===g.correct){
+          var got=awardAtharXp(info.key,10,"village-guest",{silent:true});
+          sQuest();
+          burst(new THREE.Vector3(pPos.x,2.7,pPos.z),0x177e70);
+          openVillageGuest(got?
+            L("أحسنت! +10 XP، بارك الله فيك.","Correct! +10 XP — may Allah bless you."):
+            L("أجبت من قبل هذا الأسبوع.","Already answered this week."));
+        }else{
+          tone(220,.3,"sine",.06);
+          openVillageGuest(L("ليست هذه الإجابة. اقرأ القصة مرة أخرى وحاول.",
+            "That is not it. Read the story again and try once more."));
+        }
+      }});
+    });
+  }
+  buttons.push({label:L("إغلاق","Close"),ghost:true,fn:closeDialog});
+  showDialog(g.icon+" "+L("ضيف القرية: ","Village guest: ")+
+    L(g.nameAr,g.nameEn),text,buttons);
+}
+
+/* Game achievements also grant ATHAR XP, once per achievement. */
+function openWorldAchievements(){
+  var books=Object.keys(state.booksRead||{}).length;
+  return [
+    {id:"lanterns",label:L("جامع الفوانيس","Lantern collector"),
+     desc:arNum(Math.min(state.lanterns,8))+"/8",earned:state.lanterns>=5},
+    {id:"tasbih",label:L("ذاكر الله","Remembrance"),
+     desc:arNum(Math.min(state.tasbih,10))+"/10",earned:state.tasbih>=10},
+    {id:"talked",label:L("صديق الأهالي","Friend of the villagers"),
+     desc:arNum(Math.min(state.talked,3))+"/3",earned:state.talked>=3},
+    {id:"trader",label:L("تاجر السوق","Market trader"),
+     desc:L("شراء وبيع","Buy & sell"),earned:!!(state.bought&&state.sold)},
+    {id:"home",label:L("صاحب بيت","Home owner"),
+     desc:L("عدّل بيتك من الداخل","Decorate your house"),earned:!!state.homeEdited},
+    {id:"event",label:L("نجم الفعاليات","Event star"),
+     desc:L("شارك في فعالية","Join an event"),earned:!!state.eventDone},
+    {id:"atlas",label:L("رحّالة الأطلس","Atlas traveller"),
+     desc:L("سافر لمدينة مفتوحة","Travel to an open city"),earned:!!state.traveled},
+    {id:"fisher",label:L("صيّاد البركة","Pond fisher"),
+     desc:L("اصطد سمكة","Catch a fish"),earned:!!state.fished},
+    {id:"farmer",label:L("زارع النخيل","Palm farmer"),
+     desc:L("ازرع واحصد","Plant & harvest"),earned:!!state.farmed},
+    {id:"prayer",label:L("مصلّي الجماعة","Congregation prayer"),
+     desc:L("صلِّ عند الأذان","Pray at adhan"),earned:!!state.prayed},
+    {id:"crafter",label:L("صانع بيديه","Hand crafter"),
+     desc:L("اصنع في ورشة","Craft at a workshop"),earned:!!state.crafted},
+    {id:"courier",label:L("موصّل الطرود","Parcel courier"),
+     desc:arNum(state.delivered||0),earned:(state.delivered||0)>0},
+    {id:"reader",label:L("قارئ المكتبة","Library reader"),
+     desc:arNum(books),earned:books>0},
+    {id:"contest",label:L("بطل المسابقات","Contest champion"),
+     desc:L("شارك في مسابقة","Join a contest"),earned:!!state.contested}
+  ];
+}
+var atharXpSyncing=false;
+function syncOpenWorldXpAwards(announce){
+  if(atharXpSyncing)return 0;
+  atharXpSyncing=true;
+  var total=0;
+  try{
+    QUESTS.forEach(function(q){
+      if(q.done())total+=awardAtharXp("ow-quest-"+q.id,10,
+        "open-world-quest-"+q.id,{silent:true});
+    });
+    openWorldAchievements().forEach(function(a){
+      if(a.earned)total+=awardAtharXp("ow-achievement-"+a.id,5,
+        "open-world-achievement-"+a.id,{silent:true});
+    });
+  }catch(e){}
+  atharXpSyncing=false;
+  if(total&&announce&&typeof toast==="function"){
+    toast(L("نقاط خبرة من تقدمك في القرية: +","XP from your village progress: +")+
+      total+" XP",atharLevelLabel()+" · "+atharSiteState.xp+" XP");
+  }
+  refreshAtharAccountUI();
+  if(announce)syncAtharXpAwardsToAccount();
+  return total;
+}
+function atharAwardAmount(key){
+  var saved=Number(atharSiteState.awardAmounts[key]);
+  if(saved>0)return Math.floor(saved);
+  if(key.indexOf("benefit-")===0)return 5;
+  if(key.indexOf("guest-")===0)return 10;
+  if(key.indexOf("ow-quest-")===0)return 10;
+  if(key.indexOf("ow-achievement-")===0)return 5;
+  return 0;
+}
+var atharXpAccountSyncing=false;
+function syncAtharXpAwardsToAccount(){
+  if(!atharSession||atharXpAccountSyncing)return Promise.resolve(false);
+  atharXpAccountSyncing=true;
+  mergeAtharSiteStateFromStorage();
+  var keys=Object.keys(atharSiteState.awarded||{}).filter(function(key){
+    return atharSiteState.awarded[key]&&atharAwardAmount(key)>0&&
+      (key.indexOf("ow-")===0||key.indexOf("benefit-")===0||
+       key.indexOf("guest-")===0);
+  });
+  if(!keys.length){
+    atharXpAccountSyncing=false;
+    return Promise.resolve(true);
+  }
+  return atharRestJson(
+    "xp_transactions?select=source_key&user_id=eq."+
+      encodeURIComponent(atharSession.userId)+"&limit=5000",
+    {session:true,timeout:6000}
+  ).then(function(rows){
+    var existing={};
+    if(Array.isArray(rows))rows.forEach(function(row){
+      if(row&&row.source_key)existing[row.source_key]=true;
+    });
+    var missing=keys.filter(function(key){ return !existing[key]; });
+    var jobs=[];
+    if(missing.length){
+      jobs.push(atharRestRaw("xp_transactions",{
+        method:"POST",session:true,prefer:"return=minimal",
+        body:missing.map(function(key){
+          return {user_id:atharSession.userId,amount:atharAwardAmount(key),
+            reason:key.indexOf("guest-")===0?"village-guest":key,
+            source_key:key};
+        })
+      }));
+    }
+    jobs.push(atharRestRaw("progress?on_conflict=user_id,item_key",{
+      method:"POST",session:true,
+      prefer:"resolution=merge-duplicates,return=minimal",
+      body:keys.map(function(key){
+        return {user_id:atharSession.userId,item_key:key,status:"completed",
+          score:atharAwardAmount(key),completed_at:new Date().toISOString()};
+      })
+    }));
+    return Promise.all(jobs);
+  }).then(function(){
+    atharXpAccountSyncing=false;
+    return true;
+  }).catch(function(){
+    atharXpAccountSyncing=false;
+    return false;
+  });
+}
+
+/* Account save: one wrapper row, separate slots for public/room/offline. */
+function accountSlotKey(){
+  if(playMode==="public")return "public";
+  if(playMode==="room")return "room:"+(roomCode||"----");
+  return "offline:"+(activeVillageId||"default");
+}
+function normalizeAccountWrapper(raw){
+  var out={kind:"athar-open-world",v:2,updated:0,activeSlot:"public",
+    slots:{},villages:[]};
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return out;
+  if(raw.slots&&typeof raw.slots==="object"&&!Array.isArray(raw.slots)){
+    Object.keys(raw.slots).forEach(function(key){
+      var slot=raw.slots[key];
+      if(slot&&typeof slot==="object"&&slot.v===1)out.slots[key]=slot;
+    });
+  }else if(raw.v===1){
+    out.slots.public=raw;
+  }
+  if(Array.isArray(raw.villages)){
+    out.villages=raw.villages.filter(function(v){
+      return v&&typeof v==="object"&&typeof v.id==="string";
+    }).map(function(v){
+      return {id:v.id,name:atharCleanText(v.name,40)||"قريتي",
+        player:atharCleanText(v.player,40),coins:Number(v.coins)||0,
+        lanterns:Number(v.lanterns)||0,updated:Number(v.updated)||0};
+    });
+  }
+  out.updated=Number(raw.updated)||0;
+  if(typeof raw.activeSlot==="string")out.activeSlot=raw.activeSlot;
+  return out;
+}
+function mergeAccountWrappers(a,b){
+  var left=normalizeAccountWrapper(a), right=normalizeAccountWrapper(b);
+  var out={kind:"athar-open-world",v:2,
+    updated:Math.max(left.updated,right.updated),
+    activeSlot:right.updated>=left.updated?right.activeSlot:left.activeSlot,
+    slots:{},villages:[]};
+  [left,right].forEach(function(wrapper){
+    Object.keys(wrapper.slots).forEach(function(key){
+      var slot=wrapper.slots[key];
+      var old=out.slots[key];
+      if(!old||(Number(slot.updated)||0)>=(Number(old.updated)||0))
+        out.slots[key]=slot;
+    });
+  });
+  var villages={};
+  [left,right].forEach(function(wrapper){
+    wrapper.villages.forEach(function(v){
+      if(!villages[v.id]||(v.updated||0)>=(villages[v.id].updated||0))
+        villages[v.id]=v;
+    });
+  });
+  out.villages=Object.keys(villages).map(function(id){ return villages[id]; });
+  return out;
+}
+function accountSaveCandidate(slotKey){
+  if(!atharAccountWrapper)return null;
+  var wrapper=normalizeAccountWrapper(atharAccountWrapper);
+  var slot=wrapper.slots[slotKey||accountSlotKey()];
+  return slot&&slot.v===1?slot:null;
+}
+function mergeVillageIndexFromAccount(wrapper){
+  var merged=mergeAccountWrappers(
+    {villages:villageIndex(),slots:{},updated:0},wrapper);
+  setVillageIndex(merged.villages);
+  if(typeof refreshSavesLabel==="function")refreshSavesLabel();
+}
+function loadAtharAccountSave(){
+  if(!atharSession){
+    atharAccountSaveLoading=false;
+    setAtharAccountSaveStatus("guest");
+    return Promise.resolve(false);
+  }
+  atharAccountSaveLoading=true;
+  setAtharAccountSaveStatus("loading");
+  return atharRestRaw(
+    "open_world_saves?select=save,updated_at&user_id=eq."+
+      encodeURIComponent(atharSession.userId)+"&limit=1",
+    {session:true,timeout:6000}
+  ).then(function(res){
+    if(!res||!res.ok)throw new Error("open_world_saves");
+    return res.json();
+  }).then(function(rows){
+    var row=Array.isArray(rows)?rows[0]:null;
+    atharAccountWrapper=normalizeAccountWrapper(row?row.save:null);
+    if(row&&row.updated_at){
+      var stamp=Date.parse(row.updated_at);
+      if(isFinite(stamp))atharAccountWrapper.updated=
+        Math.max(atharAccountWrapper.updated||0,stamp);
+    }
+    mergeVillageIndexFromAccount(atharAccountWrapper);
+    atharAccountSaveLoading=false;
+    setAtharAccountSaveStatus("ready");
+    syncAtharXpAwardsToAccount();
+    if(atharPendingStart){
+      atharPendingStart=false;
+      setTimeout(function(){
+        var btn=document.getElementById("startBtn");
+        if(btn&&!state.started)btn.click();
+      },60);
+    }
+    return true;
+  }).catch(function(){
+    atharAccountSaveLoading=false;
+    setAtharAccountSaveStatus("error");
+    if(atharPendingStart){
+      atharPendingStart=false;
+      setTimeout(function(){
+        var btn=document.getElementById("startBtn");
+        if(btn&&!state.started)btn.click();
+      },60);
+    }
+    return false;
+  });
+}
+function buildAccountWrapperFromCurrent(){
+  var wrapper=normalizeAccountWrapper(atharAccountWrapper);
+  var slot=accountSlotKey();
+  wrapper.slots[slot]=makeSaveData();
+  wrapper.activeSlot=slot;
+  wrapper.villages=villageIndex();
+  wrapper.updated=Date.now();
+  return wrapper;
+}
+function flushAccountSave(keepalive){
+  if(!atharSession||!state.started||atharAccountSaveLoading)
+    return Promise.resolve(false);
+  if(atharAccountSaveInFlight){
+    atharAccountSaveDirty=true;
+    return Promise.resolve(false);
+  }
+  atharAccountSaveDirty=false;
+  atharAccountSaveInFlight=true;
+  setAtharAccountSaveStatus("saving");
+  var localWrapper=buildAccountWrapperFromCurrent();
+  var existingPromise=keepalive?Promise.resolve(null):
+    atharRestRaw(
+      "open_world_saves?select=save,updated_at&user_id=eq."+
+        encodeURIComponent(atharSession.userId)+"&limit=1",
+      {session:true,timeout:6000}
+    ).then(function(res){
+      if(!res||!res.ok)return null;
+      return res.json().catch(function(){ return null; });
+    }).catch(function(){ return null; });
+  return existingPromise.then(function(rows){
+    var row=Array.isArray(rows)?rows[0]:null;
+    var merged=mergeAccountWrappers(row?row.save:atharAccountWrapper,
+      localWrapper);
+    /* The slot being played now is the newest local truth. */
+    merged.slots[localWrapper.activeSlot]=
+      localWrapper.slots[localWrapper.activeSlot];
+    merged.activeSlot=localWrapper.activeSlot;
+    merged.updated=Date.now();
+    return atharRestRaw("open_world_saves?on_conflict=user_id",{
+      method:"POST",session:true,keepalive:!!keepalive,timeout:7000,
+      prefer:"resolution=merge-duplicates,return=minimal",
+      body:{user_id:atharSession.userId,save:merged,
+        updated_at:new Date().toISOString()}
+    }).then(function(res){
+      atharAccountSaveInFlight=false;
+      if(res&&res.ok){
+        atharAccountWrapper=merged;
+        atharAccountLastSaveAt=Date.now();
+        setAtharAccountSaveStatus("ready");
+        if(atharAccountSaveDirty)queueAccountSave(false);
+        return true;
+      }
+      atharAccountSaveDirty=true;
+      setAtharAccountSaveStatus("error");
+      return false;
+    });
+  }).catch(function(){
+    atharAccountSaveInFlight=false;
+    atharAccountSaveDirty=true;
+    setAtharAccountSaveStatus("error");
+    return false;
+  });
+}
+function queueAccountSave(force,keepalive){
+  if(!atharSession||!state.started)return;
+  atharAccountSaveDirty=true;
+  if(force){
+    if(atharAccountSaveTimer)clearTimeout(atharAccountSaveTimer);
+    atharAccountSaveTimer=null;
+    flushAccountSave(!!keepalive);
+    return;
+  }
+  if(atharAccountSaveTimer)return;
+  atharAccountSaveTimer=setTimeout(function(){
+    atharAccountSaveTimer=null;
+    if(atharAccountSaveDirty)flushAccountSave(false);
+  },20000);
+}
+setInterval(function(){
+  if(atharSession&&state.started&&atharAccountSaveDirty&&
+     Date.now()-atharAccountLastSaveAt>25000)
+    flushAccountSave(false);
+},30000);
+addEventListener("pagehide",function(){
+  if(atharSession&&state.started)flushAccountSave(true);
+});
+
+/* Deep links, story photo, live presence and the boot screen. */
+var atharGotoApplied=false, atharPhotoHouse=null;
+function positionAtHouseDoor(hh,distance,faceHouse){
+  if(!hh)return false;
+  zoneCenter={x:0,z:0}; zoneName="قرية أَثَر";
+  pPos.set(hh.doorX+hh.outX*distance,0,hh.doorZ+hh.outZ*distance);
+  pPos.y=groundHeightAt(pPos.x,pPos.z);
+  pVel.x=0; pVel.z=0; pVelY=0; grounded=true;
+  pHeading=faceHouse?Math.atan2(-hh.outX,-hh.outZ):
+    Math.atan2(hh.outX,hh.outZ);
+  camYaw=faceHouse?pHeading+Math.PI:pHeading;
+  camPitch=0.34; camDist=10.5;
+  if(typeof setCamMode==="function")setCamMode("back",false);
+  camTarget.set(pPos.x,pPos.y+2.32,pPos.z);
+  player.group.position.copy(pPos);
+  player.group.rotation.y=pHeading;
+  insideHouse=null;
+  return true;
+}
+function refreshPhotoCaption(){
+  var nameEl=document.getElementById("photoName");
+  var handlesEl=document.getElementById("photoHandles");
+  var captureEl=document.getElementById("photoCapture");
+  var closeEl=document.getElementById("photoClose");
+  if(nameEl)nameEl.textContent=playerName;
+  if(handlesEl){
+    var house=atharPhotoHouse&&atharPhotoHouse.username?
+      "@"+atharPhotoHouse.username:
+      (linkedHouseUsername?"@"+linkedHouseUsername:"");
+    handlesEl.textContent=(house?house+" · ":"")+"@nooralawwaleen";
+  }
+  if(captureEl)captureEl.textContent=L("التقط وشارك","Capture & share");
+  if(closeEl)closeEl.textContent=L("إغلاق","Close");
+}
+function activatePhotoMode(hh){
+  if(!hh)return false;
+  atharPhotoHouse=hh;
+  positionAtHouseDoor(hh,3.2,false);
+  camYaw=pHeading;
+  camPitch=0.28; camDist=11;
+  document.body.classList.add("photoMode");
+  refreshPhotoCaption();
+  toast(L("وضع صورة الستوري","Story photo mode"),
+    L("قف أمام بيتك ثم اضغط «التقط وشارك»",
+      "Stand before your house, then tap Capture & share"));
+  return true;
+}
+function exitPhotoMode(){
+  document.body.classList.remove("photoMode");
+  atharPhotoHouse=null;
+}
+function applyAtharGoto(){
+  if(atharGotoApplied||!state.started||!atharUrlIdentity.goto)return false;
+  var go=atharUrlIdentity.goto;
+  if(go==="guest"){
+    atharGotoApplied=true;
+    zoneCenter={x:0,z:0}; zoneName="قرية أَثَر";
+    pPos.set(-5.2,0,-44.2); pPos.y=0;
+    pVel.x=0; pVel.z=0; pVelY=0; grounded=true;
+    pHeading=Math.atan2(-6.7-pPos.x,-44.4-pPos.z);
+    camYaw=pHeading+Math.PI; camPitch=0.34; camDist=8.5;
+    if(typeof setCamMode==="function")setCamMode("back",false);
+    camTarget.set(pPos.x,2.32,pPos.z);
+    player.group.position.copy(pPos);
+    player.group.rotation.y=pHeading;
+    refreshVillageGuest();
+    setTimeout(function(){ if(state.started)openVillageGuest(); },650);
+    return true;
+  }
+  if(!realVillageBuilt)return false;
+  var target=null;
+  if(go==="house"||go==="word")
+    target=ownRealHouse()||houseByUsername(linkedHouseUsername);
+  else if(go.charAt(0)==="@")target=houseByUsername(go.slice(1));
+  atharGotoApplied=true;
+  if(!target){
+    if(go==="word"){
+      target=separatePlayerHouse();
+      if(target){
+        positionAtHouseDoor(target,4.2,true);
+        refreshDailyWordLantern();
+        setTimeout(function(){ if(state.started)openDailyWord(); },650);
+        return true;
+      }
+    }
+    toast(L("لم نجد هذا البيت في القرية","That house was not found in the village"),
+      L("بدأت من مكانك المعتاد","You started in the usual place"));
+    return false;
+  }
+  if(atharUrlIdentity.photo&&go==="house"){
+    return activatePhotoMode(target);
+  }
+  positionAtHouseDoor(target,go==="word"?4.6:4.2,true);
+  if(go==="word"){
+    refreshDailyWordLantern();
+    setTimeout(function(){ if(state.started)openDailyWord(); },650);
+  }else{
+    toast(target.own?L("هذا بيتك","This is your house"):
+      L("وصلت إلى بيت ","You arrived at ")+target.displayLabel,
+      target.districtLabel||"");
+  }
+  return true;
+}
+function dataUrlToBlob(dataUrl){
+  var parts=dataUrl.split(",");
+  var mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/png";
+  var binary=atob(parts[1]||"");
+  var bytes=new Uint8Array(binary.length);
+  for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+function downloadPhotoBlob(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+}
+function captureStoryPhoto(){
+  var hh=atharPhotoHouse||ownRealHouse();
+  if(!hh){
+    toast(L("افتح وضع الصورة من رابط بيتك أولًا",
+      "Open photo mode from your house link first"));
+    return;
+  }
+  var oldSize=renderer.getSize(new THREE.Vector2());
+  var oldPixelRatio=renderer.getPixelRatio();
+  var oldAspect=camera.aspect, oldFov=camera.fov;
+  var oldPos=camera.position.clone(), oldQuat=camera.quaternion.clone();
+  var dataUrl="";
+  try{
+    renderer.setPixelRatio(1);
+    renderer.setSize(1080,1920,false);
+    camera.aspect=9/16; camera.fov=55; camera.updateProjectionMatrix();
+    var rightX=Math.cos(hh.ry), rightZ=-Math.sin(hh.ry);
+    camera.position.set(
+      hh.doorX+hh.outX*17+rightX*1.15,5.2,
+      hh.doorZ+hh.outZ*17+rightZ*1.15);
+    camera.lookAt(hh.doorX+hh.outX*1.4,3.45,hh.doorZ+hh.outZ*1.4);
+    renderer.render(scene,camera);
+    dataUrl=renderer.domElement.toDataURL("image/png");
+  }catch(e){
+    toast(L("تعذّر التقاط الصورة على هذا الجهاز",
+      "Could not capture the photo on this device"));
+  }
+  renderer.setPixelRatio(oldPixelRatio);
+  if(typeof fitRendererToStage==="function")fitRendererToStage();
+  else renderer.setSize(oldSize.x,oldSize.y,false);
+  camera.aspect=oldAspect; camera.fov=oldFov; camera.updateProjectionMatrix();
+  camera.position.copy(oldPos); camera.quaternion.copy(oldQuat);
+  if(!dataUrl)return;
+  var img=new Image();
+  img.onload=function(){
+    var canvas=document.createElement("canvas");
+    canvas.width=1080; canvas.height=1920;
+    var g=canvas.getContext("2d");
+    g.drawImage(img,0,0,1080,1920);
+    var top=g.createLinearGradient(0,0,0,360);
+    top.addColorStop(0,"rgba(13,47,42,.88)");
+    top.addColorStop(1,"rgba(13,47,42,0)");
+    g.fillStyle=top; g.fillRect(0,0,1080,360);
+    var bottom=g.createLinearGradient(0,1420,0,1920);
+    bottom.addColorStop(0,"rgba(26,18,8,0)");
+    bottom.addColorStop(1,"rgba(26,18,8,.92)");
+    g.fillStyle=bottom; g.fillRect(0,1420,1080,500);
+    g.strokeStyle="#f2c96b"; g.lineWidth=10;
+    g.strokeRect(28,28,1024,1864);
+    g.strokeStyle="rgba(247,236,212,.72)"; g.lineWidth=3;
+    g.strokeRect(48,48,984,1824);
+    g.textAlign="center"; g.textBaseline="middle";
+    g.fillStyle="#f2c96b";
+    g.font="700 92px Amiri, 'Tajawal', sans-serif";
+    g.fillText("قرية أَثَر",540,132);
+    g.fillStyle="#f7ecd4";
+    g.font="800 64px Tajawal, sans-serif";
+    g.fillText(playerName,540,1628);
+    g.fillStyle="#f2c96b";
+    g.font="700 48px Tajawal, sans-serif";
+    var houseHandle=hh.username?"@"+hh.username:
+      (linkedHouseUsername?"@"+linkedHouseUsername:"");
+    if(houseHandle)g.fillText(houseHandle,540,1712);
+    g.direction="ltr";
+    g.fillText("@nooralawwaleen",540,1802);
+    canvas.toBlob(function(blob){
+      if(!blob)return;
+      var filename="athar-village-story.png";
+      var file=null;
+      try{ file=new File([blob],filename,{type:"image/png"}); }catch(e){}
+      var shareData=file?{
+        files:[file],
+        title:L("بيتي في قرية أَثَر","My house in Athar Village"),
+        text:L("بيتي في قرية أَثَر ","My house in Athar Village ")+
+          (houseHandle?houseHandle+" ":"")+"@nooralawwaleen"
+      }:null;
+      if(shareData&&navigator.share&&
+         (!navigator.canShare||navigator.canShare(shareData))){
+        navigator.share(shareData).then(function(){
+          toast(L("تمت مشاركة صورتك","Your photo was shared"));
+        }).catch(function(err){
+          if(err&&err.name==="AbortError")return;
+          downloadPhotoBlob(blob,filename);
+          toast(L("نزّلنا صورتك بدل المشاركة","Downloaded your photo instead"));
+        });
+      }else{
+        downloadPhotoBlob(blob,filename);
+        toast(L("نزّلنا صورة الستوري","Story photo downloaded"),
+          "1080 × 1920 PNG");
+      }
+    },"image/png");
+  };
+  img.src=dataUrl;
+}
+var photoCaptureBtn=document.getElementById("photoCapture");
+if(photoCaptureBtn)photoCaptureBtn.addEventListener("click",function(){
+  audio(); captureStoryPhoto();
+});
+var photoCloseBtn=document.getElementById("photoClose");
+if(photoCloseBtn)photoCloseBtn.addEventListener("click",function(){
+  audio(); exitPhotoMode();
+});
+
+var presenceCountValue=null;
+var presenceSocket=null, presenceState={}, presenceRef=1;
+var presenceKey="v"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+var presenceReconnectMs=1200, presenceReconnectTimer=null;
+var presenceHeartbeatTimer=null, presenceStarted=false, presenceClosing=false;
+function presenceText(){
+  if(presenceCountValue===null)
+    return L("جارٍ عدّ الحضور في القرية…","Counting who is in the village…");
+  return presenceCountValue+" "+L("في القرية الآن","here now");
+}
+function refreshPresenceUI(){
+  var countEl=document.getElementById("presenceCount");
+  if(countEl)countEl.textContent=
+    presenceCountValue===null?"…":String(presenceCountValue);
+  var chip=document.getElementById("presenceChip");
+  if(chip)chip.title=presenceText();
+  var word=chip?chip.querySelector(".presenceWord"):null;
+  if(word)word.textContent=L("في القرية الآن","here now");
+}
+function updatePresenceCount(){
+  var n=0;
+  Object.keys(presenceState).forEach(function(key){
+    var entry=presenceState[key];
+    if(entry&&Array.isArray(entry.metas)&&entry.metas.length)n++;
+  });
+  presenceCountValue=n;
+  refreshPresenceUI();
+}
+function presenceSend(topic,event,payload){
+  if(!presenceSocket||presenceSocket.readyState!==1)return;
+  try{
+    presenceSocket.send(JSON.stringify({
+      topic:topic,event:event,payload:payload,ref:String(presenceRef++)
+    }));
+  }catch(e){}
+}
+function presenceTrack(){
+  presenceSend("realtime:athar-village-live","presence",{
+    type:"presence",event:"track",payload:{at:Date.now()}
+  });
+}
+function handlePresenceMessage(raw){
+  var msg=null;
+  try{ msg=JSON.parse(raw); }catch(e){ return; }
+  if(!msg||msg.topic!=="realtime:athar-village-live")return;
+  if(msg.event==="phx_reply"&&msg.payload&&msg.payload.status==="ok"){
+    presenceTrack();
+  }else if(msg.event==="presence_state"&&msg.payload){
+    presenceState=msg.payload||{};
+    updatePresenceCount();
+  }else if(msg.event==="presence_diff"&&msg.payload){
+    var joins=msg.payload.joins||{}, leaves=msg.payload.leaves||{};
+    Object.keys(joins).forEach(function(key){ presenceState[key]=joins[key]; });
+    Object.keys(leaves).forEach(function(key){ delete presenceState[key]; });
+    updatePresenceCount();
+  }
+}
+function connectAtharPresence(){
+  if(presenceClosing||typeof WebSocket==="undefined")return;
+  var url="wss://njcimzujzztbedblmafg.supabase.co/realtime/v1/websocket"+
+    "?apikey="+encodeURIComponent(ATHAR_SUPABASE_ANON_KEY)+"&vsn=1.0.0";
+  var socket=null;
+  try{ socket=new WebSocket(url); }catch(e){ socket=null; }
+  if(!socket){
+    schedulePresenceReconnect();
+    return;
+  }
+  presenceSocket=socket;
+  socket.onopen=function(){
+    presenceReconnectMs=1200;
+    presenceSend("realtime:athar-village-live","phx_join",{
+      config:{
+        broadcast:{ack:false,self:false},
+        presence:{key:presenceKey,enabled:true},
+        private:false
+      },
+      access_token:ATHAR_SUPABASE_ANON_KEY
+    });
+    setTimeout(presenceTrack,900);
+    if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);
+    presenceHeartbeatTimer=setInterval(function(){
+      presenceSend("phoenix","heartbeat",{});
+    },25000);
+  };
+  socket.onmessage=function(event){ handlePresenceMessage(event.data); };
+  socket.onerror=function(){
+    try{ socket.close(); }catch(e){}
+  };
+  socket.onclose=function(){
+    if(presenceSocket===socket)presenceSocket=null;
+    if(presenceHeartbeatTimer){
+      clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer=null;
+    }
+    schedulePresenceReconnect();
+  };
+}
+function schedulePresenceReconnect(){
+  if(presenceClosing||presenceReconnectTimer)return;
+  presenceReconnectTimer=setTimeout(function(){
+    presenceReconnectTimer=null;
+    connectAtharPresence();
+  },presenceReconnectMs);
+  presenceReconnectMs=Math.min(30000,presenceReconnectMs*1.8);
+}
+function startAtharPresence(){
+  if(presenceStarted)return;
+  presenceStarted=true;
+  refreshPresenceUI();
+  connectAtharPresence();
+}
+addEventListener("pagehide",function(){
+  presenceClosing=true;
+  if(presenceReconnectTimer)clearTimeout(presenceReconnectTimer);
+  if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);
+  if(presenceSocket){
+    try{ presenceSocket.close(); }catch(e){}
+    presenceSocket=null;
+  }
+});
+
+function setBootText(ar,en){
+  var el=document.getElementById("bootText");
+  if(el)el.textContent=L(ar,en);
+}
+function hideBootLoading(){
+  var el=document.getElementById("bootLoading");
+  if(!el||el.classList.contains("done"))return;
+  el.classList.add("done");
+  setTimeout(function(){ el.style.display="none"; },480);
+}
+function applyAtharUrlIdentityToStart(){
+  var go=atharUrlIdentity.goto;
+  if(atharUrlIdentity.photo||go==="house"||go==="word"||
+     (go&&go.charAt(0)==="@")){
+    worldTypeSel="full";
+    if(typeof setPlayMode==="function")setPlayMode("public");
+  }
+  var input=document.getElementById("playerNameInput");
+  if(atharUrlIdentity.name){
+    if(input)input.value=atharUrlIdentity.name;
+    setPlayerName(atharUrlIdentity.name);
+  }else if(atharUrlIdentity.house){
+    if(input)input.value="@"+atharUrlIdentity.house;
+    setPlayerName("@"+atharUrlIdentity.house);
+  }
+  if(atharUrlIdentity.gender&&typeof selectedGender!=="undefined"&&
+     selectedGender!==atharUrlIdentity.gender&&
+     typeof selectCharacter==="function"){
+    selectCharacter(atharUrlIdentity.gender==="female"?"noor":"rashid",false);
+  }
+  if(atharUrlIdentity.lang&&typeof uiLang!=="undefined"&&
+     uiLang!==atharUrlIdentity.lang&&typeof setLanguage==="function"){
+    setLanguage(atharUrlIdentity.lang);
+  }
+  applyPlayerHouseMatch();
+  refreshOwnHouseMarker();
+  refreshDailyWordLantern();
+  refreshVillageGuest();
+  refreshPresenceUI();
+  refreshPhotoCaption();
+  refreshAtharAccountUI();
+}
+
+/* Gentle periodic refresh: date/week rollover, guest idle, tier halos. */
+var prevExtraAtharLink=extraUpdate;
+var atharLinkTimer=0;
+extraUpdate=function(dt){
+  prevExtraAtharLink(dt);
+  var info=villageGuestInfo();
+  villageGuestPeople.forEach(function(entry){
+    if(entry.guest.id===info.guest.id&&entry.person.group.visible)
+      idlePose(entry.person,elapsed+1.7);
+  });
+  if(typeof houseTierHalos!=="undefined"){
+    houseTierHalos.forEach(function(m){
+      m.opacity=0.16+dnT*0.62;
+    });
+  }
+  atharLinkTimer+=dt;
+  if(atharLinkTimer>30){
+    atharLinkTimer=0;
+    refreshDailyWordLantern();
+    refreshVillageGuest(true);
+    refreshAtharAccountUI();
+  }
+};
+refreshOwnHouseMarker();
+refreshDailyWordLantern();
+refreshVillageGuest();
+refreshPresenceUI();
+refreshPhotoCaption();
+
 /* ===== Login page: character choice, male/female, stats, language ===== */
 var CHARACTERS=[
  {id:"rashid",gender:"male",name:"راشد",nameEn:"Rashid",desc:"صديري زمردي",descEn:"Emerald vest",
@@ -10058,14 +12601,15 @@ document.getElementById("genderFemale").addEventListener("click",function(){
 });
 /* name + auto-save restore handled by the start handler above */
 function refreshStartStats(){
-  var villageHouses=houses.filter(function(h){
-    return Math.abs(h.x)<62&&Math.abs(h.z)<62&&!h.workshop;
-  }).length;
-  document.getElementById("statHouses").textContent=String(villageHouses);
+  var villageHouses=typeof realVillageHouseCount==="number"?realVillageHouseCount:null;
+  document.getElementById("statHouses").textContent=
+    villageHouses===null?"…":String(villageHouses);
   var np=nextPrayerInfo();
   var names={"الفجر":"Fajr","الظهر":"Dhuhr","العصر":"Asr","المغرب":"Maghrib","العشاء":"Isha"};
   document.getElementById("statPrayer").textContent=
     (uiLang==="en"?(names[np.name]||np.name):np.name)+" "+fmtClock(np.at);
+  if(typeof refreshAtharAccountUI==="function")refreshAtharAccountUI();
+  if(typeof refreshPresenceUI==="function")refreshPresenceUI();
 }
 setInterval(refreshStartStats,2000);
 
@@ -10114,7 +12658,7 @@ var EN_DICT={
  "مسابقات الساحة":"Plaza competitions","القافلة التجارية":"Trade caravan",
  "حرف القرية":"Village crafts","مكتبة أَثَر":"Athar Library",
  "كنز الصحراء":"Desert treasure","سباق الخيل":"Horse race","جمعة القرية":"Village Friday",
- "اكتب اسمك أو يوزرك (مثال: @noor_athar)":"Your name or username (e.g. @noor_athar)",
+ "اكتب اسمك أو يوزرك (مثال: @nooralawwaleen)":"Your name or username (e.g. @nooralawwaleen)",
  "الأداء":"Performance","الصوت":"Sound","القرية والحساب":"Village & account",
  "الجرافيك":"Graphics","تلقائي":"Auto","منخفض":"Low","متوسط":"Medium","عالي":"High","فائق":"Ultra",
  "الفريمات (FPS)":"Frame rate (FPS)","بلا حد":"Unlimited","إظهار عدّاد FPS":"Show FPS counter",
@@ -10184,6 +12728,11 @@ var EN_DICT={
  "اختيار زاوية الكاميرا":"Choose camera angle","فتح خريطة القرية":"Open the village map",
  "أزرار الحركة":"Movement buttons","إلى الأمام":"Forward","إلى اليسار":"Left",
  "إلى اليمين":"Right","إلى الخلف":"Back","إغلاق الخريطة":"Close the map",
+ "في القرية الآن":"here now","جارٍ فتح القرية…":"Opening the village…",
+ "جارٍ ربط حساب أَثَر…":"Linking your ATHAR account…",
+ "التقط وشارك":"Capture & share","وضع صورة الستوري":"Story photo mode",
+ "نقاط خبرة أَثَر والمستوى":"ATHAR XP and level",
+ "الحضور الحي في قرية أَثَر":"Live presence in Athar Village",
  "اختر مادة البناء":"Choose a building material","إغلاق وضع البناء":"Close build mode"
 };
 var EN_PATTERNS=[
@@ -10279,6 +12828,13 @@ function applyLanguage(){
   renderCharRow();
   refreshStartSettingsLabels();
   refreshStartStats();
+  if(typeof refreshOwnHouseMarker==="function")refreshOwnHouseMarker();
+  if(typeof refreshDailyWordLantern==="function")refreshDailyWordLantern();
+  if(typeof refreshVillageGuest==="function")refreshVillageGuest(true);
+  if(typeof refreshPresenceUI==="function")refreshPresenceUI();
+  if(typeof refreshPhotoCaption==="function")refreshPhotoCaption();
+  if(typeof setBootText==="function")
+    setBootText("جارٍ فتح القرية…","Opening the village…");
   if(typeof refreshHUD==="function")refreshHUD();
   if(typeof refreshModeUI==="function")refreshModeUI();
 }
@@ -10328,6 +12884,14 @@ try{
 }catch(e){}
 setPlayMode("public");
 refreshStartStats();
+if(typeof applyAtharUrlIdentityToStart==="function")
+  applyAtharUrlIdentityToStart();
+refreshAtharAccountUI();
+if(typeof loadAtharAccountSave==="function")loadAtharAccountSave();
+setTimeout(function(){
+  if(typeof loadAtlasCities==="function")loadAtlasCities();
+  if(typeof startAtharPresence==="function")startAtharPresence();
+},900);
 
 /* ===== Each Atlas city keeps its own historical identity ===== */
 function cityBanner(x,z,color){
@@ -10364,9 +12928,9 @@ function identitySign(text,x,z,ry){
   addCollider(x-1.7,z,0.35,0.35,{noMap:true});
   addCollider(x+1.7,z,0.35,0.35,{noMap:true});
 }
-var cityBuilders=[];
+var cityIdentityBuilders={};
 /* Baghdad — round City of Peace, Dar al-Hikma, Tigris boats */
-cityBuilders.push(function(){
+cityIdentityBuilders.baghdad=function(){
   var cx=0,cz=-230;
   towerEnterable(cx-13.5,cz-24,12,0xe8dcc0,0x177e70);
   identitySign("دار الحكمة",cx+9.5,cz-8,Math.PI);
@@ -10393,9 +12957,9 @@ cityBuilders.push(function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0x177e70);
   });
-});
+};
 /* Damascus — Umayyad ablaq, Dome of the Treasury, Barada, jasmine */
-cityBuilders.push(function(){
+cityIdentityBuilders.damascus=function(){
   var cx=230,cz=0;
   ablaqBand(cx,cz-17.85,19,0x2b1d0e,0xf2e7d0);
   /* courtyard fountain + Dome of the Treasury on columns */
@@ -10440,9 +13004,9 @@ cityBuilders.push(function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0x2e5f8a);
   });
-});
+};
 /* Cairo — Citadel walls, Mamluk minarets, sabil, Nile felucca */
-cityBuilders.push(function(){
+cityIdentityBuilders.cairo=function(){
   var cx=-230,cz=0;
   ablaqBand(cx,cz-19.35,15,0xb3402e,0xf2e7d0);
   for(var i=0;i<22;i++){
@@ -10498,9 +13062,9 @@ cityBuilders.push(function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0xb3402e);
   });
-});
+};
 /* Cordoba — double red-white arches, Roman bridge, orange courtyard */
-cityBuilders.push(function(){
+cityIdentityBuilders.cordoba=function(){
   var cx=0,cz=230;
   towerEnterable(cx-13.5,cz-24,13,0xf2e7d0,0xc23b2e);
   for(var i=0;i<6;i++){
@@ -10539,29 +13103,27 @@ cityBuilders.push(function(){
   [[-4.6,-16],[4.6,-16],[-4.6,14],[4.6,14]].forEach(function(p){
     cityBanner(cx+p[0]*1.35,cz+p[1],0xc23b2e);
   });
-});
+};
 
 finalizeStatic();
-var citiesBuilt=0;
-function buildNextCity(){
-  if(citiesBuilt>=cityBuilders.length)return;
-  cityBuilders[citiesBuilt++]();
-  finalizeStatic();
-  if(citiesBuilt<cityBuilders.length)setTimeout(buildNextCity,150);
-}
-function buildAllCities(){
-  while(citiesBuilt<cityBuilders.length)cityBuilders[citiesBuilt++]();
-  finalizeStatic();
-}
-setTimeout(buildNextCity,500);
+/* Atlas cities build lazily/deferred, and only when unlocked. */
+if(typeof buildUnlockedAtlasCitiesDeferred==="function")
+  buildUnlockedAtlasCitiesDeferred();
 refreshHUD();
 if(typeof applyLanguage==="function")applyLanguage();
 else document.getElementById("startBtn").textContent="ابدأ التجول";
 /* defer first render so the page finishes loading before WebGL work starts */
 requestAnimationFrame(frame);
+requestAnimationFrame(function(){
+  requestAnimationFrame(function(){
+    if(typeof hideBootLoading==="function")hideBootLoading();
+  });
+});
 }
-/* let the page finish loading before building the 3D village */
-setTimeout(initGame,30);
+/* Paint the lightweight boot screen first, then build the 3D village. */
+requestAnimationFrame(function(){
+  requestAnimationFrame(function(){ setTimeout(initGame,0); });
+});
 </script>
 </body>
 </html>

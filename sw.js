@@ -1,6 +1,6 @@
 /* ATHAR service worker: network-first shell so updates always win,
    cache fallback only when offline. Bump CACHE on each release. */
-var CACHE = "athar-v2026-12-16-open-world-page";
+var CACHE = "athar-v2026-12-16-village-match";
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "config.js",
   "site.webmanifest", "village3d.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
@@ -16,6 +16,20 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Open-world game (~1.7MB): stale-while-revalidate so repeat entry
+  // is instant, updates land in the background for the next visit.
+  if (/\/open-world\.html$/.test(url.pathname)) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match("open-world.html").then(function (hit) {
+        var net = fetch(e.request).then(function (res) {
+          if (res && res.ok) c.put("open-world.html", res.clone());
+          return res;
+        }).catch(function () { return hit; });
+        return hit || net;
+      });
+    }));
+    return;
+  }
   e.respondWith(fetch(e.request).then(function (res) {
     if (res && res.ok) {
       var copy = res.clone();

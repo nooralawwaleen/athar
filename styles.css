@@ -1880,3 +1880,4 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
    stage is a plain link, no in-page iframe. */
 a.open-world-stage{display:block;text-decoration:none;cursor:pointer}
 a.open-world-stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.open-world-stats{margin:10px 0 0;font-weight:800;color:var(--emerald-ink,#174F4A)}
