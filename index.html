@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أَثَر | ATHAR — نور الأولين</title>
 <meta name="description" content="اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين — قصص الصحابة موثقة بالمصادر | بلا موسيقى.">
-<meta name="theme-color" content="#174F4A">
+<meta name="theme-color" content="#052E2B">
 <link rel="icon" href="favicon.ico?v=lantern" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png?v=lantern">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=lantern">
@@ -24,6 +24,7 @@
 <meta name="twitter:description" content="تحقيقات وألعاب في التاريخ الإسلامي موثقة بالمصادر، من نور الأولين — قصص الصحابة موثقة بالمصادر | بلا موسيقى.">
 <meta name="twitter:image" content="https://athar-phi-lake.vercel.app/og.jpg?v=lantern2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
@@ -219,9 +220,11 @@
         <button class="village-dn-btn" type="button" data-dn-mode="auto" aria-pressed="true">🕐 تلقائي</button>
       </div>
     </div>
-    <div class="village-live hidden" id="villageLive" role="status"></div>
+    <div class="village-pills">
+      <div class="village-count" id="villageCount"></div>
+      <div class="village-live hidden" id="villageLive" role="status"></div>
+    </div>
     <div class="village-walkers" id="villageWalkers" aria-hidden="true"></div>
-    <div class="village-count" id="villageCount"></div>
     <div class="village-daynight-ind" id="villageDayNightInd" role="status"></div>
     <form id="villageFsSearchForm" class="village-fs-search hidden">
       <input id="villageFsSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
@@ -381,6 +384,7 @@
 <script src="data.js"></script>
 <script src="village3d.js"></script>
 <script src="atlas.js"></script>
+<script src="icons.js"></script>
 <script src="app.js"></script>
 <script src="analytics.js"></script>
 </body>

@@ -509,3 +509,29 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Web Push: button in reminder block, `push_subscriptions` (supabase-push.sql), SW push/click handlers,
   Edge Function `push-daily` (secrets VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/PUSH_CRON_SECRET, Verify JWT OFF,
   daily scheduler calls it with x-push-secret). iOS requires home-screen install.
+
+## Compact house sheet + luxury icons (2026-12-16, local, pending publish)
+- House sheet: compact card capped at 540px (640px landscape), one header
+  line (title + @username), one meta line (district · country · joined),
+  at most one honour pill (founding/first-100 combined; level-soon and
+  district/country badges removed), small daily-word block with source
+  inline, icon-only share row (WhatsApp/copy/story, aria-labels kept),
+  owner customisation collapsed into a details accordion.
+- Live presence: count only — no names sent in the presence payload,
+  shown in the pill, or labelled on walkers (anonymous gold figures).
+  House-count + online are compact teal/gold pills in one row
+  (.village-pills), pulsing live dot.
+- Icons: new shared `icons.js` swaps ordinary emoji for gold/teal SVG
+  line icons at render time across the whole site incl. admin.html
+  (106 emoji mapped to 88 icons; unmapped fall back to a gold sparkle).
+  Country flags stay as flags. Placeholders/options are stripped of
+  emoji (cannot hold SVG). Story-poster medallion draws the SVG icon on
+  canvas via ATHAR_ICONS.draw and poster text is emoji-stripped (flag
+  kept). 3D village signs no longer carry emoji prefixes. Shared
+  WhatsApp/copy text still contains its emoji (outside the site UI).
+- Cache `athar-v2026-12-16-compact-icons`; icons.js added to SW shell.
+
+## Luxurious redesign (2026-12-16, local, pending publish)
+- Approved demo applied to the real site with identical content/order/DOM: saturated emerald + antique gold, Amiri headings, gold inner-frame cards, subtle eight-point star pattern, emerald header/bottom-nav with gold active pill, gold primary buttons, gold medallion home-tile icons (prepared SVG icons in icons.js unchanged).
+- Implemented as a final override layer in styles.css so village/games/assistant/compact layout behaviour is untouched; theme-color updated to deep emerald in index/admin/privacy.
+- Cache `athar-v2026-12-16-luxury-redesign`. Publish together with the pending compact-icons set (app.js, icons.js, index.html, admin.html, styles.css, sw.js, village3d.js, README.md) plus privacy.html.

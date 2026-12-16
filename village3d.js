@@ -543,7 +543,7 @@
       // district signs (always readable)
       opts.districts.forEach(function (d) {
         var p = to3D(d);
-        var s = makeSign("🌴 " + opts.districtLabel(d.id),
+        var s = makeSign("" + opts.districtLabel(d.id),
           { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.6);
         if (s) { s.position.set(p.x, 5.4, p.z); scene.add(s); }
         d._sign = s;
@@ -784,7 +784,7 @@
         d2.position.set(c[0], 2.95, c[1]); d2.castShadow = true; g.add(d2);
       });
       scene.add(g); mosqueGroup = g;
-      var sign = makeSign("🕌 " + opts.mosqueLabel(),
+      var sign = makeSign("" + opts.mosqueLabel(),
         { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.9)" }, 4.2);
       if (sign) { sign.position.set(p.x, 7.9, p.z); scene.add(sign); }
       shared.mosqueSign = sign;
@@ -976,12 +976,12 @@
       var gm = to3D({ x: 2100, y: 920 });
       buildStall(gm.x, gm.z, 1.7, "#8F4520", "#E09A3E", count < opts.milestones[0]);
       if (count < opts.milestones[0]) shared.milestoneSigns.push(
-        ghostSign("🔒 " + names[0] + " · " + opts.milestones[0], gm.x, 4.6, gm.z));
+        ghostSign("" + names[0] + " · " + opts.milestones[0], gm.x, 4.6, gm.z));
       // great well (500)
       var gw = to3D({ x: 330, y: 1480 });
       buildWell(gw.x, gw.z, 1.7, count < opts.milestones[1]);
       if (count < opts.milestones[1]) shared.milestoneSigns.push(
-        ghostSign("🔒 " + names[1] + " · " + opts.milestones[1], gw.x, 5.2, gw.z));
+        ghostSign("" + names[1] + " · " + opts.milestones[1], gw.x, 5.2, gw.z));
       // village wall (1000): square perimeter, ghost-dashed while locked
       var wallLocked = count < opts.milestones[2];
       var segCount = wallLocked ? 42 : 84;
@@ -1005,7 +1005,7 @@
       wall.castShadow = !wallLocked; wall.receiveShadow = true;
       scene.add(wall);
       if (wallLocked) shared.milestoneSigns.push(ghostSign(
-        "🔒 " + names[2] + " · " + opts.milestones[2], 0, 3.4, WZ));
+        "" + names[2] + " · " + opts.milestones[2], 0, 3.4, WZ));
       // oasis (5000)
       var oa = to3D({ x: 2130, y: 1440 });
       var pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 30),
@@ -1016,7 +1016,7 @@
       pond.scale.y = 0.62; scene.add(pond);
       buildPalm(oa.x - 3.2, oa.z - 0.6, 1.15); buildPalm(oa.x + 3.3, oa.z - 0.4, 1.05);
       if (count < opts.milestones[3]) shared.milestoneSigns.push(
-        ghostSign("🔒 " + names[3] + " · " + opts.milestones[3], oa.x, 4.2, oa.z));
+        ghostSign("" + names[3] + " · " + opts.milestones[3], oa.x, 4.2, oa.z));
     }
 
     function disposeGroup(group) {
@@ -1032,7 +1032,7 @@
     }
     function labelSprite(house, isSel) {
       var text = house.username === "nooralawwaleen"
-        ? "🏠 " + opts.noorHouseLabel()
+        ? "" + opts.noorHouseLabel()
         : (house.founding ? "⭐ @" : "@") + house.username;
       var key = text + "|" + (isSel ? "sel" : "std") + "|t" + (house.style_tier || 0);
       var made = labelCache[key];
@@ -1630,14 +1630,14 @@
           opts.districts.forEach(function (d) {
             if (d._sign) { scene.remove(d._sign); d._sign = null; }
             var p = to3D(d);
-            var s = makeSign("🌴 " + opts.districtLabel(d.id),
+            var s = makeSign("" + opts.districtLabel(d.id),
               { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.6);
             if (s) { s.position.set(p.x, 5.4, p.z); scene.add(s); d._sign = s; }
           });
           if (shared.mosqueSign) {
             var mp = shared.mosqueSign.position.clone();
             scene.remove(shared.mosqueSign);
-            shared.mosqueSign = makeSign("🕌 " + opts.mosqueLabel(),
+            shared.mosqueSign = makeSign("" + opts.mosqueLabel(),
               { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.9)" }, 4.2);
             if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
           }
