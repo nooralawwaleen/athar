@@ -1766,3 +1766,46 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
 .hero .athar-ic,footer .athar-ic{color:var(--gold-pale)}
 .hero .btn.gold .athar-ic{color:#332106}
 .hero .btn.ghost{color:#FFF6DE;border-color:var(--gold-soft)}
+
+/* Profile characters: luxurious medallions, compact picker (2026-12-16) */
+.profile-avatar-btn .profile-avatar{
+  width:68px;height:68px;border:2px solid var(--gold2);
+  box-shadow:0 0 0 3px rgba(227,194,106,.35),0 10px 24px rgba(5,46,43,.28)}
+.avatar-edit-badge{background:linear-gradient(145deg,var(--teal2,#0A6B4F),var(--emerald-deep));
+  border-color:var(--gold-soft);color:var(--gold-pale);
+  box-shadow:0 4px 12px rgba(5,46,43,.35)}
+.header-avatar,#bnProfileIcon{border-color:var(--gold-soft);
+  box-shadow:0 0 0 2px rgba(227,194,106,.30)}
+.lb-avatar-img{border:1.5px solid var(--gold-soft);
+  box-shadow:0 0 0 2px rgba(227,194,106,.28)}
+.avatar-picker{margin-top:12px;padding-top:4px}
+.avatar-picker h3{margin:6px 0 2px}
+.avatar-picker .muted{margin:0 0 4px;font-size:14px}
+.avatar-grid{gap:8px;max-width:430px;margin:8px auto}
+.avatar-choice{position:relative;border:1px solid rgba(201,151,43,.62);
+  background:linear-gradient(165deg,#FFFDF4,#FBF1D6);border-radius:15px;
+  padding:7px 3px 6px;gap:4px;
+  box-shadow:inset 0 0 0 3px rgba(250,240,215,.72),inset 0 0 0 4px rgba(201,151,43,.30),0 6px 16px rgba(74,53,5,.12)}
+.avatar-choice:hover{border-color:var(--emerald)}
+.avatar-choice small{font-size:11.5px;color:var(--emerald-ink)}
+.avatar-choice-img{width:56px;height:56px;border:2px solid var(--gold2);
+  box-shadow:0 0 0 2px rgba(227,194,106,.35),0 6px 14px rgba(5,46,43,.25)}
+@media(max-width:420px){
+  .avatar-grid{gap:6px}
+  .avatar-choice{padding:6px 2px 5px;border-radius:13px}
+  .avatar-choice-img{width:50px;height:50px}
+  .avatar-choice small{font-size:11px}
+  .profile-avatar-btn .profile-avatar{width:62px;height:62px}
+}
+.avatar-choice.selected{border-color:var(--emerald);
+  background:linear-gradient(165deg,#EDF5E4,#F3E2B8);
+  box-shadow:inset 0 0 0 3px rgba(250,240,215,.8),0 0 0 2px rgba(201,151,43,.75),0 10px 22px rgba(5,46,43,.22)}
+.avatar-choice.selected::after{content:"✓";position:absolute;top:5px;inset-inline-end:5px;
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:900;line-height:1;color:#332106;
+  background:linear-gradient(145deg,#E9CD7E,var(--gold2));
+  border:1px solid #8A6414;box-shadow:0 3px 8px rgba(138,100,20,.4)}
+@media(prefers-reduced-motion:reduce){
+  .avatar-choice{transition:none}
+  .avatar-choice:hover{transform:none}
+}

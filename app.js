@@ -969,7 +969,7 @@
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
-  // 7 detailed flat faceless characters (inline SVG, identity colours). Choice
+  // 7 luxurious faceless characters (inline SVG, emerald/gold). Choice
   // persists locally for guests; signed-in users also sync to
   // public.profiles.avatar (see supabase-avatar.sql).
   var AVATARS = [
@@ -980,160 +980,200 @@
   function avatarById(id) {
     return AVATARS.filter(function (a) { return a.id === id; })[0] || AVATARS[0];
   }
-  // Detailed flat faceless busts (2026-12-14 redesign): each character has
-  // its own scene, clothing and prop, drawn bold so it still reads at
-  // 26-36px in the header / leaderboard. No facial features anywhere.
+  // Luxurious faceless busts (2026-12-16): emerald + antique-gold
+  // medallion portraits — double gold ring, arched mihrab frame,
+  // eight-point stars, embroidered trim and a gold prop medallion per
+  // character. Bold shapes so each still reads at 26-36px in the
+  // header / leaderboard. No facial features anywhere. IDs unchanged.
   function avatarSvg(a) {
+    var G = "#C79A3B", GL = "#E9CD7E", GD = "#8A6414", EM = "#065F46",
+        ED = "#052E2B", CR = "#FFF6DE";
+    function star8(cx, cy, r, fill, op) {
+      var d = "", i, ang, rr;
+      for (i = 0; i < 16; i++) {
+        ang = Math.PI * i / 8 - Math.PI / 2;
+        rr = i % 2 ? r * 0.45 : r;
+        d += (i ? "L" : "M") + (cx + rr * Math.cos(ang)).toFixed(1) + " " +
+             (cy + rr * Math.sin(ang)).toFixed(1);
+      }
+      return '<path d="' + d + 'z" fill="' + fill + '" opacity="' + op + '"/>';
+    }
+    function frame(bg1, bg2) {
+      return '<defs><linearGradient id="avbg-' + a.id + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/>' +
+        '</linearGradient><radialGradient id="avgl-' + a.id + '" cx="0.5" cy="0.34" r="0.75">' +
+        '<stop offset="0" stop-color="#FFF6DE" stop-opacity="0.55"/>' +
+        '<stop offset="1" stop-color="#FFF6DE" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="100" height="100" fill="url(#avbg-' + a.id + ')"/>' +
+        star8(13, 15, 5.5, GL, 0.5) + star8(88, 13, 4.2, GL, 0.45) +
+        star8(90, 62, 3.4, GL, 0.35) + star8(10, 58, 3.4, GL, 0.35) +
+        '<rect width="100" height="100" fill="url(#avgl-' + a.id + ')"/>' +
+        // arched mihrab frame, double gold line
+        '<path d="M14 100V44a36 36 0 0 1 72 0v56" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
+        '<path d="M19 100V45a31 31 0 0 1 62 0v55" fill="none" stroke="' + GL + '" stroke-width="1.1" opacity="0.8"/>' +
+        '<circle cx="50" cy="7.5" r="3" fill="' + G + '"/><circle cx="50" cy="7.5" r="1.3" fill="' + ED + '"/>';
+    }
     function head(skin, beard) {
       return '<rect x="43" y="54" width="14" height="17" rx="5" fill="' + skin + '"/>' +
         '<rect x="43" y="54" width="14" height="7" rx="3" fill="#000" opacity="0.14"/>' +
         '<circle cx="32.5" cy="43" r="4.5" fill="' + skin + '"/>' +
         '<circle cx="67.5" cy="43" r="4.5" fill="' + skin + '"/>' +
         '<ellipse cx="50" cy="42" rx="17.5" ry="19.5" fill="' + skin + '"/>' +
-        (beard ? '<path d="M33 40c0 17 7 27 17 27s17-10 17-27c-2 10-8 15-17 15S35 50 33 40z" fill="' + beard + '"/>' : "");
+        '<ellipse cx="44" cy="34" rx="7" ry="10" fill="#FFF" opacity="0.10"/>' +
+        (beard ? '<path d="M33 40c0 17 7 27 17 27s17-10 17-27c-2 10-8 15-17 15S35 50 33 40z" fill="' + beard + '"/>' +
+          '<path d="M40 58q2 5 4 7M50 60v6M60 58q-2 5-4 7" stroke="#000" stroke-opacity="0.18" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : "");
     }
     function bust(robe, inner) {
-      return '<path d="M6 100c3-21 20-32 44-32s41 11 44 32z" fill="' + robe + '"/>' +
-        '<path d="M6 100c3-21 20-32 44-32v32z" fill="#000" opacity="0.10"/>' +
+      return '<path d="M4 100c3-22 21-33 46-33s43 11 46 33z" fill="' + robe + '"/>' +
+        '<path d="M4 100c3-22 21-33 46-33v33z" fill="#000" opacity="0.12"/>' +
+        '<path d="M14 82q36-13 72 0" fill="none" stroke="' + GL + '" stroke-width="1.4" opacity="0.55"/>' +
         (inner || "");
     }
-    function halo(fill, ring) {
-      return '<path d="M17 100V42a33 33 0 0 1 66 0v58z" fill="' + fill + '"/>' +
-        '<path d="M17 100V42a33 33 0 0 1 66 0v58" fill="none" stroke="' + ring + '" stroke-width="2.5"/>';
+    function collar(inner) {
+      return '<path d="M38 68h24l-12 20z" fill="' + CR + '"/>' +
+        '<path d="M38 68l12 20 12-20" fill="none" stroke="' + G + '" stroke-width="3"/>' +
+        '<path d="M41 68l9 14 9-14" fill="none" stroke="' + GD + '" stroke-width="1.2" stroke-dasharray="1 3.4" stroke-linecap="round"/>' +
+        (inner || "");
+    }
+    function medallion(cx, cy, inner) {
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="' + ED + '"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="12.2" fill="none" stroke="' + GL + '" stroke-width="1" opacity="0.85"/>' +
+        inner;
     }
     var s = "";
     if (a.id === "explorer") {
-      s = '<rect width="100" height="100" fill="#EBC98C"/>' +
-        '<circle cx="84" cy="16" r="10" fill="#F6D98B"/><circle cx="84" cy="16" r="14" fill="#F6D98B" opacity="0.35"/>' +
-        '<path d="M0 78q25-16 50-4t50 2v24H0z" fill="#D9A75A"/><path d="M0 90q30-13 58-3t42 1v12H0z" fill="#C98F3E"/>' +
-        halo("#F7E7BE", "#B9832F") +
-        bust("#6B3F24", '<path d="M38 70h24l-12 20z" fill="#F3E3BC"/>' +
-          '<path d="M38 70l12 20 12-20-6-3-6 9-6-9z" fill="#5F6B3A"/>' +
-          '<path d="M30 72l8 28h-9L21 78zM70 72l-8 28h9l8-22z" fill="#54301B"/>') +
+      s = frame("#0A6B4F", ED) +
+        '<path d="M0 84q25-15 50-4t50 2v18H0z" fill="#D9A75A" opacity="0.9"/>' +
+        '<path d="M0 93q30-12 58-3t42 1v9H0z" fill="#B9832F"/>' +
+        bust(EM, collar('<path d="M26 74l14 26h-9L18 82z" fill="' + GD + '"/>' +
+          '<circle cx="50" cy="93" r="3.4" fill="' + G + '"/><circle cx="50" cy="93" r="1.5" fill="' + ED + '"/>')) +
         head("#A96F45", "") +
-        '<path d="M31 34a19 15 0 0 1 38 0z" fill="#8A5A2B"/>' +
-        '<path d="M31 34a19 15 0 0 1 38 0l-3-7a19 12 0 0 0-32 0z" fill="#A96F35"/>' +
-        '<rect x="30" y="29" width="40" height="6" rx="3" fill="#54301B"/>' +
-        '<ellipse cx="50" cy="34.5" rx="31" ry="6" fill="#7A4A21"/>' +
-        '<ellipse cx="50" cy="33" rx="31" ry="5.5" fill="#9A6630"/>' +
-        // compass in hand, bottom corner
-        '<circle cx="76" cy="80" r="15" fill="#C79A3B"/><circle cx="76" cy="80" r="11.5" fill="#FFF6DE"/>' +
-        '<path d="M76 70l3.5 10L76 90l-3.5-10z" fill="#174F4A"/><path d="M66 80h20l-10 3.5zM66 80h20l-10-3.5z" fill="#B4552D"/>' +
-        '<circle cx="76" cy="80" r="2.4" fill="#6B3F24"/>';
+        '<path d="M31 34a19 15 0 0 1 38 0z" fill="#6E4520"/>' +
+        '<path d="M31 34a19 15 0 0 1 38 0l-3-7a19 12 0 0 0-32 0z" fill="#8A5A2B"/>' +
+        '<rect x="30" y="28.5" width="40" height="6.5" rx="3" fill="' + ED + '"/>' +
+        '<rect x="30" y="31" width="40" height="1.6" fill="' + G + '"/>' +
+        '<ellipse cx="50" cy="35" rx="31" ry="6" fill="#54301B"/>' +
+        '<ellipse cx="50" cy="33.6" rx="31" ry="5.5" fill="#7A4A21"/>' +
+        medallion(77, 79,
+          '<circle cx="77" cy="79" r="9.5" fill="' + CR + '"/>' +
+          '<path d="M77 70.5l3 8.5-3 8.5-3-8.5z" fill="' + EM + '"/>' +
+          '<path d="M68.5 79h17l-8.5 3zM68.5 79h17l-8.5-3z" fill="#B4552D"/>' +
+          '<circle cx="77" cy="79" r="2" fill="' + GD + '"/>');
     } else if (a.id === "historian") {
-      s = '<rect width="100" height="100" fill="#DCE8D8"/>' +
-        '<path d="M4 100V26a10 10 0 0 1 20 0v74zM76 100V26a10 10 0 0 1 20 0v74z" fill="#B9CBA9"/>' +
-        halo("#F2EEDC", "#8A9A5B") +
-        bust("#5F6B3A", '<path d="M39 69h22l-11 17z" fill="#F7EED8"/>' +
-          '<path d="M39 69l11 17 11-17" fill="none" stroke="#C79A3B" stroke-width="3"/>' +
-          '<circle cx="50" cy="92" r="3.2" fill="#C79A3B"/>') +
+      s = frame("#0B5C46", "#04352E") +
+        '<path d="M3 100V24a9 9 0 0 1 18 0v76zM79 100V24a9 9 0 0 1 18 0v76z" fill="#000" opacity="0.22"/>' +
+        '<path d="M6 40h12M6 60h12M82 40h12M82 60h12" stroke="' + G + '" stroke-width="2.4" opacity="0.7"/>' +
+        bust("#14532D", collar('<circle cx="50" cy="93" r="3.4" fill="' + G + '"/>')) +
         head("#E0B088", "#F1E9D6") +
         '<path d="M34 48c1 13 7 21 16 21s15-8 16-21c-3 8-8 11-16 11s-13-3-16-11z" fill="#E3D8BE"/>' +
-        // wrapped turban
-        '<path d="M27 38c-2-14 9-23 23-23s25 9 23 23c-7-6-14-8-23-8s-16 2-23 8z" fill="#FFF6DE"/>' +
+        '<path d="M27 38c-2-14 9-23 23-23s25 9 23 23c-7-6-14-8-23-8s-16 2-23 8z" fill="' + CR + '"/>' +
         '<path d="M28 34c7-7 14-10 22-10s15 3 22 10M33 25c5-5 11-7 17-7s12 2 17 7" fill="none" stroke="#D9C69A" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="50" cy="20" r="4.5" fill="#C79A3B"/><circle cx="50" cy="20" r="2" fill="#174F4A"/>' +
-        // open scroll across the bottom
-        '<path d="M22 86h56v14H22z" fill="#FFF3D6"/><path d="M22 86h56" stroke="#C79A3B" stroke-width="2.5"/>' +
-        '<ellipse cx="22" cy="93" rx="5" ry="8" fill="#E8D3A8"/><ellipse cx="78" cy="93" rx="5" ry="8" fill="#E8D3A8"/>' +
-        '<path d="M33 91h34M33 96h24" stroke="#B9832F" stroke-width="2.4" stroke-linecap="round"/>';
+        '<path d="M27 38c7-6 14-8 23-8s16 2 23 8l-2 4c-6-5-13-7-21-7s-15 2-21 7z" fill="' + G + '"/>' +
+        star8(50, 19, 5, G, 1) + '<circle cx="50" cy="19" r="1.8" fill="' + EM + '"/>' +
+        // open scroll with gold rollers
+        '<path d="M20 85h60v15H20z" fill="#FFF3D6"/><path d="M20 85h60" stroke="' + G + '" stroke-width="2.6"/>' +
+        '<ellipse cx="20" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/><ellipse cx="80" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/>' +
+        '<circle cx="20" cy="84" r="2.4" fill="' + GD + '"/><circle cx="80" cy="84" r="2.4" fill="' + GD + '"/>' +
+        '<path d="M32 90h36M32 95.5h25" stroke="#B9832F" stroke-width="2.4" stroke-linecap="round"/>';
     } else if (a.id === "calligrapher") {
-      s = '<rect width="100" height="100" fill="#F7EED8"/>' +
-        '<circle cx="14" cy="16" r="9" fill="none" stroke="#C79A3B" stroke-width="2" opacity="0.55"/>' +
-        '<circle cx="88" cy="24" r="6" fill="none" stroke="#C79A3B" stroke-width="2" opacity="0.55"/>' +
-        '<path d="M8 52q8-6 14 0M80 58q8-6 14 0" fill="none" stroke="#7A5A12" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>' +
-        halo("#FFF9EA", "#C79A3B") +
-        bust("#7A4A1E", '<path d="M39 69h22l-11 18z" fill="#F7EED8"/>' +
-          '<path d="M24 76l20 24h-12L16 84zM76 76L56 100h12l16-16z" fill="#5F3812"/>' +
-          '<path d="M39 69l11 18 11-18" fill="none" stroke="#C79A3B" stroke-width="3"/>') +
+      s = frame("#075E4A", ED) +
+        '<path d="M6 34q10-9 18-2M76 30q10-7 18 2" fill="none" stroke="' + GL + '" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>' +
+        '<circle cx="14" cy="46" r="2.2" fill="' + GL + '"/><circle cx="87" cy="44" r="2.2" fill="' + GL + '"/>' +
+        bust("#5C430B", collar('<path d="M22 76l20 24h-12L14 84zM78 76L58 100h12l16-16z" fill="#3E2C06"/>')) +
         head("#B97F52", "#2E1F0E") +
-        // embroidered taqiyah
-        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#174F4A"/>' +
-        '<path d="M34 30a17 13 0 0 1 32 0" fill="none" stroke="#C79A3B" stroke-width="2.4" stroke-dasharray="1 5" stroke-linecap="round"/>' +
-        '<rect x="30" y="34" width="40" height="6" rx="3" fill="#C79A3B"/>' +
-        // qalam pen + inkwell
-        '<path d="M87 54L63 95l-5.5-2.5L79 50z" fill="#E8D3A8"/><path d="M87 54l-8-4 1.5 9z" fill="#B9832F"/>' +
-        '<path d="M57.5 92.5L63 95l-5 4.5z" fill="#26362F"/>' +
-        '<path d="M82 58L61 92" stroke="#B9832F" stroke-width="1.8"/>' +
-        '<path d="M14 88h20l-3 12H17z" fill="#174F4A"/><ellipse cx="24" cy="88" rx="10" ry="3.4" fill="#26362F"/>' +
-        '<ellipse cx="24" cy="87.4" rx="6" ry="1.8" fill="#3E6B63"/>';
+        '<path d="M31 36a19 17 0 0 1 38 0z" fill="' + EM + '"/>' +
+        star8(50, 27, 4.6, GL, 0.95) +
+        '<path d="M34 31a17 13 0 0 1 32 0" fill="none" stroke="' + GL + '" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>' +
+        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>' +
+        '<rect x="30" y="36.6" width="40" height="1.4" fill="' + GD + '"/>' +
+        medallion(78, 78,
+          '<path d="M86 68L70 90l-4-2L81 65z" fill="#E8D3A8"/>' +
+          '<path d="M86 68l-6-3 1 7z" fill="' + G + '"/>' +
+          '<path d="M66 88l4 2-3.6 3.4z" fill="' + CR + '"/>') +
+        '<path d="M10 88h21l-3.2 12H13.2z" fill="' + ED + '"/>' +
+        '<path d="M10 88h21" stroke="' + G + '" stroke-width="2.4"/>' +
+        '<ellipse cx="20.5" cy="88" rx="10.5" ry="3.4" fill="#101B16"/>' +
+        '<ellipse cx="20.5" cy="87.4" rx="6" ry="1.8" fill="#3E6B63"/>';
     } else if (a.id === "traveller") {
-      s = '<rect width="100" height="100" fill="#F0C078"/>' +
-        '<circle cx="15" cy="15" r="9" fill="#F8DC9E"/>' +
-        '<path d="M0 72q28-18 55-6t45 0v34H0z" fill="#DE9E4A"/><path d="M0 88q32-14 62-4t38 0v16H0z" fill="#C97F30"/>' +
-        // camel silhouette on the dune
-        '<path d="M76 62q1-6 6-6l3-4 3 1-2 4q5 1 6 6l1 7h-3l-1-5h-8l-1 5h-3z" fill="#8A5A2B"/>' +
-        halo("#F9E3B4", "#B9832F") +
-        bust("#8A5A2B", '<path d="M40 70h20l-10 16z" fill="#F3E3BC"/>' +
-          '<path d="M18 80l26 20H30L12 88zM82 80L56 100h14l18-12z" fill="#6E4520"/>') +
+      s = frame("#0A6B4F", "#04352E") +
+        '<circle cx="84" cy="16" r="8" fill="' + GL + '"/><circle cx="84" cy="16" r="12" fill="' + GL + '" opacity="0.3"/>' +
+        '<path d="M0 76q28-17 55-5t45 0v29H0z" fill="#DE9E4A" opacity="0.92"/>' +
+        '<path d="M0 90q32-13 62-3t38 0v13H0z" fill="#B9832F"/>' +
+        '<path d="M79 60q1-6 6-6l3-4 3 1-2 4q5 1 6 6l1 7h-3l-1-5h-8l-1 5h-3z" fill="#54301B"/>' +
+        bust("#6E4520", collar('<path d="M18 80l26 20H30L12 88zM82 80L56 100h14l18-12z" fill="#54301B"/>')) +
         head("#8A5A38", "#1E1408") +
-        // keffiyeh with check + agal
-        '<path d="M25 82V41a25 24 0 0 1 50 0v41l-9-6-8 5-8-5-8 5-8-5z" fill="#FFF6DE"/>' +
-        '<path d="M30 30v46M70 30v46M26 52h10M64 52h10M28 66h9M63 66h9" stroke="#C9B48A" stroke-width="2.2"/>' +
+        '<path d="M25 84V41a25 24 0 0 1 50 0v43l-9-6-8 5-8-5-8 5-8-5z" fill="' + CR + '"/>' +
+        '<path d="M30 30v48M70 30v48M26 52h10M64 52h10M28 67h9M63 67h9" stroke="#C9B48A" stroke-width="2.2"/>' +
+        '<path d="M25 84l9-6 8 5 8-5 8 5 8-5 9 6v3l-9-6-8 5-8-5-8 5-8-5-9 6z" fill="' + G + '" opacity="0.85"/>' +
         '<ellipse cx="50" cy="43" rx="16" ry="18" fill="#8A5A38"/>' +
         '<path d="M34 46c1 12 7 20 16 20s15-8 16-20c-3 8-8 11-16 11s-13-3-16-11z" fill="#1E1408"/>' +
-        '<path d="M28 33a23 19 0 0 1 44 0" fill="none" stroke="#26362F" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="#26362F" stroke-width="3" stroke-linecap="round"/>';
+        '<path d="M28 33a23 19 0 0 1 44 0" fill="none" stroke="' + ED + '" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="' + G + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        medallion(20, 79,
+          '<path d="M20 68v3M15 74h10l-1.6 13h-6.8z" fill="none" stroke="' + GL + '" stroke-width="2.2"/>' +
+          '<circle cx="20" cy="80.5" r="3.6" fill="' + GL + '"/>' +
+          '<path d="M14.5 89.5h11" stroke="' + G + '" stroke-width="2.4" stroke-linecap="round"/>');
     } else if (a.id === "astronomer") {
-      s = '<rect width="100" height="100" fill="#1E2A4A"/>' +
-        '<circle cx="13" cy="14" r="2" fill="#FFE9A8"/><circle cx="86" cy="12" r="2.4" fill="#FFE9A8"/>' +
-        '<circle cx="90" cy="36" r="1.7" fill="#FFF"/><circle cx="9" cy="40" r="1.7" fill="#FFF"/>' +
-        '<circle cx="22" cy="26" r="1.4" fill="#FFF"/><circle cx="76" cy="24" r="1.4" fill="#FFF"/>' +
-        '<path d="M88 52a11 11 0 1 1-9-15 13 13 0 1 0 9 15z" fill="#F6D98B"/>' +
-        halo("#2A3A66", "#C79A3B") +
-        bust("#2E3A63", '<path d="M40 71h20l-10 15z" fill="#F7EED8"/>' +
-          '<path d="M28 84l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM66 78l1.6 4 4 1.6-4 1.6L66 89l-1.6-3.8-4-1.6 4-1.6z" fill="#F6D98B"/>') +
-        // hijab framing a visible face
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#3E4A7A"/>' +
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
-        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#2E3A63" stroke-width="2.6" stroke-linecap="round"/>' +
+      s = frame("#123B4F", "#071E2B") +
+        '<path d="M88 50a11 11 0 1 1-9-15 13 13 0 1 0 9 15z" fill="' + GL + '"/>' +
+        star8(16, 26, 4, GL, 0.9) + star8(24, 48, 3, CR, 0.8) +
+        '<circle cx="76" cy="58" r="1.8" fill="' + CR + '"/><circle cx="10" cy="70" r="1.6" fill="' + CR + '"/>' +
+        bust("#0B3D5C", collar(star8(30, 88, 5, GL, 0.95) + star8(64, 84, 4, GL, 0.9))) +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="' + EM + '"/>' +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
+        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="' + ED + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        star8(31, 82, 3.6, GL, 0.9) + star8(69, 82, 3.6, GL, 0.9) +
         '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#D9A878"/>' +
-        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#2E3A63"/>' +
-        '<path d="M69 30l1.7 4.2L75 36l-4.3 1.8L69 42l-1.7-4.2L63 36l4.3-1.8z" fill="#F6D98B"/>' +
-        // astrolabe
-        '<circle cx="77" cy="82" r="14" fill="none" stroke="#C79A3B" stroke-width="3.4"/>' +
-        '<circle cx="77" cy="82" r="8.5" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
-        '<path d="M66 90L88 74" stroke="#F6D98B" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<circle cx="77" cy="82" r="2.6" fill="#F6D98B"/>';
+        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="' + ED + '"/>' +
+        star8(68, 31, 4.6, GL, 1) +
+        medallion(78, 79,
+          '<circle cx="78" cy="79" r="9.5" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
+          '<circle cx="78" cy="79" r="5.6" fill="none" stroke="' + GL + '" stroke-width="1.6"/>' +
+          '<path d="M70 86L86 72" stroke="' + GL + '" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<circle cx="78" cy="79" r="2" fill="' + GL + '"/>');
     } else if (a.id === "librarian") {
-      s = '<rect width="100" height="100" fill="#EAD9C2"/>' +
-        '<path d="M2 100V18h13v82zM85 100V18h13v82z" fill="#C9A87A"/>' +
-        '<path d="M4 34h9M4 56h9M87 34h9M87 56h9" stroke="#8A5A2B" stroke-width="3"/>' +
-        '<path d="M5 22h3v10H5zM9 22h3v10H9zM88 22h3v10h-3zM92 22h3v10h-3z" fill="#174F4A"/>' +
-        halo("#FBF1DE", "#B9832F") +
-        bust("#7A3B4A", '<path d="M40 71h20l-10 15z" fill="#F7EED8"/>' +
-          '<circle cx="50" cy="90" r="3.4" fill="#C79A3B"/>') +
-        // hijab framing a visible face
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#9A5568"/>' +
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
-        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#7A3B4A" stroke-width="2.6" stroke-linecap="round"/>' +
+      s = frame("#075E4A", "#04352E") +
+        '<path d="M2 100V16h14v84zM84 100V16h14v84z" fill="#000" opacity="0.24"/>' +
+        '<path d="M5 22h3v11H5zM9.5 22h3v11h-3zM87.5 22h3v11h-3zM92 22h3v11h-3z" fill="' + GL + '"/>' +
+        '<path d="M4 42h10M4 64h10M86 42h10M86 64h10" stroke="' + G + '" stroke-width="2.6" opacity="0.8"/>' +
+        '<path d="M5 48h3v11H5zM92 48h3v11h-3z" fill="#B4552D"/>' +
+        bust("#5C2E3E", collar('<circle cx="50" cy="92" r="3.6" fill="' + G + '"/><circle cx="50" cy="92" r="1.5" fill="' + ED + '"/>')) +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#7A3B4A"/>' +
+        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
+        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#5C2E3E" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M33 94l4-6 4 6v6h-8z" fill="' + G + '"/>' +
         '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#C98A5A"/>' +
-        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#7A3B4A"/>' +
-        '<circle cx="69" cy="34" r="3.6" fill="#C79A3B"/><circle cx="69" cy="34" r="1.6" fill="#FFF6DE"/>' +
-        // stack of books
-        '<path d="M58 100v-9h34v9z" fill="#174F4A"/><path d="M61 91v-8h28v8z" fill="#B4552D"/>' +
-        '<path d="M64 83v-8h22v8z" fill="#C79A3B"/>' +
-        '<path d="M62 95h26M65 87h20M68 79h14" stroke="#FFF6DE" stroke-width="2.2" stroke-linecap="round"/>';
+        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#5C2E3E"/>' +
+        star8(68, 33, 4.4, GL, 1) + '<circle cx="68" cy="33" r="1.5" fill="' + CR + '"/>' +
+        // stack of gilt books
+        '<path d="M56 100v-9h38v9z" fill="' + EM + '"/><path d="M59 91v-8h32v8z" fill="#B4552D"/>' +
+        '<path d="M62 83v-8h26v8z" fill="' + G + '"/>' +
+        '<path d="M60 95h30M63 87h24M66 79h18" stroke="' + CR + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M56 91h38M59 83h32M62 75h26" stroke="' + GD + '" stroke-width="1.4"/>';
     } else if (a.id === "sailor") {
-      s = '<rect width="100" height="100" fill="#BFDCD8"/>' +
-        '<path d="M78 6l16 34H78z" fill="#FFF9EA"/><path d="M74 14L62 40h12z" fill="#F3E3BC"/>' +
-        '<path d="M0 84q12-9 25 0t25 0 25 0 25 0v16H0z" fill="#2E7D74"/>' +
-        '<path d="M0 93q12-8 25 0t25 0 25 0 25 0v7H0z" fill="#174F4A"/>' +
-        halo("#E4F2EE", "#2E7D74") +
-        bust("#1F6B5E", '<path d="M38 69h24l-12 19z" fill="#FFF6DE"/>' +
-          '<path d="M14 84h72M11 93h78" stroke="#F7EED8" stroke-width="4"/>' +
-          '<path d="M38 69l12 19 12-19" fill="none" stroke="#C79A3B" stroke-width="3"/>') +
+      s = frame("#0B5C5E", "#04352E") +
+        '<path d="M80 4l15 34H80z" fill="' + CR + '"/><path d="M76 12L64 38h12z" fill="#F3E3BC"/>' +
+        '<path d="M80 4v34" stroke="' + GD + '" stroke-width="2.2"/>' +
+        star8(15, 18, 4.4, GL, 0.9) +
+        '<path d="M0 85q12-9 25 0t25 0 25 0 25 0v15H0z" fill="#2E7D74"/>' +
+        '<path d="M0 94q12-8 25 0t25 0 25 0 25 0v6H0z" fill="' + ED + '"/>' +
+        '<path d="M6 88q6-4 12 0M56 88q6-4 12 0" fill="none" stroke="' + GL + '" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
+        bust(EM, collar('<path d="M12 84h76" stroke="' + GL + '" stroke-width="3" opacity="0.7"/>')) +
         head("#6E4526", "#140D06") +
-        // sailor cap with anchor
-        '<path d="M29 35a21 16 0 0 1 42 0z" fill="#FFFDF4"/>' +
-        '<path d="M32 29a19 13 0 0 1 36 0" fill="none" stroke="#D9E4DE" stroke-width="3"/>' +
-        '<rect x="28" y="33" width="44" height="7" rx="3.5" fill="#174F4A"/>' +
-        '<circle cx="50" cy="25" r="5" fill="#C79A3B"/>' +
-        '<path d="M50 21.5v7M46.5 25.5q3.5 4 7 0M47 23h6" fill="none" stroke="#174F4A" stroke-width="1.7" stroke-linecap="round"/>' +
-        // rope coil
-        '<circle cx="18" cy="76" r="10" fill="none" stroke="#C79A3B" stroke-width="3.6"/>' +
-        '<circle cx="18" cy="76" r="5" fill="none" stroke="#B9832F" stroke-width="3"/>';
+        '<path d="M29 35a21 16 0 0 1 42 0z" fill="' + CR + '"/>' +
+        '<path d="M32 29a19 13 0 0 1 36 0" fill="none" stroke="#D9C69A" stroke-width="3"/>' +
+        '<rect x="28" y="33" width="44" height="7.5" rx="3.5" fill="' + ED + '"/>' +
+        '<rect x="28" y="33" width="44" height="1.8" fill="' + G + '"/>' +
+        '<circle cx="50" cy="25" r="5.4" fill="' + G + '"/>' +
+        '<path d="M50 21.4v7.2M46.4 25.6q3.6 4.2 7.2 0M46.8 23h6.4" fill="none" stroke="' + ED + '" stroke-width="1.7" stroke-linecap="round"/>' +
+        medallion(19, 76,
+          '<circle cx="19" cy="76" r="8.6" fill="none" stroke="' + G + '" stroke-width="3"/>' +
+          '<circle cx="19" cy="76" r="4.4" fill="none" stroke="' + GL + '" stroke-width="2.4"/>');
     }
+    // outer medallion ring: double gold over emerald edge
+    s += '<rect x="1.6" y="1.6" width="96.8" height="96.8" fill="none" stroke="' + G + '" stroke-width="3.2"/>' +
+      '<rect x="5.4" y="5.4" width="89.2" height="89.2" fill="none" stroke="' + GL + '" stroke-width="1.1" opacity="0.85"/>';
     return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
   }
   function validAvatar(v) {

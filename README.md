@@ -546,3 +546,19 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   rashed.jpg only dropped from the SW shell. Cache
   `athar-v2026-12-16-no-assistant`. Publish: index.html, app.js,
   styles.css, sw.js, README.md (with the pending redesign set).
+
+## Luxurious profile characters (2026-12-16, local, pending publish)
+- Owner: «باقي تحسن شخصيات الملف الشخصي». The 7 faceless profile
+  characters redrawn as emerald/antique-gold medallion portraits:
+  gradient scene, eight-point stars, double-gold arched mihrab frame,
+  embroidered collar trim, gold prop medallion (compass, scroll,
+  qalam, lantern, astrolabe, gilt books, rope coil), outer double
+  gold ring. Bold shapes still read at 26-36px header/leaderboard.
+- IDs unchanged: explorer/historian/calligrapher/traveller/
+  astronomer/librarian/sailor; legacy saved `rashed` still maps to
+  explorer (2026-12-15 Rashed-removal law kept; no assistant return).
+- Picker compacted: smaller medallions (56px, 50px on phones),
+  tighter grid/padding, gold check badge on the selected character,
+  double gold ring on profile/header/bottom-nav/leaderboard avatars.
+- Cache `athar-v2026-12-16-luxury-avatars`. Publish: app.js,
+  styles.css, sw.js, README.md.
