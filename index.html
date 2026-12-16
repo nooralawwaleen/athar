@@ -233,6 +233,28 @@
   <p class="village-premium-line" id="villagePremiumLine" data-i18n="village_premium_line">⭐ 10 أراضٍ بريميوم بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.</p>
   <p class="muted village-hint" data-i18n="village_hint">اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.</p>
 
+  <div class="card open-world-card" id="openWorldCard">
+    <div class="open-world-head">
+      <div>
+        <h3 data-i18n="open_world_h">🌍 قرية أَثَر — العالم المفتوح</h3>
+        <p data-i18n="open_world_p">انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.</p>
+      </div>
+      <span class="open-world-badge" data-i18n="open_world_badge">جديد</span>
+    </div>
+    <div class="open-world-stage" id="openWorldStage">
+      <button class="open-world-start" id="openWorldStart" type="button">
+        <span class="open-world-play" aria-hidden="true">▶</span>
+        <strong data-i18n="open_world_btn">ادخل العالم المفتوح</strong>
+        <small data-i18n="open_world_note">يُحمَّل عند الضغط فقط حتى تبقى القرية خفيفة</small>
+      </button>
+      <iframe class="open-world-frame hidden" id="openWorldFrame" title="قرية أَثَر — العالم المفتوح" loading="lazy" allow="fullscreen; autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="open-world-actions">
+      <button class="btn gold" id="openWorldFullscreen" type="button" data-i18n="open_world_fullscreen">⛶ شاشة كاملة</button>
+      <a class="btn" href="open-world.html" target="_blank" rel="noopener" data-i18n="open_world_open">افتحها بصفحة مستقلة</a>
+    </div>
+  </div>
+
   <details class="card village-acc village-claim-card" id="villageClaimAcc" open>
     <summary><span id="villageClaimTitle" data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body">

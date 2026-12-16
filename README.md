@@ -737,3 +737,21 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   README.md, supabase-village-account-house.sql; then run the SQL
   once in Supabase and check its verification row. Until it runs,
   the site behaves exactly as before.
+
+## Open-world village on the site (2026-12-16)
+- Owner: «نزلها ع الموقع بدون ما تشيل القرية القديمة حط تحت القرية
+  القديمة زي عالم المفتوح». The classic village stays exactly as it
+  was; below it (after the premium line + hint, before «ابنِ بيتي»)
+  sits a new card «قرية أَثَر — العالم المفتوح».
+- `open-world.html` is the exported single-file build of the
+  open-world demo (Space tjryby-qry-athar-lm-mftwh, ~1.7MB,
+  self-contained apart from Google Fonts). It is click-to-load in an
+  iframe so the village page stays light; buttons for fullscreen and
+  opening it as its own page. Landscape recommended in the copy.
+- Honest limit unchanged: this is the demo build — real multiplayer /
+  public server / 25-person rooms / account auto-save still need the
+  server-backed version connected to ATHAR accounts; the in-game UI
+  modes do not by themselves create real online play.
+- Cache `athar-v2026-12-16-open-world` (open-world.html deliberately
+  NOT in the SW shell). Publish: index.html, app.js, styles.css,
+  sw.js, README.md, open-world.html.

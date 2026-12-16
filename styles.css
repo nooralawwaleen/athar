@@ -1841,3 +1841,38 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
   background:linear-gradient(140deg,#E9CD7E,var(--gold2));color:#332106}
 .battle-av.team-1{background:linear-gradient(140deg,#E9CD7E,var(--gold2));color:#332106}
 .shelf-noor{background:linear-gradient(160deg,#8A6414,var(--gold))}
+
+/* Open-world village below the classic village (2026-12-16).
+   Click-to-load: the 1.7MB game page is fetched only on tap. */
+.open-world-card{margin-top:18px;padding:20px;overflow:hidden}
+.open-world-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.open-world-head h3{margin:0 0 6px}
+.open-world-head p{margin:0;color:var(--muted,#5B6B62);line-height:1.75}
+.open-world-badge{flex:0 0 auto;padding:5px 12px;border-radius:999px;font-weight:900;
+  color:#332106;background:linear-gradient(145deg,#E9CD7E,var(--gold2));
+  border:1px solid #8A6414;box-shadow:0 4px 12px rgba(138,100,20,.28)}
+.open-world-stage{position:relative;margin-top:16px;border-radius:20px;overflow:hidden;
+  aspect-ratio:16/9;min-height:230px;background:
+  radial-gradient(circle at 50% 18%,rgba(233,205,126,.34),transparent 42%),
+  linear-gradient(160deg,var(--emerald-deep,#052E2B),#0A4A3A 58%,#7A5A12);
+  border:2px solid rgba(201,151,43,.72);box-shadow:inset 0 0 0 3px rgba(250,240,215,.14),0 14px 34px rgba(5,46,43,.22)}
+.open-world-start{position:absolute;inset:0;width:100%;height:100%;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:22px;text-align:center;font-family:inherit;color:#FFF6DE;background:transparent}
+.open-world-start strong{font-size:clamp(22px,5vw,34px);line-height:1.25}
+.open-world-start small{font-size:14px;opacity:.86}
+.open-world-play{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  font-size:30px;color:#332106;background:linear-gradient(145deg,#F3D98B,var(--gold2));
+  border:2px solid #8A6414;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+.open-world-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#052E2B}
+.open-world-stage:fullscreen{aspect-ratio:auto;border-radius:0;border:0}
+.open-world-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.open-world-actions .btn{flex:1 1 180px;text-align:center}
+@media(max-width:560px){
+  .open-world-card{padding:16px}
+  .open-world-stage{aspect-ratio:4/3;min-height:260px}
+  .open-world-head{gap:10px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .open-world-stage{aspect-ratio:16/9;min-height:0}
+}
