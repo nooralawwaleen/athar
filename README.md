@@ -755,3 +755,9 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
 - Cache `athar-v2026-12-16-open-world` (open-world.html deliberately
   NOT in the SW shell). Publish: index.html, app.js, styles.css,
   sw.js, README.md, open-world.html.
+- Update same day (owner): «لما تدوس على زر اللعب في عالم المفتوح
+  ياخذ تلقائي على صفحة جديدة لا يفتح في الصفحة» — the play stage is
+  now a plain link to open-world.html (target _blank); the in-page
+  iframe and fullscreen/standalone buttons were removed.
+  Cache `athar-v2026-12-16-open-world-page`. Publish: index.html,
+  app.js, styles.css, sw.js, README.md.

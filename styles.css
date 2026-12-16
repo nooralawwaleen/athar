@@ -1876,3 +1876,7 @@ footer h1,footer h2,footer h3{color:#FFF9EA}
 @media(orientation:landscape) and (max-height:560px){
   .open-world-stage{aspect-ratio:16/9;min-height:0}
 }
+/* Open world opens in its own page (owner order 2026-12-16): the
+   stage is a plain link, no in-page iframe. */
+a.open-world-stage{display:block;text-decoration:none;cursor:pointer}
+a.open-world-stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}

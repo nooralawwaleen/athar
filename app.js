@@ -314,9 +314,7 @@
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
       open_world_badge: "جديد",
       open_world_btn: "ادخل العالم المفتوح",
-      open_world_note: "يُحمَّل عند الضغط فقط حتى تبقى القرية خفيفة",
-      open_world_fullscreen: "⛶ شاشة كاملة",
-      open_world_open: "افتحها بصفحة مستقلة",
+      open_world_note: "تفتح بصفحة جديدة — الأفضل بالوضع الأفقي",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
@@ -784,9 +782,7 @@
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
       open_world_badge: "New",
       open_world_btn: "Enter the open world",
-      open_world_note: "Loads only when tapped, so the village page stays light",
-      open_world_fullscreen: "⛶ Fullscreen",
-      open_world_open: "Open in its own page",
+      open_world_note: "Opens in a new page — best in landscape",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
@@ -6771,29 +6767,10 @@
       setVillageTour(!villageTouring);
       track("village_tour", villageTouring ? "on" : "off");
     };
-    var owStart = $("#openWorldStart"), owFrame = $("#openWorldFrame"),
-      owStage = $("#openWorldStage"), owFs = $("#openWorldFullscreen");
-    function loadOpenWorld() {
-      if (!owFrame || owFrame.getAttribute("src")) return;
-      owFrame.setAttribute("src", "open-world.html");
-      owFrame.classList.remove("hidden");
-      if (owStart) owStart.classList.add("hidden");
-      if (owStage) owStage.classList.add("is-live");
-      track("open_world_start", "village");
-    }
-    if (owStart) owStart.onclick = loadOpenWorld;
-    if (owFs) owFs.onclick = function () {
-      loadOpenWorld();
-      var target = owStage || owFrame;
-      if (target && target.requestFullscreen) {
-        target.requestFullscreen().catch(function () {
-          window.open("open-world.html", "_blank", "noopener");
-        });
-      } else {
-        window.open("open-world.html", "_blank", "noopener");
-      }
-      track("open_world_fullscreen", "village");
-    };
+    var owStage = $("#openWorldStage");
+    if (owStage) owStage.addEventListener("click", function () {
+      track("open_world_start", "village-new-page");
+    });
     var guideBtn = $("#villageGuideBtn"), guideMenu = $("#villageGuideMenu");
     if (guideBtn && guideMenu) guideBtn.onclick = function () {
       var open = guideMenu.classList.toggle("hidden") === false;
