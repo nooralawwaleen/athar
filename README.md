@@ -597,3 +597,23 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   styles.css, sw.js, README.md, supabase-profile-gender.sql,
   supabase-leaderboard-avatar.sql; then run
   supabase-profile-gender.sql once in Supabase SQL Editor.
+
+## Luxurious organized admin (2026-12-16, local, pending publish)
+- Owner: «سوي صفحة الادمن احسن وارتب». admin.html reorganized into
+  compact sticky tabs (نظرة عامة / المسجلون / القرية / النشاط /
+  النظام), one panel at a time, lazy-loading village/top-10/system
+  on first open; refresh re-fetches already-opened tool tabs.
+- Same functions and owner data: stats, registered users + search +
+  CSV export, village code/houses/tier activation/unbind/delete,
+  usage events, top-10 XP, system status, owner login/logout.
+- Assistant stats removed from the admin UI (محادثات راشد card,
+  أكثر أسئلة راشد section, assistant status row) following the
+  assistant's removal from the site; `assistant_chats` data, its SQL
+  and the Edge Function stay untouched. `get_admin_counts()` is
+  still read for the village house count only.
+- Luxurious emerald/gold: emerald header panel + sticky tab bar with
+  gold active pill, ivory cards with gold inner frame, medallion
+  stat icons, Amiri headings/numbers, wrapped house action rows,
+  styled tier select, focus-visible rings, reduced-motion respect.
+- Cache `athar-v2026-12-16-admin-luxury`. Publish: admin.html,
+  admin.js, sw.js, README.md. No SQL change.

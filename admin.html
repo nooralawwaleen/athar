@@ -12,105 +12,176 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-  body{background:var(--cream)}
-  .admin-wrap{max-width:760px;margin:0 auto;padding:14px 12px 40px}
-  /* Compact header: logo + title + actions in one row */
-  .admin-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .admin-head .logo{width:42px;height:42px;border-radius:50%;object-fit:cover;
-    border:2px solid var(--gold2);flex:0 0 auto}
+  /* ATHAR admin — luxurious emerald/gold, compact tabs (2026-12-16).
+     Same owner functions/data; assistant stats removed from the UI
+     (assistant was removed from the site; its data stays untouched). */
+  :root{--adm-emerald:#065F46;--adm-deep:#052E2B;--adm-gold:#7A5A12;
+    --adm-gold2:#C79A3B;--adm-pale:#E3C26A;--adm-cream:#F7EED8;
+    --adm-ivory:#FFFDF4;--adm-line:#C79A3B3D;--adm-ink:#26362F}
+  body{background:
+    radial-gradient(ellipse at 50% -8%,#EAD9B8 0%,transparent 55%),
+    linear-gradient(180deg,var(--adm-cream),#FBF4E2 46%,var(--adm-cream))}
+  .admin-wrap{max-width:780px;margin:0 auto;padding:12px 12px 44px}
+
+  /* Emerald header panel, double gold frame */
+  .admin-head{position:relative;display:flex;align-items:center;gap:11px;
+    background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));
+    border:1px solid var(--adm-gold2);border-radius:18px;
+    box-shadow:inset 0 0 0 3px var(--adm-deep),inset 0 0 0 4px #C79A3B66,
+      0 10px 26px #052E2B33;
+    padding:12px 14px;margin-bottom:10px;color:#FFF6DE}
+  .admin-head .logo{width:46px;height:46px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--adm-pale);flex:0 0 auto;background:var(--adm-cream)}
   .admin-head .titles{flex:1;min-width:0}
-  .admin-head h1{margin:0;font-size:21px;line-height:1.3;color:var(--teal)}
-  .admin-head .sub{margin:0;font-size:12px;color:var(--gold);font-weight:700}
-  .icon-btn{flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
-    background:#FFFDF4;font-size:17px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+  .admin-head h1{margin:0;font-family:Amiri,serif;font-size:24px;line-height:1.25;color:#FFF9EA}
+  .admin-head .sub{margin:1px 0 0;font-size:12px;color:var(--adm-pale);font-weight:700}
+  .icon-btn{flex:0 0 auto;width:42px;height:42px;border-radius:12px;
+    border:1px solid #C79A3B80;background:rgba(250,240,215,.10);color:#FFF6DE;
+    font-size:17px;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+  .icon-btn:hover{background:rgba(250,240,215,.20)}
   .icon-btn:active{transform:scale(.96)}
-  /* Compact stat cards: 4 across even on phones */
+  .icon-btn:focus-visible,.adm-tab:focus-visible,.tool-btn:focus-visible{
+    outline:2px solid var(--adm-gold2);outline-offset:2px}
+
+  /* Compact sticky tab bar */
+  .adm-tabs{position:sticky;top:8px;z-index:20;display:flex;gap:6px;
+    background:rgba(5,46,43,.94);backdrop-filter:blur(8px);
+    border:1px solid var(--adm-gold2);border-radius:999px;padding:5px;
+    margin-bottom:10px;box-shadow:0 8px 20px #052E2B2E}
+  .adm-tab{flex:1;min-width:0;border:0;background:transparent;color:#EFE0B8;
+    font-family:inherit;font-size:13px;font-weight:800;border-radius:999px;
+    padding:9px 2px;cursor:pointer;white-space:nowrap;min-height:40px}
+  .adm-tab:hover{color:#FFF9EA}
+  .adm-tab[aria-selected="true"]{
+    background:linear-gradient(135deg,var(--adm-pale),var(--adm-gold2));
+    color:#2E1F0E;box-shadow:0 3px 10px #00000033}
+  @media(max-width:420px){.adm-tab{font-size:12px;padding:9px 0}}
+
+  .adm-panel[hidden]{display:none}
+
+  /* Stat cards: ivory, gold inner frame, medallion icon */
   .admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  @media(max-width:420px){.admin-grid{grid-template-columns:repeat(2,1fr)}}
-  .admin-stat{background:#FFFDF4;border:1px solid var(--line);border-radius:14px;
-    padding:10px 4px 8px;text-align:center}
-  .admin-stat .ic{font-size:15px;line-height:1}
-  .admin-stat b{display:block;font-size:21px;color:var(--teal);line-height:1.35}
-  .admin-stat span{font-size:11px;font-weight:700;color:var(--gold)}
-  .admin-section{background:#FFFDF4;border:1px solid var(--line);border-radius:16px;
-    padding:13px 12px;margin-top:10px}
-  .admin-section h3{margin:0 0 9px;font-size:17px;color:var(--teal);
-    display:flex;align-items:center;gap:7px}
-  .admin-section h3 .count{background:var(--teal);color:var(--cream);
-    font-size:12px;font-weight:800;border-radius:999px;padding:0 10px}
-  .admin-search{width:100%;padding:9px 12px;border-radius:11px;border:1px solid var(--line);
-    background:var(--cream);font-family:inherit;font-size:14px;margin-bottom:8px;min-height:42px}
-  .admin-search:focus{outline:2px solid var(--gold2)}
+  @media(max-width:560px){.admin-grid{grid-template-columns:repeat(2,1fr)}}
+  .admin-stat{position:relative;background:linear-gradient(165deg,var(--adm-ivory),#F6EACB);
+    border:1px solid var(--adm-line);border-radius:16px;
+    box-shadow:inset 0 0 0 3px var(--adm-ivory),inset 0 0 0 4px #C79A3B2E,
+      0 4px 12px #6B3F2414;
+    padding:12px 4px 10px;text-align:center}
+  .admin-stat .ic{width:34px;height:34px;margin:0 auto 4px;border-radius:50%;
+    display:grid;place-items:center;font-size:16px;line-height:1;color:var(--adm-pale);
+    background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));
+    border:1.5px solid var(--adm-gold2)}
+  .admin-stat b{display:block;font-family:Amiri,serif;font-size:25px;
+    color:var(--adm-emerald);line-height:1.25}
+  .admin-stat span{font-size:11.5px;font-weight:800;color:var(--adm-gold)}
+  #updatedAt{font-size:12px;text-align:center;margin:10px 4px 0}
+
+  /* Section cards */
+  .admin-section{background:linear-gradient(165deg,var(--adm-ivory),#FAF1D9);
+    border:1px solid var(--adm-line);border-radius:18px;
+    box-shadow:inset 0 0 0 3px var(--adm-ivory),inset 0 0 0 4px #C79A3B24,
+      0 4px 14px #6B3F2412;
+    padding:14px 14px 12px;margin-top:10px}
+  .admin-section:first-child{margin-top:0}
+  .admin-section h3{margin:0 0 10px;font-family:Amiri,serif;font-size:20px;
+    color:var(--adm-emerald);display:flex;align-items:center;gap:8px}
+  .admin-section h3 .count{background:linear-gradient(135deg,var(--adm-emerald),var(--adm-deep));
+    color:var(--adm-pale);border:1px solid var(--adm-gold2);
+    font-family:Tajawal,sans-serif;font-size:12px;font-weight:800;
+    border-radius:999px;padding:1px 11px}
+  .admin-section h3 .spacer{flex:1}
+  .admin-search{width:100%;padding:9px 13px;border-radius:12px;
+    border:1px solid var(--adm-line);background:#FFF9EA;
+    font-family:inherit;font-size:14px;margin-bottom:8px;min-height:42px;color:var(--adm-ink)}
+  .admin-search:focus{outline:2px solid var(--adm-gold2);outline-offset:1px}
+  .scroll-list{max-height:460px;overflow:auto;overscroll-behavior:contain}
+  .empty{font-size:13px;margin:4px 0}
+  .sec-msg{font-size:13px;margin:8px 0 0;min-height:18px;font-weight:700;color:var(--adm-gold)}
+  .chip{display:inline-block;border:1px solid var(--adm-gold2);background:#C79A3B1F;
+    color:var(--adm-gold);border-radius:999px;padding:0 8px;font-size:11px;font-weight:800}
+
   /* Registered users: clean stacked rows, no horizontal scroll */
-  .u-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid var(--line)}
+  .u-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--adm-line)}
   .u-row:last-child{border-bottom:0}
-  .u-ava{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--teal),var(--teal2));color:var(--cream);
-    font-weight:800;font-size:14px;border:2px solid var(--gold2)}
+  .u-ava{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));color:var(--adm-pale);
+    font-weight:800;font-size:14px;border:2px solid var(--adm-gold2)}
   .u-main{flex:1;min-width:0}
-  .u-name{font-weight:800;font-size:14px;color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .u-email{direction:ltr;text-align:right;font-size:12px;color:var(--brown);
+  .u-name{font-weight:800;font-size:14px;color:var(--adm-emerald);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u-email{direction:ltr;text-align:right;font-size:12px;color:#6B3F24;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .u-side{flex:0 0 auto;text-align:left}
-  .u-xp{font-weight:800;font-size:13px;color:var(--teal)}
-  .u-when{font-size:11px;color:var(--gold);font-weight:700}
-  .chip{display:inline-block;border:1px solid var(--gold2);background:#C79A3B1F;color:var(--gold);
-    border-radius:999px;padding:0 8px;font-size:11px;font-weight:800}
-  /* Events: compact bar rows */
-  .ev-row{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 2px;border-bottom:1px solid var(--line)}
-  .ev-row:last-child{border-bottom:0}
-  .ev-name{font-size:13px;font-weight:700;color:var(--teal)}
-  .ev-nums{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap}
-  .ev-nums b{color:var(--teal);font-size:14px}
-  .ev-bar{grid-column:1/-1;height:6px;background:#EAD9B8;border-radius:999px;overflow:hidden}
-  .ev-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--teal))}
-  .admin-login{max-width:380px;margin:26px auto 0;text-align:center;background:#FFFDF4;
-    border:1px solid var(--gold2);border-radius:18px;padding:22px 18px}
-  .admin-login .lock{font-size:30px;line-height:1}
-  .admin-login h3{margin:6px 0 2px;font-size:21px;color:var(--teal)}
-  .admin-login input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);
-    background:var(--cream);margin-top:9px;font-family:inherit;font-size:15px;min-height:46px}
-  .admin-login input:focus{outline:2px solid var(--gold2)}
-  .admin-login .btn{min-height:46px}
-  #updatedAt{font-size:12px;text-align:center;margin:10px 0 0}
-  #adminMsg{text-align:center;font-size:14px}
-  .empty{font-size:13px;margin:4px 0}
-  /* Collapsible tidy sections */
-  details.admin-section{padding:0}
-  details.admin-section>summary{list-style:none;cursor:pointer;padding:13px 12px;
-    font-size:17px;font-weight:800;color:var(--teal);display:flex;align-items:center;gap:7px;min-height:48px}
-  details.admin-section>summary::-webkit-details-marker{display:none}
-  details.admin-section>summary .chev{margin-inline-start:auto;color:var(--gold);transition:transform .2s}
-  details.admin-section[open]>summary .chev{transform:rotate(180deg)}
-  details.admin-section>summary .count{background:var(--teal);color:var(--cream);
-    font-size:12px;font-weight:800;border-radius:999px;padding:0 10px}
-  .sec-body{padding:0 12px 13px}
-  .tool-btn{border:1px solid var(--gold2);background:#C79A3B1F;color:var(--gold);
-    border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;min-height:36px}
+  .u-xp{font-weight:800;font-size:13px;color:var(--adm-emerald)}
+  .u-when{font-size:11px;color:var(--adm-gold);font-weight:700}
+
+  /* Village houses */
+  .code-row{display:flex;gap:8px;margin-bottom:9px}
+  .code-row input{flex:1;min-width:0;padding:9px 13px;border-radius:12px;
+    border:1px solid var(--adm-line);background:#FFF9EA;font-family:inherit;
+    font-size:14px;min-height:42px;text-transform:uppercase;color:var(--adm-ink)}
+  .code-row input:focus{outline:2px solid var(--adm-gold2);outline-offset:1px}
+  .h-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+    padding:9px 2px;border-bottom:1px solid var(--adm-line)}
+  .h-row:last-child{border-bottom:0}
+  .h-main{flex:1 1 150px;min-width:0}
+  .h-name{font-weight:800;font-size:14px;color:var(--adm-emerald);direction:ltr;
+    text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-meta{font-size:11.5px;color:var(--adm-gold);font-weight:700}
+  .h-row select{border:1px solid var(--adm-gold2);background:#FFF9EA;color:var(--adm-gold);
+    border-radius:999px;padding:6px 8px;font-family:inherit;font-size:12px;
+    font-weight:800;min-height:36px;cursor:pointer}
+  .tool-btn{border:1px solid var(--adm-gold2);background:#C79A3B1F;color:var(--adm-gold);
+    border-radius:999px;padding:6px 13px;font-family:inherit;font-size:12px;
+    font-weight:800;cursor:pointer;min-height:36px}
+  .tool-btn:hover{background:#C79A3B33}
   .tool-btn.danger{border-color:#C0392B66;background:#C0392B14;color:#A93226}
   .tool-btn:disabled{opacity:.45;cursor:default}
-  .code-row{display:flex;gap:8px;margin-bottom:9px}
-  .code-row input{flex:1;min-width:0;padding:9px 12px;border-radius:11px;border:1px solid var(--line);
-    background:var(--cream);font-family:inherit;font-size:14px;min-height:42px;text-transform:uppercase}
-  .scroll-list{max-height:420px;overflow:auto}
-  .h-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
-  .h-row:last-child{border-bottom:0}
-  .h-main{flex:1;min-width:0}
-  .h-name{font-weight:800;font-size:14px;color:var(--teal);direction:ltr;text-align:right;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .h-meta{font-size:11px;color:var(--gold);font-weight:700}
-  .rank-row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--line)}
+
+  /* Events: compact bar rows */
+  .ev-row{display:grid;grid-template-columns:1fr auto;gap:3px 10px;
+    padding:7px 2px;border-bottom:1px solid var(--adm-line)}
+  .ev-row:last-child{border-bottom:0}
+  .ev-name{font-size:13px;font-weight:700;color:var(--adm-emerald)}
+  .ev-nums{font-size:12px;color:var(--adm-gold);font-weight:700;white-space:nowrap}
+  .ev-nums b{color:var(--adm-emerald);font-size:14px}
+  .ev-bar{grid-column:1/-1;height:6px;background:#EAD9B8;border-radius:999px;overflow:hidden}
+  .ev-bar i{display:block;height:100%;
+    background:linear-gradient(90deg,var(--adm-gold2),var(--adm-emerald))}
+
+  /* Ranks + system status */
+  .rank-row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--adm-line)}
   .rank-row:last-child{border-bottom:0}
-  .rank-n{flex:0 0 30px;text-align:center;font-weight:800;color:var(--teal)}
-  .rank-t{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--teal);
+  .rank-n{flex:0 0 32px;text-align:center;font-weight:800;color:var(--adm-emerald)}
+  .rank-t{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--adm-emerald);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .status-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+  .status-row{display:flex;align-items:center;gap:9px;padding:8px 2px;
+    border-bottom:1px solid var(--adm-line);font-size:14px}
   .status-row:last-child{border-bottom:0}
-  .status-row .k{flex:1;font-weight:800;color:var(--teal)}
-  .status-row .v{color:var(--brown);font-size:13px;direction:ltr}
+  .status-row .k{flex:1;font-weight:800;color:var(--adm-emerald)}
+  .status-row .v{color:#6B3F24;font-size:13px;direction:ltr;text-align:left;
+    min-width:0;overflow-wrap:anywhere}
   .dot{width:10px;height:10px;border-radius:50%;background:#B9A77F;flex:0 0 auto}
   .dot.ok{background:#2E7D52}.dot.bad{background:#C0392B}
-  .sec-msg{font-size:13px;margin:6px 0 0;min-height:18px}
+
+  /* Owner login */
+  .admin-login{max-width:390px;margin:30px auto 0;text-align:center;
+    background:linear-gradient(165deg,var(--adm-ivory),#F6EACB);
+    border:1px solid var(--adm-gold2);border-radius:20px;padding:24px 20px;
+    box-shadow:inset 0 0 0 3px var(--adm-ivory),inset 0 0 0 4px #C79A3B33,
+      0 14px 34px #052E2B26}
+  .admin-login .lock{width:56px;height:56px;margin:0 auto;border-radius:50%;
+    display:grid;place-items:center;font-size:25px;line-height:1;color:var(--adm-pale);
+    background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));
+    border:2px solid var(--adm-gold2)}
+  .admin-login h3{margin:10px 0 2px;font-family:Amiri,serif;font-size:24px;color:var(--adm-emerald)}
+  .admin-login input{width:100%;padding:12px;border-radius:12px;
+    border:1px solid var(--adm-line);background:#FFF9EA;margin-top:9px;
+    font-family:inherit;font-size:15px;min-height:46px;color:var(--adm-ink)}
+  .admin-login input:focus{outline:2px solid var(--adm-gold2);outline-offset:1px}
+  .admin-login .btn{min-height:46px}
+  #adminMsg{text-align:center;font-size:14px}
+  @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -141,29 +212,45 @@
   </div>
 
   <div id="statsBox" class="hidden">
-    <div class="admin-grid">
-      <div class="admin-stat"><div class="ic">👥</div><b id="visitsToday">—</b><span>زوار اليوم</span></div>
-      <div class="admin-stat"><div class="ic">📅</div><b id="visitsWeek">—</b><span>زوار الأسبوع</span></div>
-      <div class="admin-stat"><div class="ic">🌙</div><b id="visitsTotal">—</b><span>كل الزيارات</span></div>
-      <div class="admin-stat"><div class="ic">✉️</div><b id="registeredUsers">—</b><span>المسجلون</span></div>
-      <div class="admin-stat"><div class="ic">🏠</div><b id="villageHouses">—</b><span>بيوت القرية</span></div>
-      <div class="admin-stat"><div class="ic">🤖</div><b id="assistantChats">—</b><span>محادثات راشد</span></div>
-      <div class="admin-stat"><div class="ic">🔍</div><b id="investigationsCompleted">—</b><span>تحقيقات مكتملة</span></div>
-      <div class="admin-stat"><div class="ic">⭐</div><b id="totalXp">—</b><span>مجموع XP</span></div>
-    </div>
+    <nav class="adm-tabs" role="tablist" aria-label="أقسام لوحة الأدمن">
+      <button class="adm-tab" type="button" role="tab" id="tab-overview"
+        aria-selected="true" aria-controls="panel-overview" data-tab="overview">نظرة عامة</button>
+      <button class="adm-tab" type="button" role="tab" id="tab-users"
+        aria-selected="false" aria-controls="panel-users" data-tab="users">المسجلون</button>
+      <button class="adm-tab" type="button" role="tab" id="tab-village"
+        aria-selected="false" aria-controls="panel-village" data-tab="village">القرية</button>
+      <button class="adm-tab" type="button" role="tab" id="tab-activity"
+        aria-selected="false" aria-controls="panel-activity" data-tab="activity">النشاط</button>
+      <button class="adm-tab" type="button" role="tab" id="tab-system"
+        aria-selected="false" aria-controls="panel-system" data-tab="system">النظام</button>
+    </nav>
 
-    <details class="admin-section" open>
-      <summary>✉️ المسجلون <span class="count" id="usersCount">—</span><span class="chev">▾</span></summary>
-      <div class="sec-body">
-        <input class="admin-search hidden" id="usersSearch" type="search" placeholder="ابحث بالاسم أو الإيميل…">
-        <div id="usersBox"><p class="muted empty">جارٍ جلب المسجلين…</p></div>
-        <button class="tool-btn" id="exportCsvBtn" type="button">⬇️ تصدير CSV</button>
+    <section class="adm-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="admin-grid">
+        <div class="admin-stat"><div class="ic">👥</div><b id="visitsToday">—</b><span>زوار اليوم</span></div>
+        <div class="admin-stat"><div class="ic">📅</div><b id="visitsWeek">—</b><span>زوار الأسبوع</span></div>
+        <div class="admin-stat"><div class="ic">🌙</div><b id="visitsTotal">—</b><span>كل الزيارات</span></div>
+        <div class="admin-stat"><div class="ic">✉️</div><b id="registeredUsers">—</b><span>المسجلون</span></div>
+        <div class="admin-stat"><div class="ic">🏠</div><b id="villageHouses">—</b><span>بيوت القرية</span></div>
+        <div class="admin-stat"><div class="ic">🔍</div><b id="investigationsCompleted">—</b><span>تحقيقات مكتملة</span></div>
+        <div class="admin-stat"><div class="ic">⭐</div><b id="totalXp">—</b><span>مجموع XP</span></div>
       </div>
-    </details>
+      <p class="muted" id="updatedAt"></p>
+    </section>
 
-    <details class="admin-section" id="villageSec">
-      <summary>🏠 إدارة القرية <span class="count" id="housesCount">—</span><span class="chev">▾</span></summary>
-      <div class="sec-body">
+    <section class="adm-panel" id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <div class="admin-section">
+        <h3>✉️ المسجلون <span class="count" id="usersCount">—</span>
+          <span class="spacer"></span>
+          <button class="tool-btn" id="exportCsvBtn" type="button">⬇️ تصدير CSV</button></h3>
+        <input class="admin-search hidden" id="usersSearch" type="search" placeholder="ابحث بالاسم أو الإيميل…">
+        <div class="scroll-list" id="usersBox"><p class="muted empty">جارٍ جلب المسجلين…</p></div>
+      </div>
+    </section>
+
+    <section class="adm-panel" id="panel-village" role="tabpanel" aria-labelledby="tab-village" hidden>
+      <div class="admin-section">
+        <h3>🏠 إدارة القرية <span class="count" id="housesCount">—</span></h3>
         <form class="code-row" id="villageCodeForm">
           <input id="villageCodeInput" type="text" placeholder="كلمة سر قرية جديدة (مثال: BADR1447)"
             minlength="4" maxlength="32" pattern="[A-Za-z0-9_-]{4,32}" autocomplete="off">
@@ -173,29 +260,25 @@
         <div class="scroll-list" id="housesBox"><p class="muted empty">افتح القسم لجلب البيوت…</p></div>
         <p class="sec-msg" id="villageMsg"></p>
       </div>
-    </details>
+    </section>
 
-    <details class="admin-section" id="titlesSec">
-      <summary>🤖 أكثر أسئلة راشد تكرارًا<span class="chev">▾</span></summary>
-      <div class="sec-body"><div id="titlesBox"><p class="muted empty">افتح القسم للجلب…</p></div></div>
-    </details>
+    <section class="adm-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+      <div class="admin-section">
+        <h3>📈 أحداث الاستخدام</h3>
+        <div id="eventsBox"><p class="muted empty">جارٍ جلب الأحداث…</p></div>
+      </div>
+      <div class="admin-section">
+        <h3>🏆 أعلى 10 لاعبين XP</h3>
+        <div id="topBox"><p class="muted empty">افتح القسم للجلب…</p></div>
+      </div>
+    </section>
 
-    <details class="admin-section" id="topSec">
-      <summary>🏆 أعلى 10 لاعبين XP<span class="chev">▾</span></summary>
-      <div class="sec-body"><div id="topBox"><p class="muted empty">افتح القسم للجلب…</p></div></div>
-    </details>
-
-    <details class="admin-section" id="statusSec">
-      <summary>🩺 حالة النظام<span class="chev">▾</span></summary>
-      <div class="sec-body" id="statusBox"><p class="muted empty">افتح القسم للفحص…</p></div>
-    </details>
-
-    <details class="admin-section">
-      <summary>📈 أحداث الاستخدام<span class="chev">▾</span></summary>
-      <div class="sec-body"><div id="eventsBox"><p class="muted empty">جارٍ جلب الأحداث…</p></div></div>
-    </details>
-
-    <p class="muted" id="updatedAt"></p>
+    <section class="adm-panel" id="panel-system" role="tabpanel" aria-labelledby="tab-system" hidden>
+      <div class="admin-section">
+        <h3>🩺 حالة النظام</h3>
+        <div id="statusBox"><p class="muted empty">افتح القسم للفحص…</p></div>
+      </div>
+    </section>
   </div>
 
   <p class="msg" id="adminMsg"></p>

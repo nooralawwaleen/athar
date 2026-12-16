@@ -84,14 +84,14 @@
   }
   $("usersSearch").addEventListener("input", renderUsers);
 
-  // Village houses + assistant chats: owner-gated RPC when available;
-  // village falls back to its public count, chats stays «—» until then.
+  // Village houses: owner-gated RPC when available; falls back to
+  // its public count. (Assistant stats left the admin UI with the
+  // assistant itself; its stored data is untouched.)
   function loadCounts() {
     sb.rpc("get_admin_counts").then(function (r) {
       var c = !r.error && (Array.isArray(r.data) ? r.data[0] : r.data);
       if (c) {
         $("villageHouses").textContent = fmt(c.village_houses);
-        $("assistantChats").textContent = fmt(c.assistant_chats);
         return;
       }
       if (isDenied(r)) { deny(); return; }
@@ -166,7 +166,7 @@
   // ---- Admin tools (supabase-admin-tools.sql, owner-gated) ----
   var toolsLoaded = {};
   function resetTools() {
-    // Refresh re-fetches any tool section that is already open.
+    // Refresh re-fetches any tool tab that was already opened.
     Object.keys(toolsLoaded).forEach(function (k) {
       if (toolsLoaded[k]) { toolsLoaded[k] = false; LOADERS[k](); }
     });
@@ -301,20 +301,6 @@
     }, function () {});
   };
 
-  function loadTitles() {
-    rpcTools("admin_top_assistant_titles", { p_limit: 10 }, $("titlesBox"),
-      function (data) {
-        if (!data || !data.length) {
-          $("titlesBox").innerHTML = '<p class="muted empty">لا محادثات محفوظة بعد.</p>';
-          return;
-        }
-        $("titlesBox").innerHTML = data.map(function (t, i) {
-          return '<div class="rank-row"><span class="rank-n">' + fmt(i + 1) +
-            '</span><span class="rank-t">' + esc(t.title) +
-            '</span><span class="chip">×' + fmt(t.chats) + "</span></div>";
-        }).join("");
-      });
-  }
 
   function loadTop() {
     sb.rpc("get_leaderboard").then(function (r) {
@@ -343,37 +329,34 @@
     box.innerHTML =
       statusRow("الدومين الحالي", host, "ok") +
       statusRow("الدومين المجاني", "athar-noor.is-a.dev — قيد المراجعة", "") +
-      statusRow("مساعد راشد", "جارٍ الفحص…", "") +
       statusRow("نسخة الموقع", "جارٍ الفحص…", "");
-    fetch(C.supabaseUrl + "/functions/v1/athar-assistant", {
-      method: "OPTIONS",
-      headers: { apikey: C.supabaseAnonKey,
-        Authorization: "Bearer " + C.supabaseAnonKey }
-    }).then(function (r) {
-      box.children[2].outerHTML = statusRow("مساعد راشد",
-        r.ok ? "شغال ✅" : "ردّ " + r.status, r.ok ? "ok" : "bad");
-    }, function () {
-      box.children[2].outerHTML = statusRow("مساعد راشد", "لا رد ❌", "bad");
-    });
     fetch("sw.js", { cache: "no-store" }).then(function (r) {
       return r.text();
     }).then(function (t) {
       var m = t.match(/CACHE\s*=\s*"([^"]+)"/);
-      box.children[3].outerHTML = statusRow("نسخة الموقع",
+      box.children[2].outerHTML = statusRow("نسخة الموقع",
         m ? m[1] : "—", m ? "ok" : "");
     }, function () {
-      box.children[3].outerHTML = statusRow("نسخة الموقع", "تعذّر الفحص", "bad");
+      box.children[2].outerHTML = statusRow("نسخة الموقع", "تعذّر الفحص", "bad");
     });
   }
 
-  var LOADERS = { villageSec: loadHouses, titlesSec: loadTitles,
-    topSec: loadTop, statusSec: loadStatus };
-  Object.keys(LOADERS).forEach(function (id) {
-    $(id).addEventListener("toggle", function () {
-      if ($(id).open && !toolsLoaded[id]) {
-        toolsLoaded[id] = true; LOADERS[id]();
-      }
+  // Compact tabs: one panel at a time; village/activity/system
+  // lazy-load on first open, refresh re-fetches already-open tools.
+  var LOADERS = { village: loadHouses, activity: loadTop, system: loadStatus };
+  function openTab(name) {
+    document.querySelectorAll(".adm-tab").forEach(function (t) {
+      t.setAttribute("aria-selected", t.getAttribute("data-tab") === name ? "true" : "false");
     });
+    document.querySelectorAll(".adm-panel").forEach(function (pn) {
+      pn.hidden = pn.id !== "panel-" + name;
+    });
+    if (LOADERS[name] && !toolsLoaded[name]) {
+      toolsLoaded[name] = true; LOADERS[name]();
+    }
+  }
+  document.querySelectorAll(".adm-tab").forEach(function (t) {
+    t.addEventListener("click", function () { openTab(t.getAttribute("data-tab")); });
   });
 
   $("exportCsvBtn").onclick = function () {
