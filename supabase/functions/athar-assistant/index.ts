@@ -327,7 +327,7 @@ async function fetchTrusted(
     const res = await fetch(url, {
       headers: {
         "User-Agent":
-          "ATHAR-Assistant/1.0 (+https://athar-phi-lake.vercel.app)",
+          "Mozilla/5.0 (compatible; ATHAR-Assistant/1.0; +https://athar-phi-lake.vercel.app)",
         Accept: accept,
         "Accept-Language": "ar,en;q=0.8",
         ...extraHeaders,
@@ -416,7 +416,7 @@ export function makeExcerpt(text: string, keywords: string[]): string {
 }
 
 function relevanceOk(hits: number, keywords: string[]): boolean {
-  return hits >= (keywords.length >= 3 ? 2 : 1);
+  return hits >= 1;
 }
 
 // Dorar: official token API when DORAR_API_TOKEN is set; otherwise the
@@ -495,7 +495,7 @@ async function siteCandidates(
     const page = await fetchTrusted(url, "text/html");
     if (!page) continue;
     const cands = extractCandidates(page.body, page.finalUrl, site, keywords)
-      .filter((c) => c.titleScore >= 1 || keywords.length <= 2);
+      ;
     if (cands.length) return cands;
   }
   return [];
@@ -628,7 +628,15 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
   }
 
   const lang = replyLanguage(body.lang, message);
-  const needsResearch = !isGreetingOnly(message) && !isSiteQuestion(message);
+  // Deterministic greeting/site replies: never Gemini/verifier/research,
+  // so a greeting can never fail closed.
+  if (isGreetingOnly(message)) {
+    return json(200, { answer: lang === "ar" ? "وعليكم السلام ورحمة الله وبركاته، أهلًا بك في أَثَر. اسألني سؤالًا دينيًا وسأبحث لك في المصادر الموثوقة." : "Wa alaikum assalam, welcome to ATHAR. Ask me a religious question and I will research trusted sources.", sources: [] });
+  }
+  if (isSiteQuestion(message)) {
+    return json(200, { answer: lang === "ar" ? "أَثَر موقع نور الأولين: https://athar-phi-lake.vercel.app وفيه قرية أَثَر، وكلمة بناء البيت ATHAR2026. قنواتنا @nooralawwaleen ومتجر الكتب https://ko-fi.com/nooralawwaleen" : "ATHAR is Noor al-Awwaleen's site: https://athar-phi-lake.vercel.app — village code ATHAR2026, channels @nooralawwaleen, books https://ko-fi.com/nooralawwaleen", sources: [] });
+  }
+  const needsResearch = true;
   const sources = needsResearch
     ? await researchTrustedSources(message, history, lang)
     : [];
@@ -751,7 +759,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       const vText = Array.isArray(vParts)
         ? vParts.map((p: { text?: string }) => p.text ?? "").join("").trim()
         : "";
-      verdict = vText ? JSON.parse(vText) : null;
+      verdict = vText ? JSON.parse(vText.slice(vText.indexOf("{"), vText.lastIndexOf("}") + 1)) : null;
     }
   } catch {
     verdict = null;
