@@ -743,6 +743,76 @@
   .questRow .qGuide{flex:none;background:linear-gradient(180deg,#e8b856,#c98f2e);
     color:#2b1d0e;font-weight:800;border-radius:10px;padding:8px 12px;font-size:13px;}
   .questRow.isDone{opacity:.72;}
+
+  /* ===== One slim top bar: icon buttons + grouped indicators =====
+     Replaces the crowded row of wide text buttons and separate plates
+     that covered the scene on landscape phones. */
+  #hudTop{align-items:center;gap:8px;padding:4px 8px;
+    background:linear-gradient(180deg,rgba(30,20,10,.82),rgba(30,20,10,.68));
+    border-bottom:1px solid rgba(217,164,65,.35);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .stats{flex-wrap:nowrap;align-items:center;gap:0;min-width:0;}
+  .stat{background:transparent;border:0;border-radius:8px;padding:2px 7px;
+    min-height:28px;font-size:12.5px;gap:4px;white-space:nowrap;}
+  .stat + .stat{border-inline-start:1px solid rgba(217,164,65,.22);
+    border-radius:0;}
+  button.stat:active{background:rgba(217,164,65,.28);}
+  .stat .ico{width:15px;height:15px;}
+  #prayerChip{font-variant-numeric:tabular-nums;}
+  @media (max-width:1100px){#modeChip{display:none;}}
+  #topBtns{gap:4px;flex:none;flex-wrap:nowrap;}
+  .roundBtn{width:38px;height:36px;border-radius:10px;flex:none;}
+  .wideBtn{width:38px;padding:0;}
+  .roundBtn svg{display:block;}
+  /* daily quest card: smaller, foldable, clear of the bar */
+  #quest{top:50px;padding:5px 9px 7px;
+    max-width:min(210px,calc(var(--stageW,100vw) * .34));}
+  #quest .qHead{display:flex;align-items:center;gap:6px;}
+  #quest .qTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;font-size:10.5px;}
+  #questToggle{flex:none;width:26px;height:22px;border-radius:7px;cursor:pointer;
+    border:1px solid rgba(217,164,65,.55);background:rgba(247,236,212,.08);
+    color:var(--gold2);font-family:inherit;font-size:12px;line-height:1;padding:0;
+    pointer-events:auto;transition:transform .2s;}
+  #questToggle:active{background:rgba(217,164,65,.35);}
+  #quest .qText{font-size:12.5px;line-height:1.35;}
+  #quest .qBar{height:5px;margin-top:5px;}
+  #quest.collapsed{padding-bottom:5px;
+    max-width:min(190px,calc(var(--stageW,100vw) * .3));}
+  #quest.collapsed .qText,#quest.collapsed .qBar{display:none;}
+  #quest.collapsed #questToggle{transform:rotate(90deg);}
+  #minimapWrap{top:50px;}
+  #camPanel{top:50px;}
+  #fpsChip{top:48px;}
+  /* landscape phone: tighter still, nothing overlaps, scene stays clear */
+  html.compactStage #hudTop{padding:4px calc(8px + env(safe-area-inset-right,0px))
+    4px calc(8px + env(safe-area-inset-left,0px));gap:6px;}
+  html.compactStage .stat{padding:2px 5px;font-size:12px;min-height:26px;}
+  html.compactStage .stat .ico{width:14px;height:14px;}
+  html.compactStage #atharLevel{display:none;}
+  html.compactStage #presenceChip .presenceWord{display:none;}
+  html.compactStage #prayerChip{font-size:11.5px;}
+  html.compactStage #topBtns{gap:4px;}
+  html.compactStage .roundBtn{width:36px;height:34px;}
+  html.compactStage .wideBtn{width:36px;min-width:0;padding:0;}
+  html.compactStage #btnQuests{min-width:0;}
+  html.compactStage #quest{top:48px;padding:4px 8px 6px;
+    max-width:min(196px,calc(var(--stageW,100vw) * .27));}
+  html.compactStage #quest .qText{font-size:12px;}
+  html.compactStage #minimapWrap{top:48px;
+    left:calc(8px + env(safe-area-inset-left,0px));}
+  html.compactStage #minimap{width:60px;height:60px;}
+  html.compactStage #camPanel{top:48px;}
+  html.compactStage #buildBar{top:48px;}
+  html.compactStage #fpsChip{top:46px;}
+  html.landscapeStage #hudTop{padding-right:calc(8px +
+    max(env(safe-area-inset-right,0px),var(--bottom-padding,0px)));}
+  html.landscapeStage #quest{right:calc(8px +
+    max(env(safe-area-inset-right,0px),var(--bottom-padding,0px)));}
+  /* narrowest landscape phones: presence count yields so nothing squeezes */
+  @media (max-width:640px) and (max-height:540px){
+    #presenceChip{display:none;}
+  }
 </style>
 <script>
 /* Landscape-first: decide the stage shape before first paint. */
@@ -822,7 +892,10 @@
     <button type="button" class="stat" id="xpChip" title="نقاط خبرة أَثَر والمستوى" aria-label="نقاط خبرة أَثَر والمستوى">
       <span class="xpWord">XP</span><b id="atharXp">0</b><span id="atharLevel"></span>
     </button>
-    <div class="stat" title="الصلاة القادمة"><span id="prayerChip">الصلاة بعد --:--</span></div>
+    <div class="stat" title="الصلاة القادمة — اضغط للتقويم">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 15.5A8.5 8.5 0 1 1 8.5 4.5a7 7 0 1 0 11 11Z" fill="#f2c96b" stroke="#a8741f" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span id="prayerChip">الصلاة --:--</span>
+    </div>
     <span class="stat" id="modeChip">أونلاين عام</span>
     <span class="stat" id="presenceChip" title="الحضور الحي في قرية أَثَر">
       <span class="liveDot" aria-hidden="true"></span><b id="presenceCount">…</b>
@@ -830,19 +903,25 @@
     </span>
   </div>
   <div id="topBtns">
-    <button class="roundBtn wideBtn" id="btnAtlas" aria-label="الأطلس والسفر">الأطلس</button>
-    <button class="roundBtn wideBtn" id="btnQuests" aria-label="قائمة المهمات والفعاليات" title="المهمات">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="#f2c96b" stroke-width="2.2" stroke-linecap="round"/><path d="m3.2 6 1.1 1.1L6.6 4.8M3.2 12l1.1 1.1 2.3-2.3M3.2 18l1.1 1.1 2.3-2.3" stroke="#f7ecd4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>مهمات</span><span class="qBadge" id="questBadge"></span>
+    <button class="roundBtn" id="btnAtlas" aria-label="الأطلس والسفر" title="الأطلس والسفر">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="#f2c96b" stroke-width="1.8"/><path d="M3.4 12h17.2M12 3.4c2.5 2.4 3.7 5.3 3.7 8.6s-1.2 6.2-3.7 8.6c-2.5-2.4-3.7-5.3-3.7-8.6S9.5 5.8 12 3.4Z" stroke="#f7ecd4" stroke-width="1.6"/></svg>
     </button>
-    <button class="roundBtn wideBtn" id="btnEvents" aria-label="فعاليات القرية">فعاليات</button>
+    <button class="roundBtn" id="btnQuests" aria-label="قائمة المهمات والفعاليات" title="المهمات">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="#f2c96b" stroke-width="2.2" stroke-linecap="round"/><path d="m3.2 6 1.1 1.1L6.6 4.8M3.2 12l1.1 1.1 2.3-2.3M3.2 18l1.1 1.1 2.3-2.3" stroke="#f7ecd4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="qBadge" id="questBadge"></span>
+    </button>
+    <button class="roundBtn" id="btnEvents" aria-label="فعاليات القرية" title="فعاليات القرية">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 21.5v-17" stroke="#f7ecd4" stroke-width="2" stroke-linecap="round"/><path d="M5.5 4.8c3.2-1.7 5.6 1.4 9 .2 1.6-.6 3-.4 4.5.3v6.4c-1.5-.7-2.9-.9-4.5-.3-3.4 1.2-5.8-1.9-9-.2Z" fill="#177e70" stroke="#f2c96b" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
     <button class="roundBtn" id="btnWeather" aria-label="الطقس والفصول" title="الطقس والفصول"></button>
     <button class="roundBtn" id="btnDayNight" aria-label="ليل / نهار" title="ليل / نهار"></button>
     <button class="roundBtn" id="btnSound" aria-label="الصوت" title="الصوت">♪</button>
     <button class="roundBtn" id="btnCam" aria-label="اختيار زاوية الكاميرا" title="زاوية الكاميرا" aria-haspopup="true" aria-expanded="false">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="#f2c96b" stroke-width="1.8"/><circle cx="12" cy="13.5" r="3.4" stroke="#f7ecd4" stroke-width="1.8"/></svg>
     </button>
-    <button class="roundBtn" id="btnSettings" aria-label="الإعدادات: الجرافيك والفريمات والصوت" title="الإعدادات"></button>
+    <button class="roundBtn" id="btnSettings" aria-label="الإعدادات: الجرافيك والفريمات والصوت" title="الإعدادات">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="#f7ecd4" stroke-width="1.8"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" stroke="#f2c96b" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </div>
 </div>
 <div id="fpsChip" aria-hidden="true">60 FPS</div>
@@ -871,7 +950,10 @@
 <div id="crosshair"></div>
 
 <div id="quest">
-  <div class="qTitle">مهام اليوم في القرية</div>
+  <div class="qHead">
+    <div class="qTitle">مهام اليوم في القرية</div>
+    <button type="button" id="questToggle" aria-label="طي بطاقة مهام اليوم" aria-expanded="true" title="طي / إظهار مهام اليوم">▾</button>
+  </div>
   <div class="qText" id="qText">…</div>
   <div class="qBar"><div class="qFill" id="qFill" style="width:0%"></div></div>
 </div>
@@ -8403,12 +8485,12 @@ function gameClockTick(dt){
     gameClock.chipAcc=0;
     var np=nextPrayerInfo();
     if(prayer.active>0){
-      prayerChip.textContent=" "+L("صلاة ","")+prayerNameEn(PRAYERS[prayer.idx])+
-        L(" الآن · "," prayer now · ")+fmtClock(gameClock.minutes);
+      prayerChip.textContent=L("صلاة ","")+prayerNameEn(PRAYERS[prayer.idx])+
+        L(" الآن"," prayer now");
     }else{
       var inH=Math.floor(np.inMins/60), inM=Math.floor(np.inMins%60);
-      prayerChip.textContent=" "+fmtClock(gameClock.minutes)+" · "+prayerNameEn(np.name)+" "+fmtClock(np.at)+
-        L(" (بعد "," (in ")+(inH?inH+L("س ","h "):"")+inM+L("د)","m)");
+      prayerChip.textContent=prayerNameEn(np.name)+" "+fmtClock(np.at)+
+        L(" · بعد "," · in ")+(inH?inH+L("س ","h "):"")+inM+L("د","m");
     }
     if(questTitleEl){
       var dayKey=gameClock.date.toDateString();
@@ -12280,12 +12362,26 @@ function openPlaceSearch(){
     }));
 }
 var searchBtn=document.createElement("button");
-searchBtn.type="button"; searchBtn.innerHTML='<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> بحث';
+searchBtn.type="button"; searchBtn.setAttribute("aria-label","ابحث عن مكان");
+searchBtn.title="ابحث عن مكان";
+searchBtn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f2c96b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6" stroke="#f7ecd4"/></svg>';
 searchBtn.addEventListener("click",function(){ audio(); openPlaceSearch(); });
 var evBtn=document.getElementById("btnEvents");
 if(evBtn&&evBtn.parentNode){
-  searchBtn.className="roundBtn wideBtn";
+  searchBtn.className="roundBtn";
   evBtn.parentNode.insertBefore(searchBtn,evBtn.nextSibling);
+}
+
+/* daily quest card fold: tap the chevron to clear the scene */
+var questToggleBtn=document.getElementById("questToggle");
+if(questToggleBtn){
+  questToggleBtn.addEventListener("click",function(){
+    var box=document.getElementById("quest");
+    var folded=box.classList.toggle("collapsed");
+    questToggleBtn.setAttribute("aria-expanded",folded?"false":"true");
+    questToggleBtn.setAttribute("aria-label",
+      folded?"إظهار بطاقة مهام اليوم":"طي بطاقة مهام اليوم");
+  });
 }
 
 /* prayer alert banner five minutes before, and at the adhan */
