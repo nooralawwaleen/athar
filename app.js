@@ -324,7 +324,7 @@
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
       village_notfound_h: "بيتك ما انبنى بعد 🏜️",
-      village_notfound_p: "ما لقينا بيتًا باسم @{t}. علّق على مقطع القرية وخذ كلمة السر، ثم ابنِ بيتك من هنا:",
+      village_notfound_p: "ما لقينا بيتًا باسم @{t}. علّق «بيتي» على مقطع القرية عند @nooralawwaleen ويوصلك كودك الخاص بيوزرك، ثم ابنِ بيتك من هنا:",
       village_follow_btn: "📸 علّق على مقطع القرية في إنستغرام",
       village_build_btn: "🏠 ابنِ بيتي الآن",
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
@@ -797,22 +797,22 @@
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
       village_notfound_h: "Your house is not built yet 🏜️",
-      village_notfound_p: "We could not find a house for @{t}. Comment on the village clip, get the secret code, then build your house here:",
+      village_notfound_p: "We could not find a house for @{t}. Comment on the village clip at @nooralawwaleen to get your personal code, then build your house here:",
       village_follow_btn: "📸 Comment on the village clip on Instagram",
       village_build_btn: "🏠 Build my house now",
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
       village_claim_h: "🏠 Build my house",
       village_owned_h: "🏠 You have a house in Athar Village",
       village_claim_p: "Comment on the village clip at @nooralawwaleen, get your personal one-time code for your username, and build your house. It links to your device, only you can edit it, and the open world unlocks.",
-      village_code_ph: "Village secret code 🔑",
+      village_code_ph: "Your personal code 🔑",
       village_code_hint: "🔑 Your code is personal to your username and one-time — comment on the village clip to get it.",
-      village_code_needed: "🔑 Enter the village secret code — it is in the village clip on Instagram.",
-      village_code_wrong: "🔒 Wrong code. Comment on the village clip and get the right code from it.",
+      village_code_needed: "🔑 Enter your personal code — comment on the village clip at @nooralawwaleen to get it for your username.",
+      village_code_wrong: "🔒 Wrong or already-used code. Your code is personal to your username and one-time — comment on the village clip to get yours.",
       village_districts_h: "🗺️ Village districts",
       village_how_h: "❓ How do I build my house?",
       village_how_steps: ["1️⃣ Follow @nooralawwaleen and comment on the village clip",
-        "2️⃣ Get the village secret code from the clip 🔑",
-        "3️⃣ Enter your username and the code here, and your house is built 🏠"],
+        "2️⃣ Your personal one-time code for your username reaches you 🔑",
+        "3️⃣ Enter your username and your code here, your house is built and the open world unlocks 🏠"],
       village_claim_btn: "Build my house 🏠",
       village_claiming: "Building your house… 🧱",
       village_built: "🎉 Your house is built, @{t}! Here it is — share it so your friends build theirs beside you.",
@@ -852,8 +852,8 @@
       poster_adhkar_morning: "Morning Adhkar", poster_adhkar_evening: "Evening Adhkar", poster_adhkar_sub: "I finished my adhkar today 🌙",
       village_story_title: "This is my house in Athar Village 🏜️",
       village_story_cta: "Build your house beside me 🏠",
-      village_story_code: "Village secret code",
-      village_story_hint: "Comment on the village clip at @nooralawwaleen and get the code",
+      village_story_code: "Your personal code",
+      village_story_hint: "Comment on the village clip at @nooralawwaleen and your personal code reaches you",
       village_districts: { ansar: "Ansar Quarter", nakhil: "Palm Grove", souq: "Madinah Market", bir: "Athar Well" },
       village_milestones_h: "🗺️ Village growth stages",
       village_milestones_sub: "As the village grows, new landmarks unlock and appear on the map.",
@@ -4422,7 +4422,7 @@
       '<div class="village-flag-row">' +
       '<input id="villageSheetCode" type="text" dir="ltr" autocomplete="off" ' +
       'autocapitalize="characters" spellcheck="false" placeholder="' +
-      esc(t("village_code_ph")) + '" aria-label="Village secret code">' +
+      esc(t("village_code_ph")) + '" aria-label="Your personal code">' +
       '<select id="villageSheetCountry" aria-label="Country flag">' +
       countryOptionsHtml(house.country_code) + "</select>" +
       '<button class="btn gold" id="villageBindBtn" type="button">' +
