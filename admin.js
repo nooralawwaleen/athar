@@ -135,33 +135,162 @@
   }
 
   var EVENT_LABELS = {
-    cta_start: "ضغط زر البدء", inv_start: "بدأ تحقيقًا", inv_complete: "أكمل تحقيقًا",
-    auth_open: "فتح التسجيل", signup_click: "ضغط إنشاء حساب/جوجل",
-    save_prompt_shown: "ظهر طلب حفظ التقدم", save_prompt_click: "ضغط حفظ التقدم",
-    share_click: "شارك النتيجة"
+    cta_start: "ضغط زر «ابدأ»", inv_start: "بدأ تحقيقًا تاريخيًا",
+    inv_complete: "أكمل تحقيقًا تاريخيًا", auth_open: "فتح نافذة التسجيل",
+    signup_click: "ضغط إنشاء حساب", save_prompt_shown: "ظهر له طلب حفظ التقدم",
+    save_prompt_click: "ضغط حفظ التقدم", share_click: "شارك شيئًا من الموقع",
+    adhkar_done: "أكمل الأذكار", atlas_city: "فتح مدينة في الأطلس",
+    battle_finish: "أنهى معركة أصدقاء", battle_join: "انضم لمعركة أصدقاء",
+    battle_start: "بدأ معركة أصدقاء", benefit_done: "طبّق فائدة اليوم",
+    chest_open: "فتح صندوق اليوم", install_prompt: "ثبّت الموقع على الشاشة",
+    level_up: "ارتقى لمستوى جديد", mission_tap: "ضغط مهمة يومية",
+    mosque_dhikr: "سبّح في مسجد القرية", path_day_done: "أكمل يومًا من مسار 7 أيام",
+    push_subscribe: "فعّل الإشعارات اليومية", reel_view: "فتح صفحة مقطع",
+    reminder_ics: "حمّل تذكير التقويم", speed_end: "أنهى تحدي 60 ثانية",
+    speed_start: "بدأ تحدي 60 ثانية", verify_search: "بحث في «تحقق من معلومة»",
+    village_bind: "ربط بيته في القرية", village_claim: "حاول بناء/ربط بيت",
+    village_code: "أدخل كلمة سر القرية", village_daynight: "غيّر وقت القرية (نهار/ليل)",
+    village_district: "فتح حيًّا في القرية", village_flag: "اختار علم دولته",
+    village_fullscreen: "فتح القرية بملء الشاشة",
+    village_guest_done: "أجاب سؤال ضيف القرية صح",
+    village_guest_wrong: "أجاب سؤال ضيف القرية خطأ",
+    village_guide: "استخدم دليل القرية", village_house_style: "عدّل شكل بيته",
+    village_house_tap: "ضغط بيتًا في القرية", village_mosque_tap: "فتح مسجد القرية",
+    village_premium_interest: "أبدى اهتمامًا بأرض بريميوم",
+    village_premium_tap: "ضغط أرضًا بريميوم", village_search: "بحث عن بيت باليوزر",
+    village_tour: "شغّل/أوقف جولة القرية", village_view: "زار صفحة القرية",
+    wird_done: "أكمل ورد القراءة"
   };
+  var EVENT_GROUPS = [
+    { title: "📿 التعلم والعبادة", hint: "أذكار، فائدة اليوم، ورد، تحقيقات، أطلس ومسار",
+      names: ["adhkar_done","benefit_done","wird_done","inv_start","inv_complete","atlas_city","path_day_done","verify_search","mosque_dhikr"] },
+    { title: "🎮 الألعاب والتحديات", hint: "معارك الأصدقاء، تحدي السرعة، المهام والصندوق والمستويات",
+      names: ["battle_join","battle_start","battle_finish","speed_start","speed_end","mission_tap","chest_open","level_up"] },
+    { title: "🏠 قرية أَثَر", hint: "زيارة القرية والبيوت والمسجد والبحث والجولة",
+      names: ["village_view","village_house_tap","village_mosque_tap","village_search","village_claim","village_bind","village_code","village_flag","village_guide","village_district","village_tour","village_daynight","village_fullscreen","village_house_style","village_guest_done","village_guest_wrong","village_premium_tap","village_premium_interest"] },
+    { title: "👥 التسجيل والمشاركة", hint: "بدء، تسجيل، حفظ تقدم، مشاركة، تثبيت وإشعارات",
+      names: ["cta_start","auth_open","signup_click","save_prompt_shown","save_prompt_click","share_click","install_prompt","push_subscribe","reminder_ics","reel_view"] }
+  ];
+  function evLabel(name) {
+    return EVENT_LABELS[name] || String(name || "").replace(/_/g, " ");
+  }
+  function sumEvents(rows, key) {
+    return rows.reduce(function (a, e) { return a + Number(e[key] || 0); }, 0);
+  }
   function loadEvents() {
     sb.rpc("get_athar_event_stats").then(function (r) {
       var box = $("eventsBox");
       if (r.error) {
-        box.innerHTML = '<p class="muted empty">أحداث الاستخدام غير مفعّلة بعد: نفّذ ملف ' +
+        box.innerHTML = '<p class="muted empty">النشاط غير مفعّل بعد: نفّذ ملف ' +
           'supabase-events.sql مرة واحدة في Supabase SQL Editor.</p>';
         return;
       }
-      if (!r.data || !r.data.length) {
-        box.innerHTML = '<p class="muted empty">لا أحداث مسجلة بعد.</p>';
+      var rows = (r.data || []).slice();
+      if (!rows.length) {
+        box.innerHTML = '<p class="muted empty">لا نشاط مسجل بعد. أول ما يستخدم الزوار الموقع ستظهر الأرقام هنا.</p>';
         return;
       }
-      var maxTotal = Math.max.apply(null, r.data.map(function (e) { return Number(e.total || 0); }).concat([1]));
-      box.innerHTML = r.data.map(function (e) {
+      var today = sumEvents(rows, "today"), week = sumEvents(rows, "week"),
+          total = sumEvents(rows, "total");
+      var topWeek = rows.slice().sort(function (a, b) {
+        return Number(b.week || 0) - Number(a.week || 0) ||
+               Number(b.today || 0) - Number(a.today || 0);
+      })[0];
+      var html = '<div class="act-cards">' +
+        '<div class="act-card"><b>' + fmt(today) + '</b><span>نشاط اليوم</span><small>من بداية اليوم بتوقيت دبي</small></div>' +
+        '<div class="act-card"><b>' + fmt(week) + '</b><span>نشاط هذا الأسبوع</span><small>من يوم الاثنين</small></div>' +
+        '<div class="act-card"><b>' + fmt(total) + '</b><span>كل النشاط</span><small>منذ بدء القياس</small></div>' +
+        '<div class="act-card"><b>' + fmt(topWeek.week) + '</b><span>الأكثر هذا الأسبوع</span><small>' +
+          esc(evLabel(topWeek.name)) + '</small></div></div>';
+      html += '<h4 style="margin:14px 0 8px;color:var(--adm-emerald)">أي قسم يستخدمه الناس أكثر؟</h4><div class="act-groups">';
+      var grouped = {};
+      EVENT_GROUPS.forEach(function (g) {
+        var gr = rows.filter(function (e) { return g.names.indexOf(e.name) > -1; });
+        gr.forEach(function (e) { grouped[e.name] = true; });
+        var gt = sumEvents(gr, "today"), gw = sumEvents(gr, "week");
+        var pct = week ? Math.round(gw / week * 100) : 0;
+        html += '<div class="act-group"><h4>' + esc(g.title) + '</h4><p>' + esc(g.hint) +
+          '<br><b>اليوم ' + fmt(gt) + ' · الأسبوع ' + fmt(gw) + '</b> (' + fmt(pct) +
+          '% من نشاط الأسبوع)</p><span class="ev-bar"><i style="width:' + pct + '%"></i></span></div>';
+      });
+      var other = rows.filter(function (e) { return !grouped[e.name]; });
+      if (other.length) {
+        var ow = sumEvents(other, "week"), opct = week ? Math.round(ow / week * 100) : 0;
+        html += '<div class="act-group"><h4>✨ أنشطة أخرى</h4><p>أفعال جديدة لم تُصنّف بعد' +
+          '<br><b>اليوم ' + fmt(sumEvents(other, "today")) + ' · الأسبوع ' + fmt(ow) +
+          '</b> (' + fmt(opct) + '% من نشاط الأسبوع)</p><span class="ev-bar"><i style="width:' +
+          opct + '%"></i></span></div>';
+      }
+      html += '</div><h4 style="margin:16px 0 6px;color:var(--adm-emerald)">أكثر الأفعال تكرارًا</h4>' +
+        '<p class="act-legend"><span>الرقم الأول: اليوم</span><span>الثاني: هذا الأسبوع</span>' +
+        '<span>الثالث: المجموع الكلي</span><span>الشريط يقارن بالمجموع الكلي</span></p>';
+      var maxTotal = Math.max.apply(null, rows.map(function (e) {
+        return Number(e.total || 0);
+      }).concat([1]));
+      html += rows.slice().sort(function (a, b) {
+        return Number(b.week || 0) - Number(a.week || 0) ||
+               Number(b.total || 0) - Number(a.total || 0);
+      }).slice(0, 15).map(function (e) {
         var pct = Math.round(Number(e.total || 0) / maxTotal * 100);
-        return '<div class="ev-row"><span class="ev-name">' + esc(EVENT_LABELS[e.name] || e.name) +
-          '</span><span class="ev-nums">اليوم ' + fmt(e.today) + " · الأسبوع " + fmt(e.week) +
-          " · <b>" + fmt(e.total) + '</b></span><span class="ev-bar"><i style="width:' + pct + '%"></i></span></div>';
+        return '<div class="ev-row"><span class="ev-name">' + esc(evLabel(e.name)) +
+          '</span><span class="ev-nums">اليوم <b>' + fmt(e.today) + '</b> · الأسبوع <b>' +
+          fmt(e.week) + '</b> · الكل <b>' + fmt(e.total) +
+          '</b></span><span class="ev-bar"><i style="width:' + pct + '%"></i></span></div>';
       }).join("");
+      box.innerHTML = html;
     }, function () {});
   }
 
+  var META_LABELS = {
+    whatsapp: "واتساب", system: "مشاركة الجهاز", copy: "نسخ الرابط", story: "ستوري",
+    google: "بحساب جوجل", email: "بالإيميل", host: "صاحب الغرفة", guest: "ضيف",
+    found: "وجد البيت", notfound: "لم يجد البيت", ok: "نجح", taken: "البيت مأخوذ",
+    wrong: "كلمة خاطئة", morning: "أذكار الصباح", evening: "أذكار المساء",
+    ansar: "حيّ الأنصار", nakhil: "بستان النخيل", souq: "سوق المدينة", bir: "بئر أَثَر",
+    mosque: "المسجد", open: "فتح الدليل", on: "تشغيل", off: "إيقاف",
+    enter: "دخول", exit: "خروج", ar: "بالعربية", en: "بالإنجليزية", none: "بدون علم"
+  };
+  function metaLabel(meta) {
+    if (!meta) return "";
+    var parts = String(meta).split(":");
+    var first = META_LABELS[parts[0]];
+    if (first) return first;
+    if (/^[a-z_ -]+$/i.test(meta) && meta.length <= 24) return META_LABELS[meta] || "";
+    return "";
+  }
+  function agoText(iso) {
+    var mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 1) return "الآن";
+    if (mins < 60) return "قبل " + fmt(mins) + " دقيقة";
+    var hours = Math.round(mins / 60);
+    if (hours < 24) return "قبل " + fmt(hours) + " ساعة";
+    return "قبل " + fmt(Math.round(hours / 24)) + " يوم";
+  }
+  function loadRecent() {
+    sb.rpc("get_athar_recent_events").then(function (r) {
+      var box = $("recentBox");
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        box.innerHTML = '<p class="muted empty">«آخر ما حدث» يحتاج تفعيلًا مرة واحدة: نفّذ ملف ' +
+          'supabase-admin-activity.sql في Supabase SQL Editor.</p>';
+        return;
+      }
+      if (!r.data || !r.data.length) {
+        box.innerHTML = '<p class="muted empty">لا أحداث حديثة بعد.</p>'; return;
+      }
+      box.innerHTML = r.data.map(function (e) {
+        var meta = metaLabel(e.meta);
+        var when = new Date(e.created_at).toLocaleString("ar-EG-u-nu-latn", {
+          timeZone: "Asia/Dubai", day: "numeric", month: "short",
+          hour: "numeric", minute: "2-digit" });
+        return '<div class="recent-row"><span class="recent-dot">✦</span>' +
+          '<div class="recent-main"><div class="recent-title">' + esc(evLabel(e.name)) +
+          (meta ? ' <span class="chip">' + esc(meta) + '</span>' : '') +
+          '</div><div class="recent-meta">' + esc(agoText(e.created_at)) + ' · ' +
+          esc(when) + ' بتوقيت دبي</div></div></div>';
+      }).join("");
+    }, function () {});
+  }
 
   // ---- Admin tools (supabase-admin-tools.sql, owner-gated) ----
   var toolsLoaded = {};
@@ -309,11 +438,17 @@
         box.innerHTML = '<p class="muted empty">لا لاعبين بعد.</p>'; return;
       }
       var medals = ["🥇", "🥈", "🥉"];
-      box.innerHTML = r.data.slice(0, 10).map(function (u, i) {
+      var top = r.data.slice(0, 10);
+      var maxXp = Math.max.apply(null, top.map(function (u) {
+        return Number(u.total_xp || 0);
+      }).concat([1]));
+      box.innerHTML = top.map(function (u, i) {
+        var pct = Math.round(Number(u.total_xp || 0) / maxXp * 100);
         return '<div class="rank-row"><span class="rank-n">' +
           (medals[i] || fmt(i + 1)) + '</span><span class="rank-t">' +
           esc(u.display_name) + '</span><span class="u-xp">⭐ ' +
-          fmt(u.total_xp) + "</span></div>";
+          fmt(u.total_xp) + ' نقطة</span></div>' +
+          '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>';
       }).join("");
     }, function () {});
   }
@@ -343,7 +478,9 @@
 
   // Compact tabs: one panel at a time; village/activity/system
   // lazy-load on first open, refresh re-fetches already-open tools.
-  var LOADERS = { village: loadHouses, activity: loadTop, system: loadStatus };
+  var LOADERS = { village: loadHouses,
+    activity: function () { loadEvents(); loadRecent(); loadTop(); },
+    system: loadStatus };
   function openTab(name) {
     document.querySelectorAll(".adm-tab").forEach(function (t) {
       t.setAttribute("aria-selected", t.getAttribute("data-tab") === name ? "true" : "false");

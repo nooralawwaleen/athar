@@ -181,6 +181,28 @@
   .admin-login input:focus{outline:2px solid var(--adm-gold2);outline-offset:1px}
   .admin-login .btn{min-height:46px}
   #adminMsg{text-align:center;font-size:14px}
+
+  /* Activity: plain-language summary, groups, bars, recent feed */
+  .act-intro{font-size:13.5px;line-height:1.8;color:#5b4630;margin:0 0 10px}
+  .act-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+  @media(max-width:560px){.act-cards{grid-template-columns:repeat(2,1fr)}}
+  .act-card{background:#FFF9EA;border:1px solid var(--adm-line);border-radius:14px;padding:10px 6px;text-align:center}
+  .act-card b{display:block;font-family:Amiri,serif;font-size:24px;color:var(--adm-emerald);line-height:1.3}
+  .act-card span{font-size:11.5px;font-weight:800;color:var(--adm-gold)}
+  .act-card small{display:block;font-size:10.5px;color:#8a6d3b;margin-top:2px}
+  .act-groups{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media(max-width:560px){.act-groups{grid-template-columns:1fr}}
+  .act-group{background:#FFF9EA;border:1px solid var(--adm-line);border-radius:14px;padding:10px 12px}
+  .act-group h4{margin:0 0 4px;font-size:14px;color:var(--adm-emerald)}
+  .act-group p{margin:0 0 7px;font-size:12px;color:#6B3F24;line-height:1.7}
+  .act-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--adm-gold);margin:0 0 8px}
+  .recent-row{display:flex;gap:9px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--adm-line)}
+  .recent-row:last-child{border-bottom:0}
+  .recent-dot{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--adm-emerald),var(--adm-deep));color:var(--adm-pale);border:1.5px solid var(--adm-gold2);font-size:13px}
+  .recent-main{flex:1;min-width:0}.recent-title{font-size:13.5px;font-weight:800;color:var(--adm-emerald)}
+  .recent-meta{font-size:11.5px;color:#8a6d3b;font-weight:700}
+  .xp-bar{height:6px;background:#EAD9B8;border-radius:999px;overflow:hidden;margin:-2px 0 7px 41px}
+  .xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--adm-gold2),var(--adm-emerald))}
   @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}}
 </style>
 </head>
@@ -264,11 +286,20 @@
 
     <section class="adm-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
       <div class="admin-section">
-        <h3>📈 أحداث الاستخدام</h3>
-        <div id="eventsBox"><p class="muted empty">جارٍ جلب الأحداث…</p></div>
+        <h3>📈 ماذا فعل الزوار؟</h3>
+        <p class="act-intro">هنا ترى ببساطة: كم نشاطًا صار اليوم وهذا الأسبوع،
+          وأي الأقسام يستخدمها الناس أكثر. «النشاط» يعني فعلًا واحدًا داخل الموقع،
+          مثل إكمال الأذكار أو فتح القرية أو مشاركة نتيجة.</p>
+        <div id="eventsBox"><p class="muted empty">جارٍ جلب النشاط…</p></div>
       </div>
       <div class="admin-section">
-        <h3>🏆 أعلى 10 لاعبين XP</h3>
+        <h3>🕘 آخر ما حدث</h3>
+        <p class="act-intro">أحدث الأفعال داخل الموقع، من الأجدد إلى الأقدم، بدون أسماء أو بيانات شخصية.</p>
+        <div id="recentBox"><p class="muted empty">افتح القسم للجلب…</p></div>
+      </div>
+      <div class="admin-section">
+        <h3>🏆 أكثر اللاعبين نقاطًا</h3>
+        <p class="act-intro">النقاط (XP) يجمعها اللاعب من التحديات والأذكار والمهام. الأعلى نقاطًا هو الأكثر تفاعلًا.</p>
         <div id="topBox"><p class="muted empty">افتح القسم للجلب…</p></div>
       </div>
     </section>

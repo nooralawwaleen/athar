@@ -617,3 +617,21 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   styled tier select, focus-visible rings, reduced-motion respect.
 - Cache `athar-v2026-12-16-admin-luxury`. Publish: admin.html,
   admin.js, sw.js, README.md. No SQL change.
+
+
+## Understandable admin Activity tab (2026-12-16, local, pending publish)
+- Owner: «صفحة النشاط ما افهم منها شي خليه بشكل مفهوم». Activity tab
+  rewritten in plain Arabic: «ماذا فعل الزوار؟» summary cards
+  (نشاط اليوم / هذا الأسبوع / كل النشاط / الأكثر هذا الأسبوع),
+  grouped section cards (التعلم والعبادة، الألعاب والتحديات، قرية
+  أَثَر، التسجيل والمشاركة، أخرى) with today/week counts, share of
+  week and bars, and top-15 actions chart with Arabic labels for
+  every tracked event and clearly labelled اليوم/الأسبوع/الكل numbers.
+- «آخر ما حدث» recent feed (newest first, relative + Dubai time,
+  readable meta chips, no personal data) via new owner-gated RPC
+  `get_athar_recent_events()` in `supabase-admin-activity.sql`
+  (run once after events + admin-users SQL; UI shows the hint until
+  then). Top-10 XP renamed «أكثر اللاعبين نقاطًا» with point bars.
+- Cache `athar-v2026-12-16-admin-activity`. Publish: admin.html,
+  admin.js, sw.js, README.md, supabase-admin-activity.sql; then run
+  supabase-admin-activity.sql once in Supabase SQL Editor.
