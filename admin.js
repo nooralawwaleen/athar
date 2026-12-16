@@ -18,6 +18,30 @@
     return;
   }
   var sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  // In-page confirmation (window.confirm is auto-cancelled by some
+  // browsers/automation, silently aborting the action).
+  function askConfirm(msg, onYes) {
+    var old = document.getElementById("askConfirmBox");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "askConfirmBox";
+    box.setAttribute("role", "alertdialog");
+    box.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;" +
+      "align-items:center;justify-content:center;background:rgba(3,20,16,.55)";
+    box.innerHTML = '<div style="background:#fffdf4;color:#12312a;' +
+      'border:2px solid #c9a227;border-radius:16px;padding:18px;' +
+      'max-width:min(92vw,420px);text-align:center;font-size:16px">' +
+      '<p style="margin:0 0 14px"></p>' +
+      '<button type="button" id="askYes" style="background:#065f46;color:#fff;' +
+      'border:0;border-radius:10px;padding:10px 22px;font-size:16px;cursor:pointer">تأكيد</button> ' +
+      '<button type="button" id="askNo" style="background:#eee;color:#12312a;' +
+      'border:0;border-radius:10px;padding:10px 22px;font-size:16px;cursor:pointer">إلغاء</button></div>';
+    box.querySelector("p").textContent = msg;
+    document.body.appendChild(box);
+    box.querySelector("#askNo").onclick = function () { box.remove(); };
+    box.querySelector("#askYes").onclick = function () { box.remove(); onYes(); };
+    box.querySelector("#askYes").focus();
+  }
 
   function fmt(n) {
     return Number(n || 0).toLocaleString("ar-EG-u-nu-latn");
@@ -530,12 +554,13 @@
     if (tierUser) {
       var sel = document.querySelector('[data-tier-sel="' + tierUser + '"]');
       var tier = sel ? Number(sel.value) : 0;
-      if (!window.confirm("تفعيل مستوى $" + [0,1,2,3,5][tier] +
-          " لبيت @" + tierUser + "؟ سوّها بس بعد تأكيد دفع Ko-fi/Ziina.")) return;
-      e.target.disabled = true;
+      var tierBtn = e.target;
+      askConfirm("تفعيل مستوى $" + [0,1,2,3,5][tier] +
+          " لبيت @" + tierUser + "؟ سوّها بس بعد تأكيد دفع Ko-fi/Ziina.", function () {
+      tierBtn.disabled = true;
       sb.rpc("admin_set_house_tier",
         { p_username: tierUser, p_tier: tier }).then(function (r) {
-        e.target.disabled = false;
+        tierBtn.disabled = false;
         if (r.error) {
           $("villageMsg").textContent = /admin_set_house_tier|function/i.test(r.error.message || "")
             ? "غير مفعّل بعد: نفّذ supabase-village-house-style.sql في Supabase."
@@ -545,30 +570,32 @@
         $("villageMsg").textContent = "تفعّل مستوى بيت @" + tierUser + " ✅";
         logAction("tier_set", tierUser, "مستوى $" + [0,1,2,3,5][tier]);
         loadHouses();
-      }, function () { e.target.disabled = false; });
+      }, function () { tierBtn.disabled = false; });
+      });
       return;
     }
     var del = e.target.getAttribute && e.target.getAttribute("data-del");
     var unb = e.target.getAttribute && e.target.getAttribute("data-unbind");
     var user = del || unb;
     if (!user) return;
-    var ok = window.confirm(del
+    var delBtn = e.target;
+    askConfirm(del
       ? "حذف بيت @" + user + " نهائيًا من القرية؟"
-      : "فك ربط بيت @" + user + "؟ يقدر صاحبه يربطه من جديد بالكلمة.");
-    if (!ok) return;
-    e.target.disabled = true;
+      : "فك ربط بيت @" + user + "؟ يقدر صاحبه يربطه من جديد بكوده الخاص.", function () {
+    delBtn.disabled = true;
     sb.rpc(del ? "admin_delete_village_house" : "admin_unbind_village_house",
       { p_username: user }).then(function (r) {
       if (r.error) {
         if (isDenied(r)) { deny(); return; }
         $("villageMsg").textContent = "تعذّر التنفيذ: " + r.error.message;
-        e.target.disabled = false; return;
+        delBtn.disabled = false; return;
       }
       $("villageMsg").textContent = del
         ? "انحذف بيت @" + user + " ✅" : "انفك ربط بيت @" + user + " ✅";
       logAction(del ? "house_delete" : "house_unbind", user, null);
       loadHouses(); loadCounts();
-    }, function () { e.target.disabled = false; });
+    }, function () { delBtn.disabled = false; });
+    });
   });
   $("villageCodeForm").onsubmit = function (e) {
     e.preventDefault();
@@ -577,8 +604,8 @@
       $("villageMsg").textContent = "اكتب يوزر إنستغرام صحيحًا.";
       return;
     }
-    if (!window.confirm("توليد كود خاص جديد لـ @" + user +
-        "؟ أي كود سابق له يتوقف، والجديد لمرة واحدة.")) return;
+    askConfirm("توليد كود خاص جديد لـ @" + user +
+        "؟ أي كود سابق له يتوقف، والجديد لمرة واحدة.", function () {
     sb.rpc("admin_issue_village_code", { p_username: user }).then(function (r) {
       if (r.error) {
         if (isDenied(r)) { deny(); return; }
@@ -593,6 +620,7 @@
       logAction("code_issue", user, null);
       loadCodes();
     }, function () {});
+    });
   };
 
   // ---- Personal one-time codes list (owner only) ----
@@ -685,11 +713,12 @@
       return;
     }
     if (regen) {
-      if (!window.confirm("إعادة توليد كود @" + regen +
-          "؟ الكود الحالي يتوقف فورًا والجديد لمرة واحدة.")) return;
-      e.target.disabled = true;
+      var regenBtn = e.target;
+      askConfirm("إعادة توليد كود @" + regen +
+          "؟ الكود الحالي يتوقف فورًا والجديد لمرة واحدة.", function () {
+      regenBtn.disabled = true;
       sb.rpc("admin_issue_village_code", { p_username: regen }).then(function (r) {
-        e.target.disabled = false;
+        regenBtn.disabled = false;
         if (r.error) {
           if (isDenied(r)) { deny(); return; }
           $("codesMsg").textContent = "تعذّرت إعادة التوليد: " + r.error.message;
@@ -701,15 +730,17 @@
           navigator.clipboard.writeText(String(r.data)).catch(function () {});
         logAction("code_issue", regen, "إعادة توليد");
         loadCodes();
-      }, function () { e.target.disabled = false; });
+      }, function () { regenBtn.disabled = false; });
+      });
       return;
     }
     if (revoke) {
-      if (!window.confirm("إلغاء كود @" + revoke +
-          "؟ ما عاد يقدر يبني بيته فيه.")) return;
-      e.target.disabled = true;
+      var revokeBtn = e.target;
+      askConfirm("إلغاء كود @" + revoke +
+          "؟ ما عاد يقدر يبني بيته فيه.", function () {
+      revokeBtn.disabled = true;
       sb.rpc("admin_revoke_village_code", { p_username: revoke }).then(function (r) {
-        e.target.disabled = false;
+        revokeBtn.disabled = false;
         if (r.error) {
           if (isDenied(r)) { deny(); return; }
           $("codesMsg").textContent = /admin_revoke_village_code|function/i.test(r.error.message || "")
@@ -720,7 +751,8 @@
         $("codesMsg").textContent = "انلغى كود @" + revoke + " ✅";
         logAction("code_revoke", revoke, null);
         loadCodes();
-      }, function () { e.target.disabled = false; });
+      }, function () { revokeBtn.disabled = false; });
+      });
     }
   });
 
