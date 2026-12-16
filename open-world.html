@@ -683,6 +683,66 @@
     max(env(safe-area-inset-right,0px),var(--bottom-padding,0px)));}
   html.landscapeStage #panelOverlay,html.landscapeStage #mapOverlay{
     padding-right:calc(10px + max(env(safe-area-inset-right,0px),var(--bottom-padding,0px)));}
+  /* quest list button, guide arrow, quest rows */
+  #btnQuests{position:relative;}
+  #btnQuests .qBadge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:19px;
+    height:19px;padding:0 4px;border-radius:99px;background:#b3402e;color:#fff;
+    border:1.5px solid var(--gold2);font-size:11px;font-weight:800;line-height:16px;
+    text-align:center;display:none;}
+  html.compactStage #btnQuests{min-width:58px;}
+  #guideArrow{position:fixed;top:132px;left:50%;transform:translateX(-50%);
+    z-index:56;display:none;align-items:center;gap:9px;max-width:calc(var(--stageW,100vw) - 24px);
+    background:var(--plate2);border:1.5px solid var(--gold2);border-radius:99px;
+    padding:6px 8px 6px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:auto;}
+  html[dir="ltr"] #guideArrow{padding:6px 14px 6px 8px;}
+  #guideArrow.show{display:flex;}
+  body:not(.started) #guideArrow{display:none!important;}
+  body.photoMode #guideArrow{display:none!important;}
+  #guideArrow .gDial{flex:none;width:34px;height:34px;border-radius:50%;
+    border:1.5px solid rgba(242,201,107,.7);background:rgba(23,126,112,.4);
+    display:flex;align-items:center;justify-content:center;}
+  #guideArrow .gNeedle{display:block;width:0;height:0;
+    border-inline:7px solid transparent;border-bottom:15px solid var(--gold2);
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));transition:transform .12s linear;}
+  #guideArrow .gTxt{min-width:0;line-height:1.25;}
+  #guideArrow .gTitle{display:block;font-size:13.5px;font-weight:800;color:var(--cream);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;}
+  #guideArrow .gSub{display:block;font-size:11.5px;font-weight:700;color:var(--gold2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;}
+  #guideClose{flex:none;width:32px;height:32px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(247,236,212,.45);background:rgba(247,236,212,.08);
+    color:var(--cream);font-family:inherit;font-size:15px;line-height:1;}
+  html.compactStage #guideArrow{top:122px;padding-top:4px;padding-bottom:4px;}
+  html.compactStage #guideArrow .gDial{width:30px;height:30px;}
+  .questSec{font-size:14px;font-weight:800;color:var(--gold2);margin:14px 2px 8px;
+    display:flex;align-items:center;gap:8px;}
+  .questSec::after{content:"";flex:1;height:1px;background:rgba(217,164,65,.35);}
+  .questSec:first-child{margin-top:2px;}
+  html.compactStage #panelOpts .questSec{grid-column:1/-1;}
+  .questRow{width:100%;display:flex;align-items:center;gap:10px;text-align:start;
+    background:rgba(247,236,212,.07);border:1px solid rgba(217,164,65,.45);
+    border-radius:14px;color:var(--cream);font-family:inherit;cursor:pointer;
+    padding:10px 12px;min-height:58px;margin-bottom:9px;}
+  html.compactStage .questRow{margin-bottom:0;}
+  .questRow:active{background:rgba(217,164,65,.3);}
+  .questRow .qTxt{flex:1;min-width:0;}
+  .questRow .qName{display:flex;align-items:center;gap:7px;font-size:15.5px;
+    font-weight:800;line-height:1.3;}
+  .questRow .qDesc{display:block;font-size:12.5px;color:rgba(247,236,212,.78);
+    line-height:1.45;margin-top:2px;}
+  .questRow .qReward{display:block;font-size:12px;font-weight:800;color:var(--gold2);
+    margin-top:3px;}
+  .qStatus{flex:none;font-size:11px;font-weight:800;border-radius:99px;
+    padding:2px 9px;border:1px solid;}
+  .qStatus.available{color:#8fe3c0;border-color:rgba(67,209,124,.65);
+    background:rgba(23,126,112,.35);}
+  .qStatus.active{color:#ffe1a0;border-color:rgba(242,201,107,.8);
+    background:rgba(201,143,46,.35);}
+  .qStatus.done{color:rgba(247,236,212,.75);border-color:rgba(247,236,212,.4);
+    background:rgba(247,236,212,.1);}
+  .questRow .qGuide{flex:none;background:linear-gradient(180deg,#e8b856,#c98f2e);
+    color:#2b1d0e;font-weight:800;border-radius:10px;padding:8px 12px;font-size:13px;}
+  .questRow.isDone{opacity:.72;}
 </style>
 <script>
 /* Landscape-first: decide the stage shape before first paint. */
@@ -771,6 +831,10 @@
   </div>
   <div id="topBtns">
     <button class="roundBtn wideBtn" id="btnAtlas" aria-label="الأطلس والسفر">الأطلس</button>
+    <button class="roundBtn wideBtn" id="btnQuests" aria-label="قائمة المهمات والفعاليات" title="المهمات">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="#f2c96b" stroke-width="2.2" stroke-linecap="round"/><path d="m3.2 6 1.1 1.1L6.6 4.8M3.2 12l1.1 1.1 2.3-2.3M3.2 18l1.1 1.1 2.3-2.3" stroke="#f7ecd4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>مهمات</span><span class="qBadge" id="questBadge"></span>
+    </button>
     <button class="roundBtn wideBtn" id="btnEvents" aria-label="فعاليات القرية">فعاليات</button>
     <button class="roundBtn" id="btnWeather" aria-label="الطقس والفصول" title="الطقس والفصول"></button>
     <button class="roundBtn" id="btnDayNight" aria-label="ليل / نهار" title="ليل / نهار"></button>
@@ -810,6 +874,12 @@
   <div class="qTitle">مهام اليوم في القرية</div>
   <div class="qText" id="qText">…</div>
   <div class="qBar"><div class="qFill" id="qFill" style="width:0%"></div></div>
+</div>
+
+<div id="guideArrow" role="status" aria-live="polite">
+  <span class="gDial" aria-hidden="true"><span class="gNeedle" id="guideNeedle"></span></span>
+  <span class="gTxt"><span class="gTitle" id="guideTitle"></span><span class="gSub" id="guideSub"></span></span>
+  <button type="button" id="guideClose" aria-label="إيقاف الإرشاد">✕</button>
 </div>
 
 <div id="minimapWrap" role="button" tabindex="0" aria-label="فتح خريطة القرية" title="افتح الخريطة">
@@ -10518,6 +10588,7 @@ function makeSaveData(){
       farmed:state.farmed,prayed:state.prayed,outfitBought:state.outfitBought,
       crafted:state.crafted,contested:!!state.contested},
     questRewarded:questRewarded,
+    cityEvents:(typeof cityEventProgress!=="undefined"?cityEventProgress:{}),
     home:{rug:homeStyle.rug,wall:homeStyle.wall,preset:homeStyle.preset,
       lanterns:homeLanterns.visible},
     outfits:ownedOutfits,equipped:equippedOutfit,
@@ -10560,6 +10631,8 @@ function applySaveData(data){
   if(data.inv)Object.keys(data.inv).forEach(function(id){ state.inv[id]=data.inv[id]||0; });
   if(data.flags)Object.keys(data.flags).forEach(function(k){ state[k]=!!data.flags[k]; });
   questRewarded=data.questRewarded||{};
+  if(data.cityEvents&&typeof data.cityEvents==="object"&&
+     !Array.isArray(data.cityEvents))cityEventProgress=data.cityEvents;
   if(data.home){
     homeStyle.rug=clamp(data.home.rug||0,0,RUG_STYLES.length-1);
     homeStyle.wall=clamp(data.home.wall||0,0,WALL_STYLES.length-1);
@@ -12899,6 +12972,7 @@ function atharAwardAmount(key){
   if(key.indexOf("benefit-")===0)return 5;
   if(key.indexOf("guest-")===0)return 10;
   if(key.indexOf("ow-summit-")===0)return 15;
+  if(key.indexOf("ow-city-")===0)return 12;
   if(key.indexOf("ow-quest-")===0)return 10;
   if(key.indexOf("ow-achievement-")===0)return 5;
   return 0;
@@ -13686,7 +13760,7 @@ var EN_DICT={
  "أوفلاين":"Offline","أونلاين عام":"Public online","غرفة خاصة":"Private room",
  "إنشاء غرفة":"Create room","دخول":"Join","رمز الغرفة":"Room code",
  "وضع اللعب":"Play mode","حفظ تلقائي":"Auto-save",
- "الأطلس":"Atlas","فعاليات":"Events","تفاعل":"Interact","اقفز":"Jump",
+ "الأطلس":"Atlas","فعاليات":"Events","مهمات":"Quests","تفاعل":"Interact","اقفز":"Jump",
  "مهام اليوم في القرية":"Today's quests in the village",
  "زاوية الكاميرا":"Camera angle","خلفك":"Behind you","من عيونك":"First person",
  "أمامك":"Facing you","من فوق":"Top down",
@@ -14159,6 +14233,1064 @@ cityIdentityBuilders.cordoba=function(){
     cityBanner(cx+p[0]*1.35,cz+p[1],0xc23b2e);
   });
 };
+
+yield; /* let the boot screen breathe between build stages */
+/* ===== Baghdad & Damascus daily events + quest list with guide arrow =====
+   Stations are built inside each city's identity builder, so nothing is
+   constructed in the background: a city (and its events) appears on first
+   travel, exactly like the rest of the Atlas. Rewards are once per day
+   through ow-city-<event>-<date> XP keys, plus Athar stars and coins. */
+var cityEventProgress=cityEventProgress||{};
+var guideTarget=null, guideAcc=0, questBadgeAcc=1;
+var cityEventStationsBuilt={}, cityEventMarkers=[], cityEventGlows=[];
+var CITY_EVENTS=[
+ {id:"wisdom",city:"baghdad",x:5.5,z:-238,sign:"بيت الحكمة: ترجمة",trim:0x177e70,prop:"books",
+  titleAr:"بيت الحكمة: تحدّي الترجمة",titleEn:"House of Wisdom: Translation Challenge",
+  placeAr:"بغداد · دار الحكمة",placeEn:"Baghdad · House of Wisdom",
+  descAr:"اجمع 3 صفحات مخطوطات حول دار الحكمة ثم ترجم كلماتها قبل انتهاء الوقت",
+  descEn:"Collect 3 manuscript pages around the House of Wisdom, then translate their words before time runs out",
+  coins:15,stars:2,xp:12,
+  factAr:"جمع بيت الحكمة في بغداد المترجمين والعلماء، فنقلوا كتب اليونان وفارس والهند إلى العربية وشرحوها وأضافوا عليها.",
+  factEn:"Baghdad's House of Wisdom gathered translators and scholars who rendered Greek, Persian and Indian books into Arabic, commented on them and built upon them.",
+  srcAr:"الفهرست لابن النديم",srcEn:"Al-Fihrist by Ibn al-Nadim"},
+ {id:"warraq",city:"baghdad",x:14,z:-218,sign:"سوق الورّاقين",trim:0xc98f2e,prop:"stall",
+  titleAr:"سوق الورّاقين: الكتاب النادر",titleEn:"Booksellers' Market: The Rare Book",
+  placeAr:"بغداد · بيت الورّاقين",placeEn:"Baghdad · Booksellers' house",
+  descAr:"خذ كتابًا نادرًا من سوق الورّاقين وسلّمه إلى مكتبة دار الحكمة غرب المدينة",
+  descEn:"Take a rare book from the booksellers' market and deliver it to the House of Wisdom library across the city",
+  coins:15,stars:2,xp:12,
+  factAr:"كان الورّاقون في بغداد ينسخون الكتب ويجلّدونها ويبيعونها، فانتشرت المكتبات في أسواقها حتى صارت الكتب سلعة يتنافس عليها الناس.",
+  factEn:"Baghdad's booksellers copied, bound and sold books, and libraries spread through its markets until books became a prized commodity.",
+  srcAr:"تاريخ بغداد للخطيب البغدادي",srcEn:"Tarikh Baghdad by al-Khatib al-Baghdadi"},
+ {id:"tigris",city:"baghdad",x:34,z:-214,sign:"دجلة: صيد وقوارب",trim:0x2e8fa8,prop:"river",
+  titleAr:"نهر دجلة: صيد وسباق قوارب",titleEn:"Tigris River: Fishing & Boat Race",
+  placeAr:"بغداد · جسر دجلة",placeEn:"Baghdad · Tigris bridge",
+  descAr:"اصطد سمكة من ضفة دجلة عند اهتزاز العوامة، ثم سابق بقاربك الصغير بالتجديف",
+  descEn:"Catch a fish from the Tigris bank when the float dips, then race your little boat by rowing",
+  coins:20,stars:2,xp:12,
+  factAr:"كانت سفن دجلة وقواربها شريان بغداد: تحمل البضائع والمسافرين بين ضفتيها وتربطها بمدن العراق شمالًا وجنوبًا.",
+  factEn:"The ships and boats of the Tigris were Baghdad's artery, carrying goods and travellers between its banks and linking it to Iraq's cities north and south.",
+  srcAr:"مروج الذهب للمسعودي",srcEn:"Muruj al-Dhahab by al-Mas'udi"},
+ {id:"observatory",city:"baghdad",x:-21,z:-249,sign:"مرصد النجوم",trim:0x2e5f8a,prop:"observatory",
+  titleAr:"مرصد النجوم: رصد الكوكبات",titleEn:"Star Observatory: Constellation Watch",
+  placeAr:"بغداد · المرصد",placeEn:"Baghdad · Observatory",
+  descAr:"ادخل قبة المرصد المظلمة واعرف الكوكبات من أوصافها في سماء الليل",
+  descEn:"Enter the observatory's dark dome and identify the constellations from their shapes in the night sky",
+  coins:15,stars:2,xp:12,
+  factAr:"أُنشئ في بغداد في عهد المأمون مرصد الشماسية لرصد الشمس والقمر والكواكب، وعمل فيه علماء مثل حبش الحاسب.",
+  factEn:"Under al-Ma'mun, Baghdad's Shammasiyya observatory was built to observe the sun, moon and planets, staffed by astronomers such as Habash al-Hasib.",
+  srcAr:"طبقات الأمم لصاعد الأندلسي",srcEn:"Tabaqat al-Umam by Sa'id al-Andalusi"},
+ {id:"umayyad",city:"damascus",x:230,z:-14,sign:"كنز الجامع الأموي",trim:0x2e5f8a,prop:"mosaic",
+  titleAr:"الجامع الأموي: جولة الكنز المعرفية",titleEn:"Umayyad Mosque: Knowledge Treasure Tour",
+  placeAr:"دمشق · الجامع الأموي",placeEn:"Damascus · Umayyad Mosque",
+  descAr:"اتبع الأدلة بين نافورة الصحن وقبة الخزنة ومئذنة عيسى والفسيفساء",
+  descEn:"Follow the clues between the courtyard fountain, the Dome of the Treasury, the Minaret of Jesus and the mosaics",
+  coins:20,stars:2,xp:12,
+  factAr:"بنى الوليد بن عبد الملك الجامع الأموي في دمشق، وزيّنه بالفسيفساء الذهبية التي تصوّر الأشجار والأنهار والمدن، وهو من أقدم المساجد الجامعة الباقية.",
+  factEn:"Al-Walid ibn Abd al-Malik built the Umayyad Mosque in Damascus, decorating it with golden mosaics of trees, rivers and cities; it is among the oldest surviving congregational mosques.",
+  srcAr:"تاريخ مدينة دمشق لابن عساكر",srcEn:"Tarikh Madinat Dimashq by Ibn Asakir"},
+ {id:"buzuriyah",city:"damascus",x:254,z:8,sign:"سوق البزورية",trim:0xb3402e,prop:"spices",
+  titleAr:"سوق البزورية: تحدّي التوابل",titleEn:"Buzuriyah Market: Spice Challenge",
+  placeAr:"دمشق · سوق البزورية",placeEn:"Damascus · Buzuriyah market",
+  descAr:"تعرّف على البهار من وصفه ولونه ورائحته عند بائع التوابل",
+  descEn:"Identify each spice from its description, colour and scent at the spice seller's stall",
+  coins:15,stars:2,xp:12,
+  factAr:"سوق البزورية من أسواق دمشق القديمة المشهورة بالتوابل والعطارة والحلويات، قرب الجامع الأموي وقصر العظم.",
+  factEn:"The Buzuriyah is one of old Damascus's famous markets for spices, perfumes and sweets, near the Umayyad Mosque and Azm Palace.",
+  srcAr:"رحلة ابن جبير",srcEn:"The Travels of Ibn Jubayr"},
+ {id:"apricot",city:"damascus",x:230,z:34,sign:"مشمش الغوطة",trim:0xe07b2a,prop:"orchard",
+  titleAr:"بردى والغوطة: قطف المشمش",titleEn:"Barada & the Ghouta: Apricot Picking",
+  placeAr:"دمشق · بساتين الغوطة",placeEn:"Damascus · Ghouta orchards",
+  descAr:"اقطف 5 حبات مشمش من أشجار الغوطة قرب بردى وسلّمها إلى سوق المدينة",
+  descEn:"Pick 5 apricots from the Ghouta trees near the Barada and deliver them to the city market",
+  coins:15,stars:2,xp:12,
+  factAr:"غوطة دمشق بساتين واسعة تسقيها فروع نهر بردى، اشتهرت بالمشمش والجوز والفواكه حتى عُدّت من متنزهات الدنيا.",
+  factEn:"The Ghouta of Damascus is a vast belt of orchards watered by branches of the Barada, famed for apricots, walnuts and fruit.",
+  srcAr:"معجم البلدان لياقوت الحموي",srcEn:"Mu'jam al-Buldan by Yaqut al-Hamawi"},
+ {id:"bimaristan",city:"damascus",x:206,z:-8,sign:"البيمارستان النوري",trim:0x177e70,prop:"herbs",
+  titleAr:"البيمارستان النوري: ترتيب الأعشاب",titleEn:"Nur al-Din Bimaristan: Herb Sorting",
+  placeAr:"دمشق · البيمارستان النوري",placeEn:"Damascus · Nur al-Din Bimaristan",
+  descAr:"رتّب العشبة الصحيحة لكل حالة كما في كتب الطب القديمة",
+  descEn:"Match the right herb to each case, as in the old books of medicine",
+  coins:15,stars:2,xp:12,
+  factAr:"أنشأ نور الدين زنكي البيمارستان النوري في دمشق في القرن الثاني عشر، فكان مستشفى ومدرسة للطب يعالج الناس ويعلّم الأطباء.",
+  factEn:"Nur al-Din Zengi founded the Nur al-Din Bimaristan in 12th-century Damascus as both a hospital and a school of medicine.",
+  srcAr:"عيون الأنباء في طبقات الأطباء لابن أبي أصيبعة",
+  srcEn:"Uyun al-Anba by Ibn Abi Usaybi'a"}
+];
+var WISDOM_PAGES=[[2,-243],[13,-243],[9.5,-231]];
+var UMAYYAD_CLUES=[[223,-8],[237,-8],[251,-15]];
+var APRICOT_TREES=[[218,34,2],[242,34,2],[214,22,1]];
+function cityEventDef(id){
+  return CITY_EVENTS.filter(function(d){return d.id===id;})[0];
+}
+function cityEventKey(def){ return "ow-city-"+def.id+"-"+atharDayKey(0); }
+function cityEventState(def,light){
+  if(!light)mergeAtharSiteStateFromStorage();
+  var p=cityEventProgress[def.id];
+  if(!p||p.date!==atharDayKey(0)){
+    p={date:atharDayKey(0),stage:"ready",step:0,got:{}};
+    cityEventProgress[def.id]=p;
+  }
+  if(atharSiteState.awarded[cityEventKey(def)])p.stage="done";
+  return p;
+}
+function cityEventStatus(def){
+  var p=cityEventState(def);
+  if(p.stage==="done")return "done";
+  return p.stage==="ready"?"available":"active";
+}
+function cityEventRewardText(def){
+  return "+"+arNum(def.coins)+L(" عملة · +"," coins · +")+arNum(def.stars)+
+    L(" نجوم أَثَر · +"," Athar stars · +")+arNum(def.xp)+
+    L(" XP — مرة باليوم"," XP — once a day");
+}
+function cityEventTitle(def){ return L(def.titleAr,def.titleEn); }
+function setGuide(target){
+  guideTarget=target;
+  updateGuide(true);
+}
+function clearGuide(id){
+  if(!id||(guideTarget&&guideTarget.id===id)){
+    guideTarget=null; updateGuide(true);
+  }
+}
+function cityEventGuideTarget(def){
+  var p=cityEventState(def,true);
+  var x=def.x,z=def.z,step="";
+  if(def.id==="wisdom"&&p.stage==="collect"){
+    var page=null,best=1e9;
+    WISDOM_PAGES.forEach(function(pg,i){
+      if(p.got[i])return;
+      var d=Math.hypot(pPos.x-pg[0],pPos.z-pg[1]);
+      if(d<best){best=d;page=pg;}
+    });
+    if(page){ x=page[0]; z=page[1];
+      step=L("صفحة مخطوطة تلمع","a glowing manuscript page"); }
+    else step=L("ارجع إلى دار الحكمة للترجمة","return to the House of Wisdom to translate");
+  }else if(def.id==="warraq"&&p.stage==="carrying"){
+    x=-14; z=-218; step=L("سلّم الكتاب للمكتبة","deliver the book to the library");
+  }else if(def.id==="umayyad"&&p.stage==="clues"&&p.step<3){
+    x=UMAYYAD_CLUES[p.step][0]; z=UMAYYAD_CLUES[p.step][1];
+    step=L("الدليل ","clue ")+arNum(p.step+1)+"/3";
+  }else if(def.id==="apricot"&&p.stage==="picking"){
+    var tree=null,bd=1e9;
+    APRICOT_TREES.forEach(function(t,i){
+      if(p.got[i])return;
+      var d=Math.hypot(pPos.x-t[0],pPos.z-t[1]);
+      if(d<bd){bd=d;tree=t;}
+    });
+    if(tree){ x=tree[0]; z=tree[1];
+      step=L("شجرة مشمش","an apricot tree"); }
+  }else if(def.id==="apricot"&&p.stage==="delivering"){
+    x=206; z=8; step=L("سلّم المشمش للسوق","deliver the apricots to the market");
+  }
+  return {id:"city-"+def.id,title:cityEventTitle(def),zone:def.city,
+    x:x,z:z,radius:4.0,note:step};
+}
+function guideToCityEvent(def){ setGuide(cityEventGuideTarget(def)); }
+function completeCityEvent(def){
+  var p=cityEventState(def);
+  p.stage="done";
+  var got=awardAtharXp(cityEventKey(def),def.xp,
+    "open-world-city-"+def.id,{silent:true});
+  if(got>0){
+    state.coins+=def.coins;
+    state.stars=(state.stars||0)+def.stars;
+  }
+  clearGuide("city-"+def.id);
+  refreshHUD(); sQuest(); setTimeout(sCoin,140);
+  burst(new THREE.Vector3(pPos.x,2.8,pPos.z),0xf2c96b);
+  if(typeof autoSave==="function")autoSave(true);
+  showDialog(L("أنجزت: ","Completed: ")+cityEventTitle(def),
+    (got>0?L("مكافأتك: ","Your reward: ")+cityEventRewardText(def):
+      L("أنجزتها اليوم من قبل، فالمكافأة لا تتكرر اليوم.",
+        "Already completed today, so the reward does not repeat."))+
+    "\n\n"+L("بطاقة معلومة: ","Fact card: ")+L(def.factAr,def.factEn)+
+    "\n"+L("المصدر: ","Source: ")+L(def.srcAr,def.srcEn),
+    [{label:L("قائمة المهمات","Quest list"),fn:function(){
+        closeDialog(); openQuestList(); }},
+     {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+}
+function runCityQuiz(def,questions,onDone,seconds){
+  var idx=0, deadline=seconds?Date.now()+seconds*1000:0;
+  function ask(note){
+    if(deadline&&Date.now()>deadline){
+      showDialog(cityEventTitle(def),
+        L("انتهى الوقت قبل إتمام التحدي. خذ نفسًا وحاول مرة أخرى.",
+          "Time ran out before you finished. Take a breath and try again."),
+        [{label:L("حاول مرة أخرى","Try again"),fn:function(){
+            runCityQuiz(def,questions,onDone,seconds); }},
+         {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+      return;
+    }
+    var q=questions[idx];
+    var remain=deadline?Math.ceil((deadline-Date.now())/1000):0;
+    var head=L("السؤال ","Question ")+arNum(idx+1)+"/"+arNum(questions.length)+
+      (deadline?L(" · بقي "," · ")+arNum(remain)+L(" ثانية","s left"):"");
+    var buttons=L(q.optsAr,q.optsEn).map(function(opt,i){
+      return {label:opt,fn:function(){
+        if(i===q.correct){
+          tone(880,.3,"sine",.07); idx++;
+          if(idx>=questions.length)onDone();
+          else ask(L("أحسنت!","Correct!"));
+        }else{
+          tone(220,.3,"sine",.06);
+          if(deadline)deadline-=5000;
+          ask(L("ليست هذه. ","Not that one. ")+
+            (deadline?L("خسرت 5 ثوانٍ، حاول مرة أخرى.",
+              "You lost 5 seconds — try again."):
+              L("حاول مرة أخرى.","Try again.")));
+        }
+      }};
+    });
+    buttons.push({label:L("إغلاق","Close"),ghost:true,fn:closeDialog});
+    showDialog(cityEventTitle(def),
+      (note?note+"\n":"")+head+"\n"+L(q.qAr,q.qEn),buttons);
+  }
+  ask("");
+}
+function cityEventIntro(def,text,buttonLabel,fn){
+  showDialog(cityEventTitle(def),
+    text+"\n"+L("المكافأة: ","Reward: ")+cityEventRewardText(def),
+    [{label:buttonLabel,fn:fn},
+     {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+}
+var cityFishToken=0;
+function startTigrisFishing(def){
+  var token=++cityFishToken;
+  showDialog(cityEventTitle(def),
+    L("رميت الصنارة في دجلة… انتظر حتى تهتز العوامة، ثم اسحب بسرعة. السحب المبكر يخوّف السمكة!",
+      "Your line is in the Tigris… wait for the float to dip, then pull fast. Pulling early scares the fish!"),
+    [{label:L("اسحب الآن","Pull now"),fn:function(){
+        cityFishToken++;
+        showDialog(cityEventTitle(def),
+          L("بكّرت! هربت السمكة. ارمِ الصنارة واصبر حتى تهتز العوامة.",
+            "Too early! The fish escaped. Cast again and wait for the dip."),
+          [{label:L("ارمِ مرة أخرى","Cast again"),fn:function(){
+              startTigrisFishing(def); }},
+           {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+      }},
+     {label:L("إغلاق","Close"),ghost:true,fn:function(){
+        cityFishToken++; closeDialog(); }}]);
+  sSplash();
+  setTimeout(function(){
+    if(token!==cityFishToken||!dialogOpen)return;
+    tone(1046,.25,"sine",.08);
+    showDialog(cityEventTitle(def),
+      L("العوامة تهتز! اسحب الآن قبل أن تفلت السمكة!",
+        "The float is dipping! Pull now before the fish gets away!"),
+      [{label:L("اسحب بسرعة!","Pull fast!"),fn:function(){
+          cityFishToken++;
+          var p=cityEventState(def); p.stage="boat";
+          sQuest(); burst(new THREE.Vector3(pPos.x,2.2,pPos.z),0x7ec8e8);
+          startBoatRace(def,L("اصطدت سمكة من دجلة! والآن سباق القوارب الصغيرة: جدّف 14 مرة قبل أن يصل القارب المنافس.",
+            "You caught a Tigris fish! Now the little boat race: row 14 times before the rival boat finishes."));
+        }},
+       {label:L("إغلاق","Close"),ghost:true,fn:function(){
+          cityFishToken++; closeDialog(); }}]);
+    setTimeout(function(){
+      if(token!==cityFishToken||!dialogOpen)return;
+      cityFishToken++;
+      showDialog(cityEventTitle(def),
+        L("أفلتت السمكة في آخر لحظة. ارمِ الصنارة وحاول مرة أخرى.",
+          "The fish slipped away at the last moment. Cast again and retry."),
+        [{label:L("ارمِ مرة أخرى","Cast again"),fn:function(){
+            startTigrisFishing(def); }},
+         {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+    },1700);
+  },1500+Math.random()*1200);
+}
+function startBoatRace(def,intro){
+  var taps=0, need=14, startedAt=Date.now(), rivalMs=16000;
+  var token=++cityFishToken;
+  function render(note){
+    var rival=Math.min(100,Math.round((Date.now()-startedAt)/rivalMs*100));
+    showDialog(cityEventTitle(def),
+      (note?note+"\n":"")+
+      L("تجديفك: ","Your rowing: ")+arNum(taps)+"/"+arNum(need)+
+      L("\nالقارب المنافس: ","\nRival boat: ")+arNum(rival)+"%",
+      [{label:L("جدّف!","Row!"),fn:function(){
+          taps++; sSplash();
+          if(taps>=need){ cityFishToken++; completeCityEvent(def); return; }
+          if(Date.now()-startedAt>rivalMs){
+            cityFishToken++;
+            showDialog(cityEventTitle(def),
+              L("وصل القارب المنافس قبلك. جدّف أسرع في المحاولة القادمة!",
+                "The rival boat finished first. Row faster next time!"),
+              [{label:L("سابق مرة أخرى","Race again"),fn:function(){
+                  startBoatRace(def,""); }},
+               {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+            return;
+          }
+          render("");
+        }},
+       {label:L("إغلاق","Close"),ghost:true,fn:function(){
+          cityFishToken++; closeDialog(); }}]);
+  }
+  render(intro||"");
+  setTimeout(function(){
+    if(token!==cityFishToken||!dialogOpen||taps>=need)return;
+    cityFishToken++;
+    showDialog(cityEventTitle(def),
+      L("وصل القارب المنافس قبلك. جدّف أسرع في المحاولة القادمة!",
+        "The rival boat finished first. Row faster next time!"),
+      [{label:L("سابق مرة أخرى","Race again"),fn:function(){
+          startBoatRace(def,""); }},
+       {label:L("إغلاق","Close"),ghost:true,fn:closeDialog}]);
+  },rivalMs+400);
+}
+function openCityEvent(def){
+  var p=cityEventState(def);
+  sTalk();
+  if(p.stage==="done"){ completeCityEvent(def); return; }
+  if(def.id==="wisdom"){
+    var gotCount=Object.keys(p.got).length;
+    if(p.stage==="ready"){
+      cityEventIntro(def,
+        L("ثلاث صفحات من مخطوطة تلمع حول دار الحكمة. اجمعها كلها، ثم ارجع هنا وترجم كلماتها قبل انتهاء 45 ثانية.",
+          "Three manuscript pages glow around the House of Wisdom. Collect them all, return here, and translate their words within 45 seconds."),
+        L("ابدأ الجمع","Start collecting"),function(){
+          p.stage="collect"; closeDialog(); guideToCityEvent(def);
+          toast(L("اجمع صفحات المخطوطة","Collect the manuscript pages"),
+            L("اتبع السهم الذهبي، الصفحات تلمع حول دار الحكمة",
+              "Follow the golden arrow — the pages glow around the House of Wisdom"));
+        });
+    }else if(gotCount<3){
+      cityEventIntro(def,
+        L("جمعت ","You have ")+arNum(gotCount)+"/3"+
+        L(" صفحات. واصل الجمع حول دار الحكمة.",
+          " pages. Keep collecting around the House of Wisdom."),
+        L("وجّهني للصفحة التالية","Guide me to the next page"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("الصفحات الثلاث معك! ترجم كلمات المخطوطة الثلاث قبل انتهاء 45 ثانية. الخطأ يكلّفك 5 ثوانٍ.",
+          "You have all three pages! Translate the manuscript's three words within 45 seconds. A mistake costs 5 seconds."),
+        L("ابدأ الترجمة","Start translating"),function(){
+          runCityQuiz(def,[
+            {qAr:"كلمة المخطوطة: «الفلك» — ما معناها؟",
+             qEn:"Manuscript word: «al-falak» — what does it mean?",
+             optsAr:["علم النجوم والكواكب","علم المعادن","فن الخط"],
+             optsEn:["Science of stars and planets","Science of metals","Calligraphy"],correct:0},
+            {qAr:"كلمة المخطوطة: «الجبر» — ما معناها؟",
+             qEn:"Manuscript word: «al-jabr» — what does it mean?",
+             optsAr:["علم النبات","علم المعادلات والحساب","علم البحار"],
+             optsEn:["Botany","Equations and reckoning","Science of the seas"],correct:1},
+            {qAr:"كلمة المخطوطة: «البصريات» — ما معناها؟",
+             qEn:"Manuscript word: «al-basariyyat» — what does it mean?",
+             optsAr:["علم الصوت","علم الخرائط","علم الضوء والرؤية"],
+             optsEn:["Science of sound","Cartography","Science of light and vision"],correct:2}
+          ],function(){ completeCityEvent(def); },45);
+        });
+    }
+  }else if(def.id==="warraq"){
+    if(p.stage==="carrying"){
+      cityEventIntro(def,
+        L("الكتاب النادر معك. سلّمه إلى مكتبة دار الحكمة غرب المدينة، والسهم يرشدك.",
+          "You carry the rare book. Deliver it to the House of Wisdom library across the city — the arrow guides you."),
+        L("وجّهني للمكتبة","Guide me to the library"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("الورّاق: «هذا كتاب نادر نسخه خطّاط بغداد. خذه بعناية وسلّمه إلى مكتبة دار الحكمة غرب المدينة.»",
+          "The bookseller: “A Baghdad calligrapher copied this rare book. Carry it carefully to the House of Wisdom library across the city.”"),
+        L("خذ الكتاب","Take the book"),function(){
+          p.stage="carrying"; closeDialog(); sPickup();
+          guideToCityEvent(def);
+          toast(L("الكتاب النادر معك","You carry the rare book"),
+            L("اتبع السهم إلى مكتبة دار الحكمة","Follow the arrow to the library"));
+        });
+    }
+  }else if(def.id==="tigris"){
+    if(p.stage==="boat"){
+      cityEventIntro(def,
+        L("سمكتك معك، وبقي سباق القوارب الصغيرة على دجلة. جدّف 14 مرة قبل القارب المنافس.",
+          "Your fish is caught; the little boat race on the Tigris remains. Row 14 times before the rival boat."),
+        L("ابدأ السباق","Start the race"),function(){ startBoatRace(def,""); });
+    }else{
+      cityEventIntro(def,
+        L("على ضفة دجلة: اصطد سمكة عند اهتزاز العوامة، ثم سابق بقاربك الصغير بالتجديف.",
+          "On the Tigris bank: catch a fish when the float dips, then race your little boat by rowing."),
+        L("ارمِ الصنارة","Cast the line"),function(){ startTigrisFishing(def); });
+    }
+  }else if(def.id==="observatory"){
+    cityEventIntro(def,
+      L("قبة المرصد مظلمة كسماء الليل. اعرف ثلاث كوكبات من أوصافها كما كان يرصدها علماء بغداد.",
+        "The observatory dome is dark as the night sky. Identify three constellations from their shapes, as Baghdad's astronomers watched them."),
+      L("ادخل القبة وارصد","Enter the dome and observe"),function(){
+        runCityQuiz(def,[
+          {qAr:"ثلاث نجوم مصطفة على خط واحد كأنها حزام صيّاد. ما الكوكبة؟",
+           qEn:"Three stars in a line, like a hunter's belt. Which constellation?",
+           optsAr:["الدب الأكبر","الجبار","ذات الكرسي"],
+           optsEn:["Ursa Major","Orion","Cassiopeia"],correct:1},
+          {qAr:"سبع نجوم على شكل مغرفة كبيرة تدل على نجم الشمال. ما الكوكبة؟",
+           qEn:"Seven stars like a great ladle pointing to the North Star. Which constellation?",
+           optsAr:["الدب الأكبر","العقرب","الثريا"],
+           optsEn:["Ursa Major","Scorpius","The Pleiades"],correct:0},
+          {qAr:"خمس نجوم ترسم حرف W في سماء الشمال. ما الكوكبة؟",
+           qEn:"Five stars drawing a W in the northern sky. Which constellation?",
+           optsAr:["الأسد","الحوت","ذات الكرسي"],
+           optsEn:["Leo","Pisces","Cassiopeia"],correct:2}
+        ],function(){ completeCityEvent(def); },0);
+      });
+  }else if(def.id==="umayyad"){
+    if(p.stage==="clues"&&p.step>=3){
+      cityEventIntro(def,
+        L("جمعت الأدلة الثلاثة بين المآذن والفسيفساء. سلّم خريطة الكنز المعرفية هنا.",
+          "You gathered all three clues among the minarets and mosaics. Hand in the knowledge-treasure map here."),
+        L("سلّم الخريطة","Hand in the map"),function(){ completeCityEvent(def); });
+    }else if(p.stage==="clues"){
+      cityEventIntro(def,
+        L("أنت في جولة الكنز: الدليل ","You are on the treasure tour: clue ")+
+        arNum(p.step+1)+"/3"+L(" بانتظارك عند العلامة الذهبية.",
+          " waits at the golden marker."),
+        L("وجّهني للدليل","Guide me to the clue"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("جولة كنز معرفية في الجامع الأموي: ثلاثة أدلة عند نافورة الصحن وقبة الخزنة ومئذنة عيسى، ثم ارجع هنا.",
+          "A knowledge treasure tour of the Umayyad Mosque: three clues at the courtyard fountain, the Dome of the Treasury and the Minaret of Jesus, then return here."),
+        L("ابدأ الجولة","Start the tour"),function(){
+          p.stage="clues"; p.step=0; closeDialog(); guideToCityEvent(def);
+          toast(L("بدأت جولة الكنز","The treasure tour begins"),
+            L("اتبع السهم إلى الدليل الأول","Follow the arrow to the first clue"));
+        });
+    }
+  }else if(def.id==="buzuriyah"){
+    cityEventIntro(def,
+      L("بائع التوابل يصف لك ثلاثة بهارات من سوق البزورية. اعرف كل بهار من وصفه ولونه ورائحته.",
+        "The spice seller describes three Buzuriyah spices. Identify each from its description, colour and scent."),
+      L("ابدأ التحدي","Start the challenge"),function(){
+        runCityQuiz(def,[
+          {qAr:"خيوط حمراء رفيعة، أغلى بهار في السوق، يلوّن الأرز ذهبيًا. ما هو؟",
+           qEn:"Thin red threads, the market's priciest spice, turning rice golden. What is it?",
+           optsAr:["الزعفران","الكركم","السماق"],
+           optsEn:["Saffron","Turmeric","Sumac"],correct:0},
+          {qAr:"حبات خضراء صغيرة عطرة، لا تخلو منها قهوة الشام. ما هي؟",
+           qEn:"Small green aromatic pods, never missing from Levantine coffee. What are they?",
+           optsAr:["الكمون","الهيل","اليانسون"],
+           optsEn:["Cumin","Cardamom","Anise"],correct:1},
+          {qAr:"لحاء شجرة ملفوف على شكل عيدان بنية، حلو الرائحة في الحلويات. ما هو؟",
+           qEn:"Rolled tree bark in brown sticks, sweet-scented in desserts. What is it?",
+           optsAr:["القرنفل","جوزة الطيب","القرفة"],
+           optsEn:["Cloves","Nutmeg","Cinnamon"],correct:2}
+        ],function(){ completeCityEvent(def); },0);
+      });
+  }else if(def.id==="apricot"){
+    if(p.stage==="delivering"){
+      cityEventIntro(def,
+        L("سلّة المشمش ممتلئة. سلّمها إلى سوق المدينة غربًا، والسهم يرشدك.",
+          "Your apricot basket is full. Deliver it to the city market to the west — the arrow guides you."),
+        L("وجّهني للسوق","Guide me to the market"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else if(p.stage==="picking"){
+      cityEventIntro(def,
+        L("واصل قطف المشمش من أشجار الغوطة حتى تجمع 5 حبات.",
+          "Keep picking apricots from the Ghouta trees until you have 5."),
+        L("وجّهني لشجرة","Guide me to a tree"),function(){
+          closeDialog(); guideToCityEvent(def); });
+    }else{
+      cityEventIntro(def,
+        L("بساتين الغوطة على ضفاف بردى مثقلة بالمشمش. اقطف 5 حبات من ثلاث أشجار، ثم سلّمها إلى سوق المدينة.",
+          "The Ghouta orchards along the Barada are heavy with apricots. Pick 5 from three trees, then deliver them to the city market."),
+        L("ابدأ القطف","Start picking"),function(){
+          p.stage="picking"; closeDialog(); guideToCityEvent(def);
+          toast(L("اقطف مشمش الغوطة","Pick the Ghouta apricots"),
+            L("اتبع السهم إلى أقرب شجرة","Follow the arrow to the nearest tree"));
+        });
+    }
+  }else if(def.id==="bimaristan"){
+    cityEventIntro(def,
+      L("في البيمارستان النوري تُرتَّب الأعشاب كما في كتب الطب القديمة. طابِق العشبة الصحيحة لكل حالة. لعبة تاريخية، وليست وصفة طبية.",
+        "At the Nur al-Din Bimaristan, herbs are sorted as in the old medical books. Match the right herb to each case. A history game, not medical advice."),
+      L("رتّب الأعشاب","Sort the herbs"),function(){
+        runCityQuiz(def,[
+          {qAr:"في كتب الطب القديمة: بعد طعام ثقيل، أي عشبة خضراء عطرة تُقدَّم مع الشاي؟",
+           qEn:"In the old medical books: after a heavy meal, which green aromatic herb is served with tea?",
+           optsAr:["النعناع","الزعتر","البابونج"],
+           optsEn:["Mint","Thyme","Chamomile"],correct:0},
+          {qAr:"أزهار صفراء صغيرة تُنقع قبل النوم لتهدئة البال في كتب الأطباء القدامى. ما هي؟",
+           qEn:"Small yellow flowers steeped before sleep to calm the mind in old physicians' books. What are they?",
+           optsAr:["النعناع","البابونج","الزعتر"],
+           optsEn:["Mint","Chamomile","Thyme"],correct:1},
+          {qAr:"عشبة جبلية برية تُخلط بالعسل في الشتاء عند أطباء البيمارستان. ما هي؟",
+           qEn:"A wild mountain herb mixed with honey in winter by the bimaristan physicians. What is it?",
+           optsAr:["البابونج","النعناع","الزعتر"],
+           optsEn:["Chamomile","Mint","Thyme"],correct:2}
+        ],function(){ completeCityEvent(def); },0);
+      });
+  }
+}
+function addCityMarker(x,z,color,visibleWhen,y){
+  var g=new THREE.Group(); g.position.set(x,y||2.6,z); scene.add(g);
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,
+    transparent:true,depthWrite:false,opacity:0.9,color:color||0xffd98a}));
+  glow.scale.set(3.0,3.0,1); g.add(glow);
+  var gem=box(g,0.42,0.42,0.42,0,0,0,0xf2c96b,{noShadow:true,ry:Math.PI/4});
+  var marker={group:g,gem:gem,baseY:y||2.6,visibleWhen:visibleWhen,
+    phase:Math.random()*6};
+  cityEventMarkers.push(marker);
+  return marker;
+}
+function buildCityEventStations(cityId){
+  if(cityEventStationsBuilt[cityId])return;
+  cityEventStationsBuilt[cityId]=true;
+  CITY_EVENTS.filter(function(d){return d.city===cityId;}).forEach(function(def){
+    var g=new THREE.Group(); g.position.set(def.x,0,def.z);
+    g.userData.static=true; scene.add(g);
+    /* sign with two posts */
+    box(g,0.18,3.0,0.18,-1.7,1.5,0,0x5d3d1e);
+    box(g,0.18,3.0,0.18,1.7,1.5,0,0x5d3d1e);
+    var sign=signMesh(def.sign,3.9,0.95);
+    sign.position.set(0,3.15,0.1); g.add(sign);
+    box(g,3.9,0.16,0.2,0,3.72,0,def.trim,{noShadow:true});
+    addCollider(def.x-1.7,def.z,0.4,0.4,{noMap:true});
+    addCollider(def.x+1.7,def.z,0.4,0.4,{noMap:true});
+    /* themed props, kept light for phone GPUs */
+    if(def.prop==="books"||def.prop==="stall"){
+      box(g,2.6,0.85,1.2,0,0.43,1.15,woodMat(0x8a653a));
+      [0xb3402e,0x177e70,0x2e5f8a,0xd9a441,0x7a4a6b].forEach(function(c,i){
+        box(g,0.4,0.62,0.34,-0.95+i*0.48,1.18,1.15,c,{noShadow:true});
+      });
+      box(g,2.9,0.14,1.5,0,2.05,1.15,def.trim,{noShadow:true});
+      [-1.3,1.3].forEach(function(px){
+        box(g,0.13,2.05,0.13,px,1.02,1.7,0x6b4423,{noShadow:true});
+      });
+      addCollider(def.x,def.z+1.15,2.8,1.4,{noMap:true});
+    }else if(def.prop==="river"){
+      box(g,0.09,3.2,0.09,1.1,1.9,0.8,0x6b4423).rotation.z=0.55;
+      box(g,0.7,0.55,0.7,-1.1,0.28,0.9,0xa87f4c);
+      box(g,0.55,0.4,0.55,-1.1,0.75,0.9,0x177e70,{noShadow:true});
+      box(g,1.5,0.4,3.2,2.6,0.25,1.4,0x7a5630,{noShadow:true});
+      box(g,0.13,2.6,0.13,2.6,1.6,1.4,0x5d3d1e,{noShadow:true});
+      box(g,0.08,1.5,1.2,2.72,1.75,0.9,0xf7ecd4,{noShadow:true});
+    }else if(def.prop==="observatory"){
+      box(g,2.4,1.5,2.4,0,0.75,1.3,wallMat(0xe8dcc0));
+      var dome=new THREE.Mesh(new THREE.SphereGeometry(1.45,10,6,0,
+        Math.PI*2,0,Math.PI/2),
+        new THREE.MeshLambertMaterial({color:0x2e5f8a,flatShading:true}));
+      dome.position.set(0,1.5,1.3); dome.castShadow=true; g.add(dome);
+      var scope=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2.6,8),
+        mat(0xc98f2e));
+      scope.position.set(0.7,2.5,1.3); scope.rotation.z=0.8;
+      scope.castShadow=true; g.add(scope);
+      addCollider(def.x,def.z+1.3,2.6,2.6,{noMap:true});
+    }else if(def.prop==="mosaic"){
+      box(g,3.2,2.3,0.35,0,1.15,1.25,0xe9dfc8);
+      [0x2e8fa8,0x3f7d3a,0xd9a441,0x2e5f8a,0xe8b856,0x4a8a4a].forEach(
+        function(c,i){
+          box(g,0.72,0.72,0.12,-1.05+(i%3)*1.05,1.65-Math.floor(i/3)*0.95,
+            1.46,c,{noShadow:true,rz:Math.PI/4});
+        });
+      addCollider(def.x,def.z+1.25,3.4,0.7,{noMap:true});
+    }else if(def.prop==="spices"||def.prop==="herbs"){
+      box(g,2.8,0.8,1.3,0,0.4,1.15,woodMat(0x8a653a));
+      var cols=def.prop==="spices"?
+        [0xc23b2e,0xe07b2a,0xd9a441,0x3f7d3a,0x7a4a6b]:
+        [0x3f7d3a,0x57b84e,0xe8b856,0x2e8a3c,0xf2e7d0];
+      cols.forEach(function(c,i){
+        var cone=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.62,8),
+          new THREE.MeshLambertMaterial({color:c,flatShading:true}));
+        cone.position.set(-1.05+i*0.53,1.12,1.15);
+        cone.castShadow=true; g.add(cone);
+        box(g,0.44,0.3,0.44,-1.05+i*0.53,0.88,1.15,0xa85f38,{noShadow:true});
+      });
+      box(g,3.1,0.14,1.6,0,2.1,1.15,def.trim,{noShadow:true});
+      [-1.4,1.4].forEach(function(px){
+        box(g,0.13,2.1,0.13,px,1.05,1.75,0x6b4423,{noShadow:true});
+      });
+      addCollider(def.x,def.z+1.15,3.0,1.5,{noMap:true});
+    }else if(def.prop==="orchard"){
+      box(g,1.1,0.7,1.1,-1.2,0.35,1.1,0xa87f4c);
+      box(g,1.1,0.7,1.1,1.2,0.35,1.1,0x9c7748);
+      [[-1.35,1.0],[0.95,1.25],[1.45,0.9]].forEach(function(p){
+        var fruit=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,6),
+          new THREE.MeshLambertMaterial({color:0xe8a33a,flatShading:true}));
+        fruit.position.set(p[0],0.85,p[1]); g.add(fruit);
+      });
+      addCollider(def.x-1.2,def.z+1.1,1.3,1.3,{noMap:true});
+      addCollider(def.x+1.2,def.z+1.1,1.3,1.3,{noMap:true});
+    }
+    var glow=addCityMarker(def.x,def.z,0xffd98a,function(){return true;},4.35);
+    cityEventGlows.push({def:def,marker:glow});
+    extraInteracts.push({x:def.x,z:def.z,r:4.4,
+      label:function(){
+        var done=cityEventState(def,true).stage==="done";
+        return (done?L("أنجزتها اليوم: ","Done today: "):
+          L("فعالية: ","Event: "))+cityEventTitle(def);
+      },
+      fn:function(){ openCityEvent(def); }});
+    /* sub-points: pages, clues, trees, delivery desks */
+    if(def.id==="wisdom"){
+      WISDOM_PAGES.forEach(function(pg,i){
+        box(scene,0.85,0.16,0.62,pg[0],0.75,pg[1],0xf7ecd4,{noShadow:true,ry:i*0.7});
+        box(scene,0.95,0.1,0.72,pg[0],0.64,pg[1],0xb3402e,{noShadow:true,ry:i*0.7});
+        box(scene,0.5,0.62,0.5,pg[0],0.31,pg[1],0x8a653a,{noShadow:true});
+        addCityMarker(pg[0],pg[1],0xffd98a,function(){
+          var p=cityEventState(def,true);
+          return p.stage==="collect"&&!p.got[i];
+        },1.9);
+        extraInteracts.push({
+          pos:function(){
+            var p=cityEventState(def,true);
+            return p.stage==="collect"&&!p.got[i]?{x:pg[0],z:pg[1]}:null;
+          },r:3.2,
+          label:L("اجمع صفحة المخطوطة","Collect the manuscript page"),
+          fn:function(){
+            var p=cityEventState(def);
+            p.got[i]=true; sPickup();
+            burst(new THREE.Vector3(pg[0],1.6,pg[1]),0xf2c96b);
+            var n=Object.keys(p.got).length;
+            toast(L("صفحة مخطوطة ","Manuscript page ")+arNum(n)+"/3",
+              n>=3?L("ارجع إلى دار الحكمة وترجم الكلمات",
+                "Return to the House of Wisdom and translate"):
+                L("اتبع السهم للصفحة التالية","Follow the arrow to the next page"));
+            guideToCityEvent(def);
+            if(typeof autoSave==="function")autoSave(true);
+          }});
+      });
+    }else if(def.id==="warraq"){
+      box(scene,2.4,0.85,1.1,-14,0.43,-216.6,woodMat(0x8a653a));
+      [0x177e70,0xb3402e,0xd9a441].forEach(function(c,i){
+        box(scene,0.42,0.6,0.34,-14.7+i*0.7,1.16,-216.6,c,{noShadow:true});
+      });
+      addCollider(-14,-216.6,2.6,1.3,{noMap:true});
+      addCityMarker(-14,-218,0x8fe3c0,function(){
+        return cityEventState(def,true).stage==="carrying";
+      },3.4);
+      extraInteracts.push({
+        pos:function(){
+          return cityEventState(def,true).stage==="carrying"?
+            {x:-14,z:-218}:null;
+        },r:3.6,
+        label:L("سلّم الكتاب النادر للمكتبة","Deliver the rare book to the library"),
+        fn:function(){ completeCityEvent(def); }});
+    }else if(def.id==="umayyad"){
+      var clueQs=[
+        {qAr:"نافورة الصحن: لماذا يجلس الناس حولها قبل الصلاة؟",
+         qEn:"The courtyard fountain: why do people sit around it before prayer?",
+         optsAr:["للوضوء","لبيع الماء","لصيد السمك"],
+         optsEn:["For ablution (wudu)","To sell water","To fish"],correct:0},
+        {qAr:"قبة الخزنة المرفوعة على أعمدة: ماذا كان يُحفظ فيها؟",
+         qEn:"The Dome of the Treasury on its columns: what was kept inside?",
+         optsAr:["أسلحة الجيش","أموال الجامع ووثائقه","طعام الطيور"],
+         optsEn:["Army weapons","The mosque's funds and documents","Bird food"],correct:1},
+        {qAr:"المئذنة الشرقية الطويلة تُسمى مئذنة عيسى. أين تقع من الجامع؟",
+         qEn:"The tall eastern minaret is called the Minaret of Jesus. Where does it stand?",
+         optsAr:["غرب الجامع","داخل الصحن","شرق الجامع"],
+         optsEn:["West of the mosque","Inside the courtyard","East of the mosque"],correct:2}
+      ];
+      UMAYYAD_CLUES.forEach(function(cp,i){
+        addCityMarker(cp[0],cp[1],0x8fd8ff,function(){
+          var p=cityEventState(def,true);
+          return p.stage==="clues"&&p.step===i;
+        },3.2);
+        extraInteracts.push({
+          pos:function(){
+            var p=cityEventState(def,true);
+            return p.stage==="clues"&&p.step===i?{x:cp[0],z:cp[1]}:null;
+          },r:3.8,
+          label:L("الدليل ","Clue ")+arNum(i+1)+L(" في الجامع الأموي",
+            " at the Umayyad Mosque"),
+          fn:function(){
+            runCityQuiz(def,[clueQs[i]],function(){
+              var p=cityEventState(def);
+              p.step=i+1; sPickup();
+              burst(new THREE.Vector3(cp[0],2.4,cp[1]),0x8fd8ff);
+              closeDialog(); guideToCityEvent(def);
+              toast(L("وجدت الدليل ","Clue found ")+arNum(i+1)+"/3",
+                i+1>=3?L("ارجع إلى محطة كنز الأموي وسلّم الخريطة",
+                  "Return to the treasure station and hand in the map"):
+                  L("اتبع السهم للدليل التالي","Follow the arrow to the next clue"));
+              if(typeof autoSave==="function")autoSave(true);
+            },0);
+          }});
+      });
+    }else if(def.id==="apricot"){
+      APRICOT_TREES.forEach(function(t,i){
+        box(scene,0.42,2.2,0.42,t[0],1.1,t[1],0x6b4423);
+        box(scene,2.5,1.9,2.5,t[0],3.1,t[1],0x3f7d3a);
+        box(scene,1.9,1.3,1.9,t[0],4.25,t[1],0x4c8a42,{noShadow:true});
+        [[1.1,0.7],[-1.1,0.4],[0.5,-1.1],[-0.7,-0.9],[0.9,2.9]].forEach(
+          function(f){
+            var fruit=new THREE.Mesh(new THREE.SphereGeometry(0.27,8,6),
+              new THREE.MeshLambertMaterial({color:0xe8a33a,flatShading:true}));
+            fruit.position.set(t[0]+f[0],f[1]===2.9?2.9:2.7+f[1]*0.4,t[1]+
+              (f[1]===2.9?0.9:f[1]));
+            scene.add(fruit);
+          });
+        addCollider(t[0],t[1],0.9,0.9,{noMap:true});
+        addCityMarker(t[0],t[1],0xffc98a,function(){
+          var p=cityEventState(def,true);
+          return p.stage==="picking"&&!p.got[i];
+        },5.4);
+        extraInteracts.push({
+          pos:function(){
+            var p=cityEventState(def,true);
+            return p.stage==="picking"&&!p.got[i]?{x:t[0],z:t[1]}:null;
+          },r:3.6,
+          label:L("اقطف مشمش الغوطة","Pick Ghouta apricots"),
+          fn:function(){
+            var p=cityEventState(def);
+            p.got[i]=t[2]; sPickup();
+            burst(new THREE.Vector3(t[0],3.2,t[1]),0xe8a33a);
+            var total=0;
+            Object.keys(p.got).forEach(function(k){ total+=p.got[k]; });
+            if(total>=5){
+              p.stage="delivering";
+              toast(L("جمعت 5 حبات مشمش","You picked 5 apricots"),
+                L("سلّمها إلى سوق المدينة غربًا",
+                  "Deliver them to the city market to the west"));
+            }else{
+              toast(L("مشمش: ","Apricots: ")+arNum(total)+"/5",
+                L("اتبع السهم للشجرة التالية","Follow the arrow to the next tree"));
+            }
+            guideToCityEvent(def);
+            if(typeof autoSave==="function")autoSave(true);
+          }});
+      });
+      box(scene,2.6,0.85,1.2,206,0.43,9.4,woodMat(0x8a653a));
+      box(scene,2.9,0.14,1.5,206,2.05,9.4,0xe07b2a,{noShadow:true});
+      addCollider(206,9.4,2.8,1.4,{noMap:true});
+      addCityMarker(206,8,0xffc98a,function(){
+        return cityEventState(def,true).stage==="delivering";
+      },3.4);
+      extraInteracts.push({
+        pos:function(){
+          return cityEventState(def,true).stage==="delivering"?
+            {x:206,z:8}:null;
+        },r:3.8,
+        label:L("سلّم مشمش الغوطة للسوق","Deliver the Ghouta apricots to the market"),
+        fn:function(){ completeCityEvent(def); }});
+    }
+  });
+}
+["baghdad","damascus"].forEach(function(cityId){
+  var origBuilder=cityIdentityBuilders[cityId];
+  cityIdentityBuilders[cityId]=function(){
+    if(origBuilder)origBuilder();
+    buildCityEventStations(cityId);
+  };
+  if(atlasBuilt[cityId])buildCityEventStations(cityId);
+});
+/* ===== Quest list: daily, village, Baghdad, Damascus, summits ===== */
+function questStatusLabel(status){
+  return status==="done"?L("منجزة","Done"):
+    status==="active"?L("جارية","In progress"):L("متاحة","Available");
+}
+function villageQuestTarget(q){
+  var t={id:"quest-"+q.id,title:q.text(),zone:"village",x:0,z:6,radius:4,
+    note:L("في قرية أَثَر","in Athar Village")};
+  if(q.id==="lantern"){
+    var best=null,bd=1e9;
+    lanterns.forEach(function(l){
+      if(l.taken)return;
+      var d=Math.hypot(pPos.x-l.pos.x,pPos.z-l.pos.z);
+      if(d<bd){bd=d;best=l;}
+    });
+    if(best){ t.x=best.pos.x; t.z=best.pos.z;
+      t.note=L("أقرب فانوس ذهبي لم تجمعه","nearest golden lantern you have not collected"); }
+  }else if(q.id==="tasbih"||q.id==="prayer"){
+    t.x=0; t.z=-46; t.note=L("مسجد القرية","the village mosque");
+  }else if(q.id==="talk"){
+    var npc=null,nd=1e9;
+    npcs.forEach(function(n){
+      if(n.talked)return;
+      var d=Math.hypot(pPos.x-n.pos.x,pPos.z-n.pos.z);
+      if(d<nd){nd=d;npc=n;}
+    });
+    if(npc){ t.x=npc.pos.x; t.z=npc.pos.z;
+      t.note=L("كلّم ","talk to ")+npc.def.name; t.dynamicNpc=npc; }
+  }else if(q.id==="buy"||q.id==="sell"){
+    t.x=25; t.z=6; t.note=L("سوق القرية","the village market");
+  }else if(q.id==="home"){
+    var hh=ownRealHouse()||separatePlayerHouse();
+    if(hh){ t.x=hh.doorX+hh.outX*1.5; t.z=hh.doorZ+hh.outZ*1.5; }
+    else{ t.x=-20; t.z=14; }
+    t.note=L("باب بيتك","your house door");
+  }else if(q.id==="event"||q.id==="contest"){
+    t.x=5.2; t.z=13.6; t.note=L("ساحة القرية والمسابقات","the plaza and contests");
+  }else if(q.id==="travel"){
+    t.x=3.8; t.z=12.8; t.note=L("لوحة الأطلس في الساحة","the Atlas signpost in the plaza");
+  }else if(q.id==="fish"){
+    t.x=-33; t.z=-23; t.note=L("بركة الصيد غرب المسجد","the fishing pond west of the mosque");
+  }else if(q.id==="farm"){
+    t.x=-66; t.z=48; t.note=L("مزرعة النخيل","the palm farm");
+  }else if(q.id==="outfit"){
+    t.x=24; t.z=16.2; t.note=L("دكان الملابس","the clothes shop");
+  }else if(q.id==="craft"){
+    var shop=null,sd=1e9;
+    houses.forEach(function(h){
+      if(!h.workshop)return;
+      var d=Math.hypot(pPos.x-h.x,pPos.z-h.z);
+      if(d<sd){sd=d;shop=h;}
+    });
+    if(shop){ t.x=shop.doorX+shop.outX*1.5; t.z=shop.doorZ+shop.outZ*1.5;
+      t.note=shop.name; }
+  }else if(q.id==="delivery"){
+    if(typeof delivery!=="undefined"&&delivery){
+      var dp=delivery.pos(); t.x=dp.x; t.z=dp.z;
+      t.note=L("سلّم الطرد إلى ","deliver the parcel to ")+delivery.toName;
+    }else{
+      t.x=caravan.x; t.z=caravan.z;
+      t.note=L("القافلة التجارية","the trade caravan");
+    }
+  }else if(q.id==="book"){
+    t.x=26; t.z=-12.4; t.note=L("مكتبة أَثَر","the Athar library");
+  }else if(q.id==="visit"){
+    t.x=-23.6; t.z=25; t.note=L("بيت الضيافة","the guest house");
+  }
+  return t;
+}
+function openQuestList(){
+  if(dialogOpen)closeDialog();
+  mergeAtharSiteStateFromStorage();
+  document.getElementById("panelTitle").textContent=
+    L("قائمة المهمات والفعاليات","Quests & Events");
+  document.getElementById("panelSub").textContent=
+    L("كل مهماتك في مكان واحد. اضغط «وجّهني» ويظهر سهم ذهبي يرشدك للمكان — بدون انتقال فوري.",
+      "All your quests in one place. Tap “Guide me” and a golden arrow points the way — no instant travel.");
+  var boxEl=document.getElementById("panelOpts");
+  boxEl.innerHTML="";
+  function section(title){
+    var s=document.createElement("div");
+    s.className="questSec"; s.textContent=title; boxEl.appendChild(s);
+  }
+  function row(item){
+    var b=document.createElement("button");
+    b.className="questRow"+(item.status==="done"?" isDone":"");
+    b.innerHTML="<span class='qTxt'><span class='qName'></span>"+
+      "<span class='qDesc'></span><span class='qReward'></span></span>"+
+      "<span class='qGuide'></span>";
+    var nameEl=b.querySelector(".qName");
+    nameEl.appendChild(document.createTextNode(item.name+" "));
+    var pill=document.createElement("span");
+    pill.className="qStatus "+item.status;
+    pill.textContent=item.statusLabel||questStatusLabel(item.status);
+    nameEl.appendChild(pill);
+    b.querySelector(".qDesc").textContent=item.desc;
+    b.querySelector(".qReward").textContent=item.reward;
+    b.querySelector(".qGuide").textContent=L("وجّهني","Guide me");
+    b.addEventListener("click",function(){
+      audio(); sClick(); closePanel();
+      var target=typeof item.guide==="function"?item.guide():item.guide;
+      setGuide(target);
+      toast(L("اتبع السهم الذهبي","Follow the golden arrow"),target.title);
+    });
+    boxEl.appendChild(b);
+  }
+  /* today: daily word + weekly guest */
+  section(L("اليوم وضيف القرية","Today & the village guest"));
+  var daily=dailyBenefitInfo();
+  row({name:L("كلمة اليوم عند باب بيتك","Daily word at your door"),
+    desc:"«"+daily.benefit.text+"»",
+    reward:"+5 XP"+L(" · مرة باليوم"," · once a day"),
+    status:daily.done?"done":"available",
+    statusLabel:daily.done?L("منجزة اليوم","Done today"):L("متاحة","Available"),
+    guide:function(){
+      var hh=ownRealHouse()||separatePlayerHouse();
+      return {id:"daily-word",title:L("كلمة اليوم","Daily word"),
+        zone:"village",
+        x:hh?hh.doorX+hh.outX*1.2:-20, z:hh?hh.doorZ+hh.outZ*1.2:14,
+        radius:3.6,note:L("عند باب بيتك وفانوسه","at your door and its lantern")};
+    }});
+  var guest=villageGuestInfo(true);
+  row({name:L("ضيف القرية: ","Village guest: ")+
+      L(guest.guest.nameAr,guest.guest.nameEn),
+    desc:L("اسمع قصته في المسجد وأجب عن سؤاله",
+      "Hear his story in the mosque and answer his question"),
+    reward:"+10 XP"+L(" · مرة بالأسبوع"," · once a week"),
+    status:guest.done?"done":"available",
+    statusLabel:guest.done?L("منجزة هذا الأسبوع","Done this week"):
+      L("متاحة","Available"),
+    guide:{id:"village-guest",title:L("ضيف القرية","Village guest"),
+      zone:"village",x:-6.7,z:-44.4,radius:3.8,
+      note:L("داخل مسجد القرية","inside the village mosque")}});
+  /* village quests */
+  section(L("مهام القرية","Village quests"));
+  QUESTS.forEach(function(q){
+    var done=q.done();
+    row({name:q.text(),
+      desc:L("مهمة في قرية أَثَر","A quest in Athar Village"),
+      reward:"+"+arNum(q.reward)+L(" عملة · +2 نجوم · +10 XP",
+        " coins · +2 stars · +10 XP"),
+      status:done?"done":(q.prog()>0?"active":"available"),
+      guide:function(){ return villageQuestTarget(q); }});
+  });
+  /* city daily events */
+  [["baghdad",L("فعاليات بغداد اليومية","Baghdad daily events")],
+   ["damascus",L("فعاليات دمشق اليومية","Damascus daily events")]].forEach(
+    function(pair){
+      section(pair[1]);
+      CITY_EVENTS.filter(function(d){return d.city===pair[0];}).forEach(
+        function(def){
+          var st=cityEventStatus(def);
+          row({name:cityEventTitle(def),
+            desc:L(def.placeAr,def.placeEn)+" — "+L(def.descAr,def.descEn),
+            reward:cityEventRewardText(def),
+            status:st,
+            statusLabel:st==="done"?L("منجزة اليوم","Done today"):
+              questStatusLabel(st),
+            guide:function(){ return cityEventGuideTarget(def); }});
+        });
+    });
+  /* summits */
+  section(L("قمم الجبال","Mountain summits"));
+  SUMMITS.forEach(function(sm){
+    var done=!!atharSiteState.awarded["ow-summit-"+sm.id];
+    row({name:sm.name,
+      desc:L("تسلّق القمة وافتح صندوق الكنز عند فانوسها الذهبي",
+        "Climb the peak and open the treasure chest by its golden lantern"),
+      reward:L("+30 عملة · +3 نجوم · +15 XP — مرة واحدة",
+        "+30 coins · +3 stars · +15 XP — once"),
+      status:done?"done":"available",
+      guide:{id:"summit-"+sm.id,title:sm.name,zone:"village",
+        x:sm.x,z:sm.z,radius:5,
+        note:L("تسلّق الجبل إلى القمة","climb the mountain to the summit")}});
+  });
+  panelOverlay.classList.add("open");
+  document.getElementById("panelCard").scrollTop=0;
+}
+document.getElementById("btnQuests").addEventListener("click",function(){
+  audio(); sClick(); openQuestList();
+});
+addEventListener("keydown",function(e){
+  if(e.code==="KeyQ"&&state.started)openQuestList();
+});
+document.getElementById("guideClose").addEventListener("click",function(){
+  audio(); clearGuide();
+});
+function countOpenQuests(){
+  var n=0;
+  QUESTS.forEach(function(q){ if(!q.done())n++; });
+  CITY_EVENTS.forEach(function(def){
+    if(cityEventState(def,true).stage!=="done")n++;
+  });
+  SUMMITS.forEach(function(sm){
+    if(!atharSiteState.awarded["ow-summit-"+sm.id])n++;
+  });
+  if(!dailyBenefitInfo().done)n++;
+  if(!villageGuestInfo().done)n++;
+  return n;
+}
+function updateGuide(){
+  var el=document.getElementById("guideArrow");
+  if(!el)return;
+  if(!guideTarget||!state.started){ el.classList.remove("show"); return; }
+  var target=guideTarget;
+  if(target.dynamicNpc){
+    target.x=target.dynamicNpc.pos.x; target.z=target.dynamicNpc.pos.z;
+  }
+  var cur=currentZoneId();
+  var tx=target.x,tz=target.z,travelCity=null;
+  if(target.zone&&target.zone!==cur){
+    travelCity=CITIES.filter(function(c){return c.id===target.zone;})[0];
+    if(travelCity){ tx=travelCity.spawn[0]; tz=travelCity.spawn[1]; }
+  }
+  var dx=tx-pPos.x, dz=tz-pPos.z;
+  var dist=Math.hypot(dx,dz);
+  if(!travelCity&&dist<(target.radius||4)){
+    var arrived=target.title;
+    guideTarget=null;
+    el.classList.remove("show");
+    toast(L("وصلت إلى ","You arrived: ")+arrived,
+      target.note||L("أنت عند المكان الآن","You are at the spot now"));
+    tone(784,.35,"sine",.06);
+    return;
+  }
+  var bearing=Math.atan2(dx,dz);
+  var forward=(typeof camMode!=="undefined"&&camMode==="front")?
+    camYaw:camYaw+Math.PI;
+  var rel=bearing-forward;
+  var needle=document.getElementById("guideNeedle");
+  if(needle)needle.style.transform="rotate("+(-rel*180/Math.PI)+"deg)";
+  document.getElementById("guideTitle").textContent=target.title;
+  document.getElementById("guideSub").textContent=
+    arNum(Math.round(dist))+L(" خطوة"," steps")+
+    (travelCity?L(" · افتح الأطلس وسافر إلى "," · open the Atlas and travel to ")+
+      atlasDisplayName(travelCity):
+      (target.note?" · "+target.note:""));
+  el.classList.add("show");
+}
+var prevExtraCityEvents=extraUpdate;
+extraUpdate=function(dt){
+  prevExtraCityEvents(dt);
+  guideAcc+=dt;
+  if(guideAcc>0.12){
+    guideAcc=0;
+    updateGuide();
+  }
+  questBadgeAcc+=dt;
+  if(questBadgeAcc>1){
+    questBadgeAcc=0;
+    var badge=document.getElementById("questBadge");
+    if(badge&&state.started){
+      var open=countOpenQuests();
+      badge.textContent=arNum(open);
+      badge.style.display=open>0?"block":"none";
+    }
+  }
+  cityEventMarkers.forEach(function(m){
+    var vis=true;
+    try{ vis=m.visibleWhen(); }catch(e){ vis=false; }
+    m.group.visible=vis;
+    if(vis){
+      m.group.position.y=m.baseY+Math.sin(elapsed*2.2+m.phase)*0.22;
+      m.gem.rotation.y+=dt*2.4;
+    }
+  });
+  cityEventGlows.forEach(function(entry){
+    var done=!!atharSiteState.awarded[cityEventKey(entry.def)];
+    entry.marker.group.children[0].material.opacity=done?0.35:0.9;
+  });
+};
+/* events panel: quest list and city events first, village events after */
+function openEvents(){
+  openPanel(L("فعاليات القرية والمدن","Village & City Events"),
+    L("فعاليات القرية، وفعاليات بغداد ودمشق اليومية بمكافآت نجوم وXP. عملاتك: ",
+      "Village events, plus daily Baghdad and Damascus events with star and XP rewards. Your coins: ")+
+      arNum(state.coins),[
+    {name:L("قائمة المهمات والفعاليات","Quest & event list"),
+     desc:L("كل المهمات: يومية وقرية وبغداد ودمشق وقمم وضيف القرية وكلمة اليوم، مع سهم إرشادي",
+       "Every quest: daily, village, Baghdad, Damascus, summits, guest and daily word, with a guide arrow"),
+     go:L("افتح","Open"),fn:function(){ openQuestList(); }},
+    {name:L("فعاليات بغداد اليومية","Baghdad daily events"),
+     desc:L("بيت الحكمة · سوق الورّاقين · دجلة · مرصد النجوم — سافر من الأطلس ثم اتبع السهم",
+       "House of Wisdom · booksellers · Tigris · observatory — travel via the Atlas, then follow the arrow"),
+     go:L("المهمات","Quests"),fn:function(){ openQuestList(); }},
+    {name:L("فعاليات دمشق اليومية","Damascus daily events"),
+     desc:L("الجامع الأموي · البزورية · مشمش الغوطة · البيمارستان النوري — سافر من الأطلس ثم اتبع السهم",
+       "Umayyad Mosque · Buzuriyah · Ghouta apricots · Bimaristan — travel via the Atlas, then follow the arrow"),
+     go:L("المهمات","Quests"),fn:function(){ openQuestList(); }},
+    {name:"مسابقات الساحة",desc:"مسابقة حفظ وأسئلة عند الأستاذ بلال في الساحة، جوائز ومنصة تتويج",
+     go:"نافس",fn:function(){ closePanel();
+       if(zoneName!=="قرية أَثَر")travelTo(CITIES[0]);
+       openContest(); }},
+    {name:"القافلة التجارية",desc:caravanStatusText()+" تجارة ومهام توصيل بعلامة ذهبية",
+     go:"زرها",fn:function(){ closePanel();
+       if(zoneName!=="قرية أَثَر")travelTo(CITIES[0]);
+       openCaravan(); }},
+    {name:"حرف القرية",desc:"نجارة جنوبًا، حدادة شرقًا، خياطة جنوب غرب، طبخ غربًا — اصنع وبِع",
+     go:"تعلّم",fn:function(){ closePanel();
+       toast("ورش الحرف في القرية","النجارة عند البوابة، والحدادة شرق المسجد، والخياطة جنوب غرب، والمطبخ غربًا");
+     }},
+    {name:"مكتبة أَثَر",desc:"كتب حقيقية: الأربعون النووية، رياض الصالحين، سيرة ابن هشام وغيرها",
+     go:"اقرأ",fn:function(){ closePanel();
+       if(zoneName!=="قرية أَثَر")travelTo(CITIES[0]);
+       openLibrary(); }},
+    {name:"كنز الصحراء",desc:"خمسة تلال تلمع حول القرية، احفر واعثر على صندوق الذهب (+60 عملة)",
+     go:"ابدأ",fn:startTreasure},
+    {name:"سباق الخيل",desc:"اركب حصانك في مضمار شرق القرية وسابق ثلاثة فرسان (حتى +40 عملة)",
+     go:"سابق",fn:startRace},
+    {name:"جمعة القرية",desc:"اجتمع مع الأهالي في صحن المسجد واستمع لفضل يوم الجمعة (+15 عملة)",
+     go:"اجتمع",fn:startFriday},
+    {name:"تقويم القرية وأوقات الصلاة",desc:"الساعة والتقويم وأوقات الصلوات الخمس — تُرفع تلقائيًا في وقتها",
+     go:"اعرض",fn:function(){ openCalendar(); }},
+    {name:"الطقس والفصول",desc:"الآن "+WEATHERS[weather.kind].name+" · "+SEASONS[weather.season],
+     go:"افتح",fn:openWeather}
+  ]);
+}
 
 yield; /* let the boot screen breathe between build stages */
 /* ===== Village polish: paved avenues, bunting, waving flags ===== */
