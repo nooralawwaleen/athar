@@ -2257,3 +2257,16 @@ body.village-clip .village-scroll-cue{display:none!important}
 .village-event-ic{font-size:26px}
 .village-race{font-weight:800;background:rgba(199,154,59,.14);border:1px dashed var(--gold2);
  border-radius:12px;padding:10px 14px}
+
+/* Atlas quarters / city battle / treasure (2026-12-18) */
+.village-atlas h3,.village-atlas h4{color:var(--teal)}
+.village-quarter-cards{display:grid;gap:12px;margin:12px 0}
+@media(min-width:640px){.village-quarter-cards{grid-template-columns:repeat(3,1fr)}}
+.village-quarter-card{border:1px solid rgba(199,154,59,.55);border-radius:14px;
+  padding:14px;background:rgba(255,249,234,.55)}
+.village-quarter-card h4{margin:0 0 6px}
+.village-battle-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;border:1px solid rgba(199,154,59,.4);border-radius:10px;margin:6px 0}
+.village-battle-row.leader{background:rgba(199,154,59,.22);font-weight:700}
+.village-tour-btn{width:100%;margin-bottom:8px}
+body.village-clip .village-page>.village-atlas{display:none!important}

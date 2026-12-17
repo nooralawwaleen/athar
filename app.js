@@ -460,6 +460,35 @@
         "🕌 جمعة القرية: تجمّع أسبوعي عند المسجد",
         "🏺 كنز الصحراء: أثر مخفي في الخريطة يبحث عنه أهل القرية"],
       village_events_note: "نجهّزها الآن، وستُفتح داخل الخريطة نفسها. لا جوائز وهمية — كل فعالية تُعلن بقواعدها عند إطلاقها.",
+      village_atlas_h: "🏙️ أحياء مدن الأطلس في القرية",
+      village_atlas_p: "خارج سور القرية ثلاثة أحياء تاريخية: بغداد ودمشق وقرطبة. سافر لأي حي على الخريطة، وافتح قصته الموثقة في الأطلس.",
+      village_quarter_names: { baghdad: "بغداد", damascus: "دمشق", cordoba: "قرطبة" },
+      village_quarter_teasers: { baghdad: "مدينة السلام وبيت الحكمة — عاصمة العلم في العالم الإسلامي", damascus: "عاصمة الأمويين وأقدم عواصم الإسلام — منها حُكمت دولة من الأندلس إلى السند", cordoba: "عاصمة الأندلس ومدينة المكتبة العظمى — منارة العلم في الغرب الإسلامي" },
+      village_quarter_fly: "✈️ سافر للحي",
+      village_quarter_atlas: "📖 اقرأ في الأطلس",
+      village_quarter_tents: "{n} خيمة في الحي",
+      village_battle_h: "⚔️ معركة المدن هذا الأسبوع",
+      village_battle_p: "بغداد ضد دمشق ضد قرطبة. النقاط حقيقية فقط: حجز جديد في الحي هذا الأسبوع = نقطتان، وكل يوم مشاركة محسوب لبيت رقمه في الحي = نقطة. المشاركة غير المعروفة لا تُخترع.",
+      village_battle_empty: "لا نقاط بعد هذا الأسبوع — أول حجز أو مشاركة في أي حي يبدأ المعركة.",
+      village_battle_leader: "🏆 المتصدر الآن: {t} — رايته على منارة أَثَر",
+      village_battle_pts: "{n} نقطة",
+      village_treasure_h: "🏺 كنز الأطلس اليومي",
+      village_treasure_p: "سؤال اليوم من {t}. أجب صح وتظهر خيمتك الذهبية في ساحة القرية اليوم (+10 XP مرة واحدة).",
+      village_treasure_local: "الخيمة الذهبية محفوظة على هذا الجهاز فقط اليوم.",
+      village_treasure_done: "✅ وجدت كنز اليوم! خيمتك الذهبية في الساحة — سؤال جديد غدًا إن شاء الله.",
+      village_treasure_wrong: "ليست هذه الإجابة — اقرأ قصة المدينة في الأطلس وحاول مرة أخرى.",
+      village_treasure_src: "المصدر: {t}",
+      village_caravan_h: "🐪 قافلة الحج الأسبوعية",
+      village_caravan_p: "كل جمعة من 4 إلى 6 مساءً بتوقيت دبي تعبر القافلة الكبرى من مرسى السفن إلى حي بغداد مرورًا بالساحة.",
+      village_caravan_now: "🐪 القافلة تعبر القرية الآن!",
+      village_mood_fajr: "🌫️ فجر هادئ — ضباب خفيف فوق الخيام",
+      village_mood_dhuhr: "☀️ ظهر حي — السوق في ذروته",
+      village_mood_maghrib: "🏮 مغرب القرية — الفوانيس ودخان الطبخ",
+      village_mood_isha: "🌙 عشاء القرية — مخيم متوهج ونجوم",
+      village_guide_quarters: "أحياء مدن الأطلس",
+      village_ranks: ["قرية أَثَر", "بلدة أَثَر", "مدينة أَثَر", "حاضرة أَثَر", "مملكة أَثَر", "دولة أَثَر"],
+      village_rank_next: "اللقب الجاي: {t} — باقي {n} بيت",
+      village_rank_full: "🏆 اكتملت الستون ألفًا — دولة أَثَر!",
       village_mosque_name: "مسجد أَثَر",
       village_mosque_p: "قلب قرية أَثَر ومكان تجمّع أهلها، خصوصًا في جمعة القرية. كل بيت جديد يُبنى حوله.",
       mosque_prayer_h: "🕋 مواقيت الصلاة — بتوقيت دبي",
@@ -999,6 +1028,35 @@
         "🕌 Village Friday: a weekly gathering at the mosque",
         "🏺 Desert treasure: a hidden Athar in the map for villagers to find"],
       village_events_note: "We are preparing these now; they will open inside the map itself. No fake prizes — every event will be announced with its rules at launch.",
+      village_atlas_h: "🏙️ Atlas city quarters in the village",
+      village_atlas_p: "Outside the village wall stand three historic quarters: Baghdad, Damascus and Cordoba. Travel to any quarter on the map, and open its sourced story in the Atlas.",
+      village_quarter_names: { baghdad: "Baghdad", damascus: "Damascus", cordoba: "Cordoba" },
+      village_quarter_teasers: { baghdad: "City of Peace and the House of Wisdom — capital of learning", damascus: "Capital of the Umayyads — ruling an empire from al-Andalus to Sindh", cordoba: "Capital of al-Andalus and city of the great library — beacon of learning in the Islamic West" },
+      village_quarter_fly: "✈️ Travel to quarter",
+      village_quarter_atlas: "📖 Read in the Atlas",
+      village_quarter_tents: "{n} tents in the quarter",
+      village_battle_h: "⚔️ City battle this week",
+      village_battle_p: "Baghdad vs Damascus vs Cordoba. Points are real only: a new reservation in a quarter this week = 2 points, each counted participation day for a house whose number stands in the quarter = 1 point. Unknown participation is never invented.",
+      village_battle_empty: "No points yet this week — the first reservation or participation in any quarter starts the battle.",
+      village_battle_leader: "🏆 Leading now: {t} — its banner flies on the Athar Minaret",
+      village_battle_pts: "{n} pts",
+      village_treasure_h: "🏺 Daily Atlas treasure",
+      village_treasure_p: "Today's question is from {t}. Answer correctly and your golden tent appears in the village square today (+10 XP once).",
+      village_treasure_local: "The golden tent is kept on this device only today.",
+      village_treasure_done: "✅ You found today's treasure! Your golden tent stands in the square — a new question tomorrow, in shaa Allah.",
+      village_treasure_wrong: "Not this answer — read the city's story in the Atlas and try again.",
+      village_treasure_src: "Source: {t}",
+      village_caravan_h: "🐪 Weekly Hajj caravan",
+      village_caravan_p: "Every Friday 4–6pm Dubai time the grand caravan crosses from the Harbour to the Baghdad quarter through the square.",
+      village_caravan_now: "🐪 The caravan is crossing the village now!",
+      village_mood_fajr: "🌫️ Quiet Fajr — light fog over the tents",
+      village_mood_dhuhr: "☀️ Busy midday — the souq at its peak",
+      village_mood_maghrib: "🏮 Village Maghrib — lanterns and cooking smoke",
+      village_mood_isha: "🌙 Village Isha — a glowing camp under the stars",
+      village_guide_quarters: "Atlas city quarters",
+      village_ranks: ["Athar Village", "Athar Town", "Athar City", "Athar Metropolis", "Athar Kingdom", "Athar State"],
+      village_rank_next: "Next title: {t} — {n} houses to go",
+      village_rank_full: "🏆 All sixty thousand complete — the Athar State!",
       village_mosque_name: "Athar Mosque",
       village_mosque_p: "The heart of Athar Village and its gathering place, especially on Village Friday. Every new house is built around it.",
       mosque_prayer_h: "🕋 Prayer times — Dubai time",
@@ -4071,6 +4129,8 @@
       var q = new URLSearchParams(location.search);
       return { clip: q.get("clip") === "1", house: q.get("house"),
         dn: q.get("dn"), monument: q.get("monument") === "1",
+        cam: q.get("cam"), tour: q.get("tour") === "1",
+        scroll: q.get("scroll"),
         search: q.get("search") !== "0" };
     } catch (e) { return { clip: false, search: true }; }
   })();
@@ -4102,9 +4162,13 @@
   }
   var villageDn = null, villageDnStamp = "";
   function villageDayNight() {
-    if (window.AtharVillage3D && window.AtharVillage3D.dayNightAt)
-      return window.AtharVillage3D.dayNightAt(new Date(), villageDnMode);
+    if (window.AtharVillage3D && window.AtharVillage3D.dayNightAt) {
+      var dn0 = window.AtharVillage3D.dayNightAt(new Date(), villageDnMode);
+      dn0.mood = villagePrayerMood();
+      return dn0;
+    }
     return { mode: villageDnMode, phase: "day", daylight: 1, night: 0,
+      mood: villagePrayerMood(),
       skyTop: "#c9a86a", skyMid: "#e8b96a", skyHorizon: "#f0b35e",
       fog: "#e8a856", starOpacity: 0, sunT: 0.5, moonT: 0.5,
       sunElevation: 1, moonElevation: 0 };
@@ -4138,7 +4202,10 @@
     if (ind) {
       var key = { dawn: "village_dn_dawn", day: "village_dn_daytime",
         sunset: "village_dn_sunset", night: "village_dn_nighttime" }[villageDn.phase];
-      ind.textContent = t(key) + (villageDnMode === "auto" ? "" : t("village_dn_manual"));
+      var moodKey = { fajr: "village_mood_fajr", dhuhr: "village_mood_dhuhr",
+        maghrib: "village_mood_maghrib", isha: "village_mood_isha" }[villageDn.mood];
+      ind.textContent = (moodKey ? t(moodKey)
+        : t(key) + (villageDnMode === "auto" ? "" : t("village_dn_manual")));
       ind.dataset.phase = villageDn.phase;
     }
     var wrap = $("#villageMapWrap");
@@ -4167,15 +4234,15 @@
     if (villageTourRaf) { cancelAnimationFrame(villageTourRaf); villageTourRaf = 0; }
     if (!on) return;
     villageTourStart = performance.now();
-    var keys = [[1200, 860, 0.075], [760, 640, 0.5], [1500, 1050, 0.9],
-      [1200, 700, 0.22], [2600, -200, 0.14], [1200, 860, 0.075]];
+    var keys = [[-31600, 860, 0.05], [1200, 860, 0.09], [5600, -2600, 0.075],
+      [-3600, -2400, 0.075], [5600, 4200, 0.075], [1200, 860, 0.09]];
     var step = function (now) {
       if (!villageTouring) { villageTourRaf = 0; return; }
       if (currentPage !== "village") {
         villageTouring = false; villageTourRaf = 0;
         refreshVillageDayNight(true); return;
       }
-      var k = ((now - villageTourStart) % 46000) / 46000;
+      var k = villageReducedMotion ? 0.18 : ((now - villageTourStart) % 20000) / 20000;
       var seg = Math.min(keys.length - 2, Math.floor(k * (keys.length - 1)));
       var local = k * (keys.length - 1) - seg;
       var e = local * local * (3 - 2 * local);
@@ -4205,14 +4272,14 @@
   // Deterministic plot -> position: square grid neighbourhoods
   // (2026-12-15, replaces the circular golden spiral). Each district
   // fills tidy rows/columns in square rings around its centre
-  // (215x200 map-unit cells, wide dirt streets between rows), so
+  // (272x240 map-unit cells, wide dirt streets between rows), so
   // plot_index + district alone fix where a house stands on every
   // device. Cells that would land on the reserved centre (mosque /
   // plaza / House of Noor), a premium plot or a milestone feature are
   // skipped in sequence — no house is lost or moved onto them, and
   // identities/names/flags/districts are untouched. The House of Noor's
   // founding house stays by the plaza.
-  var VILLAGE_GRID = { dx: 215, dy: 200 }; // wider spacing, less crowded
+  var VILLAGE_GRID = { dx: 272, dy: 240 }; // 4x tents: reserved evolution plot
   var villageGridCache = {};
   function villageCellReserved(x, y, district) {
     // each district stays in its quadrant (avenues at x=1200/y=860),
@@ -4221,21 +4288,24 @@
       var west = district.id === "ansar" || district.id === "bir";
       var north = district.id === "ansar" || district.id === "nakhil";
       if (west ? x > 900 : x < 1500) return true;
-      if (north ? y > 780 : y < 920) return true;
+      if (north ? y > 780 : y < 940) return true;
     }
     if (x > 985 && x < 1415 && y > 500 && y < 1180) return true; // centre
     for (var i = 0; i < VILLAGE_PREMIUM_PLOTS.length; i++) {
       var pp = VILLAGE_PREMIUM_PLOTS[i];
-      if (Math.abs(x - pp.x) < 205 && Math.abs(y - pp.y) < 165) return true;
+      if (Math.abs(x - pp.x) < 245 && Math.abs(y - pp.y) < 205) return true;
     }
-    if (Math.abs(x - 2100) < 135 && Math.abs(y - 920) < 115) return true; // grand market
+    if (Math.abs(x - 2100) < 190 && Math.abs(y - 920) < 160) return true; // grand market
     // Market buffer (owner 2026-12-18: houses away from the souq):
     // no named house inside the souq plaza or the east market street.
     var msx = (x - 1850) / 370, msy = (y - 1220) / 330;
     if (msx * msx + msy * msy < 1) return true;      // souq plaza
     if (x > 1280 && Math.abs(y - 860) < 205) return true; // market street
-    if (Math.abs(x - 330) < 135 && Math.abs(y - 1480) < 115) return true; // great well
-    if (Math.abs(x - 2130) < 225 && Math.abs(y - 1440) < 135) return true; // oasis
+    if (Math.abs(x - 330) < 190 && Math.abs(y - 1480) < 160) return true; // great well
+    if (Math.abs(x - 2130) < 280 && Math.abs(y - 1440) < 180) return true; // oasis
+    // future land inside the wall stays completely empty
+    if (window.AtharVillage3D && window.AtharVillage3D.inFuturePlot &&
+        window.AtharVillage3D.inFuturePlot(x, y)) return true;
     return false;
   }
   function villageGridPos(district, local) {
@@ -4561,6 +4631,21 @@
       Math.round((count - prevAt) / (nextAt - prevAt) * 100))) : 100;
     return { count: count, stage: stage, nextAt: nextAt, pct: pct };
   }
+  // Settlement title grows with real named+reserved count
+  // (owner 2026-12-18 02:50): قرية ← بلدة ← مدينة ← حاضرة ←
+  // مملكة ← دولة at 0/100/1,000/10,000/30,000/60,000.
+  var VILLAGE_RANK_AT = [0, 100, 1000, 10000, 30000, 60000];
+  function settlementRank() {
+    var count = villageHouses.length;
+    var idx = 0;
+    VILLAGE_RANK_AT.forEach(function (at, i) {
+      if (count >= at) idx = i;
+    });
+    var names = t("village_ranks");
+    return { idx: idx, name: names[idx], count: count,
+      nextName: idx < 5 ? names[idx + 1] : null,
+      remaining: idx < 5 ? VILLAGE_RANK_AT[idx + 1] - count : 0 };
+  }
   function remainingTents() {
     var named = villageHouses.filter(function (h) { return !h.reserved; }).length;
     var reserved = villageHouses.filter(function (h) { return h.reserved; }).length;
@@ -4589,7 +4674,8 @@
     var chip = $("#villageMonumentChip"), box = $("#villageMonument");
     var m = monumentState();
     var stageTxt = fmt(t("village_monument_stage"), m.stage, null, null);
-    if (chip) chip.innerHTML = "🗼 " + m.stage + "/5 · ⛺ " +
+    var rank = settlementRank();
+    if (chip) chip.innerHTML = "🏜️ " + esc(rank.name) + " · 🗼 " + m.stage + "/5 · ⛺ " +
       esc(fmt(t("village_remaining"), null, null,
         remainingTents().toLocaleString("en-US"))) + " · " +
       esc(fmt(t("village_named_chip"), null, null, villageHouses.length));
@@ -4623,6 +4709,11 @@
     }
     var reserved = villageHouses.filter(function (h) { return h.reserved; }).length;
     box.innerHTML =
+      '<p><span class="badge monument-stage">🏜️ ' + esc(rank.name) +
+      " · " + rank.count + '</span> ' +
+      esc(rank.nextName
+        ? fmt(t("village_rank_next"), null, null, rank.remaining, rank.nextName)
+        : t("village_rank_full")) + "</p>" +
       '<div class="monument-head"><div><h3>' + esc(t("village_monument_h")) +
       '</h3><p class="muted">' + esc(t("village_monument_p")) + "</p></div>" +
       '<span class="badge monument-stage">' + esc(stageTxt) + "</span></div>" +
@@ -4696,7 +4787,250 @@
   function maybeShowVillageWelcome() {
     var seen = false;
     try { seen = !!localStorage.getItem("athar-village-welcome-v2"); } catch (e) {}
-    if (!seen) openVillageWelcome();
+    if (!seen && !/[?&]welcome=0/.test(location.search)) openVillageWelcome();
+  }
+
+  // ----- Atlas quarters + super improvements (owner 2026-12-18) -----
+  // Baghdad/Damascus/Cordoba quarters OUTSIDE the wall, city battle
+  // (real points only), daily Atlas treasure (local golden tent,
+  // labelled), weekly Hajj caravan, prayer-time village mood.
+  var VILLAGE_QUARTERS_FALLBACK = [
+    { id: "baghdad", icon: "📚", x: 5600, y: -2600 },
+    { id: "damascus", icon: "🕌", x: -3600, y: -2400 },
+    { id: "cordoba", icon: "📖", x: 5600, y: 4200 }
+  ];
+  function villageQuarters() {
+    var q = window.AtharVillage3D && window.AtharVillage3D.quarters;
+    return (q && q.length) ? q : VILLAGE_QUARTERS_FALLBACK;
+  }
+  function quarterName(id) { return t("village_quarter_names")[id] || id; }
+  function quarterLabel(q) {
+    return q.icon + " " + quarterName(q.id);
+  }
+  function gotoQuarter(id) {
+    var q = villageQuarters().filter(function (x) { return x.id === id; })[0];
+    if (!q) return;
+    track("village_quarter", id);
+    flyVillageTo(q.x, q.y, 0.3);
+    villageSelected = null; villageSelectedPremium = null;
+    villageGuidePlace = null;
+    var sheet = $("#villageSheet"); if (!sheet) return;
+    var L = cityLayout2D();
+    var tents = L ? L.houses.filter(function (h) { return h.quarter === id; }).length : 0;
+    sheet.innerHTML =
+      '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
+        esc(t("close_label")) + '">✕</button>' +
+      "<h3>" + q.icon + " " + esc(quarterName(id)) + "</h3>" +
+      "<p>" + esc(t("village_quarter_teasers")[id] || "") + "</p>" +
+      '<p><span class="badge">⛺ ' +
+      esc(fmt(t("village_quarter_tents"), null, null, tents)) + "</span></p>" +
+      '<div class="share-row"><a class="btn gold" href="#/atlas/' + id + '">' +
+      esc(t("village_quarter_atlas")) + "</a></div>";
+    sheet.classList.remove("mosque-sheet", "house-sheet");
+    sheet.classList.remove("hidden"); sheet.scrollTop = 0;
+    $("#villageSheetClose").onclick = closeVillageSheet;
+    drawVillage(0);
+  }
+  // Prayer mood: real Dubai prayer windows; manual dn overrides map
+  // day->dhuhr, sunset->maghrib, night->isha (?dn keeps working).
+  function villagePrayerMood() {
+    if (villageDnMode === "day") return "dhuhr";
+    if (villageDnMode === "sunset") return "maghrib";
+    if (villageDnMode === "night") return "isha";
+    try {
+      var st = mosquePrayerState(), now = st.now.mins, tm = st.times;
+      if (now >= tm.fajr - 45 && now < tm.sunrise + 30) return "fajr";
+      if (now >= tm.dhuhr - 30 && now < tm.asr) return "dhuhr";
+      if (now >= tm.maghrib - 45 && now < tm.isha) return "maghrib";
+      if (now >= tm.isha || now < tm.fajr - 45) return "isha";
+      return "day";
+    } catch (e) { return "day"; }
+  }
+  // Weekly Hajj caravan: Friday 16:00-18:00 Asia/Dubai,
+  // harbour -> square -> Baghdad. ?caravan=1 previews (60s loop).
+  var villageCaravanPreview = false;
+  try {
+    villageCaravanPreview =
+      new URLSearchParams(location.search).get("caravan") === "1";
+  } catch (e) {}
+  function caravanState() {
+    if (villageCaravanPreview)
+      return { active: true, progress: (Date.now() % 60000) / 60000 };
+    try {
+      var now = dubaiNow();
+      if (now.weekday === 5 && now.mins >= 960 && now.mins < 1080)
+        return { active: true, progress: (now.mins - 960) / 120 };
+    } catch (e) {}
+    return { active: false, progress: 0 };
+  }
+  // City battle: honest points only. Quarter census numbers from
+  // the real layout; reservations created this week (Mon-Sun Dubai)
+  // whose number stands in the quarter = 2 pts; counted
+  // participation days of houses whose number stands there = 1 pt
+  // each. Unknown participation counts 0 and is never invented.
+  var quarterNumbersCache = null;
+  function quarterNumbers() {
+    if (quarterNumbersCache) return quarterNumbersCache;
+    var out = { baghdad: {}, damascus: {}, cordoba: {} };
+    var L = cityLayout2D();
+    if (L) L.houses.forEach(function (h) {
+      if (h.quarter && out[h.quarter]) out[h.quarter][h.number] = true;
+    });
+    quarterNumbersCache = out;
+    return out;
+  }
+  function dubaiWeekStartMs() {
+    var now = dubaiNow();
+    var sinceMon = (now.weekday + 6) % 7;
+    return Date.UTC(now.y, now.m - 1, now.d - sinceMon) - 4 * 3600000;
+  }
+  function cityBattle() {
+    var nums = quarterNumbers(), weekStart = dubaiWeekStartMs();
+    var pts = { baghdad: 0, damascus: 0, cordoba: 0 };
+    villageHouses.forEach(function (h) {
+      var plot = Number(h.plot_index) || 0;
+      ["baghdad", "damascus", "cordoba"].forEach(function (id) {
+        if (!nums[id][plot]) return;
+        if (h.reserved && h.created_at &&
+            new Date(h.created_at).getTime() >= weekStart) pts[id] += 2;
+        var part = houseParticipationDays(h);
+        if (part) pts[id] += part.days;
+      });
+    });
+    var ids = ["baghdad", "damascus", "cordoba"];
+    var best = Math.max(pts.baghdad, pts.damascus, pts.cordoba);
+    var leaders = ids.filter(function (id) { return pts[id] === best; });
+    return { pts: pts, winner: best > 0 && leaders.length === 1
+      ? leaders[0] : null };
+  }
+  function battleWinner() {
+    var w = cityBattle().winner;
+    return w ? { id: w } : null;
+  }
+  function battleBannerLabel(winner) {
+    return "🏆 " + quarterName(winner.id);
+  }
+  // Atlas treasure: daily city question from sourced Atlas facts.
+  var TREASURE_QS = [
+    { city: "baghdad",
+      qAr: "من أسّس بغداد «مدينة السلام» سنة 145هـ؟",
+      qEn: "Who founded Baghdad, the 'City of Peace', in 145 AH?",
+      optsAr: ["أبو جعفر المنصور", "هارون الرشيد", "المأمون"],
+      optsEn: ["Abu Ja'far al-Mansur", "Harun al-Rashid", "Al-Ma'mun"],
+      correct: 0,
+      srcAr: "تاريخ بغداد للخطيب البغدادي؛ تاريخ الرسل والملوك للطبري",
+      srcEn: "Tarikh Baghdad by al-Khatib al-Baghdadi; Tarikh ar-Rusul wa'l-Muluk by at-Tabari" },
+    { city: "damascus",
+      qAr: "من اتخذ دمشق عاصمة للخلافة الأموية سنة 41هـ؟",
+      qEn: "Who made Damascus the Umayyad capital in 41 AH?",
+      optsAr: ["عبد الملك بن مروان", "معاوية بن أبي سفيان", "الوليد بن عبد الملك"],
+      optsEn: ["Abd al-Malik ibn Marwan", "Muawiya ibn Abi Sufyan", "Al-Walid ibn Abd al-Malik"],
+      correct: 1,
+      srcAr: "البداية والنهاية لابن كثير؛ الكامل في التاريخ لابن الأثير",
+      srcEn: "Al-Bidaya wa'n-Nihaya by Ibn Kathir; al-Kamil fi't-Tarikh by Ibn al-Athir" },
+    { city: "cordoba",
+      qAr: "من أعلن الخلافة الأموية في الأندلس من قرطبة سنة 316هـ؟",
+      qEn: "Who proclaimed the Umayyad caliphate in al-Andalus from Cordoba in 316 AH?",
+      optsAr: ["عبد الرحمن الداخل", "الحكم المستنصر", "عبد الرحمن الناصر"],
+      optsEn: ["Abd al-Rahman ad-Dakhil", "Al-Hakam al-Mustansir", "Abd al-Rahman an-Nasir"],
+      correct: 2,
+      srcAr: "نفح الطيب للمقري؛ جذوة المقتبس للحميدي",
+      srcEn: "Nafh at-Tib by al-Maqqari; Jadhwat al-Muqtabis by al-Humaydi" }
+  ];
+  function treasureToday() {
+    var now = dubaiNow();
+    var epochDay = Math.floor(Date.UTC(now.y, now.m - 1, now.d) / 86400000);
+    return { q: TREASURE_QS[epochDay % TREASURE_QS.length],
+      key: "athar-treasure-" + now.y + "-" + now.m + "-" + now.d,
+      day: epochDay };
+  }
+  function treasureState() {
+    try {
+      var tr = treasureToday();
+      var v = JSON.parse(localStorage.getItem(tr.key) || "null");
+      return { active: !!(v && v.city === tr.q.city) };
+    } catch (e) { return { active: false }; }
+  }
+  var treasureMsg = "";
+  function renderVillageAtlas() {
+    var box = $("#villageAtlas"); if (!box) return;
+    var ar = LANG !== "en";
+    var L = cityLayout2D();
+    var cards = villageQuarters().map(function (q) {
+      var tents = L ? L.houses.filter(function (h) {
+        return h.quarter === q.id; }).length : 0;
+      return '<div class="village-quarter-card"><h4>' + q.icon + " " +
+        esc(quarterName(q.id)) + "</h4><p>" +
+        esc(t("village_quarter_teasers")[q.id] || "") + "</p>" +
+        '<p><span class="badge">⛺ ' +
+        esc(fmt(t("village_quarter_tents"), null, null, tents)) +
+        '</span></p><div class="share-row">' +
+        '<button class="btn gold" type="button" data-quarter-fly="' + q.id + '">' +
+        esc(t("village_quarter_fly")) + "</button>" +
+        '<a class="btn" href="#/atlas/' + q.id + '">' +
+        esc(t("village_quarter_atlas")) + "</a></div></div>";
+    }).join("");
+    var battle = cityBattle();
+    var battleRows = villageQuarters().map(function (q) {
+      return '<div class="village-battle-row' +
+        (battle.winner === q.id ? " leader" : "") + '"><span>' +
+        q.icon + " " + esc(quarterName(q.id)) + '</span><b>' +
+        esc(fmt(t("village_battle_pts"), null, null, battle.pts[q.id])) +
+        "</b></div>";
+    }).join("");
+    var tr = treasureToday(), done = treasureState().active;
+    var opts = (ar ? tr.q.optsAr : tr.q.optsEn).map(function (o, i) {
+      return '<button class="btn" type="button" data-treasure="' + i + '"' +
+        (done ? " disabled" : "") + ">" + esc(o) + "</button>";
+    }).join("");
+    var caravan = caravanState();
+    box.innerHTML =
+      "<h3>" + esc(t("village_atlas_h")) + "</h3><p class=\"muted\">" +
+      esc(t("village_atlas_p")) + "</p>" +
+      '<div class="village-quarter-cards">' + cards + "</div>" +
+      "<h4>" + esc(t("village_battle_h")) + "</h4><p class=\"muted\">" +
+      esc(t("village_battle_p")) + "</p>" + battleRows +
+      "<p>" + esc(battle.winner
+        ? fmt(t("village_battle_leader"), null, null, null, quarterName(battle.winner))
+        : t("village_battle_empty")) + "</p>" +
+      "<h4>" + esc(t("village_treasure_h")) + "</h4><p>" +
+      esc(fmt(t("village_treasure_p"), null, null, null, quarterName(tr.q.city))) +
+      "</p><p><strong>" + esc(ar ? tr.q.qAr : tr.q.qEn) + "</strong></p>" +
+      '<div class="share-row">' + opts + "</div>" +
+      (done ? '<p class="village-msg ok">' + esc(t("village_treasure_done")) + "</p>" : "") +
+      (treasureMsg && !done ? '<p class="village-msg err">' + esc(treasureMsg) + "</p>" : "") +
+      '<p class="muted">' + esc(fmt(t("village_treasure_src"), null, null, null,
+        ar ? tr.q.srcAr : tr.q.srcEn)) + " · " +
+      esc(t("village_treasure_local")) + "</p>" +
+      "<h4>" + esc(t("village_caravan_h")) + "</h4><p class=\"muted\">" +
+      esc(t("village_caravan_p")) + "</p>" +
+      (caravan.active ? '<p class="village-msg ok">' +
+        esc(t("village_caravan_now")) + "</p>" : "");
+    box.querySelectorAll("[data-quarter-fly]").forEach(function (btn) {
+      btn.onclick = function () {
+        gotoQuarter(btn.dataset.quarterFly);
+        var mapEl = $("#villageMapWrap");
+        if (mapEl) mapEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+    box.querySelectorAll("[data-treasure]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (Number(btn.dataset.treasure) === tr.q.correct) {
+          treasureMsg = "";
+          try {
+            localStorage.setItem(tr.key, JSON.stringify(
+              { city: tr.q.city, at: new Date().toISOString() }));
+          } catch (e) {}
+          award("treasure-" + tr.day, 10, t("village_treasure_h"));
+          track("village_treasure", tr.q.city);
+          drawVillage(0);
+        } else {
+          treasureMsg = t("village_treasure_wrong");
+          track("village_treasure_wrong", tr.q.city);
+        }
+        renderVillageAtlas();
+      };
+    });
   }
   // ----- Landmarks rail: every sign opens a real feature -----
   function renderVillageLandmarks() {
@@ -4707,6 +5041,13 @@
       ["library", "📚"], ["caravan", "🐪"]
     ];
     rail.innerHTML =
+      villageQuarters().map(function (q) {
+        return '<button class="village-landmark village-landmark-quarter" type="button" data-quarter="' +
+          q.id + '"><span aria-hidden="true">' + q.icon + "</span>" +
+          esc(quarterName(q.id)) + "</button>";
+      }).join("") +
+      '<button class="village-landmark" type="button" id="villageTourChip">' +
+      esc(villageTouring ? t("village_tour_stop") : t("village_tour")) + "</button>" +
       '<a class="village-landmark village-landmark-ow" id="villageOpenWorldChip"' +
       ' href="open-world.html" target="_blank" rel="noopener">' +
       '<span aria-hidden="true">🔒</span>' + esc(t("open_world_chip")) + "</a>" +
@@ -4736,6 +5077,15 @@
     rail.querySelectorAll("[data-landmark]").forEach(function (btn) {
       btn.onclick = function () { gotoLandmark(btn.dataset.landmark); };
     });
+    rail.querySelectorAll("[data-quarter]").forEach(function (btn) {
+      btn.onclick = function () { gotoQuarter(btn.dataset.quarter); };
+    });
+    var tourChip = $("#villageTourChip");
+    if (tourChip) tourChip.onclick = function () {
+      setVillageTour(!villageTouring);
+      renderVillageLandmarks();
+      track("village_tour", villageTouring ? "on" : "off");
+    };
     var help = $("#villageHelpBtn");
     if (help) {
       help.setAttribute("aria-label", t("village_help_label"));
@@ -4746,10 +5096,10 @@
     track("village_landmark", id);
     if (id === "mosque") { gotoGuidePlace("mosque"); return; }
     if (id === "monument") {
-      flyVillageTo(1200, 860, 0.78); openMonumentSheet(); return;
+      flyVillageTo(1200, 860, 0.5); openMonumentSheet(); return;
     }
     if (id === "souq") {
-      flyVillageTo(1850, 1220, 0.85);
+      flyVillageTo(1850, 1220, 0.55);
       villageSelected = null; villageSelectedPremium = null;
       villageGuidePlace = "souq";
       var sheet = $("#villageSheet"); if (!sheet) return;
@@ -4888,9 +5238,9 @@
     return siteUrl(null).replace("#/investigations", "#/village/" + encodeURIComponent(username));
   }
   function clampCam() {
-    villageCam.scale = Math.min(2.4, Math.max(0.028, villageCam.scale));
-    villageCam.x = Math.min(20500, Math.max(-17500, villageCam.x));
-    villageCam.y = Math.min(15000, Math.max(-13500, villageCam.y));
+    villageCam.scale = Math.min(2.4, Math.max(0.014, villageCam.scale));
+    villageCam.x = Math.min(62000, Math.max(-60000, villageCam.x));
+    villageCam.y = Math.min(50000, Math.max(-48000, villageCam.y));
   }
   function flyVillageTo(x, y, scale) {
     if (villageTouring) setVillageTour(false);
@@ -6950,7 +7300,14 @@
       '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
         esc(t("close_label")) + '">✕</button>' +
       "<h3>⛺ " + esc(fmt(t("village_waiting_house_h"), null, null, h.number)) + "</h3>" +
-      '<p class="house-meta">' + esc(districtLabel(dId)) + " · " +
+      '<p class="house-meta">' + esc(districtLabel(dId)) +
+      (h.quarter ? " · " + esc(quarterName(h.quarter)) : "") +
+      (h.area && window.AtharVillage3D && window.AtharVillage3D.areas
+        ? " · " + esc((function () {
+            var a = window.AtharVillage3D.areas.filter(function (x) {
+              return x.id === h.area; })[0];
+            return a ? (LANG === "en" ? a.en : a.ar) : "";
+          })()) : "") + " · " +
       esc(t("village_waiting_chip")) + "</p>" +
       "<p>" + esc(t("village_waiting_house_p")) + "</p>" +
       '<div class="share-row"><a class="btn gold big" target="_blank" rel="noopener" href="' +
@@ -6962,13 +7319,13 @@
   }
   function gotoWaitingHouse(h) {
     if (!h) return;
-    flyVillageTo(h.x, h.y, 1.5);
+    flyVillageTo(h.x, h.y, 0.8);
     openWaitingSheet(h);
   }
   function gotoHouse(house) {
     if (!house) return;
     var pos = housePos(house);
-    flyVillageTo(pos.x, pos.y, Math.max(villageCam.scale, 1.1));
+    flyVillageTo(pos.x, pos.y, Math.max(villageCam.scale, 0.65));
     openVillageSheet(house);
     history.replaceState(null, "", "#/village/" + encodeURIComponent(house.username));
   }
@@ -6996,7 +7353,10 @@
       return { id: "district:" + d.id, icon: "🏘️",
         label: districtLabel(d.id) + " · " + n };
     });
-    return { landmarks: landmarks, districts: districts };
+    var quarters = villageQuarters().map(function (q) {
+      return { id: "quarter:" + q.id, icon: q.icon, label: quarterName(q.id) };
+    });
+    return { landmarks: landmarks, districts: districts, quarters: quarters };
   }
   function renderVillageGuide() {
     var btn = $("#villageGuideBtn"), menu = $("#villageGuideMenu");
@@ -7018,6 +7378,7 @@
     var tools = menu.querySelector("#villageMenuTools");
     menu.innerHTML = '<p class="village-guide-title">' + esc(t("village_guide")) + "</p>" +
       group(t("village_guide_landmarks"), items.landmarks) +
+      group(t("village_guide_quarters"), items.quarters || []) +
       group(t("village_guide_districts"), items.districts) +
       '<p class="village-guide-h">' + esc(t("village_tools_h")) + "</p>";
     if (tools) {
@@ -7087,7 +7448,8 @@
     if (id === "monument" || id === "souq" || id === "library" || id === "caravan") {
       gotoLandmark(id); return;
     }
-    if (id === "well") flyVillageTo(658, 1320, Math.max(villageCam.scale, 1.1));
+    if (id.indexOf("quarter:") === 0) { gotoQuarter(id.slice(8)); return; }
+    if (id === "well") flyVillageTo(658, 1320, Math.max(villageCam.scale, 0.8));
     else if (id === "plaza") flyVillageTo(1200, 860, 0.78);
     else if (id === "premium") flyVillageTo(1200, 860, 0.6);
     else if (id.indexOf("district:") === 0) {
@@ -7440,8 +7802,8 @@
         var e = VILLAGE_EVENTS_LOCKED[Number(btn.dataset.event)];
         var venues = (window.AtharVillage3D && window.AtharVillage3D.venues) || [];
         var v = venues.filter(function (x) { return x.id === e.venue; })[0];
-        if (e.venue === "monument") flyVillageTo(1200, 860, 1.05);
-        else if (v) flyVillageTo(v.x, v.y, 0.55);
+        if (e.venue === "monument") flyVillageTo(1200, 860, 0.65);
+        else if (v) flyVillageTo(v.x, v.y, 0.22);
         var mapEl = $("#villageMapWrap");
         if (mapEl) mapEl.scrollIntoView({ behavior: "smooth", block: "start" });
         toast(fmt(t("village_event_locked"), null, null, null, ar ? e.ar : e.en));
@@ -7502,6 +7864,7 @@
     var premiumLine = $("#villagePremiumLine");
     if (premiumLine) premiumLine.textContent = t("village_premium_line");
     renderVillageGuide(); renderVillageLandmarks(); renderVillageMonument();
+    renderVillageAtlas();
     if (villageSelected) openVillageSheet(findHouse(villageSelected.username) || villageSelected);
     else if (villageSelectedPremium) openPremiumSheet(villageSelectedPremium);
     else if (villageGuidePlace) openGuideSheet(villageGuidePlace);
@@ -7825,7 +8188,7 @@
       }
     }
     if (window.AtharVillage3D && window.AtharVillage3D.nearestWaitingHouse) {
-      var wh2 = window.AtharVillage3D.nearestWaitingHouse(wx, wy, 46);
+      var wh2 = window.AtharVillage3D.nearestWaitingHouse(wx, wy, 110);
       if (wh2) {
         gotoWaitingHouse(wh2);
         track("village_waiting_tap", String(wh2.number));
@@ -7841,8 +8204,9 @@
   }
   function fitVillageScale() {
     var canvas = $("#villageCanvas");
-    var w = canvas && canvas.clientWidth ? canvas.clientWidth : 800;
-    return Math.min(0.62, Math.max(0.05, w / 5200));
+    var w = Math.min(window.innerWidth || 800,
+      canvas && canvas.clientWidth ? canvas.clientWidth : 800);
+    return Math.min(0.16, Math.max(0.025, w / 5200));
   }
   function startVillageLoop() {
     if (village3D && village3D.isReady()) { village3D.start(); return; }
@@ -8026,8 +8390,22 @@
     villagePendingUser = null;
     fetchVillageHouses().then(function () {
       renderVillage();
+      if (villageClipParams.cam) {
+        var cp = villageClipParams.cam.split(",").map(Number);
+        if (cp.length >= 2 && isFinite(cp[0]) && isFinite(cp[1]))
+          flyVillageTo(cp[0], cp[1], cp[2] || 0.3);
+        if (villageClipParams.tour)
+          setTimeout(function () { setVillageTour(true); }, 600);
+      } else if (villageClipParams.tour) {
+        setTimeout(function () { setVillageTour(true); }, 600);
+      }
+      if (villageClipParams.scroll === "atlas") {
+        var at = $("#villageAtlas");
+        if (at) setTimeout(function () {
+          at.scrollIntoView({ block: "start" }); }, 400);
+      }
       if (villageClipParams.monument) {
-        flyVillageTo(1200, 860, 0.78); openMonumentSheet();
+        flyVillageTo(1200, 860, 0.5); openMonumentSheet();
       } else if (target && validUsername(target)) {
         var house = findHouse(target);
         if (house) {
@@ -8104,11 +8482,17 @@
           : "🔒 لعبة المنارة · قريبًا";
       },
       onVenueTap: function (v) {
-        flyVillageTo(v.x, v.y, v.id === "monument" ? 1.05 : 0.55);
+        flyVillageTo(v.x, v.y, v.id === "monument" ? 0.65 : 0.22);
         toast(fmt(t("village_event_locked"), null, null, null,
           LANG === "en" ? (v.gamesEn || [v.en])[0] : (v.gamesAr || [v.ar])[0]));
         track("village_venue_locked", v.id);
       },
+      quarterLabel: quarterLabel,
+      onQuarterTap: function (q) { gotoQuarter(q.id); },
+      caravanState: caravanState,
+      treasureState: treasureState,
+      battleWinner: battleWinner,
+      battleBannerLabel: battleBannerLabel,
       onWaitingTap: function (h) {
         gotoWaitingHouse(h); track("village_waiting_tap", String(h.number));
       },
@@ -8211,6 +8595,9 @@
     ctx.translate(-villageCam.x, -villageCam.y);
     drawDesert(ctx, tNow);
     ctx.restore();
+    if (dn.mood === "fajr") {
+      ctx.fillStyle = "rgba(240,244,248,0.28)"; ctx.fillRect(0, 0, cw, ch);
+    }
     // dusk/night veil over the sand (labels stay readable: dark pills)
     if (dn.night > 0.02) {
       ctx.fillStyle = "rgba(18,20,58," + (dn.night * 0.34).toFixed(3) + ")";
@@ -8226,6 +8613,29 @@
         ctx.fillStyle = "#f7eed8";
         ctx.beginPath(); ctx.arc(sx, sy, sr2, 0, Math.PI * 2); ctx.fill();
       }
+      // milky way band + occasional shooting star
+      ctx.save();
+      ctx.translate(cw / 2, ch * 0.22); ctx.rotate(-0.42);
+      var mw = ctx.createLinearGradient(0, -ch * 0.16, 0, ch * 0.16);
+      mw.addColorStop(0, "rgba(180,200,255,0)");
+      mw.addColorStop(0.5, "rgba(190,210,255," +
+        (dn.starOpacity * (dn.mood === "isha" ? 0.34 : 0.2)).toFixed(3) + ")");
+      mw.addColorStop(1, "rgba(180,200,255,0)");
+      ctx.fillStyle = mw; ctx.fillRect(-cw, -ch * 0.16, cw * 2, ch * 0.32);
+      ctx.restore();
+      if (!villageReducedMotion && dn.starOpacity > 0.35) {
+        var cyc = (tNow / 1000) % 17;
+        if (cyc < 0.9) {
+          var kk2 = cyc / 0.9;
+          ctx.strokeStyle = "rgba(255,249,234," +
+            (Math.sin(kk2 * Math.PI) * 0.95).toFixed(3) + ")";
+          ctx.lineWidth = 2.4; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cw * (0.15 + kk2 * 0.55), ch * (0.1 + kk2 * 0.16));
+          ctx.lineTo(cw * (0.15 + kk2 * 0.55) - 52, ch * (0.1 + kk2 * 0.16) - 20);
+          ctx.stroke();
+        }
+      }
       ctx.globalAlpha = 1;
     }
     var bodyT = dn.phase === "night" ? dn.moonT : dn.sunT;
@@ -8236,7 +8646,15 @@
       ctx.shadowColor = "rgba(242,234,210,0.9)"; ctx.shadowBlur = 26;
       ctx.fillStyle = "#f2ead2";
       ctx.beginPath(); ctx.arc(bx, by, 21, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(180,172,150,0.55)";
+      ctx.shadowBlur = 0;
+      // moon phase by real date (synodic from 2000-01-06 new moon)
+      var phase = ((Date.now() / 86400000 - 10963.76) % 29.53058867) / 29.53058867;
+      if (phase < 0) phase += 1;
+      ctx.fillStyle = "rgba(24,26,64,0.88)";
+      ctx.beginPath();
+      ctx.arc(bx + Math.cos(phase * Math.PI * 2) * 21, by, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(180,172,150,0.55)";
       [[-6, -4, 4], [7, 5, 3], [2, -10, 2.6]].forEach(function (c) {
         ctx.beginPath(); ctx.arc(bx + c[0], by + c[1], c[2], 0, Math.PI * 2); ctx.fill();
       });
@@ -8261,10 +8679,12 @@
   }
   function pill(ctx, x, y, text, font, bg, fg) {
     ctx.font = font;
-    var w = ctx.measureText(text).width + 26, h = 34;
+    var w = ctx.measureText(text).width + 26;
+    var fs = parseInt((font.match(/(\d+)px/) || [0, 20])[1], 10);
+    var h = Math.max(34, fs * 1.55);
     ctx.fillStyle = "rgba(74,50,32,0.28)";
-    rr(ctx, x - w / 2, y - h / 2 + 3, w, h, 17); ctx.fill();
-    ctx.fillStyle = bg; rr(ctx, x - w / 2, y - h / 2, w, h, 17); ctx.fill();
+    rr(ctx, x - w / 2, y - h / 2 + 3, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = bg; rr(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
     ctx.strokeStyle = "rgba(217,168,92,0.8)"; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(text, x, y + 1);
@@ -8292,7 +8712,7 @@
   function drawHouse(ctx, house, time) {
     var pos = housePos(house), x = pos.x, y = pos.y;
     var big = house.username === "nooralawwaleen";
-    var w = big ? 96 : 62 + hashStr(house.username + "#w") * 14;
+    var w = big ? 300 : (62 + hashStr(house.username + "#w") * 14) * 1.9;
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
     var walls = ["#c97b3d", "#cf7f2a", "#a85424", "#be6e33"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
@@ -8319,9 +8739,57 @@
       ctx.strokeStyle = "rgba(199,154,59,0.45)"; ctx.lineWidth = 11;
       ellipse(ctx, x, y + 6, w * 0.95 * pulse, w * 0.36 * pulse); ctx.stroke();
     }
+    if (big) {
+      // Beit al-Noor palace (owner 02:48): grand mud palace, green
+      // domes, twin towers, courtyard, lanterns, gold accents.
+      ctx.fillStyle = "rgba(107,63,36,0.28)";
+      ellipse(ctx, x + 14, y + 12, 190, 44); ctx.fill();
+      var pg = ctx.createLinearGradient(x, y - 210, x, y);
+      pg.addColorStop(0, "#e8bc72"); pg.addColorStop(1, "#c98a4a");
+      ctx.fillStyle = pg; rr(ctx, x - 150, y - 150, 300, 150, 10); ctx.fill();
+      ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = "#C79A3B"; ctx.fillRect(x - 158, y - 162, 316, 14);
+      [-128, 128].forEach(function (tx) {
+        ctx.fillStyle = "#e0aa72"; rr(ctx, x + tx - 34, y - 215, 68, 215, 8); ctx.fill();
+        ctx.strokeStyle = "rgba(107,63,36,0.4)"; ctx.stroke();
+        ctx.fillStyle = "#14665a";
+        ctx.beginPath(); ctx.arc(x + tx, y - 215, 42, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#C79A3B";
+        ctx.beginPath(); ctx.arc(x + tx, y - 266, 7, 0, Math.PI * 2); ctx.fill();
+      });
+      var dg2 = ctx.createLinearGradient(x, y - 265, x, y - 150);
+      dg2.addColorStop(0, "#1F6B5E"); dg2.addColorStop(1, "#14524B");
+      ctx.fillStyle = dg2;
+      ctx.beginPath(); ctx.arc(x, y - 150, 92, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#C79A3B"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x - 92, y - 150); ctx.lineTo(x + 92, y - 150); ctx.stroke();
+      ctx.fillStyle = "#C79A3B";
+      ctx.beginPath(); ctx.arc(x, y - 252, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#C79A3B"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(x + 5, y - 272, 16, Math.PI * 0.35, Math.PI * 1.65); ctx.stroke();
+      for (var ai = -2; ai <= 2; ai++) {
+        var ax2 = x + ai * 56;
+        ctx.fillStyle = ai === 0 ? "#174F4A" : "#FFE9A8";
+        ctx.beginPath();
+        ctx.moveTo(ax2 - 17, y); ctx.lineTo(ax2 - 17, y - 64);
+        ctx.arc(ax2, y - 64, 17, Math.PI, 0); ctx.lineTo(ax2 + 17, y);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = "#9b2c2c";
+      ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x + 16, y);
+      ctx.lineTo(x + 26, y + 44); ctx.lineTo(x - 26, y + 44);
+      ctx.closePath(); ctx.fill();
+      [-70, 70].forEach(function (lx) {
+        ctx.fillStyle = "#ffd98a";
+        ctx.beginPath(); ctx.arc(x + lx, y - 96, 10, 0, Math.PI * 2); ctx.fill();
+      });
+      pill(ctx, x, y - 312, "🏰 " + t("village_noor_house") + " · 0",
+        "800 34px Tajawal, sans-serif", "#174F4A", "#F7EED8");
+      return;
+    }
     if (houseEvolutionStage(house) === 0 && !tier) {
       // Tent stage (all houses reset 2026-12-18): canvas tent + flap.
-      var tw = big ? 40 : 34, th = tw * 0.62;
+      var tw = 145, th = tw * 0.62;
       var tg = ctx.createLinearGradient(x, y - th, x, y);
       tg.addColorStop(0, "#e8dcc0"); tg.addColorStop(1, "#c9b083");
       ctx.fillStyle = tg;
@@ -8343,18 +8811,16 @@
       if (house.country_code && flagEmoji(house.country_code)) {
         ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
         ctx.beginPath(); ctx.moveTo(x - tw * 0.34, y - th * 0.62);
-        ctx.lineTo(x - tw * 0.34, y - th * 0.62 - 52); ctx.stroke();
-        ctx.font = "34px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
+        ctx.lineTo(x - tw * 0.34, y - th * 0.62 - 96); ctx.stroke();
+        ctx.font = "58px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(flagEmoji(house.country_code), x - tw * 0.34 + 3, y - th * 0.62 - 40);
+        ctx.fillText(flagEmoji(house.country_code), x - tw * 0.34 + 4, y - th * 0.62 - 72);
       }
-      if (big) pill(ctx, x, y - th - 34, "⛺ " + t("village_noor_house") + " · 0",
-        "700 25px Tajawal, sans-serif", "#174F4A", "#F7EED8");
-      else {
+      {
         var tlabel = (house.founding ? "⭐ @" : "@") +
           (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username) +
           " · " + (Number(house.plot_index) || 0);
-        pill(ctx, x, y - th - 30, tlabel, "700 21px Tajawal, sans-serif",
+        pill(ctx, x, y - th - 52, tlabel, "700 32px Tajawal, sans-serif",
           selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#f0b35e");
       }
       return;
@@ -8602,66 +9068,93 @@
   }
   function hexCss(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
   function buildCityTexture(L) {
-    var k = 0.04, x0 = -19000, y0 = -15000;
+    var k = 0.02, x0 = -62000, y0 = -50000;
     var c = document.createElement("canvas");
-    c.width = 1600; c.height = 1240;
+    c.width = 2480; c.height = 2000;
     var g = c.getContext("2d"); if (!g) return null;
     g.scale(k, k); g.translate(-x0, -y0);
     // sandy lanes
-    g.strokeStyle = "#f2d492"; g.lineWidth = 34; g.lineCap = "butt";
+    g.strokeStyle = "#f2d492"; g.lineWidth = 68; g.lineCap = "butt";
     g.beginPath();
-    for (var gx = -240; gx <= 240; gx += 5) {
-      g.moveTo(1200 + gx * 68, -15000); g.lineTo(1200 + gx * 68, 16000);
+    for (var gx = -260; gx <= 260; gx += 5) {
+      g.moveTo(1200 + gx * 272, -50000); g.lineTo(1200 + gx * 272, 50000);
     }
-    for (var gy = -220; gy <= 220; gy += 4) {
-      g.moveTo(-19000, 860 + gy * 60); g.lineTo(21000, 860 + gy * 60);
+    for (var gy = -240; gy <= 240; gy += 4) {
+      g.moveTo(-62000, 860 + gy * 240); g.lineTo(62000, 860 + gy * 240);
     }
     g.stroke();
     // avenues + ring
-    g.strokeStyle = "#f7e3ae"; g.lineWidth = 130;
-    g.beginPath(); g.moveTo(1200, -15000); g.lineTo(1200, 16000);
-    g.moveTo(-19000, 860); g.lineTo(21000, 860); g.stroke();
-    g.lineWidth = 80; g.beginPath();
-    g.moveTo(-14000, 860 + 0.554 * 15200); g.lineTo(16400, 860 - 0.554 * 15200);
-    g.moveTo(-14000, 860 - 0.554 * 15200); g.lineTo(16400, 860 + 0.554 * 15200);
+    g.strokeStyle = "#f7e3ae"; g.lineWidth = 260;
+    g.beginPath(); g.moveTo(1200, -50000); g.lineTo(1200, 50000);
+    g.moveTo(-62000, 860); g.lineTo(62000, 860); g.stroke();
+    g.lineWidth = 160; g.beginPath();
+    g.moveTo(-40000, 860 + 0.554 * 41200); g.lineTo(42400, 860 - 0.554 * 41200);
+    g.moveTo(-40000, 860 - 0.554 * 41200); g.lineTo(42400, 860 + 0.554 * 41200);
     g.stroke();
-    g.lineWidth = 70; g.beginPath();
-    g.ellipse(1200, 860, 900 * 1.345, 700 * 1.345, 0, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 140; g.beginPath();
+    g.ellipse(1200, 860, 1800 * 1.345, 1400 * 1.345, 0, 0, Math.PI * 2); g.stroke();
+    // avenues centre -> Atlas quarters
+    g.lineWidth = 190; g.beginPath();
+    villageQuarters().forEach(function (q) {
+      g.moveTo(1200, 860); g.lineTo(q.x, q.y);
+    });
+    g.stroke();
+    // distant mountain ridges + horizon depth
+    [[46000, 38000, 1400, "rgba(143,69,32,0.35)"],
+     [42000, 34500, 1100, "rgba(176,98,47,0.45)"],
+     [38500, 31500, 800, "rgba(110,51,24,0.55)"]].forEach(function (r) {
+      g.strokeStyle = r[3]; g.lineWidth = r[2];
+      g.setLineDash([2600, 900]);
+      g.beginPath(); g.ellipse(1200, 860, r[0], r[1], 0, 0, Math.PI * 2); g.stroke();
+      g.setLineDash([]);
+    });
     // farm valleys + river/wadi (terrain first, no houses there)
-    var GREENS = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e"];
+    var GREENS = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e", "#d9b45c", "#7a9a3e"];
     (L.farms || []).forEach(function (f) {
-      for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 175) {
-        for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 240) {
+      for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
+        for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 480) {
           var fdx = (fx - f.x) / f.rx, fdy = (fy - f.y) / f.ry;
           if (fdx * fdx + fdy * fdy >= 0.92) continue;
           g.fillStyle = GREENS[Math.floor(hashStr("farm" + fx + "," + fy) * 997) % GREENS.length];
-          g.fillRect(fx - 114, fy - 81, 228, 163);
+          g.fillRect(fx - 228, fy - 163, 456, 326);
         }
       }
     });
     function riverPath(g2, xFn, width, col) {
       g2.strokeStyle = col; g2.lineWidth = width; g2.lineCap = "round";
       g2.beginPath();
-      for (var ry = -15000; ry <= 16000; ry += 220) {
+      for (var ry = -50000; ry <= 50000; ry += 440) {
         var rx = xFn(ry);
-        if (ry === -15000) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
+        if (ry === -50000) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
       }
       g2.stroke();
     }
     if (L.riverX) {
-      riverPath(g, L.riverX, 620, "#4a8a35");
-      riverPath(g, L.riverX, 360, "#1f7a8c");
-      riverPath(g, L.wadiX, 300, "#d9b878");
-      riverPath(g, L.wadiX, 150, "#c9a45e");
+      riverPath(g, L.riverX, 1400, "#4a8a35");
+      riverPath(g, L.riverX, 860, "#3f7a2e");
+      riverPath(g, L.riverX, 660, "#1f7a8c");
+      riverPath(g, function (y) { return L.riverX(y) - 120; }, 240, "rgba(180,230,240,0.55)");
+      riverPath(g, L.wadiX, 680, "#d9b878");
+      riverPath(g, L.wadiX, 340, "#c9a45e");
+      riverPath(g, L.wadiX, 150, "#5a9a3e");
       g.fillStyle = "#8a653a";
-      [-2000, 860, 5000].forEach(function (by) {
-        g.fillRect(L.riverX(by) - 330, by - 55, 660, 110);
+      [-4860, 860, 9140].forEach(function (by) {
+        g.fillRect(L.riverX(by) - 660, by - 110, 1320, 220);
       });
+      // palm groves along river/wadi banks
+      var gr = seededRand(777);
+      for (var gi2 = 0; gi2 < 420; gi2++) {
+        var gy2 = -26000 + gr() * 56000;
+        var gx2 = (gi2 % 2 ? L.riverX(gy2) + (gr() > 0.5 ? 620 : -620)
+          : L.wadiX(gy2) + (gr() > 0.5 ? 460 : -460)) + (gr() - 0.5) * 300;
+        g.fillStyle = gi2 % 3 ? "#3f7a2e" : "#556b2f";
+        g.beginPath(); g.arc(gx2, gy2, 60 + gr() * 70, 0, Math.PI * 2); g.fill();
+      }
     }
     // gardens
     g.fillStyle = "#3f7a2e";
     L.gardens.forEach(function (gd) {
-      g.beginPath(); g.arc(gd.x, gd.y, 17, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(gd.x, gd.y, 34, 0, Math.PI * 2); g.fill();
     });
     // waiting tents (unnamed): uniform triangles in reserved plots
     var last = "";
@@ -8672,6 +9165,8 @@
       g.moveTo(h.x - h.w / 2, h.y); g.lineTo(h.x, h.y - h.h);
       g.lineTo(h.x + h.w / 2, h.y); g.closePath(); g.fill();
     });
+    drawQuarters2D(g, L, 0.02);
+    drawWall2D(g);
     return { canvas: c, x0: x0, y0: y0, k: k };
   }
   function drawCity2D(ctx, nk) {
@@ -8688,7 +9183,7 @@
     ctx.fillStyle = tints[1]; ctx.fillRect(1200, vy0, vx1 - 1200, 860 - vy0);
     ctx.fillStyle = tints[2]; ctx.fillRect(1200, 860, vx1 - 1200, vy1 - 860);
     ctx.fillStyle = tints[3]; ctx.fillRect(vx0, 860, 1200 - vx0, vy1 - 860);
-    if (sc < 0.16) {
+    if (sc < 0.08) {
       if (!cityTex2D) cityTex2D = buildCityTexture(L);
       if (cityTex2D) {
         ctx.save(); if (nk > 0.05) ctx.globalAlpha = 1 - nk * 0.25;
@@ -8699,16 +9194,16 @@
       }
     }
     // terrain: farm valleys + river/wadi + bridges (visible range)
-    var GREENS2 = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e"];
+    var GREENS2 = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e", "#d9b45c", "#7a9a3e"];
     (L.farms || []).forEach(function (f) {
       if (f.x + f.rx < vx0 || f.x - f.rx > vx1 || f.y + f.ry < vy0 || f.y - f.ry > vy1) return;
-      for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 175) {
-        for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 240) {
+      for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
+        for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 480) {
           var fdx = (fx - f.x) / f.rx, fdy = (fy - f.y) / f.ry;
           if (fdx * fdx + fdy * fdy >= 0.92) continue;
-          if (fx < vx0 - 240 || fx > vx1 + 240 || fy < vy0 - 175 || fy > vy1 + 175) continue;
+          if (fx < vx0 - 480 || fx > vx1 + 480 || fy < vy0 - 350 || fy > vy1 + 350) continue;
           ctx.fillStyle = GREENS2[Math.floor(hashStr("farm" + fx + "," + fy) * 997) % GREENS2.length];
-          ctx.fillRect(fx - 114, fy - 81, 228, 163);
+          ctx.fillRect(fx - 228, fy - 163, 456, 326);
         }
       }
     });
@@ -8716,63 +9211,71 @@
       var drawRiver = function (xFn, width, col) {
         ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = "round";
         ctx.beginPath();
-        for (var ry = Math.max(-5800, vy0 - 300); ry <= Math.min(7400, vy1 + 300); ry += 220) {
+        for (var ry = Math.max(-30000, vy0 - 600); ry <= Math.min(30000, vy1 + 600); ry += 440) {
           var rx = xFn(ry);
-          if (ry <= Math.max(-5800, vy0 - 300)) ctx.moveTo(rx, ry);
+          if (ry <= Math.max(-30000, vy0 - 600)) ctx.moveTo(rx, ry);
           else ctx.lineTo(rx, ry);
         }
         ctx.stroke();
       };
-      drawRiver(L.riverX, 620, "#4a8a35");
-      drawRiver(L.riverX, 360, dnMix("#1f7a8c", "#1a3a5e", nk));
-      drawRiver(L.wadiX, 300, "#d9b878");
-      drawRiver(L.wadiX, 150, "#c9a45e");
+      drawRiver(L.riverX, 1400, "#4a8a35");
+      drawRiver(L.riverX, 860, "#3f7a2e");
+      drawRiver(L.riverX, 660, dnMix("#1f7a8c", "#1a3a5e", nk));
+      drawRiver(function (y) { return L.riverX(y) - 120; }, 240, "rgba(180,230,240,0.5)");
+      drawRiver(L.wadiX, 680, "#d9b878");
+      drawRiver(L.wadiX, 340, "#c9a45e");
+      drawRiver(L.wadiX, 150, "#5a9a3e");
       ctx.fillStyle = "#8a653a";
-      [-2000, 860, 5000].forEach(function (by) {
-        if (by > vy0 - 200 && by < vy1 + 200)
-          ctx.fillRect(L.riverX(by) - 330, by - 55, 660, 110);
+      [-4860, 860, 9140].forEach(function (by) {
+        if (by > vy0 - 400 && by < vy1 + 400)
+          ctx.fillRect(L.riverX(by) - 660, by - 110, 1320, 220);
       });
     }
     // sandy lanes (visible only)
     ctx.strokeStyle = dnMix("#f2d492", "#5a4a72", nk);
-    ctx.lineWidth = 34; ctx.lineCap = "butt"; ctx.beginPath();
-    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 680) * 680; lx <= vx1; lx += 680) {
+    ctx.lineWidth = 68; ctx.lineCap = "butt"; ctx.beginPath();
+    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 1360) * 1360; lx <= vx1; lx += 1360) {
       ctx.moveTo(lx, vy0); ctx.lineTo(lx, vy1);
     }
-    for (var ly = 860 + Math.ceil((vy0 - 860) / 480) * 480; ly <= vy1; ly += 480) {
+    for (var ly = 860 + Math.ceil((vy0 - 860) / 960) * 960; ly <= vy1; ly += 960) {
       ctx.moveTo(vx0, ly); ctx.lineTo(vx1, ly);
     }
     ctx.stroke();
     // avenues + ring + diagonals
     ctx.strokeStyle = dnMix("#f7e3ae", "#665a82", nk);
-    ctx.lineWidth = 130; ctx.beginPath();
+    ctx.lineWidth = 260; ctx.beginPath();
     ctx.moveTo(1200, vy0); ctx.lineTo(1200, vy1); ctx.stroke();
-    ctx.lineWidth = 112; ctx.beginPath();
+    ctx.lineWidth = 224; ctx.beginPath();
     ctx.moveTo(vx0, 860); ctx.lineTo(vx1, 860); ctx.stroke();
-    ctx.lineWidth = 80; ctx.beginPath();
+    ctx.lineWidth = 190; ctx.beginPath();
+    villageQuarters().forEach(function (q) {
+      ctx.moveTo(1200, 860); ctx.lineTo(q.x, q.y);
+    });
+    ctx.stroke();
+    ctx.lineWidth = 160; ctx.beginPath();
     ctx.moveTo(vx0, 860 + 0.554 * (1200 - vx0));
     ctx.lineTo(vx1, 860 - 0.554 * (vx1 - 1200));
     ctx.moveTo(vx0, 860 - 0.554 * (1200 - vx0));
     ctx.lineTo(vx1, 860 + 0.554 * (vx1 - 1200)); ctx.stroke();
-    ctx.lineWidth = 70; ctx.beginPath();
-    ctx.ellipse(1200, 860, 900 * 1.345, 700 * 1.345, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 140; ctx.beginPath();
+    ctx.ellipse(1200, 860, 1800 * 1.345, 1400 * 1.345, 0, 0, Math.PI * 2);
     ctx.stroke();
     // gardens / palm squares (visible only)
     L.gardens.forEach(function (gd) {
       if (gd.x < vx0 || gd.x > vx1 || gd.y < vy0 || gd.y > vy1) return;
       ctx.fillStyle = "#3f7a2e";
-      ctx.beginPath(); ctx.arc(gd.x, gd.y, 17, 0, Math.PI * 2); ctx.fill();
-      if (sc > 0.3) palm(ctx, gd.x, gd.y + 8, 0.32, 0);
+      ctx.beginPath(); ctx.arc(gd.x, gd.y, 34, 0, Math.PI * 2); ctx.fill();
+      if (sc > 0.15) palm(ctx, gd.x, gd.y + 16, 0.64, 0);
     });
     // waiting tents (visible only): uniform tent centred in its
-    // reserved evolution plot (136x120), clear yard around it
+    // reserved evolution plot (272x240), clear yard around it
     var last = "";
     for (var i = 0; i < L.houses.length; i++) {
       var h = L.houses[i];
       if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
-      if (sc > 0.22) { // reserved plot yard
+      if (sc > 0.11) { // reserved plot yard 272x240
         ctx.fillStyle = "rgba(217,196,154,0.55)";
-        ctx.fillRect(h.x - 64, h.y - 56, 128, 112);
+        ctx.fillRect(h.x - 128, h.y - 112, 256, 224);
       }
       var col = hexCss(h.color);
       if (col !== last) { ctx.fillStyle = col; last = col; }
@@ -8781,29 +9284,167 @@
       ctx.lineTo(h.x + h.w / 2, h.y); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.2;
       ctx.stroke();
-      if (sc > 0.45) {
+      if (sc > 0.225) {
         ctx.fillStyle = "#5f3a20";
         ctx.beginPath();
-        ctx.moveTo(h.x - 8, h.y); ctx.lineTo(h.x, h.y - 20);
-        ctx.lineTo(h.x + 8, h.y); ctx.closePath(); ctx.fill();
+        ctx.moveTo(h.x - 16, h.y); ctx.lineTo(h.x, h.y - 40);
+        ctx.lineTo(h.x + 16, h.y); ctx.closePath(); ctx.fill();
       }
     }
     // house numbers: visible houses only, sufficient zoom, capped
-    if (sc > 0.5) {
+    if (sc > 0.25) {
       var drawnNums = 0;
-      ctx.font = "700 15px Tajawal, sans-serif";
+      ctx.font = "700 30px Tajawal, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (var ni = 0; ni < L.houses.length && drawnNums < 170; ni++) {
         var nh = L.houses[ni];
         if (nh.x < vx0 || nh.x > vx1 || nh.y < vy0 || nh.y > vy1) continue;
         var txt = String(nh.number);
-        var tw = ctx.measureText(txt).width + 12;
+        var tw = ctx.measureText(txt).width + 24;
         ctx.fillStyle = "rgba(255,249,234,0.96)";
-        rr(ctx, nh.x - tw / 2, nh.y - nh.h - 24, tw, 19, 9); ctx.fill();
-        ctx.strokeStyle = "rgba(199,154,59,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+        rr(ctx, nh.x - tw / 2, nh.y - nh.h - 48, tw, 38, 19); ctx.fill();
+        ctx.strokeStyle = "rgba(199,154,59,0.9)"; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.fillStyle = "#174F4A";
-        ctx.fillText(txt, nh.x, nh.y - nh.h - 14);
+        ctx.fillText(txt, nh.x, nh.y - nh.h - 28);
         drawnNums++;
+      }
+    }
+  }
+
+  function drawWall2D(ctx) {
+    // Elliptical city wall with gates (owner 02:45): centre inside
+    // holds mosque/monument/souq/library/well/premium/named ring;
+    // all waiting tents + Atlas quarters stand outside.
+    var gates = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+    villageQuarters().forEach(function (q) {
+      gates.push(Math.atan2((q.y - 860) / 1250, (q.x - 1200) / 1750));
+    });
+    ctx.strokeStyle = "#b97e3e"; ctx.lineWidth = 95; ctx.lineCap = "butt";
+    for (var i = 0; i < 180; i++) {
+      var a = i / 180 * Math.PI * 2;
+      var near = gates.some(function (g) {
+        var d = Math.abs(((a - g) % (Math.PI * 2) + Math.PI * 3) %
+          (Math.PI * 2) - Math.PI);
+        return d < 0.085;
+      });
+      if (near) continue;
+      ctx.beginPath();
+      ctx.ellipse(1200, 860, 1750, 1250, 0, a, a + Math.PI * 2 / 180 + 0.004);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#a86a34";
+    for (var ti = 0; ti < 24; ti++) {
+      var ta = ti / 24 * Math.PI * 2;
+      var tx = 1200 + Math.cos(ta) * 1750, ty = 860 + Math.sin(ta) * 1250;
+      ctx.beginPath(); ctx.arc(tx, ty, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#14665a";
+      ctx.beginPath(); ctx.arc(tx, ty, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#a86a34";
+    }
+  }
+  function drawQuarters2D(ctx, L, sc) {
+    villageQuarters().forEach(function (q) {
+      var accent = q.id === "baghdad" ? "#14665a"
+        : q.id === "damascus" ? "#c79a3b" : "#b3402e";
+      ctx.fillStyle = q.id === "baghdad" ? "rgba(20,102,90,0.16)"
+        : q.id === "damascus" ? "rgba(199,154,59,0.18)" : "rgba(179,64,46,0.15)";
+      ctx.beginPath();
+      ctx.ellipse(q.x, q.y, q.rx || 2450, q.ry || 1950, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(247,227,174,0.9)";
+      ctx.beginPath(); ctx.ellipse(q.x, q.y, 1050, 850, 0, 0, Math.PI * 2); ctx.fill();
+      if (q.id === "baghdad") {
+        ctx.strokeStyle = "#c98a4a"; ctx.lineWidth = 110;
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y, q.rx || 2450, q.ry || 1950, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#e8bc72"; rr(ctx, q.x - 420, q.y - 260, 840, 520, 24); ctx.fill();
+        ctx.fillStyle = "#14665a";
+        ctx.beginPath(); ctx.arc(q.x, q.y - 260, 300, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#C79A3B";
+        ctx.beginPath(); ctx.arc(q.x, q.y - 590, 34, 0, Math.PI * 2); ctx.fill();
+      } else if (q.id === "damascus") {
+        ctx.fillStyle = "#e8d5ae"; rr(ctx, q.x - 540, q.y - 300, 1080, 560, 24); ctx.fill();
+        ctx.fillStyle = "#c79a3b"; ctx.fillRect(q.x - 540, q.y - 300, 1080, 70);
+        ctx.fillStyle = "#14665a";
+        ctx.beginPath(); ctx.arc(q.x - 120, q.y - 300, 260, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#e8d5ae"; rr(ctx, q.x + 430, q.y - 880, 150, 900, 16); ctx.fill();
+        ctx.fillStyle = "#14665a";
+        ctx.beginPath(); ctx.moveTo(q.x + 405, q.y - 880);
+        ctx.lineTo(q.x + 505, q.y - 1060); ctx.lineTo(q.x + 605, q.y - 880);
+        ctx.closePath(); ctx.fill();
+        // old souq street
+        ctx.fillStyle = "#f7e3ae";
+        ctx.fillRect(q.x - 2300, q.y + 1040, 4600, 420);
+        for (var si2 = 0; si2 < 12; si2++)
+          drawStall(ctx, q.x - 1980 + si2 * 360, q.y + 1250, 2.2,
+            si2 % 2 ? "#174F4A" : "#8f4520", "#f0b35e", false);
+      } else {
+        ctx.fillStyle = "#f3e2c2"; rr(ctx, q.x - 560, q.y - 320, 1120, 580, 24); ctx.fill();
+        ctx.fillStyle = "#b3402e";
+        ctx.beginPath(); ctx.arc(q.x + 80, q.y - 320, 240, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f3e2c2"; rr(ctx, q.x - 760, q.y - 820, 160, 840, 16); ctx.fill();
+        ctx.fillStyle = "#14665a";
+        ctx.beginPath(); ctx.arc(q.x - 680, q.y - 820, 105, Math.PI, 0); ctx.closePath(); ctx.fill();
+        // red-white horseshoe arches
+        for (var ai2 = 0; ai2 < 7; ai2++) {
+          var ax3 = q.x - 420 + ai2 * 140;
+          ctx.strokeStyle = "#b3402e"; ctx.lineWidth = 34;
+          ctx.beginPath(); ctx.arc(ax3, q.y + 60, 58, Math.PI, 0); ctx.stroke();
+          ctx.strokeStyle = "#fff9ea"; ctx.lineWidth = 20;
+          ctx.beginPath(); ctx.arc(ax3, q.y + 60, 40, Math.PI, 0); ctx.stroke();
+        }
+        // river + bridge
+        ctx.fillStyle = "#3f7a2e"; ctx.fillRect(q.x - 2600, q.y + 1180, 5200, 540);
+        ctx.fillStyle = "#1f7a8c"; ctx.fillRect(q.x - 2600, q.y + 1260, 5200, 380);
+        ctx.fillStyle = "rgba(180,230,240,0.55)";
+        ctx.fillRect(q.x - 2600, q.y + 1400, 5200, 90);
+        ctx.fillStyle = "#c9a45e"; ctx.fillRect(q.x - 210, q.y + 1080, 420, 740);
+      }
+      pill(ctx, q.x, q.y - 1180, q.icon + " " + quarterName(q.id),
+        "800 120px Tajawal, sans-serif", "rgba(23,79,74,0.94)", "#F7EED8");
+    });
+  }
+  function drawLife2D(ctx, time) {
+    // treasure golden tent in the square (local, labelled in card)
+    if (treasureState().active) {
+      ctx.fillStyle = "#e8c766";
+      ctx.beginPath(); ctx.moveTo(700 - 85, 1120); ctx.lineTo(700, 970);
+      ctx.lineTo(700 + 85, 1120); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#a8741f"; ctx.lineWidth = 4; ctx.stroke();
+      pill(ctx, 700, 920, "🏺", "700 44px Tajawal, sans-serif",
+        "rgba(46,31,14,0.92)", "#f0b35e");
+    }
+    // battle winner banner over the monument
+    var bw = battleWinner();
+    if (bw) pill(ctx, 1200, 430, battleBannerLabel(bw),
+      "800 40px Tajawal, sans-serif", "#C79A3B", "#2E1F0E");
+    // grand caravan harbour -> square -> Baghdad
+    var cv = caravanState();
+    if (cv.active) {
+      var route = [[-31600, 860], [-18000, 860], [-6000, 860], [1200, 860],
+        [3600, -900], [5600, -2600]];
+      var segs = [], total = 0;
+      for (var i = 0; i < route.length - 1; i++) {
+        var len = Math.hypot(route[i + 1][0] - route[i][0],
+          route[i + 1][1] - route[i][1]);
+        segs.push(len); total += len;
+      }
+      ctx.font = "150px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (var ci = 0; ci < 12; ci++) {
+        var dist = Math.max(0, Math.min(1, cv.progress - ci * 0.0035)) * total;
+        var acc = 0, px = route[0][0], py = route[0][1];
+        for (var si3 = 0; si3 < segs.length; si3++) {
+          if (dist <= acc + segs[si3]) {
+            var kk = segs[si3] ? (dist - acc) / segs[si3] : 0;
+            px = route[si3][0] + (route[si3 + 1][0] - route[si3][0]) * kk;
+            py = route[si3][1] + (route[si3 + 1][1] - route[si3][1]) * kk;
+            break;
+          }
+          acc += segs[si3];
+        }
+        ctx.fillText("🐪", px, py - 60);
       }
     }
   }
@@ -8818,7 +9459,10 @@
     var cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 520;
     var vx0 = villageCam.x - cw / 2 / sc - 60, vx1 = villageCam.x + cw / 2 / sc + 60;
     var vy0 = villageCam.y - ch / 2 / sc - 60, vy1 = villageCam.y + ch / 2 / sc + 60;
-    var cap = sc < 0.08 ? 35 : sc < 0.2 ? 65 : 110;
+    var mood2 = (villageDn && villageDn.mood) || "day";
+    var cap = sc < 0.04 ? 35 : sc < 0.1 ? 65 : 110;
+    if (mood2 === "fajr") cap = Math.min(cap, 30);
+    if (mood2 === "dhuhr") cap = 110;
     var drawn = 0;
     for (var i = 0; i < walkers2D.length && drawn < cap; i++) {
       var w = walkers2D[i];
@@ -8826,7 +9470,7 @@
       var y = w.y + (w.dir < 2 ? w.side : 0);
       if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
       drawn++;
-      var s = Math.max(0.55, Math.min(1.15, sc * 1.6));
+      var s = Math.max(1.1, Math.min(2.3, sc * 3.2));
       var bob = villageReducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 2.2 * s;
       var swing = villageReducedMotion ? 0 : Math.sin(w.phase) * 6 * s;
       ctx.fillStyle = "rgba(107,63,36,0.25)";
@@ -8864,6 +9508,11 @@
     ctx.fillRect(villageCam.x - _cw / villageCam.scale, villageCam.y - _ch / villageCam.scale,
       _cw * 2 / villageCam.scale, _ch * 2 / villageCam.scale);
     drawCity2D(ctx, nk);
+    var L2 = cityLayout2D();
+    if (L2 && villageCam.scale >= 0.08) {
+      drawQuarters2D(ctx, L2, villageCam.scale);
+      drawWall2D(ctx);
+    }
     // dunes
     ctx.strokeStyle = "rgba(166,111,53,0.45)"; ctx.lineWidth = 5; ctx.lineCap = "round";
     var rand = seededRand(42);
@@ -8872,21 +9521,8 @@
       ctx.beginPath(); ctx.moveTo(dx, dy);
       ctx.quadraticCurveTo(dx + dw / 2, dy - 34 - rand() * 30, dx + dw, dy); ctx.stroke();
     }
-    // mountains of Madinah on the horizon
-    [[-500, 300, dnMix("#b0622f", "#2e2a4e", nk), 0.55],
-     [-500, 240, dnMix("#8f4520", "#262142", nk), 0.78],
-     [-500, 185, dnMix("#6e3318", "#1d1936", nk), 0.95]]
-      .forEach(function (layer, li) {
-        var r2 = seededRand(7 + li * 13);
-        ctx.fillStyle = layer[2]; ctx.globalAlpha = layer[3];
-        ctx.beginPath(); ctx.moveTo(layer[0], layer[1]);
-        for (var x = layer[0]; x <= 2900; x += 170) {
-          ctx.lineTo(x + 85, layer[1] - 70 - r2() * 120);
-          ctx.lineTo(x + 170, layer[1] - r2() * 36);
-        }
-        ctx.lineTo(2900, layer[1] + 160); ctx.lineTo(layer[0], layer[1] + 160);
-        ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-      });
+    // distant mountains/horizon live in the city texture + 3D rings;
+    // nothing mountain-shaped inside the walled centre.
     // square district ground tints (grid neighbourhoods)
     VILLAGE.districts.forEach(function (d) {
       ctx.fillStyle = d.tint;
@@ -8913,16 +9549,7 @@
       }
       ctx.stroke();
     });
-    // village wall milestone (ghost until 1000 houses)
     var count = villageHouses.length;
-    ctx.save();
-    ctx.strokeStyle = count >= 1000 ? "#a8662e" : "rgba(143,79,48,0.45)";
-    ctx.lineWidth = count >= 1000 ? 20 : 5;
-    if (count < 1000) ctx.setLineDash([22, 18]);
-    ctx.strokeRect(120, 180, 2160, 1400); ctx.restore(); // square wall
-    if (count < 1000) pill(ctx, 1200, 1605, "🔒 " + t("village_milestone_names")[2] +
-      " · " + VILLAGE.milestones[2], "700 23px Tajawal, sans-serif",
-      "rgba(46,31,14,0.9)", "#f0b35e");
     // square plaza
     ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);
     ctx.fillRect(1200 - 205, 860 - 150, 410, 300);
@@ -9023,7 +9650,7 @@
       var pos = housePos({ username: "plot" + plot, plot_index: plot,
         district: VILLAGE.districts[plot % 4].id });
       ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
-      ctx.strokeRect(pos.x - 65, pos.y - 45, 130, 90); // square plot
+      ctx.strokeRect(pos.x - 128, pos.y - 112, 256, 224); // reserved plot
       ctx.fillStyle = "rgba(169,111,53,0.45)";
       ctx.beginPath(); ctx.arc(pos.x, pos.y - 8, 5, 0, Math.PI * 2); ctx.fill();
     }
@@ -9033,14 +9660,23 @@
       return housePos(a).y - housePos(b).y;
     }).forEach(function (house) { drawHouse(ctx, house, time); });
     drawWalkers2D(ctx, time);
+    drawLife2D(ctx, time);
+    // named area wooden signs: zoomed-in only, no overview clutter
+    if (villageCam.scale >= 0.045 && window.AtharVillage3D &&
+        window.AtharVillage3D.areas) {
+      window.AtharVillage3D.areas.forEach(function (a) {
+        if (a.core && villageCam.scale < 0.12) return;
+        pill(ctx, a.x, a.y - 420, LANG === "en" ? a.en : a.ar,
+          "800 " + (a.core ? 54 : 92) + "px Tajawal, sans-serif",
+          "rgba(93,61,30,0.95)", "#F7EED8");
+      });
+    }
     // district signs (core + outer corners)
     VILLAGE.districts.forEach(function (d) {
-      pill(ctx, d.x, d.y - 360, "🌴 " + districtLabel(d.id),
-        "800 30px Tajawal, sans-serif", "rgba(23,79,74,0.92)", "#F7EED8");
-      var ox = 1200 + (d.x < 1200 ? -1 : 1) * 5200;
-      var oy = 860 + (d.y < 860 ? -1 : 1) * 3600;
+      var ox = 1200 + (d.x < 1200 ? -1 : 1) * 10400;
+      var oy = 860 + (d.y < 860 ? -1 : 1) * 7200;
       pill(ctx, ox, oy, "🌴 " + districtLabel(d.id),
-        "800 64px Tajawal, sans-serif", "rgba(23,79,74,0.92)", "#F7EED8");
+        "800 110px Tajawal, sans-serif", "rgba(23,79,74,0.92)", "#F7EED8");
     });
     // birds (daytime only)
     if (dn.daylight <= 0.22) return;

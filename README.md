@@ -1006,3 +1006,46 @@ trial first, live only on his approval.
   buttons, no entry), locked events/games cards (data-driven,
   opened one by one), labels depthTest-off above terrain, help
   line readable chip. Controls: awaiting Alasima-spec swap.
+
+- 2026-12-18 tents-4x + Atlas batch (cache
+  `athar-v2026-12-18-village-tents4x-atlas-wall-palace`): waiting +
+  named tents doubled AGAIN (116x96 map units in 272x240 reserved
+  evolution plots, grand house 208x176; named grid 272x240),
+  people/doors/labels/flags rescaled, gesture controls kept
+  (1-finger pan, 2-finger twist rotate, 2-finger vertical tilt,
+  pinch zoom). Walled centre: elliptical wall + towers + gates;
+  inside ONLY mosque, monument, souq, library, well, square,
+  premium plots, named ring and Beit al-Noor PALACE; all 60,000
+  waiting tents outside in tidy districts + Atlas quarters
+  Baghdad (round wall, green dome) / Damascus (Umayyad mosque,
+  souq street) / Cordoba (red-white horseshoe arches, river
+  bridge), travel chips + Atlas card linking `#/atlas/<slug>`,
+  no fake quests, locked venues/open world unchanged.
+  FUTURE_PLOTS: 20 completely empty reserved parcels around the
+  whole map (centre/quarters/venues/mid/edges/corners, invisible
+  to visitors, documented in village3d.js). 25 named areas with
+  wooden signs (zoom-only, AR+EN, tent cards show area).
+  Settlement title by real named+reserved count: قرية أَثَر ←
+  بلدة (100) ← مدينة (1,000) ← حاضرة (10,000) ← مملكة (30,000)
+  ← دولة (60,000), chip + monument card with next rank.
+  Super improvements: prayer-time mood (Fajr fog/quiet, Dhuhr
+  busy souq, Maghrib lanterns/smoke, Isha glow/stars; ?dn
+  overrides kept), weekly Hajj caravan Fri 16:00-18:00 Dubai
+  harbour→Baghdad (?caravan=1 preview), names/flags readable
+  afar with overview declutter, city battle Baghdad/Damascus/
+  Cordoba from REAL reservations this week (2 pts) + counted
+  participation days (1 pt) only, empty state, winner banner on
+  monument, daily Atlas treasure (sourced city question, correct
+  = golden tent in square that day, local + labelled, +10 XP
+  once), living weather (moving clouds, wind flags/canvas, Thu
+  rain then valley greens), starry night (milky way, shooting
+  stars, moon phase by date), 20s cinematic tour
+  harbour→monument→Baghdad→Damascus→Cordoba→centre (tap stops,
+  clip-clean, reduced-motion still). Scenery: layered mountains
+  + horizon, river banks/reeds/reflections, green wadi, palm
+  groves/trees/rocks/dunes, farm patchwork, sky gradient/clouds.
+  2D fallback mirrors layout/scale/wall/quarters/palace/areas/
+  night/caravan/treasure/battle/tour. Screenshots
+  alasima-preview/54-65. Publish: village3d.js, app.js,
+  index.html, styles.css, sw.js, README.md. Do NOT publish
+  shot3d.html/tmpthree.js (local screenshot harness, deleted).
