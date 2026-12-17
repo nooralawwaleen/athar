@@ -246,11 +246,11 @@
   // avenue, and garden/palm squares breaking up the blocks.
   var CITY = { count: 60000, cx: 1200, cy: 860, pitchX: 40, pitchY: 36,
     coreRx: 900, coreRy: 700, maxNorm: 9.2 };
-  var CITY_PALETTES = [
-    [0xd9822e, 0xc96a24, 0xe39a3e, 0xb85a1e, 0xe8b45e], // ansar terracotta/gold
-    [0xc9a83e, 0xa8a03e, 0xd8b84e, 0x8f9a3a, 0xe0c068], // nakhil olive/gold
-    [0xc95a2e, 0xb84a24, 0xd97a3e, 0xa83e1e, 0xe08a52], // souq deep terracotta
-    [0xc97a2e, 0xb86824, 0xd98e3e, 0xa85a1e, 0xe3a85e]  // bir warm amber
+  var CITY_PALETTES = [ // tent canvas colours per district
+    [0xf2e7d0, 0xe8dcc0, 0xdcc39a, 0xe6cf9f, 0xf7eed8], // ansar cream/sand
+    [0xdfe3c0, 0xcdd6a4, 0xe8e4c4, 0xbcc48e, 0xf0ecd2], // nakhil pale olive
+    [0xf0d9b8, 0xe4c39a, 0xd9a97e, 0xf2e0c4, 0xe8b98e], // souq warm canvas
+    [0xead9ae, 0xdcc08a, 0xf2e4c0, 0xd4ae72, 0xe6d2a2]  // bir amber canvas
   ];
   var CITY_ROOFS = [0x7a3e14, 0x8a4a1e, 0x6e3410, 0x96521f,
     0x14665a, 0x556b2f, 0xc79a3b, 0x8f2e1e]; // incl teal/olive/gold/red trims
@@ -296,6 +296,11 @@
         if (Math.abs(wx - riverX(wy)) < 300) continue;   // river + banks
         if (Math.abs(wx - wadiX(wy)) < 190) continue;    // dry wadi
         if (inFarm(wx, wy)) continue;                    // farm valleys
+        // Market buffer (owner 2026-12-18): no waiting houses inside
+        // the souq plaza or the east market street corridor.
+        var msx = (wx - 1850) / 460, msy = (wy - 1220) / 410;
+        if (msx * msx + msy * msy < 1) continue;
+        if (wx > 1250 && wx < 2350 && Math.abs(wy - 860) < 175) continue;
         var seed = hashStr("city" + gx + "," + gy);
         if (seed < 0.018) { gardens.push({ x: CITY.cx + dx, y: CITY.cy + dy,
           norm: norm, seed: seed }); continue; }      // garden square
@@ -312,10 +317,10 @@
       h.number = 24 + idx; // census numbering after the 23 real houses
       var s1 = hashStr("cw" + h.gx + "," + h.gy);
       var s2 = hashStr("ch" + h.gx + "," + h.gy);
-      h.w = 27 + s1 * 9; h.d = 22 + s2 * 8;
+      h.w = 30 + s1 * 5; h.d = 25 + s2 * 5; // bigger tents, clear gaps
       // varied real heights: most one storey, some two (owner 2026-12-18)
       var hs = hashStr("cht" + h.gx + "," + h.gy);
-      h.h = 27 + hs * 15 + (hs > 0.86 ? 13 : 0);
+      h.h = 32 + hs * 14; // tent ridge height
       h.color = CITY_PALETTES[h.district][Math.floor(h.seed * 997) % 5];
       h.roof = CITY_ROOFS[Math.floor(s1 * 997) % (s2 > 0.55 ? 8 : 4)];
       h.roofType = Math.floor(hashStr("crt" + h.gx + "," + h.gy) * 997) % 3;
@@ -420,7 +425,8 @@
     var cityChunks = [], cityRoofs = [], cityBlockMesh = null,
       cityBlockRoof = null, walkerMeshes = null, walkers = [];
     var numberSprites = [], numberTexCache = {}, lastNumberAt = 0, lastNumberKey = "";
-    var gardenMeshes = [], riverMat = null;
+    var gardenMeshes = [], riverMat = null, tentGlowMats = [],
+        caravan = [], vendors = [], rainPts = null, guestTent = null;
     var reducedMotion = false;
     try { reducedMotion = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -666,19 +672,25 @@
       street(0, 0, 2.1, 47, true);   // north-south avenue
       street(0, 0, 2.1, 63, false);  // east-west avenue
       // packed-earth square plaza (dirt only, no paving/fountain)
-      var plaza = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 6.2),
+      var plaza = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 9.6),
         new THREE.MeshStandardMaterial({ color: 0xd9c49a, roughness: 1,
           transparent: true, opacity: 0.82, depthWrite: false }));
       plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.028;
       plaza.receiveShadow = true; scene.add(plaza);
       // sahn-style diamond inlay + benches + lanterns around the plaza
-      for (var dz = 0; dz < 3; dz++) {
-        var dia = new THREE.Mesh(shared.boxGeo,
-          mat(dz % 2 ? 0x177e70 : 0xd9a441, { emissive: 0x6b4a10, emissiveIntensity: 0.18 }));
-        dia.scale.set(1.15, 0.05, 1.15); dia.rotation.y = Math.PI / 4;
-        dia.position.set(0, 0.045, -1.9 + dz * 1.9); scene.add(dia);
-      }
-      [[-3.6, -2.5], [3.6, -2.5], [-3.6, 2.5], [3.6, 2.5]].forEach(function (bp) {
+      // Clear ring around منارة أَثَر: gold-edged circle, nothing inside.
+      var monRing = new THREE.Mesh(new THREE.RingGeometry(3.1, 3.55, 40),
+        new THREE.MeshStandardMaterial({ color: 0xc79a3b, roughness: 0.7,
+          transparent: true, opacity: 0.85, depthWrite: false,
+          side: THREE.DoubleSide }));
+      monRing.rotation.x = -Math.PI / 2; monRing.position.y = 0.04;
+      monRing.receiveShadow = true; scene.add(monRing);
+      var monDisc = new THREE.Mesh(new THREE.CircleGeometry(3.1, 40),
+        new THREE.MeshStandardMaterial({ color: 0xe6d3a3, roughness: 1,
+          transparent: true, opacity: 0.9, depthWrite: false }));
+      monDisc.rotation.x = -Math.PI / 2; monDisc.position.y = 0.035;
+      monDisc.receiveShadow = true; scene.add(monDisc);
+      [[-5.9, -4.0], [5.9, -4.0], [-5.9, 4.0], [5.9, 4.0]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
         box(0.16, 0.42, 0.44, mat(0x5d3d1e), bp[0] - 0.65, 0.21, bp[1]);
@@ -780,7 +792,7 @@
         var p = to3D(d);
         var s = makeSign("" + opts.districtLabel(d.id),
           { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.1);
-        if (s) { s.position.set(p.x * 1.42, 5.6, p.z * 1.55); scene.add(s); }
+        if (s) { s.position.set(p.x * 1.12, 7.6, p.z * 1.18); scene.add(s); }
         d._sign = s;
       });
     }
@@ -833,9 +845,13 @@
     function buildCity() {
       var L = cityLayout();
       var dummy = new THREE.Object3D(), color = new THREE.Color();
-      var bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      var bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff,
+        emissive: 0xff9a3c, emissiveIntensity: 0 });
+      tentGlowMats.push(bodyMat);
       var roofMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-      var frontMat = new THREE.MeshLambertMaterial({ color: 0x3a2410 });
+      var frontMat = new THREE.MeshLambertMaterial({ color: 0x3a2410,
+        emissive: 0xffb45e, emissiveIntensity: 0 });
+      tentGlowMats.push(frontMat);
       // Unit-space geometries, scaled per house by the instance matrix.
       var parapetGeo = mergedBoxes([ // slab + rim walls + roof room
         [0, 0.035, 0, 1.1, 0.07, 1.1],
@@ -860,7 +876,7 @@
         var list = chunks[key];
         var byType = [[], [], []];
         list.forEach(function (h) { byType[h.roofType].push(h); });
-        var body = new THREE.InstancedMesh(shared.boxGeo, bodyMat, list.length);
+        var body = new THREE.InstancedMesh(pitchedGeo, bodyMat, list.length);
         var band = new THREE.InstancedMesh(shared.boxGeo, roofMat, list.length);
         var front = new THREE.InstancedMesh(frontGeo, frontMat, list.length);
         var roofs = [
@@ -876,13 +892,13 @@
           var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
             ht = h.h / WORLD_SCALE;
           dummy.rotation.set(0, 0, 0);
-          dummy.position.set(p.x, ht / 2, p.z); dummy.scale.set(w, ht, d);
+          dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht, d);
           dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
           body.setColorAt(i, color.setHex(h.color)
             .offsetHSL(0, 0.05, (h.seed - 0.5) * 0.09));
           // accent band under the roofline, district roof colour
-          dummy.position.set(p.x, ht - 0.045, p.z);
-          dummy.scale.set(w * 1.05, 0.09, d * 1.05);
+          dummy.position.set(p.x, 0.03, p.z);
+          dummy.scale.set(w * 1.05, 0.06, d * 1.05);
           dummy.updateMatrix(); band.setMatrixAt(i, dummy.matrix);
           band.setColorAt(i, color.setHex(h.roof));
           // door + windows on the street face
@@ -896,15 +912,10 @@
             var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
               ht = h.h / WORLD_SCALE;
             dummy.rotation.set(0, 0, 0);
-            if (type === 0) {          // flat parapet + roof room
-              dummy.position.set(p.x, ht, p.z); dummy.scale.set(w, 1, d);
-            } else if (type === 1) {   // pitched
-              dummy.position.set(p.x, ht, p.z);
-              dummy.scale.set(w * 1.12, 0.2 + h.seed * 0.16, d * 1.12);
-            } else {                   // dome
-              dummy.position.set(p.x, ht, p.z);
-              dummy.scale.set(w * 0.96, ht * 0.62, d * 0.96);
-            }
+            // tent cap in district accent, all three variants
+            dummy.position.set(p.x, ht * (0.66 + type * 0.05), p.z);
+            dummy.scale.set(w * (0.62 - type * 0.08),
+              ht * 0.36, d * (0.62 - type * 0.08));
             dummy.updateMatrix(); roofs[type].setMatrixAt(i, dummy.matrix);
             roofs[type].setColorAt(i, color.setHex(h.roof)
               .offsetHSL(0, 0.04, (h.seed - 0.5) * 0.06));
@@ -1034,7 +1045,7 @@
         var sign = makeSign("" + opts.districtLabel(d.id),
           { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8",
             border: "rgba(199,154,59,0.8)" }, 17);
-        if (sign) { sign.position.set(sx * cityW * 0.36, 7, sz * cityD * 0.36);
+        if (sign) { sign.position.set(sx * cityW * 0.30, 15, sz * cityD * 0.30);
           scene.add(sign); }
       });
       // garden / palm squares breaking up the blocks
@@ -1063,7 +1074,7 @@
       gardenMeshes = [gMesh, trunk, canopy];
       // market street: stalls lining the east avenue near the square
       for (var mi = 0; mi < 8; mi++) {
-        buildStall(3.4 + mi * 1.9, (mi % 2 ? 1.85 : -1.85), 0.82,
+        buildStall(9.2 + mi * 1.9, (mi % 2 ? 2.1 : -2.1), 0.82,
           [0x177e70, 0xb4653a, 0xd9a441][mi % 3], 0xf2d492, false);
       }
       // well square: packed-earth disc + benches around the bir well
@@ -1098,7 +1109,150 @@
         buildPalm(ansP.x - 2.6 + (ap % 3) * 2.6, ansP.z + 3.2 + Math.floor(ap / 3) * 2.2, 0.9);
       buildTerrain();
       buildWalkers();
+      buildVillageLife();
       buildNumberPool();
+    }
+
+    // Village life (owner approved 8, 2026-12-18): vendors, camel
+    // caravan market->well, golden guest tent, rare rain, adhan flow.
+    function figure(x, z, color, s) {
+      var g = new THREE.Group(); g.position.set(x, 0, z);
+      var body = cyl(0.16 * s, 0.3 * s, 0.82 * s, 8, mat(color), 0, 0.45 * s, 0, g);
+      body.castShadow = true;
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.17 * s, 9, 8),
+        mat(0xb87a4e));
+      head.position.y = 1.02 * s; g.add(head);
+      cyl(0.05, 0.22 * s, 0.26 * s, 8, mat(0xffffff), 0, 1.24 * s, 0, g);
+      scene.add(g); return g;
+    }
+    function camel(s) {
+      var g = new THREE.Group();
+      var hideM = mat(0xc49a68), darkM = mat(0x8a653a);
+      var body = box(1.5 * s, 0.72 * s, 0.62 * s, hideM, 0, 1.18 * s, 0, g);
+      body.castShadow = true;
+      var hump = box(0.62 * s, 0.42 * s, 0.5 * s, hideM, -0.08 * s, 1.68 * s, 0, g);
+      hump.rotation.z = 0.12;
+      box(0.7 * s, 0.16 * s, 0.72 * s, mat(0xb3402e), -0.08 * s, 1.94 * s, 0, g);
+      box(0.44 * s, 0.4 * s, 0.4 * s, darkM, -0.55 * s, 1.72 * s, 0.42 * s, g);
+      box(0.44 * s, 0.4 * s, 0.4 * s, darkM, -0.55 * s, 1.72 * s, -0.42 * s, g);
+      var neck = box(0.85 * s, 0.3 * s, 0.32 * s, hideM, 0.92 * s, 1.62 * s, 0, g);
+      neck.rotation.z = 0.72;
+      box(0.52 * s, 0.3 * s, 0.3 * s, hideM, 1.32 * s, 1.98 * s, 0, g);
+      var legs = [];
+      [[0.55, 0.2], [0.55, -0.2], [-0.55, 0.2], [-0.55, -0.2]].forEach(function (lp) {
+        var leg = cyl(0.07 * s, 0.055 * s, 0.95 * s, 6, hideM,
+          lp[0] * s, 0.48 * s, lp[1] * s, g);
+        legs.push(leg);
+      });
+      g.userData.legs = legs;
+      scene.add(g); return g;
+    }
+    var CARAVAN_ROUTE = [[17, 2.6], [9, 5.6], [0, 6.2], [-7, 6.4], [-11.5, 6.6]];
+    function caravanPos(u) {
+      var segs = [], total = 0;
+      for (var i = 0; i < CARAVAN_ROUTE.length - 1; i++) {
+        var a = CARAVAN_ROUTE[i], b = CARAVAN_ROUTE[i + 1];
+        var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        segs.push(len); total += len;
+      }
+      var d = ((u % 2) + 2) % 2; // ping-pong 0..2
+      var dist = (d < 1 ? d : 2 - d) * total;
+      var flip = d >= 1;
+      for (var j = 0; j < segs.length; j++) {
+        if (dist <= segs[j] || j === segs.length - 1) {
+          var a2 = CARAVAN_ROUTE[j], b2 = CARAVAN_ROUTE[j + 1];
+          var k = segs[j] ? Math.min(1, dist / segs[j]) : 0;
+          return { x: a2[0] + (b2[0] - a2[0]) * k,
+            z: a2[1] + (b2[1] - a2[1]) * k,
+            yaw: Math.atan2(-(b2[1] - a2[1]), b2[0] - a2[0]) + (flip ? Math.PI : 0) };
+        }
+        dist -= segs[j];
+      }
+      return { x: 17, z: 2.6, yaw: 0 };
+    }
+    function rainActive() {
+      try {
+        if (/[?&]rain=1/.test(location.search)) return true;
+        var parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Dubai", weekday: "short", hour: "numeric",
+          hour12: false }).formatToParts(new Date());
+        var wd = "", hr = -1;
+        parts.forEach(function (pt) {
+          if (pt.type === "weekday") wd = pt.value;
+          if (pt.type === "hour") hr = Number(pt.value);
+        });
+        return wd === "Thu" && hr === 16; // weekly rain hour
+      } catch (e) { return false; }
+    }
+    function buildVillageLife() {
+      // vendors behind market stalls
+      var stallSpots = [];
+      for (var mi = 0; mi < 8; mi++)
+        stallSpots.push([9.2 + mi * 1.9, (mi % 2 ? 2.1 : -2.1)]);
+      var souqP = to3D(opts.districts[2]);
+      for (var sp2 = 0; sp2 < 6; sp2++)
+        stallSpots.push([souqP.x - 5 + sp2 * 2.1, souqP.z + 3.6]);
+      stallSpots.forEach(function (sp, i) {
+        vendors.push(figure(sp[0], sp[1] + (sp[1] > 0 ? 1.05 : -1.05),
+          THOBES[i % THOBES.length], 1.25));
+      });
+      for (var ci = 0; ci < 4; ci++) caravan.push(camel(1.05 - ci * 0.06));
+      // golden guest tent at the plaza edge + label
+      guestTent = new THREE.Group(); guestTent.position.set(5.4, 0, 3.4);
+      var gGeo = new THREE.ConeGeometry(0.95, 1.9, 4); gGeo.rotateY(Math.PI / 4);
+      var gTent = new THREE.Mesh(gGeo, mat(0xd9a441, { flatShading: true,
+        emissive: 0x8a6414, emissiveIntensity: 0.35 }));
+      gTent.position.y = 1.0; gTent.castShadow = true; guestTent.add(gTent);
+      var gFlap = box(0.6, 0.9, 0.08, mat(0x6e2434), 0, 0.48, 0.62, guestTent);
+      gFlap.rotation.x = -0.4;
+      scene.add(guestTent);
+      try {
+        var gl = makeSign(opts.guestLabel ? opts.guestLabel() : "",
+          { bg: "rgba(46,31,14,0.94)", fg: "#F2D492",
+            border: "rgba(217,168,92,0.95)" }, 5.6);
+        if (gl) { gl.position.set(5.4, 3.1, 3.4); scene.add(gl); }
+      } catch (e) {}
+      // rain particles (visible only in the weekly rain window)
+      var N = 900, pos = new Float32Array(N * 3);
+      for (var ri = 0; ri < N; ri++) {
+        pos[ri * 3] = (hashStr("rainx" + ri) - 0.5) * 90;
+        pos[ri * 3 + 1] = hashStr("rainy" + ri) * 26;
+        pos[ri * 3 + 2] = (hashStr("rainz" + ri) - 0.5) * 90;
+      }
+      var rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      rainPts = new THREE.Points(rGeo, new THREE.PointsMaterial({
+        color: 0xbfe3f2, size: 0.16, transparent: true, opacity: 0.75,
+        depthWrite: false }));
+      rainPts.visible = rainActive() && !reducedMotion;
+      rainPts.frustumCulled = false;
+      scene.add(rainPts);
+      if (rainPts.visible && riverMat) riverMat.color.setHex(0x1d8ab0);
+    }
+    function updateVillageLife(t, dt) {
+      if (caravan.length && !reducedMotion) {
+        caravan.forEach(function (c, i) {
+          var pos = caravanPos(t * 0.012 - i * 0.045);
+          c.position.set(pos.x, Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
+          c.rotation.y = pos.yaw;
+          c.userData.legs.forEach(function (leg, li) {
+            leg.rotation.z = Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
+          });
+        });
+      }
+      vendors.forEach(function (v, i) {
+        v.rotation.y = Math.sin(t * 0.7 + i * 1.7) * 0.5;
+        v.position.y = reducedMotion ? 0 : Math.abs(Math.sin(t * 1.6 + i)) * 0.03;
+      });
+      if (rainPts && rainPts.visible && !reducedMotion) {
+        var arr = rainPts.geometry.attributes.position.array;
+        for (var i = 0; i < arr.length; i += 3) {
+          arr[i + 1] -= dt * 17;
+          if (arr[i + 1] < 0) arr[i + 1] = 26;
+        }
+        rainPts.geometry.attributes.position.needsUpdate = true;
+        rainPts.position.set(cam.target.x, 0, cam.target.z);
+      }
     }
     function buildNumberPool() {
       for (var i = 0; i < 110; i++) {
@@ -1337,7 +1491,23 @@
       if (!walkerMeshes) return;
       var dt = lastWalkerAt ? (now - lastWalkerAt) / 1000 : 0;
       lastWalkerAt = now;
-      if (!reducedMotion && !document.hidden) stepWalkers(walkers, dt);
+      if (!reducedMotion && !document.hidden) {
+        stepWalkers(walkers, dt);
+        var praying = false;
+        try { praying = !!(opts.prayerNow && opts.prayerNow()); } catch (e) {}
+        if (praying) walkers.forEach(function (w, wi) {
+          if (wi % 5 >= 3) return; // inner villagers stream to mosque
+          var mx = 1200, my = 745, dx = mx - w.x, dy = my - w.y;
+          var dist = Math.hypot(dx, dy);
+          if (dist > 130) {
+            w.x += dx / dist * w.speed * 1.25 * dt;
+            w.y += dy / dist * w.speed * 1.25 * dt;
+            w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 1) : (dy > 0 ? 2 : 3);
+          }
+        });
+        if (shared.doorLampMat && praying)
+          shared.doorLampMat.emissiveIntensity = 1.6; // minaret lantern
+      }
       if (!walkerDummy) walkerDummy = new THREE.Object3D();
       var capN = cam.radius > 170 ? 200 : cam.radius > 95 ? 320 : 420;
       if (qualityTier >= 2) capN = Math.min(capN, 240);
@@ -1433,6 +1603,7 @@
         mat(0xffd98a, { emissive: 0xffd98a, emissiveIntensity: 0.9 }), 0, y + 0.45, 0, g);
       crown.castShadow = false;
       box(0.8, 0.14, 0.8, mat(0xa8741f), 0, y + 0.87, 0, g);
+      g.scale.set(1.35, 1.35, 1.35);
       g.position.set(0, 0, 0);
       scene.add(g); monumentGroup = g;
       updateMonument(true);
@@ -1449,9 +1620,9 @@
       try { label = opts.monumentLabel(); } catch (e) {}
       if (label) {
         monumentSign = makeSign(label,
-          { bg: "rgba(23,42,36,0.94)", fg: "#F2D492", border: "rgba(199,154,59,0.9)" }, 4.4);
+          { bg: "rgba(23,42,36,0.94)", fg: "#F2D492", border: "rgba(199,154,59,0.9)" }, 5.4);
         if (monumentSign) {
-          monumentSign.position.set(0, 8.1, 0);
+          monumentSign.position.set(0, 10.6, 0);
           scene.add(monumentSign);
         }
       }
@@ -1475,7 +1646,7 @@
         if (!label) return;
         var sign = makeSign(label,
           { bg: "rgba(255,249,234,0.96)", fg: "#174F4A", border: "rgba(199,154,59,0.9)" }, 3.6);
-        if (sign) { sign.position.set(sp[1], 4.4, sp[2]); scene.add(sign); }
+        if (sign) { sign.position.set(sp[1], 6.8, sp[2]); scene.add(sign); }
       });
       // Empty plots visibly waiting for owners (opening-reel mechanic):
       // one sign over the next census plots.
@@ -1494,9 +1665,10 @@
       var made = makeLabelTexture(THREE, text, style);
       if (!made) return null;
       var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: made.tex, transparent: true, depthWrite: false }));
+        map: made.tex, transparent: true, depthWrite: false,
+        depthTest: false })); // labels never sink into terrain/houses
       sp.scale.set(width, width / made.aspect, 1);
-      sp.renderOrder = 20;
+      sp.renderOrder = 30;
       return sp;
     }
     function buildCelestial() {
@@ -1572,6 +1744,8 @@
       if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow;
       if (shared.doorLampMat) shared.doorLampMat.emissiveIntensity = dn.lampGlow;
       nightLights.forEach(function (pl) { pl.intensity = dn.night * 1.15; });
+      tentGlowMats.forEach(function (m) {
+        m.emissiveIntensity = dn.night * 0.38; }); // lantern camp
       if (stars) stars.material.opacity = dn.starOpacity * 0.95;
       if (moonMesh) {
         var mp = celestialPos(dn.moonT, Math.max(0.1, dn.moonElevation), 640);
@@ -2136,6 +2310,12 @@
         mat(0x6b3f24), n, false);
       var canopy = inst(new THREE.SphereGeometry(0.55, 10, 8),
         mat(0x5f7a35), n, false);
+      var tentGeo = new THREE.ConeGeometry(0.78, 1, 4);
+      tentGeo.rotateY(Math.PI / 4);
+      var tent = inst(tentGeo, mat(0xffffff, { flatShading: true,
+        emissive: 0xff9a3c, emissiveIntensity: 0 }), n);
+      tentGlowMats.push(tent.material);
+      var tentCap = inst(tentGeo, mat(0xffffff, { flatShading: true }), n, false);
       var doorFrame = inst(shared.boxGeo, mat(0x8a6a44), n);
       var lintel = inst(shared.boxGeo, shared.mats.brown, n);
       var win = inst(shared.winGeo, shared.mats.warmWin, n * 4, false);
@@ -2154,8 +2334,8 @@
         var p = to3D(opts.housePos(house));
         var big = house.username === "nooralawwaleen";
         // Wider, shorter proportions so each house reads as a house.
-        var w = big ? 2.6 : 1.78 + hashStr(house.username + "#w") * 0.34;
-        var h = big ? 1.75 : 1.18 + hashStr(house.username + "#h") * 0.3;
+        var w = big ? 3.2 : 2.3 + hashStr(house.username + "#w") * 0.4;
+        var h = big ? 2.1 : 1.55 + hashStr(house.username + "#h") * 0.35;
         var d = w * (0.82 + hashStr(house.username + "#dep") * 0.1);
         var yaw = 0; // square grid: every house faces its street
         var hs = house.house_style || {};
@@ -2176,6 +2356,65 @@
         var mudCol = wallMap[hs.wall] || pickHex(MUD, house.username);
         var accent = big ? 0x177e70
           : ACCENTS[Math.floor(hashStr(house.username + "#acc") * ACCENTS.length) % ACCENTS.length];
+        // Evolution stage (owner 2026-12-18): all houses reset to
+        // tent; days counted from 2026-12-18 only (server/device).
+        var evoDays = Number(house.participation_days) || 0;
+        var evoStage = house.reserved ? 0
+          : evoDays >= 20 ? 4 : evoDays >= 10 ? 3 : evoDays >= 5 ? 2
+          : evoDays >= 2 ? 1 : 0;
+        var isTent = evoStage === 0 && tier === 0;
+        if (isTent) {
+          var tentH = big ? 2.2 : 1.8;
+          place(plinth, i, 0, 0.06, 0, w * 1.14, 0.12, d * 1.14);
+          place(tent, i, 0, tentH / 2 + 0.1, 0, w * 0.98, tentH, d * 0.98);
+          tent.setColorAt(i, color.setHex(big ? 0xf2e7d0 : 0xe8dcc0));
+          place(tentCap, i, 0, tentH * 0.82 + 0.1, 0,
+            w * 0.4, tentH * 0.38, d * 0.4);
+          tentCap.setColorAt(i, color.setHex(accent));
+          // slanted door flap on the street face
+          dummy.position.set(p.x, 0.42, p.z + d * 0.4);
+          dummy.rotation.set(-0.52, 0, 0);
+          dummy.scale.set(0.55, 0.85, 1); dummy.updateMatrix();
+          door.setMatrixAt(i, dummy.matrix);
+          door.setColorAt(i, color.setHex(0x5d3d1e));
+          place(carpet, i, 0, 0.035, d / 2 + 0.55, 0.62, 0.07, 1.1);
+          [-0.62, 0.62].forEach(function (lx, lI) {
+            place(doorLamp, i * 2 + lI, lx, 0.62, d / 2 + 0.25, 0.16, 0.24, 0.16);
+            place(lampCap, i * 2 + lI, lx, 0.79, d / 2 + 0.25, 0.22, 0.06, 0.22);
+          });
+          for (var stp2 = 0; stp2 < 3; stp2++)
+            place(stepStone, i * 3 + stp2, 0, 0.035,
+              d / 2 + 1.15 + stp2 * 0.42, 0.62 - stp2 * 0.08, 0.07, 0.36);
+          place(pot, i * 2, 0.72, 0.17, d / 2 + 0.3, 0.3, 0.34, 0.3);
+          pot.setColorAt(i * 2, color.setHex(0xa85f38));
+          place(pot, i * 2 + 1, -0.72, 0.13, d / 2 + 0.28, 0.24, 0.26, 0.24);
+          pot.setColorAt(i * 2 + 1, color.setHex(0x96532f));
+          if (hs.tree && hs.tree !== "none") {
+            place(trunk, i, w * 0.82, 0.45, d / 2 + 0.35, 1, 1, 1);
+            place(canopy, i, w * 0.82, hs.tree === "palm" ? 1.25 : 1.05,
+              d / 2 + 0.35, hs.tree === "palm" ? 1.25 : 0.95,
+              hs.tree === "palm" ? 0.55 : 0.95, hs.tree === "palm" ? 1.25 : 0.95);
+            canopy.setColorAt(i, color.setHex(hs.tree === "palm" ? 0x4f7a35 : 0x77894e));
+          } else { hide(trunk, i); hide(canopy, i); }
+          if (house.founding)
+            place(star, i, w * 0.42, tentH + 0.55, d * 0.3, 1, 1, 1);
+          else hide(star, i);
+          [[body,1],[slab,1],[parapet,4],[upper,1],[drum,1],[domeStep,3],
+           [accentBand,4],[cornerStone,8],[merlon,10],[awning,6],[awnPost,2],
+           [signBoard,1],[roofRunner,2],[doorFrame,1],[lintel,1],[win,4],
+           [winFrame,4],[beam,5],[court,2],[tower,2],[towerDome,2],
+           [garden,1],[fountain,1],[gate,3]].forEach(function (mm) {
+            for (var hi = 0; hi < mm[1]; hi++) hide(mm[0], i * mm[1] + hi);
+          });
+          house._tentTop = tentH + 0.1;
+        } else {
+        hide(tent, i); hide(tentCap, i);
+        // Evolution visuals: 1 mud hut (small), 2 mud house,
+        // 3 two-storey (taller + upper room), 4 grand house.
+        if (evoStage === 1) { w *= 0.82; h *= 0.82; d *= 0.82; }
+        if (evoStage === 3) { h *= 1.4; }
+        if (evoStage === 4) { w *= 1.22; h *= 1.32; d *= 1.15; isDome = true; accent = 0xc79a3b; }
+        house._p3 = { x: p.x, z: p.z, w: w, h: h, yaw: yaw };
         // stone plinth + mud-brick body
         place(plinth, i, 0, 0.09, 0, w * 1.06, 0.18, d * 1.06);
         place(body, i, 0, h / 2 + 0.14, 0, w, h, d);
@@ -2233,7 +2472,7 @@
           roofRunner.setColorAt(i * 2, color.setHex(accent));
           place(roofRunner, i * 2 + 1, 0, top + 0.16, 0, 0.42, 0.05, d * 0.62);
           roofRunner.setColorAt(i * 2 + 1, color.setHex(accent));
-          if (hashStr(house.username + "#upper") > 0.62) {
+          if (evoStage >= 3 || hashStr(house.username + "#upper") > 0.62) {
             place(upper, i, -w * 0.22, top + 0.42, -d * 0.18, w * 0.44, 0.58, d * 0.46);
             upper.setColorAt(i, color.setHex(pickHex(MUD, house.username + "#upperc")));
           } else hide(upper, i);
@@ -2348,11 +2587,13 @@
           place(star, i, w * 0.42, top + (isDome ? 1.05 : 0.85), d * 0.3,
             tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1);
         else hide(star, i);
+        }
         // name label — always visible (user request), faded only when huge
         var isSel = selected && selected.username === house.username;
         var sp = labelSprite(house, isSel);
         if (sp) {
-          sp.position.set(p.x, top + (isDome ? 1.75 : 1.3) +
+          sp.position.set(p.x, (isTent ? house._tentTop + 0.85
+            : top + (isDome ? 1.75 : 1.3)) +
             ((Number(house.plot_index) || 0) % 2) * 0.34, p.z);
           labelGroup.add(sp);
           labels[house.username] = sp;
@@ -2363,7 +2604,8 @@
           if (emoji) {
             var poleH = 1.5;
             var pole = new THREE.Mesh(shared.poleGeo, shared.mats.brown);
-            pole.position.set(p.x - w * 0.34, top + poleH / 2, p.z - d * 0.28);
+            pole.position.set(p.x - w * 0.34,
+              (isTent ? house._tentTop * 0.55 : top) + poleH / 2, p.z - d * 0.28);
             pole.castShadow = true; flagGroup.add(pole);
             var tex = flagTexCache[house.country_code];
             if (!tex) { tex = makeFlagTexture(THREE, emoji); flagTexCache[house.country_code] = tex; }
@@ -2372,7 +2614,8 @@
                 new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide,
                   roughness: 0.85, transparent: true }));
               flag.userData.ownMat = true;
-              flag.position.set(p.x - w * 0.34 + 0.42, top + poleH - 0.34, p.z - d * 0.28);
+              flag.position.set(p.x - w * 0.34 + 0.42,
+                (isTent ? house._tentTop * 0.55 : top) + poleH - 0.34, p.z - d * 0.28);
               flag.castShadow = true;
               flagGroup.add(flag);
               flags.push({ mesh: flag, phase: hashStr(house.username + "#flag") * 6.28,
@@ -2393,7 +2636,7 @@
        cornerStone, merlon, awning, awnPost, doorLamp, lampCap, stepStone,
        pot, signBoard, roofRunner, door, doorFrame, lintel,
        win, winFrame, beam, court, star, plotRing, tower, towerDome, garden,
-       fountain, carpet, gate, trunk, canopy].forEach(function (m) {
+       fountain, carpet, gate, trunk, canopy, tent, tentCap].forEach(function (m) {
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       });
@@ -2523,6 +2766,7 @@
       if (riverMat && !reducedMotion)
         riverMat.opacity = 0.88 + Math.sin(now / 900) * 0.06;
       updateWalkers(now);
+      updateVillageLife(t, 0.016);
       updateCityVisibility();
       updateHouseNumbers(now);
       renderer.render(scene, camera);
@@ -2775,7 +3019,7 @@
             var p = to3D(d);
             var s = makeSign("" + opts.districtLabel(d.id),
               { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.8)" }, 4.1);
-            if (s) { s.position.set(p.x * 1.42, 5.6, p.z * 1.55); scene.add(s); d._sign = s; }
+            if (s) { s.position.set(p.x * 1.12, 7.6, p.z * 1.18); scene.add(s); d._sign = s; }
           });
           if (shared.mosqueSign) {
             var mp = shared.mosqueSign.position.clone();

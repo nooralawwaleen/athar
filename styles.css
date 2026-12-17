@@ -2222,3 +2222,38 @@ body.village-clip .village-scroll-cue{display:none!important}
   .village-page>.village-monument,.village-page>.village-currency{padding:16px}
   .village-page>.village-premium-line{margin-inline:16px}
 }
+
+/* House stage: tent only (2026-12-18 correction) */
+.house-stage{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#FFF8E8,#F7ECD2)}
+.house-stage h4{margin:0 0 10px;color:var(--teal)}
+.stage-now{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#FFF3D6,#EAD9B8);border:1px solid var(--gold);border-radius:12px;padding:10px 14px}
+.stage-ic{font-size:28px;line-height:1.2}
+.stage-now strong{font-size:17px}
+.stage-note{margin:9px 0 0;font-size:14px}
+
+/* Help line contrast (live verify 2026-12-18): readable chip */
+.village-page>.village-hint{opacity:1;color:#FFF6DE;font-weight:700;
+ background:linear-gradient(160deg,#1D5A52,#174F4A);
+ border:1px solid rgba(199,154,59,.65);border-radius:14px;
+ padding:10px 16px;margin:10px 16px 0;box-shadow:0 6px 18px rgba(23,42,36,.22)}
+@media(min-width:1012px){.village-page>.village-hint{margin-inline:auto}}
+
+/* Evolution ladder fits phone width (5 long stage names) */
+.ladder-step{min-width:0}
+.ladder-step small{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.ladder-arrow{flex:0 0 auto;font-size:11px}
+@media(max-width:640px){.ladder-step small{font-size:11.5px}.ladder-step b{font-size:10.5px;white-space:normal}}
+
+/* Open world locked (owner 2026-12-18) */
+.open-world-card .open-world-stage,.open-world-card .open-world-actions a{opacity:.72;filter:saturate(.55)}
+.open-world-badge{background:#174F4A!important;color:#F2D492!important}
+
+/* Locked events/games + evolution race (2026-12-18) */
+.village-event-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.village-event-card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;
+ padding:14px;border:1px solid rgba(199,154,59,.5);border-radius:16px;cursor:pointer;font-family:inherit;
+ background:linear-gradient(160deg,#FFFDF4,#F6E8C6);color:var(--ink)}
+.village-event-card small{opacity:.78;font-weight:600}
+.village-event-ic{font-size:26px}
+.village-race{font-weight:800;background:rgba(199,154,59,.14);border:1px dashed var(--gold2);
+ border-radius:12px;padding:10px 14px}

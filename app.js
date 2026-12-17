@@ -312,16 +312,16 @@
       village_hint: "اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدوير القرية، وباعد بين إصبعيك للتكبير. واضغط أي بيت لترى صاحبه.",
       open_world_h: "🌍 قرية أَثَر — العالم المفتوح",
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
-      open_world_badge: "جديد",
-      open_world_btn: "ادخل العالم المفتوح",
-      open_world_chip: "العالم المفتوح",
+      open_world_badge: "🔒 قريبًا",
+      open_world_btn: "🔒 العالم المفتوح قريبًا — نعدّل عليه",
+      open_world_chip: "🔒 العالم المفتوح قريبًا",
       village_scroll_cue: "⌄ انزل: العالم المفتوح وبناء بيتك والمزيد",
-      open_world_note: "تفتح بصفحة جديدة — الأفضل بالوضع الأفقي",
+      open_world_note: "🔒 قريبًا — نعدّل عليه الحين",
       open_world_my_house: "🏠 بيتي بالعالم المفتوح",
       open_world_photo: "📸 صورة بيتي ستوري",
       open_world_stats: "🏠 {n} بيت حقيقي · 🟢 {a} في القرية الآن",
-      open_world_visit: "🌍 زور بيته بالعالم المفتوح",
-      open_world_gate: "🔒 العالم المفتوح يفتح بعد ما تبني بيتك في القرية القديمة — ابنِ بيتك أولًا ثم ادخل وتجوّل فيه.",
+      open_world_visit: "🔒 العالم المفتوح قريبًا",
+      open_world_gate: "🔒 العالم المفتوح قريبًا — نعدّل عليه الحين، وبيفتح لكم بعد ما يجهز.",
       village_count: "🏠 {n} بيت في القرية",
       village_count_home: "🏠 {n} بيت مبني حتى الآن",
       village_found: "🏠 هذا بيت @{t}!",
@@ -340,7 +340,7 @@
       village_districts_h: "🗺️ مناطق القرية",
       village_how_h: "❓ كيف أبني بيتي؟",
       village_how_steps: ["1️⃣ علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen — ينحجز رقم بيتك ويظهر في التعداد الجاي 🏠",
-        "2️⃣ شارك كل يوم: إجابة صحيحة أو أذكار أو مهمة — أيام مشاركتك ترقّي بيتك من خيمة إلى ديوان ⭐",
+        "2️⃣ شارك كل يوم: إجابة صحيحة أو أذكار أو مهمة — بيتك يتطوّر من خيمة ⛺ إلى دار كبيرة 🏡",
         "3️⃣ ابحث بيوزرك فوق، شوف بيتك، وشاركه ستوري. كودك الخاص للملكية والتعديل والعالم المفتوح 🔑"],
       village_claim_btn: "ابنِ بيتي 🏠",
       village_claiming: "جارٍ بناء بيتك… 🧱",
@@ -361,10 +361,10 @@
       village_ctl_zoomin: "تكبير", village_ctl_zoomout: "تصغير",
       village_ctl_center: "الوسط", village_ctl_full: "شاشة كاملة",
       village_ctl_clip: "تصوير", village_offline_short: "⚠️ بدون اتصال — نعرض بيوت جهازك",
-      village_waiting_label: "🏠 60,000 بيت ينتظر صاحبه",
-      village_waiting_chip: "60,000 بيت ينتظر صاحبه",
-      village_waiting_house_h: "بيت رقم {n} — ينتظر صاحبه",
-      village_waiting_house_p: "هذا البيت مرقّم في تعداد القرية ولسه ما له صاحب. علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen وينحجز رقمك في التعداد الجاي.",
+      village_waiting_label: "⛺ 60,000 خيمة تنتظر صاحبها",
+      village_waiting_chip: "60,000 خيمة تنتظر صاحبها",
+      village_waiting_house_h: "خيمة رقم {n} — تنتظر صاحبها",
+      village_waiting_house_p: "هذه الخيمة مرقّمة في تعداد القرية ولسه ما لها صاحب. علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen وينحجز رقمك في التعداد الجاي.",
       village_waiting_cta: "🏠 علّق «بيتي + علم بلدك» واحجز بيتك",
       village_named_count: "{n} بيت باسم صاحبه",
       village_named_chip: "{n} بيت باسم",
@@ -373,19 +373,18 @@
       village_clip_exit: "خروج من وضع التصوير",
       village_welcome_h: "🏜️ مرحبًا بك في قرية أَثَر",
       village_welcome_steps: ["علّق «بيتي + علم بلدك» على مقطع القرية — ينحجز رقم بيتك ويظهر في التعداد الجاي",
-        "شارك كل يوم بإجابة صحيحة أو أذكار أو مهمة — بيتك يترقّى من خيمة إلى ديوان",
+        "شارك كل يوم بإجابة صحيحة أو أذكار أو مهمة — بيتك يتطوّر من خيمة إلى دار كبيرة",
         "ابحث بيوزرك فوق، شوف بيتك، وشاركه ستوري وادعُ أصحابك"],
       village_welcome_btn: "يلا، شوف القرية",
       village_house_no: "بيت رقم {n}",
       village_reserved_badge: "🏕️ محجوز — بانتظار التعداد",
-      village_ladder_h: "سلّم ترقية بيتك",
-      village_ladder_names: ["خيمة", "بيت", "مجلس", "مكتبة", "ديوان"],
-      village_ladder_icons: ["⛺", "🏠", "🪑", "📚", "👑"],
+      village_ladder_h: "سلّم تطوّر بيتك",
+      village_ladder_names: ["خيمة", "كوخ طيني", "بيت طيني", "بيت بطابقين", "دار كبيرة"],
+      village_ladder_icons: ["⛺", "🛖", "🏠", "🏘️", "🏡"],
       village_ladder_now: "⭐ أنت هنا",
-      village_ladder_next: "الترقية الجاية: {t} — باقي {n} يوم مشاركة",
-      village_ladder_done: "👑 وصلت أعلى مرحلة: ديوان أَثَر",
-      village_ladder_unknown: "أيام المشاركة تُحسب من إجاباتك الصحيحة وأذكارك ومهامك اليومية — تعليق واحد محسوب باليوم، بدون سبام. عدّاد الأيام يبدأ مع تفعيل التتبع، وما نخترع لك أرقامًا.",
-      village_ladder_mine: "أيام مشاركتك المحسوبة على هذا الجهاز: {n}",
+      village_ladder_next: "المرحلة الجاية: {t} — باقي {n} يوم مشاركة",
+      village_ladder_done: "🏡 وصلت أعلى مرحلة: دار كبيرة",
+      village_ladder_note: "كل البيوت بدأت من الخيمة في 18 ديسمبر 2026، وعدّ أيام المشاركة بدأ من يومها — إجابة صحيحة أو أذكار أو مهمة كل يوم تطوّر بيتك.",
       village_invite_btn: "👋 ادعُ صديقًا يبني جنبك",
       village_invite_text: "🏠 تعال ابنِ بيتك جنبي في قرية أَثَر! علّق «بيتي + علم بلدك» عند @nooralawwaleen، وهذا بيتي:",
       village_majlis_h: "🪑 مجلس الأصدقاء",
@@ -407,8 +406,14 @@
       village_monument_top_none: "لسه ما في نقاط مسجلة — كن أول اسم على المنارة.",
       village_census_h: "🧾 تعداد القرية",
       village_census_next: "رقم البيت الجاي في التعداد: {n}",
+      village_remaining: "باقي {n} خيمة",
+      village_race_h: "🏁 سباق أول خيمة تتطوّر إلى كوخ طيني",
+      village_race_none: "لسه ما في متصدر — أول أيام مشاركة تقرّب خيمة صاحبها من الكوخ الطيني. شارك اليوم وكن الأقرب!",
+      village_race_near: "الأقرب الآن: @{t} — باقي له {n} يوم مشاركة ويصير كوخًا طينيًا 🛖",
+      village_race_won: "🎉 أول خيمة تطوّرت! @{t} صارت خيمته كوخًا طينيًا 🛖",
+      village_event_locked: "🔒 {t} — قريبًا، تُفتح واحدة واحدة وتُعلن بقواعدها عند إطلاقها.",
       village_currency_h: "⭐ النجوم والعملات — وش الفرق؟",
-      village_currency_p: "نجومك ونقاطك (XP) من إجاباتك وأذكارك ومهامك تفتح الألعاب والفصول وترقّي بيتك. عملات الألعاب ونجوم أَثَر داخل العالم المفتوح للتجميل بس. ما في عملة وهمية جديدة.",
+      village_currency_p: "نجومك ونقاطك (XP) من إجاباتك وأذكارك ومهامك تفتح الألعاب والفصول وتطوّر بيتك. عملات الألعاب ونجوم أَثَر داخل العالم المفتوح للتجميل بس. ما في عملة وهمية جديدة.",
       village_landmarks: { mosque: "مسجد أَثَر", souq: "السوق", library: "المكتبة", caravan: "قافلة الأصدقاء", monument: "منارة أَثَر" },
       village_souq_p: "سوق القرية: الأراضي المميزة حول الساحة ومستويات البيوت الفخمة. اضغط أرضًا ذهبية على الخريطة أو عدّل بيتك من بطاقته.",
       village_reserve_btn: "🏕️ احجز رقمي",
@@ -846,16 +851,16 @@
       village_hint: "Drag with one finger to move the map, twist with two fingers to rotate the village, and pinch to zoom. Tap any house to see its owner.",
       open_world_h: "🌍 Athar Village — Open World",
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
-      open_world_badge: "New",
-      open_world_btn: "Enter the open world",
-      open_world_chip: "Open world",
+      open_world_badge: "🔒 Coming soon",
+      open_world_btn: "🔒 Open world coming soon — under renovation",
+      open_world_chip: "🔒 Open world soon",
       village_scroll_cue: "⌄ Scroll down: open world, build your house & more",
-      open_world_note: "Opens in a new page — best in landscape",
+      open_world_note: "🔒 Coming soon — we are working on it",
       open_world_my_house: "🏠 My house in the open world",
       open_world_photo: "📸 My house photo for Story",
       open_world_stats: "🏠 {n} real houses · 🟢 {a} in the village now",
-      open_world_visit: "🌍 Visit their house in the open world",
-      open_world_gate: "🔒 The open world unlocks after you build your house in the classic village — build it first, then come walk in it.",
+      open_world_visit: "🔒 Open world coming soon",
+      open_world_gate: "🔒 The open world is coming soon — we are working on it now and it will open when ready.",
       village_count: "🏠 {n} houses in the village",
       village_count_home: "🏠 {n} houses built so far",
       village_found: "🏠 This is @{t}'s house!",
@@ -874,7 +879,7 @@
       village_districts_h: "🗺️ Village districts",
       village_how_h: "❓ How do I build my house?",
       village_how_steps: ["1️⃣ Comment “my house + your flag” on the village clip at @nooralawwaleen — your house number is reserved for the next census 🏠",
-        "2️⃣ Take part daily: a correct answer, adhkar or a mission — participation days upgrade your house from tent to diwan ⭐",
+        "2️⃣ Take part daily: a correct answer, adhkar or a mission — your house evolves from a tent ⛺ to a grand house 🏡",
         "3️⃣ Search your username above, see your house, share it to your story. Your personal code is for ownership, editing and the open world 🔑"],
       village_claim_btn: "Build my house 🏠",
       village_claiming: "Building your house… 🧱",
@@ -895,10 +900,10 @@
       village_ctl_zoomin: "Zoom in", village_ctl_zoomout: "Zoom out",
       village_ctl_center: "Centre", village_ctl_full: "Fullscreen",
       village_ctl_clip: "Clip mode", village_offline_short: "⚠️ Offline — showing houses on your device",
-      village_waiting_label: "🏠 60,000 houses waiting for owners",
-      village_waiting_chip: "60,000 houses waiting for owners",
-      village_waiting_house_h: "House #{n} — waiting for its owner",
-      village_waiting_house_p: "This numbered census house has no owner yet. Comment “my house + your flag” on the village clip at @nooralawwaleen and your number is reserved for the next census.",
+      village_waiting_label: "⛺ 60,000 tents waiting for owners",
+      village_waiting_chip: "60,000 tents waiting for owners",
+      village_waiting_house_h: "Tent #{n} — waiting for its owner",
+      village_waiting_house_p: "This numbered census tent has no owner yet. Comment “my house + your flag” on the village clip at @nooralawwaleen and your number is reserved for the next census.",
       village_waiting_cta: "🏠 Comment “my house + your flag” to reserve",
       village_named_count: "{n} named houses",
       village_named_chip: "{n} named",
@@ -907,19 +912,18 @@
       village_clip_exit: "Exit clip mode",
       village_welcome_h: "🏜️ Welcome to Athar Village",
       village_welcome_steps: ["Comment “my house + your flag” on the village clip — your house number is reserved for the next census",
-        "Take part daily with a correct answer, adhkar or a mission — your house upgrades from tent to diwan",
+        "Take part daily with a correct answer, adhkar or a mission — your house evolves from a tent to a grand house",
         "Search your username above, see your house, share it to your story and invite friends"],
       village_welcome_btn: "Show me the village",
       village_house_no: "House #{n}",
       village_reserved_badge: "🏕️ Reserved — awaiting census",
-      village_ladder_h: "Your house upgrade ladder",
-      village_ladder_names: ["Tent", "House", "Majlis", "Library", "Diwan"],
-      village_ladder_icons: ["⛺", "🏠", "🪑", "📚", "👑"],
+      village_ladder_h: "Your house evolution",
+      village_ladder_names: ["Tent", "Mud hut", "Mud house", "Two-storey house", "Grand house"],
+      village_ladder_icons: ["⛺", "🛖", "🏠", "🏘️", "🏡"],
       village_ladder_now: "⭐ You are here",
-      village_ladder_next: "Next upgrade: {t} — {n} participation days to go",
-      village_ladder_done: "👑 Top level reached: Athar Diwan",
-      village_ladder_unknown: "Participation days count from correct answers, adhkar and daily missions — one counted comment a day, no spam. Day counting starts when tracking is enabled; we never invent numbers for you.",
-      village_ladder_mine: "Your participation days counted on this device: {n}",
+      village_ladder_next: "Next stage: {t} — {n} participation days to go",
+      village_ladder_done: "🏡 Top stage reached: Grand house",
+      village_ladder_note: "Every house restarted as a tent on 18 December 2026 and participation counting began that day — a correct answer, adhkar or a mission each day evolves your house.",
       village_invite_btn: "👋 Invite a friend to build beside you",
       village_invite_text: "🏠 Come build your house beside mine in Athar Village! Comment “my house + your flag” at @nooralawwaleen — this is my house:",
       village_majlis_h: "🪑 Friends' Majlis",
@@ -941,8 +945,14 @@
       village_monument_top_none: "No XP recorded yet — be the first name on the minaret.",
       village_census_h: "🧾 Village census",
       village_census_next: "Next house number in the census: {n}",
+      village_remaining: "{n} tents left",
+      village_race_h: "🏁 Race: first tent to evolve into a mud hut",
+      village_race_none: "No leader yet — the first participation days bring a tent closer to a mud hut. Take part today and be the nearest!",
+      village_race_near: "Nearest now: @{t} — {n} participation days from a mud hut 🛖",
+      village_race_won: "🎉 First tent evolved! @{t}'s tent is now a mud hut 🛖",
+      village_event_locked: "🔒 {t} — coming soon; events open one by one and are announced with their rules at launch.",
       village_currency_h: "⭐ Stars and coins — what is the difference?",
-      village_currency_p: "Your stars and XP from answers, adhkar and missions unlock games and chapters and upgrade your house. Game coins and Athar Stars in the open world are for cosmetics only. No new fake currency.",
+      village_currency_p: "Your stars and XP from answers, adhkar and missions unlock games and chapters and evolve your house. Game coins and Athar Stars in the open world are for cosmetics only. No new fake currency.",
       village_landmarks: { mosque: "Athar Mosque", souq: "The Market", library: "Library", caravan: "Friends' Caravan", monument: "Athar Minaret" },
       village_souq_p: "The village market: special plots around the plaza and luxury house tiers. Tap a golden plot on the map or customise your house from its card.",
       village_reserve_btn: "🏕️ Reserve my number",
@@ -4219,6 +4229,11 @@
       if (Math.abs(x - pp.x) < 205 && Math.abs(y - pp.y) < 165) return true;
     }
     if (Math.abs(x - 2100) < 135 && Math.abs(y - 920) < 115) return true; // grand market
+    // Market buffer (owner 2026-12-18: houses away from the souq):
+    // no named house inside the souq plaza or the east market street.
+    var msx = (x - 1850) / 370, msy = (y - 1220) / 330;
+    if (msx * msx + msy * msy < 1) return true;      // souq plaza
+    if (x > 1280 && Math.abs(y - 860) < 205) return true; // market street
     if (Math.abs(x - 330) < 135 && Math.abs(y - 1480) < 115) return true; // great well
     if (Math.abs(x - 2130) < 225 && Math.abs(y - 1440) < 135) return true; // oasis
     return false;
@@ -4428,20 +4443,34 @@
     el.classList.toggle("closed", left <= 0);
   }
   // ----- Alasima lessons, ATHAR way (owner order 2026-12-17) -----
-  // Full-screen city feel, search-to-house, 5-step house ladder,
-  // collective monument, friend majlis, simplified reservation.
-  // Honesty rules: levels/days/names only from real data; backend
+  // Full-screen city feel, search-to-house, collective monument,
+  // friend majlis, simplified reservation. House evolution ladder
+  // (owner 2026-12-18): خيمة ← كوخ طيني ← بيت طيني ← بيت بطابقين
+  // ← دار كبيرة; ALL houses reset to tent and participation
+  // counting starts 2026-12-18 (earlier days never count).
+  // Honesty rules: names/counts only from real data; backend
   // pieces (supabase-village-alasima.sql) degrade gracefully until
   // applied — local state is labelled as local, never shown as public.
-  var VILLAGE_LADDER_DAYS = [0, 2, 5, 10, 20]; // participation days per level
   var VILLAGE_MONUMENT_AT = [25, 100, 250, 500, 1000]; // houses per stage
   var villageParticipation = {}; // username -> days (server, when SQL live)
   var villageParticipationTried = {};
+  var VILLAGE_EPOCH = "2026-12-18"; // evolution reset day
+  var VILLAGE_LADDER_DAYS = [0, 2, 5, 10, 20];
   function myParticipationDays() {
-    // Real activity days recorded on this device (state.days).
+    // Real activity days on this device, from the reset day only.
     return Object.keys(state.days || {}).filter(function (k) {
-      return state.days[k];
+      return state.days[k] && k >= VILLAGE_EPOCH;
     }).length;
+  }
+  function houseEvolutionStage(house) {
+    if (!house || house.reserved) return 0;
+    var part = houseParticipationDays(house);
+    var days = part ? part.days : 0;
+    var lvl = 0;
+    VILLAGE_LADDER_DAYS.forEach(function (need, i) {
+      if (days >= need) lvl = Math.max(lvl, i);
+    });
+    return Math.min(4, lvl);
   }
   function houseParticipationDays(house) {
     if (house && villageParticipation[house.username] != null)
@@ -4452,39 +4481,26 @@
       return { days: myParticipationDays(), source: "device" };
     return null; // unknown — never invent
   }
-  function houseLadderLevel(house, days) {
-    if (house && house.reserved) return 0; // tent until census/build
-    var lvl = 1; // a built house is at least «بيت»
-    if (days != null) {
-      VILLAGE_LADDER_DAYS.forEach(function (need, i) {
-        if (days >= need) lvl = Math.max(lvl, i);
-      });
-    }
-    return Math.min(4, lvl);
-  }
   function houseLadderHtml(house) {
     var part = houseParticipationDays(house);
-    var days = part ? part.days : null;
-    var lvl = houseLadderLevel(house, days);
+    var days = part ? part.days : 0; // reset 2026-12-18: tent until counted
+    var lvl = houseEvolutionStage(house);
     var names = t("village_ladder_names"), icons = t("village_ladder_icons");
     var steps = names.map(function (name, i) {
       var cls = i < lvl ? "done" : i === lvl ? "now" : "locked";
       return '<div class="ladder-step ' + cls + '"><span class="ladder-ic">' +
         icons[i] + '</span><small>' + esc(name) + "</small>" +
-        (i === lvl ? '<b>' + esc(t("village_ladder_now").replace("{t}", name)) + "</b>" : "") +
+        (i === lvl ? '<b>' + esc(t("village_ladder_now")) + "</b>" : "") +
         "</div>";
     }).join('<span class="ladder-arrow" aria-hidden="true">←</span>');
-    var note;
-    if (lvl >= 4) note = t("village_ladder_done");
-    else if (days != null) {
-      note = fmt(t("village_ladder_next"), null, null,
-        Math.max(0, VILLAGE_LADDER_DAYS[lvl + 1] - days), names[lvl + 1]);
-      if (part.source === "device")
-        note += " · " + fmt(t("village_ladder_mine"), null, null, days);
-    } else note = t("village_ladder_unknown");
+    var note = lvl >= 4 ? t("village_ladder_done")
+      : fmt(t("village_ladder_next"), null, null,
+          Math.max(0, VILLAGE_LADDER_DAYS[lvl + 1] - days), names[lvl + 1]);
     return '<div class="house-ladder"><h4>🪜 ' + esc(t("village_ladder_h")) +
       '</h4><div class="ladder-row">' + steps + "</div>" +
-      '<p class="muted ladder-note">' + esc(note) + "</p></div>";
+      '<p class="muted ladder-note">' + esc(note) + "</p>" +
+      '<p class="muted ladder-note">' + esc(t("village_ladder_note")) +
+      "</p></div>";
   }
   // Participation tracking (server): record today for MY house with
   // owner-token proof; read days for any house. Both no-op until
@@ -4507,8 +4523,10 @@
       if (r && r.ok) {
         try { localStorage.setItem("athar-village-part-day", today); } catch (e) {}
         return r.json().then(function (days) {
-          if (typeof days === "number")
+          if (typeof days === "number") {
             villageParticipation[mine.username] = days;
+            mine.participation_days = days; drawVillage(0);
+          }
         });
       }
     }).catch(function () {});
@@ -4522,6 +4540,7 @@
       .then(function (days) {
         if (typeof days !== "number") return;
         villageParticipation[house.username] = days;
+        house.participation_days = days; drawVillage(0);
         if (villageSelected && villageSelected.username === house.username)
           openVillageSheet(findHouse(house.username) || house);
       }).catch(function () {});
@@ -4542,14 +4561,37 @@
       Math.round((count - prevAt) / (nextAt - prevAt) * 100))) : 100;
     return { count: count, stage: stage, nextAt: nextAt, pct: pct };
   }
+  function remainingTents() {
+    var named = villageHouses.filter(function (h) { return !h.reserved; }).length;
+    var reserved = villageHouses.filter(function (h) { return h.reserved; }).length;
+    return Math.max(0, 60000 - named - reserved);
+  }
+  function raceHtml() {
+    var best = null;
+    villageHouses.forEach(function (h) {
+      if (h.reserved) return;
+      var part = houseParticipationDays(h);
+      if (!part) return;
+      if (!best || part.days > best.days) best = { u: h.username, days: part.days };
+    });
+    var body;
+    if (best && best.days >= 2)
+      body = fmt(t("village_race_won"), null, null, null, best.u);
+    else if (best && best.days > 0)
+      body = fmt(t("village_race_near"), null, null, 2 - best.days, best.u);
+    else body = t("village_race_none");
+    return '<h4>' + esc(t("village_race_h")) + '</h4><p class="village-race">' +
+      esc(body) + "</p>";
+  }
   var monumentLeadersTried = false;
   function renderVillageMonument() {
     if (!villageHouses.length && !villageLoaded) mergeVillageHouses([]);
     var chip = $("#villageMonumentChip"), box = $("#villageMonument");
     var m = monumentState();
     var stageTxt = fmt(t("village_monument_stage"), m.stage, null, null);
-    if (chip) chip.innerHTML = "🗼 " + m.stage + "/5 · 🏠 " +
-      esc(t("village_waiting_chip")) + " · " +
+    if (chip) chip.innerHTML = "🗼 " + m.stage + "/5 · ⛺ " +
+      esc(fmt(t("village_remaining"), null, null,
+        remainingTents().toLocaleString("en-US"))) + " · " +
       esc(fmt(t("village_named_chip"), null, null, villageHouses.length));
     var cur = $("#villageCurrency");
     if (cur) cur.innerHTML = "<h3>" + esc(t("village_currency_h")) + "</h3><p>" +
@@ -4591,7 +4633,10 @@
         : t("village_monument_done")) + "</p>" +
       '<h4>' + esc(t("village_monument_top_h")) + "</h4>" + topHtml +
       '<p class="muted">' + esc(t("village_monument_top_note")) + "</p>" +
+      raceHtml() +
       '<h4>' + esc(t("village_census_h")) + "</h4><p>" +
+      esc(fmt(t("village_remaining"), null, null,
+        remainingTents().toLocaleString("en-US"))) + " · " +
       esc(t("village_waiting_chip")) + " · " +
       esc(fmt(t("village_named_count"), null, null, m.count)) +
       (villageOffline ? " (" + esc(t("village_founding_fallback")) + ")" : "") +
@@ -4614,7 +4659,9 @@
       "<p>" + esc(m.nextAt
         ? fmt(t("village_monument_progress"), Math.max(0, m.nextAt - m.count), null, m.count)
         : t("village_monument_done")) + "</p>" +
-      "<p>🏠 " + esc(t("village_waiting_chip")) + " · " +
+      "<p>⛺ " + esc(fmt(t("village_remaining"), null, null,
+        remainingTents().toLocaleString("en-US"))) + " · " +
+      esc(t("village_waiting_chip")) + " · " +
       esc(fmt(t("village_named_count"), null, null, m.count)) +
       (villageOffline ? " (" + esc(t("village_founding_fallback")) + ")" : "") +
       " · " + esc(fmt(t("village_census_next"), null, null, nextPlot())) + "</p>" +
@@ -4662,7 +4709,7 @@
     rail.innerHTML =
       '<a class="village-landmark village-landmark-ow" id="villageOpenWorldChip"' +
       ' href="open-world.html" target="_blank" rel="noopener">' +
-      '<span aria-hidden="true">🌍</span>' + esc(t("open_world_chip")) + "</a>" +
+      '<span aria-hidden="true">🔒</span>' + esc(t("open_world_chip")) + "</a>" +
       items.map(function (it) {
         return '<button class="village-landmark" type="button" data-landmark="' +
           it[0] + '"><span aria-hidden="true">' + it[1] + "</span>" +
@@ -6902,7 +6949,7 @@
     sheet.innerHTML =
       '<button class="close village-sheet-close" id="villageSheetClose" type="button" aria-label="' +
         esc(t("close_label")) + '">✕</button>' +
-      "<h3>🏠 " + esc(fmt(t("village_waiting_house_h"), null, null, h.number)) + "</h3>" +
+      "<h3>⛺ " + esc(fmt(t("village_waiting_house_h"), null, null, h.number)) + "</h3>" +
       '<p class="house-meta">' + esc(districtLabel(dId)) + " · " +
       esc(t("village_waiting_chip")) + "</p>" +
       "<p>" + esc(t("village_waiting_house_p")) + "</p>" +
@@ -7266,7 +7313,7 @@
   function searchVillage(raw) {
     var numMatch = String(raw == null ? "" : raw).trim()
       .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
-      .match(/^(?:بيت\s*)?#?(\d{1,6})$/);
+      .match(/^(?:(?:بيت|خيمة|house|tent)\s*)?#?(\d{1,6})$/i);
     if (numMatch) {
       var num = Number(numMatch[1]);
       return fetchVillageHouses().then(function () {
@@ -7362,11 +7409,41 @@
           '<small>' + count + " / " + at + "</small></div>";
       }).join("") + "</div>";
   }
+  // Locked events/games (owner 2026-12-18): ATHAR-flavoured
+  // equivalents, opened one by one later. Data-driven so the
+  // catalogue can swap names/teasers without code changes.
+  var VILLAGE_EVENTS_LOCKED = [
+    { icon: "⛺", ar: "سباق الخيام", en: "Tent Race",
+      arT: "خيمتك تتسابق بالأيام حتى تتطوّر أول وحدة", enT: "Your tent races by participation days to evolve first" },
+    { icon: "🏺", ar: "الأثر المخفي", en: "Hidden Athar",
+      arT: "أثر مخفي في الخريطة يبحث عنه أهل القرية", enT: "A hidden relic in the map for villagers to find" },
+    { icon: "🌿", ar: "تحدي الأذكار", en: "Adhkar Challenge",
+      arT: "أذكار يومية تنوّر فانوس خيمتك", enT: "Daily adhkar light your tent lantern" },
+    { icon: "🐪", ar: "قافلة الأصدقاء", en: "Friends Caravan",
+      arT: "كوّن قافلتك مع أصحابك وسيروا معًا", enT: "Form a caravan with friends and travel together" },
+    { icon: "🏺", ar: "سوق الجمعة", en: "Friday Market",
+      arT: "سوق أسبوعي عند الساحة بعروض أهل القرية", enT: "A weekly market at the square" },
+    { icon: "🚪", ar: "كلمة اليوم", en: "Word of the Day",
+      arT: "كلمة خلف باب خيمتك كل يوم", enT: "A word behind your tent door every day" }
+  ];
   function renderVillageEvents() {
     var box = $("#villageEvents"); if (!box) return;
-    box.innerHTML = '<ul class="village-events">' +
-      t("village_events").map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") +
-      '</ul><p class="muted">' + t("village_events_note") + "</p>";
+    var ar = LANG !== "en";
+    box.innerHTML = '<div class="village-event-cards">' +
+      VILLAGE_EVENTS_LOCKED.map(function (e, i) {
+        return '<button class="village-event-card" type="button" data-event="' + i + '">' +
+          '<span class="village-event-ic" aria-hidden="true">' + e.icon + "</span>" +
+          "<strong>" + esc(ar ? e.ar : e.en) + "</strong>" +
+          "<small>" + esc(ar ? e.arT : e.enT) + "</small>" +
+          '<span class="badge">🔒 ' + (ar ? "قريبًا" : "Coming soon") + "</span></button>";
+      }).join("") + '</div><p class="muted">' + t("village_events_note") + "</p>";
+    box.querySelectorAll("[data-event]").forEach(function (btn) {
+      btn.onclick = function () {
+        var e = VILLAGE_EVENTS_LOCKED[Number(btn.dataset.event)];
+        toast(fmt(t("village_event_locked"), null, null, null, ar ? e.ar : e.en));
+        track("village_event_locked", e.en);
+      };
+    });
   }
   function renderVillage() {
     var count = villageHouses.length;
@@ -7492,25 +7569,17 @@
     // village (owner rule 2026-12-16): no bound house, no entry —
     // show the invitation and take them to the build section.
     function openWorldGate(e) {
-      var mine = null;
-      try { mine = boundHouse(); } catch (err) {}
-      if (mine && mine.username) return false;
+      // LOCKED (owner 2026-12-18): «قريبًا بنعدل عليه بعدين» —
+      // no entry from chip/card/buttons until he reopens it.
       if (e) e.preventDefault();
       var gate = $("#openWorldGate");
       if (gate) {
         gate.textContent = t("open_world_gate");
         gate.classList.remove("hidden");
       }
-      var acc = $("#villageClaimAcc");
-      if (acc) {
-        acc.open = true;
-        // Instant jump (CSS smooth-scroll can stall under the 3D load)
-        var de = document.documentElement, prevSb = de.style.scrollBehavior;
-        de.style.scrollBehavior = "auto";
-        acc.scrollIntoView({ behavior: "auto", block: "center" });
-        de.style.scrollBehavior = prevSb;
-      }
-      track("open_world_gate", "no-house");
+      var card = $("#openWorldCard");
+      if (card && gate) gate.scrollIntoView({ behavior: "auto", block: "center" });
+      track("open_world_gate", "locked-soon");
       return true;
     }
     if (owStage) {
@@ -7542,14 +7611,7 @@
           a.id === "openWorldMyHouse" || a.id === "openWorldPhoto") return;
       openWorldGate(e);
     });
-    // Warm the game page in the background so entering feels instant;
-    // the service worker then serves it stale-while-revalidate.
-    if (!document.querySelector('link[data-ow-prefetch]')) {
-      var pf = document.createElement("link");
-      pf.rel = "prefetch"; pf.href = "open-world.html";
-      pf.setAttribute("data-ow-prefetch", "1");
-      document.head.appendChild(pf);
-    }
+    // Open world locked: no prefetch, no entry (owner 2026-12-18).
     var helpBtn = $("#villageHelpBtn");
     if (helpBtn) helpBtn.onclick = openVillageWelcome;
     var monumentChip = $("#villageMonumentChip");
@@ -8026,6 +8088,14 @@
       },
       landmarkLabel: function (id) { return t("village_landmarks")[id] || ""; },
       waitingLabel: function () { return t("village_waiting_label"); },
+      guestLabel: function () {
+        var g = villageGuest().guest;
+        return "⛺ " + (LANG === "en" ? "Village Guest: " + g.nameEn
+          : "ضيف القرية: " + g.nameAr);
+      },
+      prayerNow: function () {
+        try { return !!mosquePrayerState().current; } catch (e) { return false; }
+      },
       onMonumentTap: function () { gotoLandmark("monument"); },
       onWaitingTap: function (h) {
         gotoWaitingHouse(h); track("village_waiting_tap", String(h.number));
@@ -8100,6 +8170,9 @@
     return out;
   }
   function drawVillage(time) {
+    var mineH = boundHouse();
+    if (mineH && mineH.participation_days == null)
+      mineH.participation_days = myParticipationDays();
     if (village3D && village3D.isReady()) {
       village3D.sync(villageHouses, villageSelected, LANG);
       return;
@@ -8233,6 +8306,46 @@
       ellipse(ctx, x, y + 6, w * 0.85 * pulse, w * 0.3 * pulse); ctx.stroke();
       ctx.strokeStyle = "rgba(199,154,59,0.45)"; ctx.lineWidth = 11;
       ellipse(ctx, x, y + 6, w * 0.95 * pulse, w * 0.36 * pulse); ctx.stroke();
+    }
+    if (houseEvolutionStage(house) === 0 && !tier) {
+      // Tent stage (all houses reset 2026-12-18): canvas tent + flap.
+      var tw = w * 1.15, th = h * 1.05;
+      var tg = ctx.createLinearGradient(x, y - th, x, y);
+      tg.addColorStop(0, "#e8dcc0"); tg.addColorStop(1, "#c9b083");
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(x - tw / 2, y); ctx.lineTo(x, y - th); ctx.lineTo(x + tw / 2, y);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(107,63,36,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.6;
+      [-0.28, 0.28].forEach(function (o) {
+        ctx.beginPath(); ctx.moveTo(x + o * tw, y);
+        ctx.lineTo(x + o * tw * 0.25, y - th * 0.72); ctx.stroke();
+      });
+      ctx.fillStyle = "#8a653a";
+      ctx.fillRect(x - 2, y - th - 12, 4, 14);
+      ctx.fillStyle = "#5d3d1e";
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.14, y); ctx.lineTo(x, y - th * 0.52);
+      ctx.lineTo(x + w * 0.14, y); ctx.closePath(); ctx.fill();
+      if (house.country_code && flagEmoji(house.country_code)) {
+        ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.moveTo(x - tw * 0.34, y - th * 0.62);
+        ctx.lineTo(x - tw * 0.34, y - th * 0.62 - 52); ctx.stroke();
+        ctx.font = "34px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(flagEmoji(house.country_code), x - tw * 0.34 + 3, y - th * 0.62 - 40);
+      }
+      if (big) pill(ctx, x, y - th - 34, "⛺ " + t("village_noor_house") + " · 0",
+        "700 25px Tajawal, sans-serif", "#174F4A", "#F7EED8");
+      else {
+        var tlabel = (house.founding ? "⭐ @" : "@") +
+          (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username) +
+          " · " + (Number(house.plot_index) || 0);
+        pill(ctx, x, y - th - 30, tlabel, "700 21px Tajawal, sans-serif",
+          selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#f0b35e");
+      }
+      return;
     }
     // side wall (oblique depth)
     ctx.fillStyle = "#a8662e";

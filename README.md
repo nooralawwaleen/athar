@@ -889,11 +889,15 @@ trial first, live only on his approval.
   for ownership/editing/open-world. Search-not-found gains a reserve
   button; admin village tab gains a census queue (generate each
   person's code from there). Reservation never grants ownership.
-- House card: house number, owner, flag, district, 5-step ladder
-  (خيمة → بيت → مجلس → مكتبة → ديوان at 0/2/5/10/20 participation
-  days) with next unlock + exact days left from real data only
-  (server participation, else own-device activity days labelled as
-  such, else an honest "counting starts with tracking" note).
+- House card: house number, owner, flag, district, evolution
+  ladder خيمة ← كوخ طيني ← بيت طيني ← بيت بطابقين ← دار كبيرة
+  (0/2/5/10/20 participation days; owner 2026-12-18 — all houses
+  reset to tent, counting starts 2026-12-18, «أنت هنا» on خيمة,
+  exact days to next stage; named houses render as tents at
+  stage 0 in 3D/2D, paid tiers keep their look). Layout same day:
+  market buffer (no houses in souq plaza / east market street),
+  smaller waiting-house footprints with clear gaps, منارة أَثَر on
+  an enlarged plaza with a clear gold ring.
   Invite-a-friend share + 4-friend مجلس (create/invite; local until
   SQL applied, labelled as such; no adjacency promise).
 - Collective monument card: 5 stages by real house count
@@ -989,3 +993,16 @@ trial first, live only on his approval.
   size: first view + 🌍 chip + scroll cue/peek, scroll to open-world
   card + claim card, search username + «بيت 1234», house ladder,
   monument sheet, landmark opens, reserve flow, admin census queue.
+
+- 2026-12-18 later batch (v10): 60,000 waiting TENTS (canvas
+  colours per district, bigger footprints, clear gaps), named
+  tents at reset with evolution visuals per stage, remaining-tents
+  counter (60000 − named − reserved), first-to-evolve race card
+  (real participation only), night lantern-camp glow, waving flags
+  over named tents, market vendors + camel caravan market→well,
+  adhan flow to mosque + minaret lantern at prayer times, golden
+  guest tent with weekly guest name, weekly rain Thu 16:00 Dubai
+  (?rain=1 preview), open world LOCKED 🔒 «قريبًا» (chip/card/
+  buttons, no entry), locked events/games cards (data-driven,
+  opened one by one), labels depthTest-off above terrain, help
+  line readable chip. Controls: awaiting Alasima-spec swap.

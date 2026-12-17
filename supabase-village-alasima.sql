@@ -138,7 +138,10 @@ end $$;
 revoke all on function public.admin_delete_village_reservation(text) from public, anon;
 grant execute on function public.admin_delete_village_reservation(text) to authenticated;
 
--- ---------- 2) Participation days (house ladder) ----------
+-- ---------- 2) Participation days (house evolution ladder) ----------
+-- Evolution: خيمة(0) كوخ طيني(2) بيت طيني(5) بيت بطابقين(10)
+-- دار كبيرة(20). ALL houses reset to tent; counting starts
+-- 2026-12-18 — earlier rows never count (owner 2026-12-18).
 create table if not exists public.village_participation (
   username text not null
     check (username ~ '^[a-z0-9._]{1,30}$'),
@@ -175,7 +178,8 @@ begin
   values (v_username, v_source)
   on conflict (username, day) do nothing;
   select count(*)::integer into v_days
-    from public.village_participation p where p.username = v_username;
+    from public.village_participation p
+   where p.username = v_username and p.day >= date '2026-12-18';
   return v_days;
 end $$;
 revoke all on function public.record_village_participation(text, text, text) from public;
@@ -186,7 +190,8 @@ create or replace function public.house_participation_days(p_username text)
 returns integer language sql security definer
 set search_path = public, pg_temp as $$
   select count(*)::integer from public.village_participation
-   where username = lower(regexp_replace(btrim(coalesce(p_username, '')), '^@+', ''));
+   where username = lower(regexp_replace(btrim(coalesce(p_username, '')), '^@+', ''))
+     and day >= date '2026-12-18';
 $$;
 revoke all on function public.house_participation_days(text) from public;
 grant execute on function public.house_participation_days(text)
