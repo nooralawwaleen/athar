@@ -309,13 +309,13 @@
       village_sub: "مدينة متابعين نور الأولين: اكتب يوزرك… وشوف بيتك 🏠",
       village_search_btn: "🔎 خذني لبيتي",
       village_search_ph: "اكتب يوزرك… وشوف بيتك",
-      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدوير القرية، وباعد بين إصبعيك للتكبير. واضغط أي بيت لترى صاحبه.",
+      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، وباعد بين إصبعيك للتكبير، واضغط أي خيمة لترى صاحبها",
       open_world_h: "🌍 قرية أَثَر — العالم المفتوح",
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
       open_world_badge: "🔒 قريبًا",
       open_world_btn: "🔒 العالم المفتوح قريبًا — نعدّل عليه",
       open_world_chip: "🔒 العالم المفتوح قريبًا",
-      village_scroll_cue: "⌄ انزل: العالم المفتوح وبناء بيتك والمزيد",
+      village_scroll_cue: "⌄ انزل: بناء بيتك والمزيد",
       open_world_note: "🔒 قريبًا — نعدّل عليه الحين",
       open_world_my_house: "🏠 بيتي بالعالم المفتوح",
       open_world_photo: "📸 صورة بيتي ستوري",
@@ -848,13 +848,13 @@
       village_sub: "The Noor al-Awwaleen followers city: type your username… and see your house 🏠",
       village_search_btn: "🔎 Take me to my house",
       village_search_ph: "Your username… see your house",
-      village_hint: "Drag with one finger to move the map, twist with two fingers to rotate the village, and pinch to zoom. Tap any house to see its owner.",
+      village_hint: "Drag with one finger to move the map, pinch to zoom, and tap any tent to see its owner",
       open_world_h: "🌍 Athar Village — Open World",
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
       open_world_badge: "🔒 Coming soon",
       open_world_btn: "🔒 Open world coming soon — under renovation",
       open_world_chip: "🔒 Open world soon",
-      village_scroll_cue: "⌄ Scroll down: open world, build your house & more",
+      village_scroll_cue: "⌄ Scroll down: build your house & more",
       open_world_note: "🔒 Coming soon — we are working on it",
       open_world_my_house: "🏠 My house in the open world",
       open_world_photo: "📸 My house photo for Story",
@@ -4889,8 +4889,8 @@
   }
   function clampCam() {
     villageCam.scale = Math.min(2.4, Math.max(0.028, villageCam.scale));
-    villageCam.x = Math.min(9000, Math.max(-6600, villageCam.x));
-    villageCam.y = Math.min(7100, Math.max(-5400, villageCam.y));
+    villageCam.x = Math.min(20500, Math.max(-17500, villageCam.x));
+    villageCam.y = Math.min(15000, Math.max(-13500, villageCam.y));
   }
   function flyVillageTo(x, y, scale) {
     if (villageTouring) setVillageTour(false);
@@ -7413,18 +7413,16 @@
   // equivalents, opened one by one later. Data-driven so the
   // catalogue can swap names/teasers without code changes.
   var VILLAGE_EVENTS_LOCKED = [
-    { icon: "⛺", ar: "سباق الخيام", en: "Tent Race",
-      arT: "خيمتك تتسابق بالأيام حتى تتطوّر أول وحدة", enT: "Your tent races by participation days to evolve first" },
-    { icon: "🏺", ar: "الأثر المخفي", en: "Hidden Athar",
-      arT: "أثر مخفي في الخريطة يبحث عنه أهل القرية", enT: "A hidden relic in the map for villagers to find" },
-    { icon: "🌿", ar: "تحدي الأذكار", en: "Adhkar Challenge",
-      arT: "أذكار يومية تنوّر فانوس خيمتك", enT: "Daily adhkar light your tent lantern" },
-    { icon: "🐪", ar: "قافلة الأصدقاء", en: "Friends Caravan",
-      arT: "كوّن قافلتك مع أصحابك وسيروا معًا", enT: "Form a caravan with friends and travel together" },
-    { icon: "🏺", ar: "سوق الجمعة", en: "Friday Market",
-      arT: "سوق أسبوعي عند الساحة بعروض أهل القرية", enT: "A weekly market at the square" },
-    { icon: "🚪", ar: "كلمة اليوم", en: "Word of the Day",
-      arT: "كلمة خلف باب خيمتك كل يوم", enT: "A word behind your tent door every day" }
+    { icon: "⛵", venue: "harbour", ar: "مرسى السفن — رسو السفينة", en: "Harbour — Dock the Ship",
+      arT: "اضغط واترك بالتوقيت الصحيح وارسُ بالسفينة بهدوء عند المرسى", enT: "Press and release at the right moment to dock the ship gently" },
+    { icon: "🐎", venue: "equestrian", ar: "ميدان الفروسية — سباق الخيل", en: "Equestrian Field — Horse Race",
+      arT: "سابق بالخيل حول ميدان الفروسية", enT: "Race horses around the equestrian field" },
+    { icon: "🌙", venue: "dar-shifa", ar: "دار الشفاء — إنقاذ المرضى", en: "Dar al-Shifa — Patient Rescue",
+      arT: "أنقذ المرضى في دار الشفاء بالقرية", enT: "Rescue patients at the village Dar al-Shifa" },
+    { icon: "💓", venue: "dar-shifa", ar: "دار الشفاء — نبض المريض", en: "Dar al-Shifa — Patient Pulse",
+      arT: "راقب نبض المريض وحافظ على إيقاعه", enT: "Watch the patient's pulse and keep its rhythm" },
+    { icon: "🗼", venue: "monument", ar: "لعبة منارة أَثَر", en: "Athar Minaret Game",
+      arT: "لعبة عند منارة أَثَر في قلب الساحة", enT: "A game at the Athar Minaret in the heart of the plaza" }
   ];
   function renderVillageEvents() {
     var box = $("#villageEvents"); if (!box) return;
@@ -7440,6 +7438,12 @@
     box.querySelectorAll("[data-event]").forEach(function (btn) {
       btn.onclick = function () {
         var e = VILLAGE_EVENTS_LOCKED[Number(btn.dataset.event)];
+        var venues = (window.AtharVillage3D && window.AtharVillage3D.venues) || [];
+        var v = venues.filter(function (x) { return x.id === e.venue; })[0];
+        if (e.venue === "monument") flyVillageTo(1200, 860, 1.05);
+        else if (v) flyVillageTo(v.x, v.y, 0.55);
+        var mapEl = $("#villageMapWrap");
+        if (mapEl) mapEl.scrollIntoView({ behavior: "smooth", block: "start" });
         toast(fmt(t("village_event_locked"), null, null, null, ar ? e.ar : e.en));
         track("village_event_locked", e.en);
       };
@@ -7572,13 +7576,7 @@
       // LOCKED (owner 2026-12-18): «قريبًا بنعدل عليه بعدين» —
       // no entry from chip/card/buttons until he reopens it.
       if (e) e.preventDefault();
-      var gate = $("#openWorldGate");
-      if (gate) {
-        gate.textContent = t("open_world_gate");
-        gate.classList.remove("hidden");
-      }
-      var card = $("#openWorldCard");
-      if (card && gate) gate.scrollIntoView({ behavior: "auto", block: "center" });
+      toast(t("open_world_gate"));
       track("open_world_gate", "locked-soon");
       return true;
     }
@@ -7618,14 +7616,14 @@
     if (monumentChip) monumentChip.onclick = function () { gotoLandmark("monument"); };
     var scrollCue = $("#villageScrollCue");
     if (scrollCue) scrollCue.onclick = function () {
-      var card = $("#openWorldCard");
+      var card = $("#villageClaimAcc");
       if (card) {
         var de = document.documentElement, prevSb = de.style.scrollBehavior;
         de.style.scrollBehavior = "auto";
         card.scrollIntoView({ behavior: "auto", block: "start" });
         de.style.scrollBehavior = prevSb;
       }
-      track("village_scroll_cue", "open-world-card");
+      track("village_scroll_cue", "claim-card");
     };
     var guideBtn = $("#villageGuideBtn"), guideMenu = $("#villageGuideMenu");
     if (guideBtn && guideMenu) guideBtn.onclick = function () {
@@ -8097,6 +8095,20 @@
         try { return !!mosquePrayerState().current; } catch (e) { return false; }
       },
       onMonumentTap: function () { gotoLandmark("monument"); },
+      venueLabel: function (v) {
+        return "🔒 " + (LANG === "en" ? v.en + " · Coming soon"
+          : v.ar + " · قريبًا");
+      },
+      monumentGameLabel: function () {
+        return LANG === "en" ? "🔒 Minaret Game · Coming soon"
+          : "🔒 لعبة المنارة · قريبًا";
+      },
+      onVenueTap: function (v) {
+        flyVillageTo(v.x, v.y, v.id === "monument" ? 1.05 : 0.55);
+        toast(fmt(t("village_event_locked"), null, null, null,
+          LANG === "en" ? (v.gamesEn || [v.en])[0] : (v.gamesAr || [v.ar])[0]));
+        track("village_venue_locked", v.id);
+      },
       onWaitingTap: function (h) {
         gotoWaitingHouse(h); track("village_waiting_tap", String(h.number));
       },
@@ -8309,7 +8321,7 @@
     }
     if (houseEvolutionStage(house) === 0 && !tier) {
       // Tent stage (all houses reset 2026-12-18): canvas tent + flap.
-      var tw = w * 1.15, th = h * 1.05;
+      var tw = big ? 40 : 34, th = tw * 0.62;
       var tg = ctx.createLinearGradient(x, y - th, x, y);
       tg.addColorStop(0, "#e8dcc0"); tg.addColorStop(1, "#c9b083");
       ctx.fillStyle = tg;
@@ -8590,28 +8602,28 @@
   }
   function hexCss(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
   function buildCityTexture(L) {
-    var k = 0.1, x0 = -7000, y0 = -5800;
+    var k = 0.04, x0 = -19000, y0 = -15000;
     var c = document.createElement("canvas");
-    c.width = 1640; c.height = 1340;
+    c.width = 1600; c.height = 1240;
     var g = c.getContext("2d"); if (!g) return null;
     g.scale(k, k); g.translate(-x0, -y0);
     // sandy lanes
     g.strokeStyle = "#f2d492"; g.lineWidth = 34; g.lineCap = "butt";
     g.beginPath();
-    for (var gx = -210; gx <= 210; gx += 5) {
-      g.moveTo(1200 + gx * 40, -5600); g.lineTo(1200 + gx * 40, 7300);
+    for (var gx = -240; gx <= 240; gx += 5) {
+      g.moveTo(1200 + gx * 68, -15000); g.lineTo(1200 + gx * 68, 16000);
     }
-    for (var gy = -180; gy <= 180; gy += 4) {
-      g.moveTo(-6800, 860 + gy * 36); g.lineTo(9200, 860 + gy * 36);
+    for (var gy = -220; gy <= 220; gy += 4) {
+      g.moveTo(-19000, 860 + gy * 60); g.lineTo(21000, 860 + gy * 60);
     }
     g.stroke();
     // avenues + ring
     g.strokeStyle = "#f7e3ae"; g.lineWidth = 130;
-    g.beginPath(); g.moveTo(1200, -5600); g.lineTo(1200, 7300);
-    g.moveTo(-6800, 860); g.lineTo(9200, 860); g.stroke();
+    g.beginPath(); g.moveTo(1200, -15000); g.lineTo(1200, 16000);
+    g.moveTo(-19000, 860); g.lineTo(21000, 860); g.stroke();
     g.lineWidth = 80; g.beginPath();
-    g.moveTo(-5600, 860 + 0.554 * 6800); g.lineTo(8000, 860 - 0.554 * 6800);
-    g.moveTo(-5600, 860 - 0.554 * 6800); g.lineTo(8000, 860 + 0.554 * 6800);
+    g.moveTo(-14000, 860 + 0.554 * 15200); g.lineTo(16400, 860 - 0.554 * 15200);
+    g.moveTo(-14000, 860 - 0.554 * 15200); g.lineTo(16400, 860 + 0.554 * 15200);
     g.stroke();
     g.lineWidth = 70; g.beginPath();
     g.ellipse(1200, 860, 900 * 1.345, 700 * 1.345, 0, 0, Math.PI * 2); g.stroke();
@@ -8630,9 +8642,9 @@
     function riverPath(g2, xFn, width, col) {
       g2.strokeStyle = col; g2.lineWidth = width; g2.lineCap = "round";
       g2.beginPath();
-      for (var ry = -5800; ry <= 7400; ry += 220) {
+      for (var ry = -15000; ry <= 16000; ry += 220) {
         var rx = xFn(ry);
-        if (ry === -5800) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
+        if (ry === -15000) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
       }
       g2.stroke();
     }
@@ -8642,7 +8654,7 @@
       riverPath(g, L.wadiX, 300, "#d9b878");
       riverPath(g, L.wadiX, 150, "#c9a45e");
       g.fillStyle = "#8a653a";
-      [-1200, 860, 3000].forEach(function (by) {
+      [-2000, 860, 5000].forEach(function (by) {
         g.fillRect(L.riverX(by) - 330, by - 55, 660, 110);
       });
     }
@@ -8651,12 +8663,14 @@
     L.gardens.forEach(function (gd) {
       g.beginPath(); g.arc(gd.x, gd.y, 17, 0, Math.PI * 2); g.fill();
     });
-    // waiting houses (unnamed)
+    // waiting tents (unnamed): uniform triangles in reserved plots
     var last = "";
     L.houses.forEach(function (h) {
       var col = hexCss(h.color);
       if (col !== last) { g.fillStyle = col; last = col; }
-      g.fillRect(h.x - h.w / 2, h.y - h.h, h.w, h.h);
+      g.beginPath();
+      g.moveTo(h.x - h.w / 2, h.y); g.lineTo(h.x, h.y - h.h);
+      g.lineTo(h.x + h.w / 2, h.y); g.closePath(); g.fill();
     });
     return { canvas: c, x0: x0, y0: y0, k: k };
   }
@@ -8714,7 +8728,7 @@
       drawRiver(L.wadiX, 300, "#d9b878");
       drawRiver(L.wadiX, 150, "#c9a45e");
       ctx.fillStyle = "#8a653a";
-      [-1200, 860, 3000].forEach(function (by) {
+      [-2000, 860, 5000].forEach(function (by) {
         if (by > vy0 - 200 && by < vy1 + 200)
           ctx.fillRect(L.riverX(by) - 330, by - 55, 660, 110);
       });
@@ -8722,11 +8736,11 @@
     // sandy lanes (visible only)
     ctx.strokeStyle = dnMix("#f2d492", "#5a4a72", nk);
     ctx.lineWidth = 34; ctx.lineCap = "butt"; ctx.beginPath();
-    for (var gx = Math.ceil((vx0 - 1200) / 200) * 5; gx * 40 + 1200 <= vx1; gx += 5) {
-      ctx.moveTo(1200 + gx * 40, vy0); ctx.lineTo(1200 + gx * 40, vy1);
+    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 340) * 340; lx <= vx1; lx += 340) {
+      ctx.moveTo(lx, vy0); ctx.lineTo(lx, vy1);
     }
-    for (var gy = Math.ceil((vy0 - 860) / 144) * 4; gy * 36 + 860 <= vy1; gy += 4) {
-      ctx.moveTo(vx0, 860 + gy * 36); ctx.lineTo(vx1, 860 + gy * 36);
+    for (var ly = 860 + Math.ceil((vy0 - 860) / 240) * 240; ly <= vy1; ly += 240) {
+      ctx.moveTo(vx0, ly); ctx.lineTo(vx1, ly);
     }
     ctx.stroke();
     // avenues + ring + diagonals
@@ -8750,24 +8764,28 @@
       ctx.beginPath(); ctx.arc(gd.x, gd.y, 17, 0, Math.PI * 2); ctx.fill();
       if (sc > 0.3) palm(ctx, gd.x, gd.y + 8, 0.32, 0);
     });
-    // waiting houses (visible only, back to front by row)
+    // waiting tents (visible only): uniform tent centred in its
+    // reserved evolution plot (68x60), clear yard around it
     var last = "";
     for (var i = 0; i < L.houses.length; i++) {
       var h = L.houses[i];
       if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
+      if (sc > 0.22) { // reserved plot yard
+        ctx.fillStyle = "rgba(217,196,154,0.55)";
+        ctx.fillRect(h.x - 32, h.y - 28, 64, 56);
+      }
       var col = hexCss(h.color);
       if (col !== last) { ctx.fillStyle = col; last = col; }
-      ctx.fillRect(h.x - h.w / 2, h.y - h.h, h.w, h.h);
-      ctx.fillStyle = hexCss(h.roof); last = "";
       ctx.beginPath();
-      ctx.moveTo(h.x - h.w / 2 - 2, h.y - h.h);
-      ctx.lineTo(h.x - h.w / 2 + 7, h.y - h.h - 8);
-      ctx.lineTo(h.x + h.w / 2 + 7, h.y - h.h - 8);
-      ctx.lineTo(h.x + h.w / 2 + 2, h.y - h.h);
-      ctx.closePath(); ctx.fill();
+      ctx.moveTo(h.x - h.w / 2, h.y); ctx.lineTo(h.x, h.y - h.h);
+      ctx.lineTo(h.x + h.w / 2, h.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.2;
+      ctx.stroke();
       if (sc > 0.45) {
         ctx.fillStyle = "#5f3a20";
-        ctx.fillRect(h.x - 4, h.y - 13, 8, 13);
+        ctx.beginPath();
+        ctx.moveTo(h.x - 4, h.y); ctx.lineTo(h.x, h.y - 10);
+        ctx.lineTo(h.x + 4, h.y); ctx.closePath(); ctx.fill();
       }
     }
     // house numbers: visible houses only, sufficient zoom, capped

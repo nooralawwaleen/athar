@@ -208,14 +208,11 @@
     <div class="village-guide-menu hidden" id="villageGuideMenu" role="menu" aria-label="دليل القرية">
       <div class="village-menu-tools" id="villageMenuTools">
         <div class="village-controls">
-          <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير"><span class="ctl-ic" aria-hidden="true">＋</span><span class="ctl-lb">تكبير</span></button>
-          <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير"><span class="ctl-ic" aria-hidden="true">－</span><span class="ctl-lb">تصغير</span></button>
           <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية"><span class="ctl-ic" aria-hidden="true">⌂</span><span class="ctl-lb">الوسط</span></button>
           <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة"><span class="ctl-ic" aria-hidden="true">⛶</span><span class="ctl-lb">شاشة كاملة</span></button>
           <button class="village-ctl" id="villageClipBtn" type="button" aria-label="وضع التصوير"><span class="ctl-ic" aria-hidden="true">🎬</span><span class="ctl-lb">تصوير</span></button>
         </div>
         <div class="village-tour-panel" id="villageTourPanel">
-          <button class="village-tour-btn" id="villageTour" type="button" aria-pressed="false">🎬 شغّل الجولة</button>
           <div class="village-dn-row" role="group" aria-label="وضع الليل والنهار">
             <button class="village-dn-btn" type="button" data-dn-mode="day" aria-pressed="false">☀️ نهار</button>
             <button class="village-dn-btn" type="button" data-dn-mode="sunset" aria-pressed="false">🌇 غروب</button>
@@ -235,31 +232,9 @@
     <div class="village-welcome hidden" id="villageWelcome" role="dialog" aria-modal="false"></div>
     <div class="village-sheet hidden" id="villageSheet"></div>
   </div>
-  <button class="village-scroll-cue" id="villageScrollCue" type="button" data-i18n="village_scroll_cue">⌄ انزل: العالم المفتوح وبناء بيتك والمزيد</button>
+  <button class="village-scroll-cue" id="villageScrollCue" type="button" data-i18n="village_scroll_cue">⌄ انزل: بناء بيتك والمزيد</button>
   <div id="villageSearchMsg" role="status"></div>
-  <p class="muted village-hint" data-i18n="village_hint">اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدوير القرية، وباعد بين إصبعيك للتكبير. واضغط أي بيت لترى صاحبه.</p>
-  <div class="card open-world-card" id="openWorldCard">
-    <div class="open-world-head">
-      <div>
-        <h3 data-i18n="open_world_h">🌍 قرية أَثَر — العالم المفتوح</h3>
-        <p data-i18n="open_world_p">انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.</p>
-      </div>
-      <span class="open-world-badge" data-i18n="open_world_badge">🔒 قريبًا</span>
-    </div>
-    <p class="open-world-stats" id="openWorldStats" role="status"></p>
-    <a class="open-world-stage" id="openWorldStage" href="open-world.html" target="_blank" rel="noopener">
-      <span class="open-world-start">
-        <span class="open-world-play" aria-hidden="true">🔒</span>
-        <strong data-i18n="open_world_btn">🔒 العالم المفتوح قريبًا — نعدّل عليه</strong>
-        <small data-i18n="open_world_note">تفتح بصفحة جديدة — الأفضل بالوضع الأفقي</small>
-      </span>
-    </a>
-    <p class="open-world-gate hidden" id="openWorldGate" role="status"></p>
-    <div class="open-world-actions">
-      <a class="btn gold" id="openWorldMyHouse" href="open-world.html?goto=house" target="_blank" rel="noopener" data-i18n="open_world_my_house">🏠 بيتي بالعالم المفتوح</a>
-      <a class="btn" id="openWorldPhoto" href="open-world.html?goto=house&amp;photo=1" target="_blank" rel="noopener" data-i18n="open_world_photo">📸 صورة بيتي ستوري</a>
-    </div>
-  </div>
+  <p class="muted village-hint" data-i18n="village_hint">اسحب بإصبع واحد لتحريك الخريطة، وباعد بين إصبعيك للتكبير، واضغط أي خيمة لترى صاحبها</p>
 
   <details class="card village-acc village-claim-card" id="villageClaimAcc" open>
     <summary><span id="villageClaimTitle" data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
