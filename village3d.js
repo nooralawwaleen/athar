@@ -28,11 +28,11 @@
     // hemiI, sun, sunI, fill, fillI, exposure, windowGlow, lampGlow
     [0,    0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60],
     [5,    0.00, "#0d1230", "#23204a", "#4a3358", "#2c2444", "#3a4678", "#2e2438", 0.36, "#b8c4ff", 0.44, "#6272b2", 0.11, 1.00, 2.30, 2.60],
-    [6,    0.38, "#5a6cae", "#c97e5e", "#f0a35e", "#c98a5e", "#e8a878", "#7a4a30", 0.48, "#ffb066", 1.05, "#d98e5e", 0.16, 1.06, 1.55, 1.70],
-    [7,    1.00, "#6fb3c4", "#f2c879", "#f7d99a", "#eec27f", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.85, "#e8b878", 0.22, 1.12, 0.55, 0.85],
+    [6,    0.38, "#5a6cae", "#e08a52", "#ffb066", "#d99a5e", "#f2bc82", "#7a4a30", 0.52, "#ff9a3d", 1.35, "#e09a5e", 0.18, 1.10, 1.55, 1.70],
+    [7,    1.00, "#6fb3c4", "#f7c266", "#ffd98a", "#f2c47e", "#ffe6b0", "#a85a20", 0.64, "#ffaa33", 2.05, "#e8b878", 0.22, 1.14, 0.55, 0.85],
     [12,   1.00, "#5fa8bf", "#a8d0d8", "#f7d99a", "#eec27f", "#fff0c0", "#a85a20", 0.66, "#ffc266", 1.95, "#e8b878", 0.24, 1.12, 0.45, 0.70],
-    [17,   1.00, "#7a9ab8", "#f0a868", "#f7c478", "#e8a868", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.80, "#e8b878", 0.22, 1.12, 0.60, 0.90],
-    [18,   0.42, "#4a4a7e", "#c96a4e", "#f08a3e", "#b8704e", "#e89a6a", "#6e3f2c", 0.47, "#ff8a3d", 1.00, "#c97e5e", 0.15, 1.06, 1.65, 1.85],
+    [17,   1.00, "#7a9ab8", "#f7a852", "#ffce7a", "#f0b26a", "#ffe2a8", "#a85a20", 0.64, "#ff9e2e", 2.00, "#e8b878", 0.22, 1.14, 0.60, 0.90],
+    [18,   0.42, "#4a4a7e", "#d97a42", "#ff9a3d", "#c98a52", "#f2aa72", "#6e3f2c", 0.50, "#ff7e26", 1.30, "#d98e5e", 0.17, 1.10, 1.65, 1.85],
     [19,   0.00, "#0d1230", "#201d48", "#453058", "#2a2242", "#38446e", "#2c2236", 0.35, "#b0bcff", 0.43, "#5e6eb0", 0.11, 1.00, 2.30, 2.60],
     [24,   0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60]
   ];
@@ -244,13 +244,13 @@
   // flag-less waiting houses in street blocks around it. Sandy lanes
   // every 5th column / 4th row, main + diagonal avenues, a ring
   // avenue, and garden/palm squares breaking up the blocks.
-  var CITY = { count: 60000, cx: 1200, cy: 860, pitchX: 68, pitchY: 60,
+  var CITY = { count: 60000, cx: 1200, cy: 860, pitchX: 136, pitchY: 120,
     coreRx: 900, coreRy: 700, maxNorm: 9.2 };
-  var CITY_PALETTES = [ // tent canvas colours per district
-    [0xf2e7d0, 0xe8dcc0, 0xdcc39a, 0xe6cf9f, 0xf7eed8], // ansar cream/sand
-    [0xdfe3c0, 0xcdd6a4, 0xe8e4c4, 0xbcc48e, 0xf0ecd2], // nakhil pale olive
-    [0xf0d9b8, 0xe4c39a, 0xd9a97e, 0xf2e0c4, 0xe8b98e], // souq warm canvas
-    [0xead9ae, 0xdcc08a, 0xf2e4c0, 0xd4ae72, 0xe6d2a2]  // bir amber canvas
+  var CITY_PALETTES = [ // tent canvas per district, readable from afar
+    [0xf7e3ae, 0xf0cf8a, 0xe8b96a, 0xf2d492, 0xecc27e], // ansar gold/amber
+    [0xb9cc7e, 0x9ab85e, 0xc9d68e, 0x86a84e, 0xd4de9e], // nakhil olive green
+    [0xe8a184, 0xdd8663, 0xf0b490, 0xd4764e, 0xe89a72], // souq terracotta
+    [0xa8c8b8, 0x8ab8a4, 0xbcd4c2, 0x74a68e, 0xc8dcc8]  // bir teal-sage
   ];
   var CITY_ROOFS = [0x7a3e14, 0x8a4a1e, 0x6e3410, 0x96521f,
     0x14665a, 0x556b2f, 0xc79a3b, 0x8f2e1e]; // incl teal/olive/gold/red trims
@@ -314,7 +314,7 @@
         if (norm > 1.30 && norm < 1.39) continue;     // ring avenue
         var diag = Math.min(Math.abs(dy - 0.554 * dx),
           Math.abs(dy + 0.554 * dx)) / 1.143;
-        if (diag < 44) continue;                      // diagonal avenues
+        if (diag < 88) continue;                      // diagonal avenues
         var wx = CITY.cx + dx, wy = CITY.cy + dy;
         if (Math.abs(wx - riverX(wy)) < 480) continue;   // river + banks
         if (Math.abs(wx - wadiX(wy)) < 320) continue;    // dry wadi
@@ -341,10 +341,11 @@
       h.number = 24 + idx; // census numbering after the 23 real houses
       var s1 = hashStr("cw" + h.gx + "," + h.gy);
       var s2 = hashStr("ch" + h.gx + "," + h.gy);
-      // Uniform tent centred in a reserved evolution plot (68x60):
-      // tent 29x24 (±10% only), ridge height 0.62x width, clear yard
-      // around it for كوخ→بيت→طابقين→دار كبيرة (max footprint 52x44).
-      h.w = 29 * (0.9 + s1 * 0.2); h.d = 24 * (0.9 + s2 * 0.2);
+      // Uniform tent centred in a reserved evolution plot (136x120):
+      // tent 58x48 (±10% only, doubled 2026-12-18 «ضعفين حجمها»),
+      // ridge height 0.62x width, clear yard around it for
+      // كوخ→بيت→طابقين→دار كبيرة (max footprint 104x88).
+      h.w = 58 * (0.9 + s1 * 0.2); h.d = 48 * (0.9 + s2 * 0.2);
       var hs = hashStr("cht" + h.gx + "," + h.gy);
       h.h = h.w * 0.62 * (0.95 + hs * 0.1); // tent ridge height
       h.color = CITY_PALETTES[h.district][Math.floor(h.seed * 997) % 5];
@@ -453,7 +454,9 @@
       cityBlockRoof = null, walkerMeshes = null, walkers = [];
     var numberSprites = [], numberTexCache = {}, lastNumberAt = 0, lastNumberKey = "";
     var gardenMeshes = [], riverMat = null, tentGlowMats = [],
-        caravan = [], vendors = [], rainPts = null, guestTent = null;
+        caravan = [], vendors = [], rainPts = null, guestTent = null,
+        smokePts = null, wellAnim = null, wellPeople = [],
+        streetSignGroup = null, fridayStalls = [], fridayVendors = [];
     var reducedMotion = false;
     try { reducedMotion = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -462,10 +465,12 @@
     // automatically if fps stays low, so the village never lags.
     var QUALITY_TIERS = [{ pr: 1.5, shadow: 2048 }, { pr: 1.2, shadow: 1024 }, { pr: 1, shadow: 1024 }];
     var qualityTier = 0, fpsFrames = 0, fpsTime = 0, lowFpsStreak = 0, lastFrameAt = 0;
-    // Alasima-exact controls (owner 2026-12-18): fixed azimuth, pan
-    // only, pinch/wheel zoom, elevation coupled to zoom distance.
-    var FIXED_THETA = 0.55;
-    var cam = { target: null, radius: 44, phi: 0.925, theta: FIXED_THETA };
+    // Owner controls (2026-12-18): one finger pans, two-finger twist
+    // rotates azimuth, two-finger vertical drag tilts, pinch zooms.
+    var START_THETA = 0.55;
+    var PHI_MIN = 0.349; // elevation 70° (near top-down)
+    var PHI_MAX = 1.309; // elevation 15° (low, horizon view)
+    var cam = { target: null, radius: 44, phi: 0.925, theta: START_THETA };
     var goalRadius = 44; // eased zoom target (pinch/wheel/buttons)
     function phiForRadius(r) {
       // elevation ~57° close (r<=14), ~37° default (r=94), ~15° overview
@@ -494,7 +499,7 @@
       [26, 1.0, -18, 72, 1.00, 5.55], [0, 0.8, 0, 128, 0.78, 0.55 + Math.PI * 2]
     ];
     function setTour(on) {
-      on = false; // fixed-azimuth controls: no rotating tour (2026-12-18)
+      on = false; // tour stays off until the owner asks for it
       if (on === touring) return touring;
       touring = on;
       if (touring) {
@@ -555,8 +560,9 @@
     function clampCam() {
       cam.radius = Math.min(520, Math.max(9, cam.radius));
       goalRadius = Math.min(520, Math.max(9, goalRadius));
-      cam.theta = FIXED_THETA;
-      cam.phi = phiForRadius(cam.radius);
+      // theta is free (twist rotates); phi is user-tilted, clamped so
+      // the camera never flips under the ground or fully top-down.
+      cam.phi = Math.min(PHI_MAX, Math.max(PHI_MIN, cam.phi));
       cam.target.x = Math.min(330, Math.max(-330, cam.target.x));
       cam.target.z = Math.min(245, Math.max(-245, cam.target.z));
       cam.target.y = Math.min(6, Math.max(0, cam.target.y));
@@ -608,9 +614,9 @@
       sun.position.set(34, 46, 20); sun.castShadow = true;
       sun.shadow.mapSize.set(QUALITY_TIERS[qualityTier].shadow,
         QUALITY_TIERS[qualityTier].shadow);
-      sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
-      sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
-      sun.shadow.camera.far = 130; sun.shadow.bias = -0.0006;
+      sun.shadow.camera.left = -62; sun.shadow.camera.right = 62;
+      sun.shadow.camera.top = 62; sun.shadow.camera.bottom = -62;
+      sun.shadow.camera.far = 260; sun.shadow.bias = -0.0006;
       sun.shadow.radius = 3;
       scene.add(sun);
       var fill = new THREE.DirectionalLight(new THREE.Color(dn.fillColor), dn.fillIntensity);
@@ -819,8 +825,8 @@
         cloud.userData = { sp: 0.5 + hashStr("clouds" + cI) * 0.5 };
         scene.add(cloud); clouds.push(cloud);
       }
-      // birds (simple V shapes circling)
-      for (var bI = 0; bI < 5; bI++) {
+      // birds (flock of 9, V formation, periodic crossing)
+      for (var bI = 0; bI < 9; bI++) {
         var bird = new THREE.Group();
         var wingGeo = new THREE.BoxGeometry(0.85, 0.045, 0.16);
         var wingMat = mat(0x4a3220);
@@ -925,6 +931,13 @@
         var byType = [[], [], []];
         list.forEach(function (h) { byType[h.roofType].push(h); });
         var body = new THREE.InstancedMesh(pitchedGeo, bodyMat, list.length);
+        body.castShadow = true; body.receiveShadow = true;
+        if (!shared.blobShadowMat) shared.blobShadowMat =
+          new THREE.MeshBasicMaterial({ color: 0x2a1808, transparent: true,
+            opacity: 0.2, depthWrite: false });
+        var blob = new THREE.InstancedMesh(
+          new THREE.CircleGeometry(0.5, 14), shared.blobShadowMat, list.length);
+        blob.frustumCulled = false; blob.renderOrder = 2;
         var band = new THREE.InstancedMesh(shared.boxGeo, roofMat, list.length);
         var front = new THREE.InstancedMesh(frontGeo, frontMat, list.length);
         var roofs = [
@@ -942,9 +955,18 @@
           dummy.rotation.set(0, 0, 0);
           dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht, d);
           dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
+          // blob shadow stretched away from the sun (cheap, aligned)
+          var sAng = Math.PI * (1 - dn.sunT);
+          var shX = -Math.cos(sAng), shZ = 0.55;
+          var shLen = ht * (1.6 - dn.sunElevation);
+          dummy.rotation.set(-Math.PI / 2, 0, Math.atan2(shZ, shX));
+          dummy.position.set(p.x + shX * shLen * 0.5, 0.045,
+            p.z + shZ * shLen * 0.5);
+          dummy.scale.set(w + shLen, d * 1.05, 1);
+          dummy.updateMatrix(); blob.setMatrixAt(i, dummy.matrix);
           body.setColorAt(i, color.setHex(h.color)
-            .offsetHSL(0, 0.05, (h.seed - 0.5) * 0.09));
-          // reserved evolution plot outline (68x60 pitch): low sandy
+            .offsetHSL(0, 0.12, (h.seed - 0.5) * 0.07));
+          // reserved evolution plot outline (136x120 pitch): low sandy
           // yard frame around the centred tent, neighbours clear
           dummy.position.set(p.x, 0.025, p.z);
           dummy.scale.set(CITY.pitchX / WORLD_SCALE * 0.94, 0.05,
@@ -972,12 +994,12 @@
           });
           roofs[type].count = sub.length;
         });
-        [body].concat(details).forEach(function (m) {
+        [body, blob].concat(details).forEach(function (m) {
           m.instanceMatrix.needsUpdate = true;
           if (m.instanceColor) m.instanceColor.needsUpdate = true;
           scene.add(m);
         });
-        cityChunks.push({ body: body, roof: roofs[0], details: details,
+        cityChunks.push({ body: body, blob: blob, roof: roofs[0], details: details,
           list: list,
           sphere: new THREE.Sphere(new THREE.Vector3(
             (minX + maxX) / 2, 0.4, (minZ + maxZ) / 2),
@@ -1149,6 +1171,18 @@
         buildStall(souqP.x - 5 + sp2 * 2.1, souqP.z + 3.6, 0.9,
           [0x177e70, 0xb3402e, 0xd9a441][sp2 % 3], 0xf2d492, false);
       }
+      // Friday market (Asia/Dubai): extra stall rows wake on Fridays
+      var friday = isFridayDubai();
+      for (var fs = 0; fs < 8; fs++) {
+        var fst = buildStall(9.2 + fs * 1.9, (fs % 2 ? 4.6 : -4.6), 0.82,
+          [0xb3402e, 0xd9a441, 0x177e70][fs % 3], 0xf2d492, false);
+        fst.visible = friday; fridayStalls.push(fst);
+      }
+      for (var fs2 = 0; fs2 < 6; fs2++) {
+        var fst2 = buildStall(souqP.x - 5 + fs2 * 2.1, souqP.z + 6.4, 0.9,
+          [0xd9a441, 0x177e70, 0xb3402e][fs2 % 3], 0xf2d492, false);
+        fst2.visible = friday; fridayStalls.push(fst2);
+      }
       var ansP = to3D(opts.districts[0]);
       var ansSq = new THREE.Mesh(new THREE.CircleGeometry(3.6, 26),
         new THREE.MeshLambertMaterial({ color: 0x4a8a35 }));
@@ -1220,6 +1254,14 @@
       }
       return { x: 17, z: 2.6, yaw: 0 };
     }
+    function isFridayDubai() {
+      try {
+        if (/[?&]friday=1/.test(location.search)) return true;
+        var wd = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Dubai", weekday: "short" }).format(new Date());
+        return wd === "Fri";
+      } catch (e) { return false; }
+    }
     function rainActive() {
       try {
         if (/[?&]rain=1/.test(location.search)) return true;
@@ -1278,6 +1320,63 @@
       rainPts.frustumCulled = false;
       scene.add(rainPts);
       if (rainPts.visible && riverMat) riverMat.color.setHex(0x1d8ab0);
+      // cooking smoke columns over named tents (maghrib/evening)
+      var SN = 260, spos = new Float32Array(SN * 3);
+      var sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.BufferAttribute(spos, 3));
+      smokePts = new THREE.Points(sGeo, new THREE.PointsMaterial({
+        color: 0xd8d2c8, size: 0.42, transparent: true, opacity: 0.4,
+        depthWrite: false }));
+      smokePts.frustumCulled = false; smokePts.visible = false;
+      scene.add(smokePts);
+      // people gathered around the animated well
+      if (wellAnim) {
+        [[2.2, 0.6], [-2.1, 1.1], [0.7, 2.3], [-1.4, -2.0]].forEach(function (wp, wi) {
+          var fig = figure(wellAnim.x + wp[0], wellAnim.z + wp[1],
+            THOBES[(wi * 3) % THOBES.length], 1.2);
+          fig.rotation.y = Math.atan2(-wp[0], -wp[1]);
+          wellPeople.push(fig);
+        });
+      }
+      // Friday market vendors (visible Fridays only)
+      var fridayNow = isFridayDubai();
+      stallSpots.forEach(function (sp, i) {
+        if (i % 2) return;
+        var fv = figure(sp[0] + 0.9, sp[1] + (sp[1] > 0 ? 2.2 : -2.2),
+          THOBES[(i + 4) % THOBES.length], 1.2);
+        fv.visible = fridayNow; fridayVendors.push(fv);
+      });
+      buildStreetSigns();
+    }
+    // Wooden street name signs (owner approved 2026-12-18)
+    function buildStreetSigns() {
+      if (streetSignGroup) { scene.remove(streetSignGroup); }
+      streetSignGroup = new THREE.Group();
+      var en = opts.lang && opts.lang() === "en";
+      var birP = to3D(opts.districts[3]);
+      var signs = [
+        { ar: "شارع الأنصار", en: "Ansar Street", x: -6.2, z: -2.2 },
+        { ar: "درب القافلة", en: "Caravan Path", x: 8.6, z: 5.2 },
+        { ar: "زقاق البئر", en: "Well Alley",
+          x: birP.x + 215 / WORLD_SCALE / 2 + 2.6,
+          z: birP.z + 200 / WORLD_SCALE / 2 + 1.6 }
+      ];
+      signs.forEach(function (sg) {
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.1, 7),
+          mat(0x5d3d1e));
+        post.position.set(sg.x, 1.05, sg.z); post.castShadow = true;
+        streetSignGroup.add(post);
+        var board = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.62, 0.1),
+          mat(0x8a653a));
+        board.position.set(sg.x, 1.95, sg.z); board.castShadow = true;
+        streetSignGroup.add(board);
+        var label = makeSign(en ? sg.en : sg.ar,
+          { bg: "rgba(93,61,30,0.96)", fg: "#F7EED8",
+            border: "rgba(217,168,92,0.9)" }, 2.6);
+        if (label) { label.position.set(sg.x, 1.95, sg.z);
+          streetSignGroup.add(label); }
+      });
+      scene.add(streetSignGroup);
     }
     function updateVillageLife(t, dt) {
       if (caravan.length && !reducedMotion) {
@@ -1294,6 +1393,44 @@
         v.rotation.y = Math.sin(t * 0.7 + i * 1.7) * 0.5;
         v.position.y = reducedMotion ? 0 : Math.abs(Math.sin(t * 1.6 + i)) * 0.03;
       });
+      // animated well: bucket + rope + pulley cycle
+      if (wellAnim && !reducedMotion) {
+        var wk = (Math.sin(t * 0.55) + 1) / 2; // 0..1 lower/raise
+        var bucketY = (0.62 + wk * 0.62) * wellAnim.s;
+        wellAnim.bucket.position.y = bucketY;
+        var ropeTop = 1.9 * wellAnim.s;
+        var ropeLen = Math.max(0.08, ropeTop - bucketY - 0.16 * wellAnim.s);
+        wellAnim.rope.scale.y = ropeLen / (0.75 * wellAnim.s);
+        wellAnim.rope.position.y = ropeTop - ropeLen / 2;
+        wellAnim.pulley.rotation.z = t * 0.55;
+        wellAnim.beam.rotation.x = Math.sin(t * 0.55) * 0.06;
+      }
+      wellPeople.forEach(function (fig, i) {
+        fig.position.y = reducedMotion ? 0 :
+          Math.abs(Math.sin(t * 1.8 + i * 2.1)) * 0.035;
+        fig.rotation.y += reducedMotion ? 0 : Math.sin(t * 0.6 + i) * 0.0012;
+      });
+      // cooking smoke at maghrib/evening over named tents
+      if (smokePts) {
+        var smokeOn = houses.length > 0 &&
+          ((dn.hour >= 16.8 && dn.hour < 20.6) ||
+           /[?&]smoke=1/.test(location.search));
+        smokePts.visible = smokeOn;
+        if (smokeOn) {
+          var sarr = smokePts.geometry.attributes.position.array;
+          for (var si = 0; si < sarr.length / 3; si++) {
+            var house = houses[si % houses.length];
+            var hp = house._p3 || { x: 0, z: 0 };
+            var rise = ((t * 0.14 + (si % 13) / 13) % 1);
+            sarr[si * 3] = hp.x + 0.4 + Math.sin(t * 0.9 + si) * 0.14 * rise
+              + rise * 0.8;
+            sarr[si * 3 + 1] = (house._tentTop || 0.9) + 0.25 + rise * 2.6;
+            sarr[si * 3 + 2] = hp.z + Math.cos(t * 0.7 + si * 1.3) * 0.12 * rise;
+          }
+          smokePts.geometry.attributes.position.needsUpdate = true;
+          smokePts.material.opacity = reducedMotion ? 0.22 : 0.4;
+        }
+      }
       if (rainPts && rainPts.visible && !reducedMotion) {
         var arr = rainPts.geometry.attributes.position.array;
         for (var i = 0; i < arr.length; i += 3) {
@@ -1618,6 +1755,7 @@
       cityChunks.forEach(function (c) {
         var vis = !farLod && cityFrustum.intersectsSphere(c.sphere);
         c.body.visible = vis;
+        if (c.blob) c.blob.visible = vis;
         (c.details || [c.roof]).forEach(function (m) {
           m.visible = vis && showRoofs;
         });
@@ -1992,7 +2130,12 @@
       if (shared.doorLampMat) shared.doorLampMat.emissiveIntensity = dn.lampGlow;
       nightLights.forEach(function (pl) { pl.intensity = dn.night * 1.15; });
       tentGlowMats.forEach(function (m) {
-        m.emissiveIntensity = dn.night * 0.38; }); // lantern camp
+        // lantern camp at night + golden tent glow at dawn/sunset
+        m.emissiveIntensity = dn.night * 0.38 +
+          ((dn.phase === "dawn" || dn.phase === "sunset") ? 0.16 : 0);
+      });
+      if (shared.blobShadowMat)
+        shared.blobShadowMat.opacity = 0.06 + dn.daylight * 0.17;
       if (stars) stars.material.opacity = dn.starOpacity * 0.95;
       if (moonMesh) {
         var mp = celestialPos(dn.moonT, Math.max(0.1, dn.moonElevation), 640);
@@ -2008,7 +2151,7 @@
         sunMesh.material.opacity = dn.phase === "night" ? 0 : 0.55 + dn.daylight * 0.45;
         sunMesh.visible = sunMesh.material.opacity > 0.02;
       }
-      birds.forEach(function (b) { b.visible = dn.daylight > 0.22; });
+      // flock visibility is per-frame (periodic crossing)
       if (shared.cloudMat) {
         shared.cloudMat.color.set(dn.phase === "night" ? "#4a5578"
           : dn.phase === "day" ? "#ffffff" : "#f0b490");
@@ -2253,8 +2396,12 @@
       var beam = cyl(0.065 * s, 0.065 * s, 2.3 * s, 8, ghostMat || mat(0x8a5a2b), 0, 1.9 * s, 0, g);
       beam.rotation.z = Math.PI / 2;
       if (!ghost) {
-        cyl(0.018 * s, 0.018 * s, 0.75 * s, 6, shared.mats.brown, 0, 1.52 * s, 0, g);
-        cyl(0.21 * s, 0.16 * s, 0.32 * s, 10, mat(0x8a5a2b), 0, 1.05 * s, 0, g);
+        var rope = cyl(0.018 * s, 0.018 * s, 0.75 * s, 6, shared.mats.brown, 0, 1.52 * s, 0, g);
+        var bucket = cyl(0.21 * s, 0.16 * s, 0.32 * s, 10, mat(0x8a5a2b), 0, 1.05 * s, 0, g);
+        var pulley = cyl(0.16 * s, 0.16 * s, 0.09 * s, 12, mat(0x5d3d1e), 0, 1.9 * s, 0, g);
+        pulley.rotation.x = Math.PI / 2;
+        if (!wellAnim) wellAnim = { bucket: bucket, rope: rope,
+          pulley: pulley, beam: beam, s: s, x: x, z: z };
       }
       scene.add(g); return g;
     }
@@ -2611,9 +2758,9 @@
           : evoDays >= 2 ? 1 : 0;
         var isTent = evoStage === 0 && tier === 0;
         if (isTent) {
-          // Same tent family as the 60,000 waiting tents (29x24 units,
+          // Same tent family as the 60,000 waiting tents (58x48 units,
           // ridge 0.62x width), only slightly larger; flag+label mark it.
-          var tw = big ? 0.78 : 0.66, td = big ? 0.66 : 0.56;
+          var tw = big ? 1.56 : 1.32, td = big ? 1.32 : 1.12;
           var tentH = tw * 0.62;
           place(plinth, i, 0, 0.03, 0, tw * 1.5, 0.06, td * 1.5);
           place(tent, i, 0, tentH / 2 + 0.05, 0, tw, tentH, td);
@@ -2622,22 +2769,22 @@
             tw * 0.4, tentH * 0.38, td * 0.4);
           tentCap.setColorAt(i, color.setHex(accent));
           // slanted door flap on the street face
-          dummy.position.set(p.x, 0.17, p.z + td * 0.4);
+          dummy.position.set(p.x, 0.34, p.z + td * 0.4);
           dummy.rotation.set(-0.52, 0, 0);
-          dummy.scale.set(0.24, 0.36, 1); dummy.updateMatrix();
+          dummy.scale.set(0.48, 0.72, 1); dummy.updateMatrix();
           door.setMatrixAt(i, dummy.matrix);
           door.setColorAt(i, color.setHex(0x5d3d1e));
-          place(carpet, i, 0, 0.02, td / 2 + 0.3, 0.3, 0.04, 0.55);
-          [-0.3, 0.3].forEach(function (lx, lI) {
-            place(doorLamp, i * 2 + lI, lx, 0.3, td / 2 + 0.14, 0.09, 0.14, 0.09);
-            place(lampCap, i * 2 + lI, lx, 0.4, td / 2 + 0.14, 0.13, 0.04, 0.13);
+          place(carpet, i, 0, 0.02, td / 2 + 0.6, 0.6, 0.04, 1.1);
+          [-0.6, 0.6].forEach(function (lx, lI) {
+            place(doorLamp, i * 2 + lI, lx, 0.6, td / 2 + 0.28, 0.18, 0.28, 0.18);
+            place(lampCap, i * 2 + lI, lx, 0.8, td / 2 + 0.28, 0.26, 0.08, 0.26);
           });
           for (var stp2 = 0; stp2 < 3; stp2++)
             place(stepStone, i * 3 + stp2, 0, 0.02,
-              td / 2 + 0.65 + stp2 * 0.24, 0.34 - stp2 * 0.05, 0.04, 0.2);
-          place(pot, i * 2, 0.4, 0.09, td / 2 + 0.16, 0.16, 0.18, 0.16);
+              td / 2 + 1.3 + stp2 * 0.48, 0.68 - stp2 * 0.1, 0.04, 0.4);
+          place(pot, i * 2, 0.8, 0.18, td / 2 + 0.32, 0.32, 0.36, 0.32);
           pot.setColorAt(i * 2, color.setHex(0xa85f38));
-          place(pot, i * 2 + 1, -0.4, 0.07, td / 2 + 0.15, 0.13, 0.14, 0.13);
+          place(pot, i * 2 + 1, -0.8, 0.14, td / 2 + 0.3, 0.26, 0.28, 0.26);
           pot.setColorAt(i * 2 + 1, color.setHex(0x96532f));
           if (hs.tree && hs.tree !== "none") {
             place(trunk, i, tw * 0.95, 0.28, td / 2 + 0.2, 0.6, 0.6, 0.6);
@@ -2983,12 +3130,20 @@
         f.mesh.rotation.z = Math.sin(t * 3.4 + f.phase) * 0.07;
         f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.03;
       });
+      // Bird flock crosses the village periodically (V formation,
+      // ~16s crossing every ~55s), hidden between crossings.
+      var flockCycle = t % 55, flockOn = flockCycle < 16 &&
+        dn.daylight > 0.22 && !reducedMotion;
       birds.forEach(function (b, i) {
-        var a = t * 0.045 + b.userData.phase;
-        b.position.set(Math.cos(a) * b.userData.r,
-          b.userData.h + Math.sin(t * 0.8 + i) * 0.5, Math.sin(a) * b.userData.r);
-        b.rotation.y = -a;
-        var flap = Math.sin(t * 7 + b.userData.phase) * 0.55;
+        b.visible = flockOn;
+        if (!flockOn) return;
+        var fx = -95 + (flockCycle / 16) * 190;
+        var row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
+        b.position.set(fx - row * 2.6,
+          17 + Math.sin(t * 1.3 + i) * 0.7 + row * 0.35,
+          -24 + (i === 0 ? 0 : side * row * 2.4));
+        b.rotation.y = Math.PI / 2;
+        var flap = Math.sin(t * 8 + b.userData.phase) * 0.6;
         b.userData.wl.rotation.z = flap; b.userData.wr.rotation.z = -flap;
       });
       clouds.forEach(function (c) {
@@ -3087,7 +3242,7 @@
     }
     function bindPointer() {
       var el = renderer.domElement;
-      var pointers = {}, pinchDist = 0, pinchAngle = null,
+      var pointers = {}, gesture = null, hadTwo = false,
         downAt = 0, downPos = null, moved = 0;
       el.style.touchAction = "none"; el.style.cursor = "grab";
       function twoPointerState() {
@@ -3095,19 +3250,27 @@
         if (ids.length !== 2) return null;
         var a = pointers[ids[0]], b = pointers[ids[1]];
         return { dist: Math.hypot(a.x - b.x, a.y - b.y),
-          angle: Math.atan2(b.y - a.y, b.x - a.x) };
+          angle: Math.atan2(b.y - a.y, b.x - a.x),
+          midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
       }
+      // Re-anchor the two-finger gesture to the fingers' current
+      // positions, so adding/lifting a finger never jumps the camera.
+      function reanchor() { gesture = twoPointerState(); }
       el.addEventListener("pointerdown", function (e) {
         try {
           if (el.setPointerCapture && e.pointerId != null)
             el.setPointerCapture(e.pointerId);
         } catch (err) { /* synthetic/inactive pointer: drag still works */ }
-        pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button };
-        downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY }; moved = 0;
+        if (!Object.keys(pointers).length) {
+          downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY };
+          moved = 0; hadTwo = false;
+        }
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY,
+          button: e.button, shift: !!e.shiftKey };
+        if (Object.keys(pointers).length === 2) hadTwo = true;
+        reanchor();
         fly = null; if (touring) setTour(false);
         lastInteract = performance.now();
-        var two = twoPointerState();
-        if (two) { pinchDist = two.dist; pinchAngle = two.angle; }
         el.style.cursor = "grabbing";
       });
       el.addEventListener("pointermove", function (e) {
@@ -3119,30 +3282,48 @@
           return;
         }
         var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-        pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: prev.button };
+        pointers[e.pointerId] = { x: e.clientX, y: e.clientY,
+          button: prev.button, shift: prev.shift };
         moved += Math.abs(dx) + Math.abs(dy);
         lastInteract = performance.now();
         var ids = Object.keys(pointers);
         if (ids.length === 2) {
-          // Alasima: pinch zooms only; twist is ignored, no rotation.
+          // Two fingers, combined smoothly:
+          //  pinch distance -> zoom, twist angle -> rotate azimuth,
+          //  midpoint vertical drag -> tilt (up = lower angle /
+          //  horizon view, down = higher / more top-down).
           var two = twoPointerState();
-          if (pinchDist > 0 && two.dist > 0)
-            goalRadius = Math.min(520, Math.max(9,
-              goalRadius * pinchDist / two.dist));
-          pinchDist = two.dist;
+          if (gesture && two) {
+            if (gesture.dist > 0 && two.dist > 0)
+              goalRadius = Math.min(520, Math.max(9,
+                goalRadius * gesture.dist / two.dist));
+            var dAng = two.angle - gesture.angle;
+            while (dAng > Math.PI) dAng -= Math.PI * 2;
+            while (dAng < -Math.PI) dAng += Math.PI * 2;
+            cam.theta -= dAng; // world follows the fingers
+            cam.phi -= (two.midY - gesture.midY) * 0.005;
+          }
+          gesture = two;
         } else if (ids.length === 1) {
-          // One finger / mouse drag: pan only, grab-the-world.
-          panBy(dx, dy);
+          if (prev.button === 2 || prev.shift) {
+            // Mouse right / shift drag: rotate + tilt.
+            cam.theta -= dx * 0.005;
+            cam.phi -= dy * 0.005;
+          } else {
+            // One finger / left drag: pan only, grab-the-world.
+            panBy(dx, dy);
+          }
         }
         clampCam();
       });
       function panBy(dx, dy) {
         // Grab-the-world 1:1 horizontally: world units per pixel at
         // the target depth (fov 42). Vertical ground-plane movement
-        // is foreshortened. Direct, no inertia/momentum.
+        // is foreshortened. Direct, no inertia/momentum. Pan axes
+        // follow the current azimuth, so it stays correct rotated.
         var hPx = (renderer && renderer.domElement.clientHeight) || container.clientHeight || 560;
         var scale = 2 * cam.radius * Math.tan(21 * Math.PI / 180) / hPx;
-        var sin = Math.sin(FIXED_THETA), cos = Math.cos(FIXED_THETA);
+        var sin = Math.sin(cam.theta), cos = Math.cos(cam.theta);
         cam.target.x -= (dx * cos) * scale;
         cam.target.z += (dx * sin) * scale;
         cam.target.x -= (dy * sin) * scale * 0.62;
@@ -3150,9 +3331,11 @@
         clampCam();
       }
       function endPointer(e) {
-        var wasTap = downPos && moved < 9 && Date.now() - downAt < 500 &&
+        var wasTap = downPos && !hadTwo && moved < 9 &&
+          Date.now() - downAt < 500 &&
           Object.keys(pointers).length === 1;
-        delete pointers[e.pointerId]; pinchDist = 0; pinchAngle = null;
+        delete pointers[e.pointerId];
+        reanchor(); // remaining finger continues from where it is
         el.style.cursor = "grab";
         lastInteract = performance.now();
         if (wasTap) {
@@ -3164,7 +3347,7 @@
           else if (hit && hit.mosque && opts.onMosqueTap) opts.onMosqueTap();
           else if (hit && hit.house) opts.onHouseTap(hit.house);
         }
-        downPos = null;
+        if (!Object.keys(pointers).length) { downPos = null; hadTwo = false; }
       }
       el.addEventListener("pointerup", endPointer);
       el.addEventListener("pointercancel", endPointer);
@@ -3196,7 +3379,7 @@
       camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 1600);
       cam.target = new THREE.Vector3(0, 0.8, 0);
       cam.radius = goalRadius = fitRadius();
-      cam.theta = FIXED_THETA; cam.phi = phiForRadius(cam.radius);
+      cam.theta = START_THETA; cam.phi = phiForRadius(cam.radius);
       raycaster = new THREE.Raycaster();
       pointerV = new THREE.Vector2();
       shared.boxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -3288,6 +3471,7 @@
             if (shared.mosqueSign) { shared.mosqueSign.position.copy(mp); scene.add(shared.mosqueSign); }
           }
           rebuildPremiumSigns();
+          buildStreetSigns();
           labelCache = {}; // House-of-Noor label text changes with language
         }
         buildHouses();

@@ -309,7 +309,7 @@
       village_sub: "مدينة متابعين نور الأولين: اكتب يوزرك… وشوف بيتك 🏠",
       village_search_btn: "🔎 خذني لبيتي",
       village_search_ph: "اكتب يوزرك… وشوف بيتك",
-      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، وباعد بين إصبعيك للتكبير، واضغط أي خيمة لترى صاحبها",
+      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدويرها، واسحب بإصبعين لفوق وتحت لتغيير الزاوية، وباعد بين إصبعيك للتكبير",
       open_world_h: "🌍 قرية أَثَر — العالم المفتوح",
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
       open_world_badge: "🔒 قريبًا",
@@ -848,7 +848,7 @@
       village_sub: "The Noor al-Awwaleen followers city: type your username… and see your house 🏠",
       village_search_btn: "🔎 Take me to my house",
       village_search_ph: "Your username… see your house",
-      village_hint: "Drag with one finger to move the map, pinch to zoom, and tap any tent to see its owner",
+      village_hint: "Drag with one finger to move the map, twist with two fingers to rotate it, drag two fingers up or down to change the angle, and pinch to zoom",
       open_world_h: "🌍 Athar Village — Open World",
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
       open_world_badge: "🔒 Coming soon",
@@ -8736,10 +8736,10 @@
     // sandy lanes (visible only)
     ctx.strokeStyle = dnMix("#f2d492", "#5a4a72", nk);
     ctx.lineWidth = 34; ctx.lineCap = "butt"; ctx.beginPath();
-    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 340) * 340; lx <= vx1; lx += 340) {
+    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 680) * 680; lx <= vx1; lx += 680) {
       ctx.moveTo(lx, vy0); ctx.lineTo(lx, vy1);
     }
-    for (var ly = 860 + Math.ceil((vy0 - 860) / 240) * 240; ly <= vy1; ly += 240) {
+    for (var ly = 860 + Math.ceil((vy0 - 860) / 480) * 480; ly <= vy1; ly += 480) {
       ctx.moveTo(vx0, ly); ctx.lineTo(vx1, ly);
     }
     ctx.stroke();
@@ -8765,14 +8765,14 @@
       if (sc > 0.3) palm(ctx, gd.x, gd.y + 8, 0.32, 0);
     });
     // waiting tents (visible only): uniform tent centred in its
-    // reserved evolution plot (68x60), clear yard around it
+    // reserved evolution plot (136x120), clear yard around it
     var last = "";
     for (var i = 0; i < L.houses.length; i++) {
       var h = L.houses[i];
       if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
       if (sc > 0.22) { // reserved plot yard
         ctx.fillStyle = "rgba(217,196,154,0.55)";
-        ctx.fillRect(h.x - 32, h.y - 28, 64, 56);
+        ctx.fillRect(h.x - 64, h.y - 56, 128, 112);
       }
       var col = hexCss(h.color);
       if (col !== last) { ctx.fillStyle = col; last = col; }
@@ -8784,8 +8784,8 @@
       if (sc > 0.45) {
         ctx.fillStyle = "#5f3a20";
         ctx.beginPath();
-        ctx.moveTo(h.x - 4, h.y); ctx.lineTo(h.x, h.y - 10);
-        ctx.lineTo(h.x + 4, h.y); ctx.closePath(); ctx.fill();
+        ctx.moveTo(h.x - 8, h.y); ctx.lineTo(h.x, h.y - 20);
+        ctx.lineTo(h.x + 8, h.y); ctx.closePath(); ctx.fill();
       }
     }
     // house numbers: visible houses only, sufficient zoom, capped
