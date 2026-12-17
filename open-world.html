@@ -837,6 +837,21 @@
   @media (max-width:640px) and (max-height:540px){
     #presenceChip{display:none;}
   }
+
+  /* simpler start: one big play button, clear city choice */
+  #startBtn{min-height:64px;font-size:22px;font-weight:900;border-radius:18px}
+  .cityRow{display:flex;gap:8px;margin:10px 0 2px}
+  .cityBtn{flex:1;min-height:52px;border-radius:14px;border:1.5px solid rgba(217,164,65,.55);
+    background:rgba(38,26,14,.72);color:#f7ecd4;font:inherit;font-weight:800;cursor:pointer}
+  .cityBtn span{display:block;font-size:11.5px;font-weight:600;opacity:.78}
+  .cityBtn.active{background:#065f46;border-color:#f2c96b;color:#fff}
+  .cityBtn.locked{opacity:.55}
+  /* autosave indicator */
+  #saveChip{position:fixed;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    z-index:60;padding:7px 14px;border-radius:999px;background:rgba(6,60,45,.92);
+    color:#d9f2e2;border:1px solid rgba(242,201,107,.65);font-size:13.5px;font-weight:800;
+    opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+  #saveChip.show{opacity:1;transform:none}
 </style>
 <script>
 /* Landscape-first: decide the stage shape before first paint. */
@@ -1023,6 +1038,7 @@
 
 <div id="prompt"></div>
 <div id="toast"></div>
+<div id="saveChip" role="status" aria-live="polite"></div>
 
 <div id="dpad" aria-label="أزرار الحركة">
   <button type="button" class="dMove up" data-dir="up" aria-label="إلى الأمام">▲</button>
@@ -1101,6 +1117,11 @@
         placeholder="رمز الغرفة" aria-label="رمز الغرفة">
       <button type="button" id="joinRoomBtn">دخول</button>
       <div class="roomInfo" id="roomInfo">غرفة حتى 25 لاعبًا — أنشئ غرفة أو ادخل برمز</div>
+    </div>
+    <div class="cityRow" role="group" aria-label="اختر مدينتك">
+      <button type="button" class="cityBtn active" data-start-city="village">قرية أَثَر<span>بيتك وأهلك</span></button>
+      <button type="button" class="cityBtn" data-start-city="baghdad">بغداد<span>مدينة السلام</span></button>
+      <button type="button" class="cityBtn" data-start-city="damascus">دمشق<span>الجامع الأموي</span></button>
     </div>
     <button id="startBtn">جارٍ بناء القرية…</button>
     <div class="startLinks">
@@ -1757,6 +1778,13 @@ function sSplash(){ noiseHit(.4,1100,.05,"bandpass",0,{sweep:420,q:1.2});
 /* footsteps change with the ground under you: sand, stone path, wood floor, grass */
 function groundKind(x,z){
   if(typeof insideHouse!=="undefined"&&insideHouse)return "wood";
+  /* market ground: packed earth, crates and bustle — its own sound.
+     Village market east of the plaza; Baghdad al-Sarai / Karkh market;
+     Damascus al-Hamidiyah / al-Buzuriyah. */
+  if((x>14&&x<38&&z>-6&&z<20)||
+     (x>48&&x<72&&z>-228&&z<-206)||(x>-40&&x<-14&&z>-228&&z<-204)||
+     (x>192&&x<226&&z>-22&&z<-6)||(x>232&&x<256&&z>-12&&z<8))
+    return "market";
   if(Math.abs(x-zoneCenter.x)<5.2||Math.abs(z-(zoneCenter.z+6))<5.2)return "stone";
   if(Math.abs(x-zoneCenter.x)<13&&Math.abs(z-(zoneCenter.z+6))<13)return "stone";
   if(x>-40&&x<-26&&z>20&&z<34)return "grass";
@@ -1782,6 +1810,10 @@ function sStep(run){
   }else if(kind==="grass"){
     noiseHit(.15,2600,v*0.85,"highpass",0,{pan:pan,sweep:1500});
     noiseHit(.1,900,v*0.4,"bandpass",0.02,{pan:pan,q:0.8});
+  }else if(kind==="market"){
+    noiseHit(.11,820,v*1.05,"bandpass",0,{pan:pan,q:1.1,sweep:430});
+    tone(rand(125,165),.09,"triangle",v*0.7,0,{pan:pan,filter:760});
+    noiseHit(.05,2300,v*0.28,"bandpass",0.03,{pan:-pan,q:2.4});
   }else if(kind==="water"){
     noiseHit(.24,1050,v*1.2,"bandpass",0,{pan:pan,sweep:480,q:1.1});
     tone(rand(240,330),.12,"sine",v*0.55,0,{pan:pan,glide:170});
@@ -1844,9 +1876,9 @@ var renderer=new THREE.WebGLRenderer({antialias:!LOW_END,powerPreference:"high-p
 renderer.setPixelRatio(1); /* auto quality raises it once FPS proves the device can */
 renderer.setSize(stageW(),stageH());
 renderer.shadowMap.enabled=!LOW_END;
-renderer.shadowMap.type=(window.matchMedia&&
-  window.matchMedia("(pointer:coarse)").matches)?
-  THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+/* soft shadows everywhere; phones stay safe via the capped shadow-map
+   size in the quality presets, not via harder shadow filtering */
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;
@@ -1948,7 +1980,7 @@ sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-34; sun.shadow.camera.right=34;
 sun.shadow.camera.top=34; sun.shadow.camera.bottom=-34;
 sun.shadow.camera.near=4; sun.shadow.camera.far=160;
-sun.shadow.bias=-0.0002; sun.shadow.normalBias=0.14; sun.shadow.radius=6;
+sun.shadow.bias=-0.00015; sun.shadow.normalBias=0.07; sun.shadow.radius=9;
 var shadowQualityOn=!LOW_END;
 scene.add(sun); scene.add(sun.target);
 /* soft warm bounce from the sand so shaded walls keep their colour */
@@ -3992,6 +4024,9 @@ function palm(x,z,s){
   palm(p[0],p[1],rand(0.85,1.2));
 });
 
+var lampPoolMat=new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,
+  opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+var lampPoolGeo=new THREE.CircleGeometry(3.4,20);
 function lampPost(x,z){
   var g=new THREE.Group(); g.position.set(x,0,z); g.userData.static=true; scene.add(g);
   box(g,0.62,0.5,0.62,0,0.25,0,texMat(stoneTex,0xa68a63));
@@ -4010,6 +4045,9 @@ function lampPost(x,z){
     box(g,0.58,0.08,0.08,lx,3.22,0.28,0x6b4423,{noShadow:true});
     box(g,0.08,0.66,0.08,lx,3.22,0.28,0x6b4423,{noShadow:true});
   });
+  var pool=new THREE.Mesh(lampPoolGeo,lampPoolMat);
+  pool.rotation.x=-Math.PI/2; pool.position.y=0.06; pool.renderOrder=2;
+  g.add(pool);
   addCollider(x,z,0.5,0.5);
 }
 [[-5.9,-12],[5.9,-12],[-5.9,0],[5.9,0],[-5.9,24],[5.9,24],[-9.5,0.2],[9.5,11.8],[-9.5,11.8],[9.5,0.2],[-5.9,-28],[5.9,-28]]
@@ -5590,6 +5628,17 @@ document.getElementById("btnSound").addEventListener("click",function(){
   soundOn=!soundOn; this.textContent=soundOn?"♪":"✕"; audio(); applySoundSettings(); if(soundOn)sCoin();
 });
 
+var selectedStartCity="village";
+document.querySelectorAll("[data-start-city]").forEach(function(b){
+  b.addEventListener("click",function(){
+    selectedStartCity=b.getAttribute("data-start-city")||"village";
+    document.querySelectorAll("[data-start-city]").forEach(function(x){
+      x.classList.toggle("active",x===b);
+    });
+    if(typeof audio==="function")audio();
+    if(typeof sClick==="function")sClick();
+  });
+});
 document.getElementById("startBtn").addEventListener("click",function(){
   if(atharAccountSaveLoading){
     atharPendingStart=true;
@@ -5608,6 +5657,14 @@ document.getElementById("startBtn").addEventListener("click",function(){
   sQuest();
   toast("أهلًا بك في قرية أَثَر","اتبع مهمتك في الأعلى، وكلِّم الأهالي");
   refreshHUD();
+  /* clear city choice from the start screen: travel there right away
+     (locked cities explain themselves and keep you in the village) */
+  if(selectedStartCity&&selectedStartCity!=="village"&&
+     typeof CITIES!=="undefined"&&typeof travelTo==="function"){
+    var chosenCity=CITIES.filter(function(c){
+      return c.id===selectedStartCity; })[0];
+    if(chosenCity)setTimeout(function(){ travelTo(chosenCity); },350);
+  }
 });
 
 yield; /* let the boot screen breathe between build stages */
@@ -6511,10 +6568,10 @@ function update(dt){
   sun.castShadow=shadowQualityOn&&dnT<0.9;
   hemi.color.copy(HEMI_DAY_COLOR).lerp(HEMI_SET_COLOR,sunset*0.7)
     .lerp(HEMI_NIGHT_COLOR,dnT*0.8);
-  hemi.intensity=lerp(DAY.hemi,NIGHT.hemi,dnT)+sunset*0.07;
-  bounce.intensity=lerp(0.38,0.1,dnT)+sunset*0.24;
+  hemi.intensity=lerp(DAY.hemi,NIGHT.hemi+0.08,dnT)+sunset*0.16;
+  bounce.intensity=lerp(0.42,0.16,dnT)+sunset*0.34;
   moon.intensity=dnT*0.9;
-  renderer.toneMappingExposure=lerp(DAY.exp,NIGHT.exp,dnT)+sunset*0.04;
+  renderer.toneMappingExposure=lerp(DAY.exp,NIGHT.exp+0.06,dnT)+sunset*0.09;
   stars.material.opacity=dnT*0.95;
   stars.position.copy(camera.position);
   sunDisc.material.opacity=(1-dnT)*0.95;
@@ -6522,6 +6579,9 @@ function update(dt){
   lampGlowMats.forEach(function(m){
     m.emissiveIntensity=0.5+dnT*1.5+sunset*0.95;
   });
+  /* warm lantern light pooling on the ground at dusk and night */
+  if(typeof lampPoolMat!=="undefined"&&lampPoolMat)
+    lampPoolMat.opacity=clamp(dnT*0.5+sunset*0.42,0,0.55);
 
   interactAcc+=dt;
   if(interactAcc>0.12){ interactAcc=0; cachedInteract=nearestInteract(); }
@@ -6623,7 +6683,11 @@ function update(dt){
           wantPull=Math.max(0.14,blockT-0.5/Math.max(1,fullDist));
         }
         if(wantPull<camPull){
-          camPull=wantPull;               /* pull in instantly, no wall clip */
+          /* pull in fast but smoothly: a hard snap reads as jitter when
+             walking along a wall; the segment test below still keeps the
+             final camera position out of the building every frame */
+          camPull+=(wantPull-camPull)*(1-Math.exp(-dt*22));
+          if(camPull-wantPull<0.01)camPull=wantPull;
           camWasBlocked=true;
         }else{
           camPull+=(wantPull-camPull)*(1-Math.exp(-dt*3.2));  /* ease back out */
@@ -6683,7 +6747,10 @@ function update(dt){
       var camGroundNow=mountainHeightAt(camera.position.x,camera.position.z)+0.6;
       if(camera.position.y<camGroundNow)camera.position.y=camGroundNow;
     }else if(camWasBlocked||camPull<0.995){
-      camera.position.copy(desired);
+      /* follow the pulled-in spot tightly but damped, so brushing a
+         wall corner does not shake the view */
+      camera.position.lerp(desired,1-Math.exp(-dt*30));
+      if(camera.position.distanceTo(desired)<0.02)camera.position.copy(desired);
     }else{
       /* gentle recovery after an occlusion, tight follow otherwise */
       var recK=1-Math.exp(-dt*14);
@@ -10305,19 +10372,33 @@ function applyQuality(announce){
   var map={low:0,med:1,high:2,ultra:3,auto:gfxSettings.autoLevel};
   applyQualityLevel(map[gfxSettings.quality],announce);
 }
+var autoQualityCooldown=0, autoQualityBad=0;
 function autoQualityTick(fps){
   if(gfxSettings.quality!=="auto")return;
-  if(fps<30&&gfxSettings.autoLevel>0){
-    gfxSettings.autoLevel--; gfxSettings.autoGood=0;
-    applyQualityLevel(gfxSettings.autoLevel,false);
-  }else if(fps>57&&gfxSettings.autoLevel<
-      ((window.matchMedia&&matchMedia("(pointer:coarse)").matches)?2:3)){
-    gfxSettings.autoGood++;
-    if(gfxSettings.autoGood>=10){
-      gfxSettings.autoLevel++; gfxSettings.autoGood=0;
+  /* Battery-aware and scene-safe: change at most one level, only after
+     sustained evidence, with a long cooldown between changes, and never
+     reallocate buffers repeatedly (the 2026-12-16 breakup lesson).
+     Hidden tabs report fake low FPS, so they never trigger a change. */
+  if(document.visibilityState!=="visible")return;
+  if(autoQualityCooldown>0){ autoQualityCooldown--; return; }
+  var coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+  var ceiling=coarse?2:3;
+  if(fps<27&&gfxSettings.autoLevel>0){
+    autoQualityBad++;
+    if(autoQualityBad>=3){
+      gfxSettings.autoLevel--; gfxSettings.autoGood=0; autoQualityBad=0;
+      autoQualityCooldown=16; /* ~8s at the 500ms tick */
       applyQualityLevel(gfxSettings.autoLevel,false);
     }
-  }else gfxSettings.autoGood=0;
+  }else if(fps>57&&gfxSettings.autoLevel<ceiling){
+    autoQualityBad=0;
+    gfxSettings.autoGood++;
+    if(gfxSettings.autoGood>=16){ /* ~8s of proven headroom */
+      gfxSettings.autoLevel++; gfxSettings.autoGood=0;
+      autoQualityCooldown=24;
+      applyQualityLevel(gfxSettings.autoLevel,false);
+    }
+  }else{ gfxSettings.autoGood=0; autoQualityBad=0; }
 }
 function openInventory(){
   var owned=Object.keys(ITEM_NAMES).filter(function(id){return (state.inv[id]||0)>0;});
@@ -11114,7 +11195,18 @@ function currentSaveKey(){
   if(playMode==="room")return "athar-room:"+(roomCode||"----");
   return "athar-village:"+(activeVillageId||"default");
 }
-var lastSaveHash="";
+var lastSaveHash="", saveChipTimer=null, lastSaveChipAt=0;
+function showSavedChip(){
+  var chip=document.getElementById("saveChip");
+  if(!chip||!state.started)return;
+  var now=Date.now();
+  if(now-lastSaveChipAt<2500)return; /* never spam the indicator */
+  lastSaveChipAt=now;
+  chip.textContent="✓ "+L("انحفظ","Saved");
+  chip.classList.add("show");
+  if(saveChipTimer)clearTimeout(saveChipTimer);
+  saveChipTimer=setTimeout(function(){ chip.classList.remove("show"); },1800);
+}
 function autoSave(force){
   if(!state.started)return;
   try{
@@ -11137,6 +11229,7 @@ function autoSave(force){
       setVillageIndex(list);
     }
     if(typeof queueAccountSave==="function")queueAccountSave(!!force,!!force);
+    showSavedChip();
   }catch(e){}
 }
 function readSlot(key){
@@ -12943,15 +13036,18 @@ extraUpdate=function(dt){
     labelCands.sort(function(a,b){ return a.d-b.d; });
     var placed=[];
     labelCands.forEach(function(c){
-      var f=clamp(c.d/16,0.75,1.95);
+      var f=clamp(c.d/14,0.8,2.3);
       c.sp.scale.set(c.sp.userData.baseScale.x*f,
                      c.sp.userData.baseScale.y*f,1);
-      var opacity=c.always?1:(c.d>58?0:clamp(1-(c.d-40)/18,0,1));
-      if(opacity>0&&!c.always&&c.d>13){
-        var clash=placed.some(function(q){
-          var need=2.4+c.d*0.07;
-          return Math.abs(q.x-c.x)<need&&Math.abs(q.z-c.z)<need&&
-                 Math.abs(q.y-c.y)<2.6;
+      var opacity=c.always?1:(c.d>72?0:clamp(1-(c.d-52)/20,0,1));
+      if(opacity>0&&!c.always&&c.d>11){
+        /* declutter in screen space: two labels that would overlap on
+           the phone screen keep only the nearer one */
+        var pv=new THREE.Vector3(c.x,c.y,c.z).project(camera);
+        c.sx=(pv.x*0.5+0.5)*stageW(); c.sy=(-pv.y*0.5+0.5)*stageH();
+        var clash=pv.z>1||placed.some(function(q){
+          return q.sx!==undefined&&Math.abs(q.sx-c.sx)<118&&
+                 Math.abs(q.sy-c.sy)<34;
         });
         if(clash)opacity=0;
       }
@@ -16479,7 +16575,7 @@ function initGame(){
     var started=performance.now();
     try{
       var result=steps.next();
-      while(!result.done&&performance.now()-started<24)result=steps.next();
+      while(!result.done&&performance.now()-started<12)result=steps.next();
       if(!result.done){ requestAnimationFrame(step); return; }
     }catch(err){
       var b=document.getElementById("errBox");
@@ -16488,7 +16584,10 @@ function initGame(){
   }
   step();
 }
-/* Paint the lightweight boot screen first, then build the 3D village. */
+/* Paint the lightweight boot screen first, then build the village in
+   short slices. Atlas cities are NOT built here: each builds on first
+   travel, so the village is playable first and nothing heavy runs in
+   the background while the player walks. */
 requestAnimationFrame(function(){
   requestAnimationFrame(function(){ setTimeout(initGame,0); });
 });
