@@ -281,6 +281,40 @@
     font-weight:800;color:var(--adm-gold);margin:9px 0 0}
   .growth-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;
     margin-inline-end:5px;vertical-align:-1px}
+
+  /* 2026-12-18: today panel, follow-up, 30-day growth, mobile tidy */
+  .today-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .today-card{background:linear-gradient(160deg,var(--adm-emerald),var(--adm-deep));
+    border:1px solid var(--adm-gold2);border-radius:14px;padding:10px 4px;
+    text-align:center;color:#FFF6DE}
+  .today-card b{display:block;font-family:Amiri,serif;font-size:26px;line-height:1.25;color:#FFF9EA}
+  .today-card span{font-size:11.5px;font-weight:800;color:var(--adm-pale)}
+  .follow-group{margin-top:10px}
+  .follow-group h4{margin:0 0 5px;font-size:14px;color:var(--adm-emerald)}
+  .growth-bar.codes{background:linear-gradient(180deg,#7FB69E,#2E7D52)}
+  .growth-chart.d30{gap:2px}
+  .growth-chart.d30 .growth-bar{width:5px}
+  .growth-chart.d30 .growth-bars{gap:1px}
+  .growth-chart.d30 .growth-bar b{display:none}
+  .growth-toggle{display:flex;gap:6px;margin-bottom:6px}
+  @media(max-width:560px){
+    .admin-wrap{padding:8px 8px 36px}
+    .adm-tabs{top:4px;padding:3px;gap:3px}
+    .adm-tab{font-size:11.5px;padding:7px 0;min-height:36px}
+    .admin-head{padding:9px 11px;border-radius:15px}
+    .admin-head h1{font-size:20px}
+    .admin-head .logo{width:38px;height:38px}
+    .icon-btn{width:37px;height:37px}
+    .admin-section{padding:11px 11px 10px;border-radius:15px}
+    .admin-section h3{font-size:17px}
+    .admin-stat{padding:9px 2px 8px;border-radius:13px}
+    .admin-stat b{font-size:21px}
+    .admin-stat .ic{width:28px;height:28px;font-size:13px}
+    .today-grid{grid-template-columns:repeat(2,1fr)}
+    .today-card b{font-size:23px}
+    .act-card b{font-size:20px}
+    .global-search .admin-search{min-height:42px;font-size:14px}
+  }
   @media(prefers-reduced-motion:reduce){.icon-btn:active{transform:none}
     .live-dot{animation:none}}
 </style>
@@ -322,7 +356,7 @@
     </div>
     <div class="admin-section global-search">
       <input class="admin-search" id="globalSearch" type="search"
-        placeholder="🔎 بحث شامل: يوزر بيت أو كود أو اسم مسجل…"
+        placeholder="🔎 بحث شامل: يوزر، اسم، كود، بيت، أو دفعة…"
         aria-label="بحث شامل في البيوت والأكواد والمسجلين">
       <div id="globalResults" aria-live="polite"></div>
     </div>
@@ -340,6 +374,23 @@
     </nav>
 
     <section class="adm-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="admin-section">
+        <h3>🌅 لوحة اليوم <span class="count" id="todayDate">اليوم</span>
+          <span class="spacer"></span>
+          <button class="tool-btn" id="copyTodayBtn" type="button">📋 نسخ تقرير اليوم</button></h3>
+        <div class="today-grid">
+          <div class="today-card"><b id="todayHouses">—</b><span>🏠 بيوت جديدة اليوم</span></div>
+          <div class="today-card"><b id="todayCodes">—</b><span>✅ أكواد استُعملت اليوم</span></div>
+          <div class="today-card"><b id="todayUsers">—</b><span>✉️ مسجلون جدد اليوم</span></div>
+          <div class="today-card"><b id="todayPayments">—</b><span>💰 دفعات اليوم</span></div>
+        </div>
+        <p class="sec-msg" id="todayMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="admin-section">
+        <h3>⚠️ يحتاج متابعة <span class="count" id="followCount">—</span></h3>
+        <p class="act-intro">أكواد جاهزة من أكثر من 3 أيام، بيوت بلا ربط، ودفعات بلا تفعيل. اضغط أي سطر للوصول له.</p>
+        <div id="followBox"><p class="muted empty">جارٍ جلب ما يحتاج متابعة…</p></div>
+      </div>
       <div class="admin-grid">
         <div class="admin-stat online"><div class="ic">🟢</div><b id="onlineNow">—</b><span>الأونلاين الآن</span></div>
         <div class="admin-stat online"><div class="ic">🏠</div><b id="villageOnlineNow">—</b><span>في القرية الآن</span></div>
@@ -360,8 +411,12 @@
         <button class="tool-btn" type="button" data-goto-tab="activity">📈 النشاط والأونلاين</button>
       </div>
       <div class="admin-section">
-        <h3>📈 نمو آخر 7 أيام</h3>
-        <p class="act-intro">بيوت جديدة ومسجلون جدد كل يوم، بتوقيت دبي.</p>
+        <h3>📈 النمو</h3>
+        <div class="growth-toggle" role="group" aria-label="مدة رسم النمو">
+          <button class="filter-btn" type="button" data-growth-days="7" aria-pressed="false">7 أيام</button>
+          <button class="filter-btn" type="button" data-growth-days="30" aria-pressed="true">30 يومًا</button>
+        </div>
+        <p class="act-intro">بيوت جديدة ومسجلون جدد وأكواد مولّدة كل يوم، بتوقيت دبي.</p>
         <div id="growthBox"><p class="muted empty">جارٍ جلب النمو…</p></div>
       </div>
       <div class="admin-section">
