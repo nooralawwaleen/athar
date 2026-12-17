@@ -312,9 +312,14 @@
       h.number = 24 + idx; // census numbering after the 23 real houses
       var s1 = hashStr("cw" + h.gx + "," + h.gy);
       var s2 = hashStr("ch" + h.gx + "," + h.gy);
-      h.w = 29 + s1 * 6; h.d = 24 + s2 * 5; h.h = 24 + hashStr("cht" + h.gx + "," + h.gy) * 11;
+      h.w = 27 + s1 * 9; h.d = 22 + s2 * 8;
+      // varied real heights: most one storey, some two (owner 2026-12-18)
+      var hs = hashStr("cht" + h.gx + "," + h.gy);
+      h.h = 27 + hs * 15 + (hs > 0.86 ? 13 : 0);
       h.color = CITY_PALETTES[h.district][Math.floor(h.seed * 997) % 5];
-      h.roof = CITY_ROOFS[Math.floor(s1 * 997) % (s2 > 0.72 ? 8 : 4)];
+      h.roof = CITY_ROOFS[Math.floor(s1 * 997) % (s2 > 0.55 ? 8 : 4)];
+      h.roofType = Math.floor(hashStr("crt" + h.gx + "," + h.gy) * 997) % 3;
+      // 0 flat parapet + roof room, 1 pitched, 2 dome
     });
     cityLayoutCache = { houses: houses, gardens: gardens, maxNorm: maxNorm,
       farms: FARMS, riverX: riverX, wadiX: wadiX,
@@ -325,8 +330,10 @@
   // Ambient villagers: faceless, unnamed, NOT presence. They walk the
   // sandy street grid (lanes + avenues), turn at intersections, denser
   // near the square/market/mosque, sparse in the outer districts.
-  var THOBES = [0xf2e7d0, 0xe8dcc0, 0xffffff, 0x8a9a7a, 0x5a7a8a,
-    0xb4653a, 0x7a5a8a, 0x4a6a5a, 0xc9a86a, 0x6a7a9a];
+  // Saturated contrasting thobes so villagers read at default zoom
+  // against the sand (owner: «ليش مافي بشر» 2026-12-18).
+  var THOBES = [0xffffff, 0x0e7a6a, 0xb3402e, 0x2456a8, 0xd9a441,
+    0x6a3a8a, 0x2e7a3e, 0xe8e0cc, 0xc95a7a, 0x174f4a];
   function waitingHouseByNumber(n) {
     n = Number(n);
     if (!(n >= 24 && n <= 60023)) return null;
@@ -346,15 +353,18 @@
     for (var i = 0; i < n; i++) {
       var r1 = hashStr(seedBase + "r" + i), r2 = hashStr(seedBase + "a" + i);
       var r3 = hashStr(seedBase + "d" + i), r4 = hashStr(seedBase + "s" + i);
-      var rad = 240 + 5600 * Math.pow(r1, 1.9); // dense centre, sparse outskirts
+      // Most villagers where the eye lands: square, market avenue and
+      // the inner districts; the rest spread over the outer city.
+      var rad = i % 5 < 3 ? 160 + 2100 * Math.pow(r1, 1.5)
+                          : 700 + 5200 * Math.pow(r1, 1.7);
       var ang = r2 * Math.PI * 2;
       var x = CITY.cx + Math.cos(ang) * rad, y = CITY.cy + Math.sin(ang) * rad * 0.78;
       var vertical = r3 < 0.5;
       if (vertical) x = CITY.cx + Math.round((x - CITY.cx) / 200) * 200;
       else y = CITY.cy + Math.round((y - CITY.cy) / 144) * 144;
       out.push({ x: x, y: y, dir: Math.floor(r3 * 997) % 4,
-        speed: 42 + r4 * 30, phase: r2 * 6.28,
-        color: THOBES[i % THOBES.length], side: (i % 2 ? 9 : -9) });
+        speed: 58 + r4 * 42, phase: r2 * 6.28,
+        color: THOBES[i % THOBES.length], side: (i % 2 ? 13 : -13) });
     }
     return out;
   }
@@ -407,7 +417,8 @@
     var monumentGroup = null, monumentSegs = [], monumentSign = null, monumentStageShown = 0;
     var premiumGroup = null, premiumHitMeshes = [], premiumSigns = [];
     var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
-    var cityChunks = [], cityRoofs = [], cityBlockMesh = null, walkerMeshes = null, walkers = [];
+    var cityChunks = [], cityRoofs = [], cityBlockMesh = null,
+      cityBlockRoof = null, walkerMeshes = null, walkers = [];
     var numberSprites = [], numberTexCache = {}, lastNumberAt = 0, lastNumberKey = "";
     var gardenMeshes = [], riverMat = null;
     var reducedMotion = false;
@@ -581,19 +592,53 @@
         dune.position.set(Math.cos(a) * rr, -0.25, Math.sin(a) * rr);
         dune.rotation.y = -a; dune.receiveShadow = true; scene.add(dune);
       }
-      // mountains ring (Madinah hills)
-      var mtnGeo = new THREE.ConeGeometry(1, 1, 7);
-      for (var mI = 0; mI < 30; mI++) {
-        var ma = (mI / 30) * Math.PI * 2 + hashStr("mtn" + mI) * 0.14;
-        var mr = 185 + hashStr("mtnr" + mI) * 75;
-        var mh = 30 + hashStr("mtnh" + mI) * 38;
-        var mtn = new THREE.Mesh(mtnGeo,
-          mat([0xa85a2e, 0x8f4520, 0x74351a][mI % 3]));
-        mtn.scale.set(11 + hashStr("mtnw" + mI) * 10, mh, 8 + hashStr("mtnd" + mI) * 6);
-        mtn.position.set(Math.cos(ma) * mr, mh / 2 - 0.6, Math.sin(ma) * mr);
-        mtn.rotation.y = hashStr("mtnrot" + mI) * Math.PI;
-        scene.add(mtn);
+      // Mountains: two rocky ridge rings on the horizon (near foothills
+      // + far peaks), jittered flat-shaded cones so the silhouette and
+      // facets read as rock, not smooth party hats. No snow (Madinah).
+      function rockyGeo(seed) {
+        var g = new THREE.ConeGeometry(1, 1, 9, 3);
+        var p = g.attributes.position;
+        for (var vi = 0; vi < p.count; vi++) {
+          var vy = p.getY(vi);
+          if (vy < 0.49) { // leave the peak point alone
+            var j = 0.78 + hashStr(seed + "j" + vi) * 0.5;
+            p.setX(vi, p.getX(vi) * j);
+            p.setZ(vi, p.getZ(vi) * (0.78 + hashStr(seed + "k" + vi) * 0.5));
+            p.setY(vi, vy + (hashStr(seed + "y" + vi) - 0.5) * 0.09);
+          }
+        }
+        g.computeVertexNormals();
+        return g;
       }
+      var mtnGeos = [rockyGeo("ma"), rockyGeo("mb"), rockyGeo("mc")];
+      var mtnMats = [0x9a5a34, 0x7d4526, 0x6b4a38, 0x8a5f3a].map(function (c) {
+        return new THREE.MeshStandardMaterial({ color: c, roughness: 1,
+          flatShading: true });
+      });
+      var capMat = new THREE.MeshStandardMaterial({ color: 0xc9a878,
+        roughness: 1, flatShading: true }); // sunlit rocky summit, not snow
+      [[46, 116, 34, 19, 19], [34, 162, 58, 36, 44]].forEach(function (ring, ri) {
+        for (var mI = 0; mI < ring[0]; mI++) {
+          var ma = (mI / ring[0]) * Math.PI * 2 +
+            hashStr("mtn" + ri + mI) * 0.12;
+          var mr = ring[1] + hashStr("mtnr" + ri + mI) * ring[2];
+          var mh = ring[3] + hashStr("mtnh" + ri + mI) * ring[4];
+          var mw = mh * (0.85 + hashStr("mtnw" + ri + mI) * 0.7);
+          var mtn = new THREE.Mesh(mtnGeos[mI % 3], mtnMats[(mI + ri) % 4]);
+          mtn.scale.set(mw, mh, mw * (0.62 + hashStr("mtnd" + ri + mI) * 0.4));
+          mtn.position.set(Math.cos(ma) * mr, mh / 2 - 1.2, Math.sin(ma) * mr);
+          mtn.rotation.y = hashStr("mtnrot" + ri + mI) * Math.PI;
+          scene.add(mtn);
+          if (ri === 1 && mI % 2 === 0) { // lighter summit cap
+            var cap = new THREE.Mesh(mtnGeos[(mI + 1) % 3], capMat);
+            cap.scale.set(mw * 0.34, mh * 0.34, mw * 0.26);
+            cap.position.set(mtn.position.x, mh - mh * 0.17 - 1.2,
+              mtn.position.z);
+            cap.rotation.y = mtn.rotation.y;
+            scene.add(cap);
+          }
+        }
+      });
       // square district tints + tidy straight dirt streets:
       // main cross avenues and grid streets between house rows.
       var streetMat = new THREE.MeshStandardMaterial({
@@ -743,14 +788,68 @@
     // 5 visible stages with scaffolding while under construction.
     // Stage comes from app.js (real house count); sign shows x/5.
 
+    // Merge translated/scaled box geometries into one (for instanced
+    // parapet roofs and door/window fronts without extra draw calls).
+    function mergedBoxes(parts) {
+      var pos = [], nor = [], uv = [], idx = [], off = 0;
+      parts.forEach(function (pt) {
+        var g = new THREE.BoxGeometry(pt[3], pt[4], pt[5]);
+        g.translate(pt[0], pt[1], pt[2]);
+        var p = g.attributes.position.array, n = g.attributes.normal.array,
+          u = g.attributes.uv.array, ix = g.index.array;
+        for (var i = 0; i < p.length; i++) pos.push(p[i]);
+        for (var j = 0; j < n.length; j++) nor.push(n[j]);
+        for (var k = 0; k < u.length; k++) uv.push(u[k]);
+        for (var q = 0; q < ix.length; q++) idx.push(ix[q] + off);
+        off += p.length / 3;
+        g.dispose();
+      });
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      return geo;
+    }
+    // Unit pitched roof: ridge along x, base y=0, peak y=1.
+    function pitchedRoofGeo() {
+      var v = [
+        // front slope (z+), back slope (z-), two gable triangles
+        -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 1, 0, -0.5, 0, 0.5, 0.5, 1, 0, -0.5, 1, 0,
+        0.5, 0, -0.5, -0.5, 0, -0.5, -0.5, 1, 0, 0.5, 0, -0.5, -0.5, 1, 0, 0.5, 1, 0,
+        -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0,
+        0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 1, 0
+      ];
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      geo.computeVertexNormals();
+      return geo;
+    }
     // 60,000 unnamed waiting houses + sandy streets + arranged places.
-    // Chunked InstancedMesh (body + flat roof slab per chunk) with
-    // manual frustum culling; roofs drop at far zoom / low quality.
+    // Chunked InstancedMesh per chunk: body, three roof shapes
+    // (parapet/pitched/dome), accent band, door+window front — real
+    // house shapes at instanced cost, manual frustum culling, detail
+    // meshes drop at far zoom / low quality.
     function buildCity() {
       var L = cityLayout();
       var dummy = new THREE.Object3D(), color = new THREE.Color();
       var bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
       var roofMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      var frontMat = new THREE.MeshLambertMaterial({ color: 0x3a2410 });
+      // Unit-space geometries, scaled per house by the instance matrix.
+      var parapetGeo = mergedBoxes([ // slab + rim walls + roof room
+        [0, 0.035, 0, 1.1, 0.07, 1.1],
+        [0, 0.13, 0.52, 1.1, 0.2, 0.07], [0, 0.13, -0.52, 1.1, 0.2, 0.07],
+        [0.52, 0.13, 0, 0.07, 0.2, 1.1], [-0.52, 0.13, 0, 0.07, 0.2, 1.1],
+        [-0.2, 0.17, -0.16, 0.42, 0.28, 0.46]
+      ]);
+      var pitchedGeo = pitchedRoofGeo();
+      var domeGeo = new THREE.SphereGeometry(0.5, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+      var frontGeo = mergedBoxes([ // door + two windows, front face z=+0.5
+        [-0.19, 0.23, 0.5, 0.24, 0.46, 0.06],
+        [0.21, 0.64, 0.5, 0.26, 0.28, 0.06],
+        [-0.21, 0.64, 0.5, 0.22, 0.28, 0.06]
+      ]);
       var chunks = {};
       L.houses.forEach(function (h) {
         var key = Math.floor((h.x - CITY.cx) / 1600) + "," +
@@ -759,9 +858,19 @@
       });
       Object.keys(chunks).forEach(function (key) {
         var list = chunks[key];
+        var byType = [[], [], []];
+        list.forEach(function (h) { byType[h.roofType].push(h); });
         var body = new THREE.InstancedMesh(shared.boxGeo, bodyMat, list.length);
-        var roof = new THREE.InstancedMesh(shared.boxGeo, roofMat, list.length);
-        body.frustumCulled = roof.frustumCulled = false;
+        var band = new THREE.InstancedMesh(shared.boxGeo, roofMat, list.length);
+        var front = new THREE.InstancedMesh(frontGeo, frontMat, list.length);
+        var roofs = [
+          new THREE.InstancedMesh(parapetGeo, roofMat, Math.max(1, byType[0].length)),
+          new THREE.InstancedMesh(pitchedGeo, roofMat, Math.max(1, byType[1].length)),
+          new THREE.InstancedMesh(domeGeo, roofMat, Math.max(1, byType[2].length))
+        ];
+        var details = [band, front].concat(roofs);
+        body.frustumCulled = false;
+        details.forEach(function (m) { m.frustumCulled = false; });
         var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
         list.forEach(function (h, i) {
           var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
@@ -769,23 +878,50 @@
           dummy.rotation.set(0, 0, 0);
           dummy.position.set(p.x, ht / 2, p.z); dummy.scale.set(w, ht, d);
           dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
-          body.setColorAt(i, color.setHex(h.color));
-          dummy.position.set(p.x, ht + 0.035, p.z);
-          dummy.scale.set(w * 1.1, 0.07, d * 1.1);
-          dummy.updateMatrix(); roof.setMatrixAt(i, dummy.matrix);
-          roof.setColorAt(i, color.setHex(h.roof));
+          body.setColorAt(i, color.setHex(h.color)
+            .offsetHSL(0, 0.05, (h.seed - 0.5) * 0.09));
+          // accent band under the roofline, district roof colour
+          dummy.position.set(p.x, ht - 0.045, p.z);
+          dummy.scale.set(w * 1.05, 0.09, d * 1.05);
+          dummy.updateMatrix(); band.setMatrixAt(i, dummy.matrix);
+          band.setColorAt(i, color.setHex(h.roof));
+          // door + windows on the street face
+          dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht, d);
+          dummy.updateMatrix(); front.setMatrixAt(i, dummy.matrix);
           if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
           if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
         });
-        body.instanceMatrix.needsUpdate = roof.instanceMatrix.needsUpdate = true;
-        if (body.instanceColor) body.instanceColor.needsUpdate = true;
-        if (roof.instanceColor) roof.instanceColor.needsUpdate = true;
-        scene.add(body); scene.add(roof);
-        cityChunks.push({ body: body, roof: roof, list: list,
+        byType.forEach(function (sub, type) {
+          sub.forEach(function (h, i) {
+            var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
+              ht = h.h / WORLD_SCALE;
+            dummy.rotation.set(0, 0, 0);
+            if (type === 0) {          // flat parapet + roof room
+              dummy.position.set(p.x, ht, p.z); dummy.scale.set(w, 1, d);
+            } else if (type === 1) {   // pitched
+              dummy.position.set(p.x, ht, p.z);
+              dummy.scale.set(w * 1.12, 0.2 + h.seed * 0.16, d * 1.12);
+            } else {                   // dome
+              dummy.position.set(p.x, ht, p.z);
+              dummy.scale.set(w * 0.96, ht * 0.62, d * 0.96);
+            }
+            dummy.updateMatrix(); roofs[type].setMatrixAt(i, dummy.matrix);
+            roofs[type].setColorAt(i, color.setHex(h.roof)
+              .offsetHSL(0, 0.04, (h.seed - 0.5) * 0.06));
+          });
+          roofs[type].count = sub.length;
+        });
+        [body].concat(details).forEach(function (m) {
+          m.instanceMatrix.needsUpdate = true;
+          if (m.instanceColor) m.instanceColor.needsUpdate = true;
+          scene.add(m);
+        });
+        cityChunks.push({ body: body, roof: roofs[0], details: details,
+          list: list,
           sphere: new THREE.Sphere(new THREE.Vector3(
             (minX + maxX) / 2, 0.4, (minZ + maxZ) / 2),
             Math.hypot(maxX - minX, maxZ - minZ) / 2 + 2) });
-        cityRoofs.push(roof);
+        roofs.forEach(function (r) { cityRoofs.push(r); });
       });
       // Far-zoom LOD: one merged box per street block (~5k instances
       // instead of 60k) so the zoomed-out city stays phone-smooth;
@@ -815,6 +951,25 @@
       cityBlockMesh.instanceMatrix.needsUpdate = true;
       if (cityBlockMesh.instanceColor) cityBlockMesh.instanceColor.needsUpdate = true;
       scene.add(cityBlockMesh);
+      // far LOD roofline: darker cap per block so the distant city
+      // reads as rooftops, not flat slabs
+      cityBlockRoof = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), blockList.length);
+      cityBlockRoof.frustumCulled = false;
+      blockList.forEach(function (b, i) {
+        var p = to3D({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+        var ht = (b.h / b.n) / WORLD_SCALE;
+        dummy.rotation.set(0, 0, 0);
+        dummy.position.set(p.x, ht + 0.05, p.z);
+        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.96, 0.1,
+          (b.y1 - b.y0) / WORLD_SCALE * 0.96);
+        dummy.updateMatrix(); cityBlockRoof.setMatrixAt(i, dummy.matrix);
+        cityBlockRoof.setColorAt(i, color.setHex(b.color)
+          .offsetHSL(0.01, 0.22, -0.24));
+      });
+      cityBlockRoof.instanceMatrix.needsUpdate = true;
+      if (cityBlockRoof.instanceColor) cityBlockRoof.instanceColor.needsUpdate = true;
+      scene.add(cityBlockRoof);
       // sandy lanes: instanced strips outside the hero core
       var laneMat = new THREE.MeshLambertMaterial({ color: 0xf2d492 });
       var strips = [];
@@ -1008,28 +1163,53 @@
       // river ribbon (east) + green banks + dry wadi (west)
       var segs = [];
       for (var y = -5800; y <= 7400; y += 220) segs.push(y);
-      function ribbon(xFn, width, mat, yOff) {
-        var mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-          mat, segs.length);
+      // Shaped ribbons: instanced boxes with real height, so banks
+      // and beds catch light instead of reading as flat patches.
+      function ribbon(xFn, width, mat, yOff, height, offset) {
+        var mesh = new THREE.InstancedMesh(shared.boxGeo, mat, segs.length);
         mesh.frustumCulled = false;
         segs.forEach(function (yy, i) {
           var x = xFn(yy), x2 = xFn(yy + 220);
-          var p = to3D({ x: (x + x2) / 2, y: yy + 110 });
+          var p = to3D({ x: (x + x2) / 2 + (offset || 0), y: yy + 110 });
           dummy.position.set(p.x, yOff, p.z);
-          dummy.rotation.set(-Math.PI / 2, 0,
-            Math.atan2(x2 - x, 220));
-          dummy.scale.set(width / WORLD_SCALE, 235 / WORLD_SCALE, 1);
+          dummy.rotation.set(0, Math.atan2(x2 - x, 220), 0);
+          dummy.scale.set(width / WORLD_SCALE, height || 0.05,
+            245 / WORLD_SCALE);
           dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
         });
         mesh.instanceMatrix.needsUpdate = true; scene.add(mesh);
         return mesh;
       }
-      ribbon(riverX, 620, new THREE.MeshLambertMaterial({ color: 0x4a8a35 }), 0.014);
-      riverMat = new THREE.MeshLambertMaterial({ color: 0x1f7a8c,
-        transparent: true, opacity: 0.92 });
-      ribbon(riverX, 360, riverMat, 0.03);
-      ribbon(wadiX, 300, new THREE.MeshLambertMaterial({ color: 0xd9b878 }), 0.016);
-      ribbon(wadiX, 150, new THREE.MeshLambertMaterial({ color: 0xc9a45e }), 0.026);
+      // river: raised green banks, water channel, bright centre flow
+      ribbon(riverX, 700, new THREE.MeshLambertMaterial({ color: 0x3f7a2e }), 0.07, 0.16);
+      ribbon(riverX, 430, new THREE.MeshLambertMaterial({ color: 0x5a9a3e }), 0.11, 0.14);
+      riverMat = new THREE.MeshLambertMaterial({ color: 0x177e9c,
+        transparent: true, opacity: 0.94 });
+      ribbon(riverX, 330, riverMat, 0.13, 0.08);
+      ribbon(riverX, 130, new THREE.MeshLambertMaterial({ color: 0x4fc3d9 }), 0.18, 0.05);
+      // dry wadi: gravel bed sunk between two raised sandy ridges
+      ribbon(wadiX, 340, new THREE.MeshLambertMaterial({ color: 0xc9a45e }), 0.03, 0.07);
+      ribbon(wadiX, 170, new THREE.MeshLambertMaterial({ color: 0xb08a4e }), 0.05, 0.06);
+      ribbon(wadiX, 90, new THREE.MeshLambertMaterial({ color: 0xe0bc7e }), 0.16, 0.3, -215);
+      ribbon(wadiX, 90, new THREE.MeshLambertMaterial({ color: 0xd9ae68 }), 0.16, 0.3, 215);
+      // rocks + palm clusters along the wadi and river banks
+      var bankRock = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(0.3, 0),
+        new THREE.MeshLambertMaterial({ color: 0x8a6a44 }), 260);
+      bankRock.frustumCulled = false;
+      for (var bri = 0; bri < 260; bri++) {
+        var byy = -5600 + hashStr("br" + bri) * 12800;
+        var onRiver = bri % 2 === 0;
+        var bx2 = (onRiver ? riverX(byy) : wadiX(byy)) +
+          (hashStr("brx" + bri) - 0.5) * (onRiver ? 760 : 460);
+        var bp2 = to3D({ x: bx2, y: byy });
+        var bs = 0.5 + hashStr("brs" + bri) * 1.6;
+        dummy.position.set(bp2.x, 0.12, bp2.z);
+        dummy.rotation.set(0, hashStr("brr" + bri) * 3, 0);
+        dummy.scale.set(bs, bs * 0.62, bs);
+        dummy.updateMatrix(); bankRock.setMatrixAt(bri, dummy.matrix);
+      }
+      bankRock.instanceMatrix.needsUpdate = true; scene.add(bankRock);
       // bridges where avenues cross the river
       [-1200, 860, 3000].forEach(function (by) {
         var bx = riverX(by), p = to3D({ x: bx, y: by });
@@ -1051,60 +1231,105 @@
           }
         }
       });
-      var GREENS = [0x4a8a35, 0x5a9a3e, 0x3f7a2e, 0x6aa84a, 0x87a83e, 0x2e6b2e];
-      var farmMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+      // Real farm plots: soil bed, raised crop field with planted
+      // rows, blue irrigation channels between plots, palm rows and
+      // crop tufts — all instanced (owner 2026-12-18).
+      var GREENS = [0x3f8a2e, 0x55a83e, 0x2e7a2e, 0x6fbc4a, 0x87b83e,
+        0x1f6b2e, 0xd9b84a]; // last = golden wheat plot
+      var soil = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0x7a4a26 }), Math.max(1, plots.length));
+      var farmMesh = new THREE.InstancedMesh(shared.boxGeo,
         new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, plots.length));
-      farmMesh.frustumCulled = false;
+      var rows = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, plots.length * 5));
+      var channels = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0x2e9ac9 }), Math.max(1, plots.length));
+      [soil, farmMesh, rows, channels].forEach(function (m) {
+        m.frustumCulled = false; });
       plots.forEach(function (pl, i) {
         var p = to3D(pl);
-        dummy.position.set(p.x, 0.018, p.z);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
-        dummy.scale.set(228 / WORLD_SCALE, 163 / WORLD_SCALE, 1);
+        var g = GREENS[Math.floor(hashStr("farm" + pl.x + "," + pl.y) * 997) % GREENS.length];
+        dummy.rotation.set(0, 0, 0);
+        dummy.position.set(p.x, 0.05, p.z);
+        dummy.scale.set(236 / WORLD_SCALE, 0.1, 171 / WORLD_SCALE);
+        dummy.updateMatrix(); soil.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = 0.13;
+        dummy.scale.set(222 / WORLD_SCALE, 0.09, 157 / WORLD_SCALE);
         dummy.updateMatrix(); farmMesh.setMatrixAt(i, dummy.matrix);
-        farmMesh.setColorAt(i, color.setHex(
-          GREENS[Math.floor(hashStr("farm" + pl.x + "," + pl.y) * 997) % GREENS.length]));
+        farmMesh.setColorAt(i, color.setHex(g));
+        // planted rows across the plot, alternating shade
+        for (var rI = 0; rI < 5; rI++) {
+          dummy.position.set(p.x, 0.21, p.z + (rI - 2) * 30 / WORLD_SCALE);
+          dummy.scale.set(214 / WORLD_SCALE, 0.09, 15 / WORLD_SCALE);
+          dummy.updateMatrix(); rows.setMatrixAt(i * 5 + rI, dummy.matrix);
+          rows.setColorAt(i * 5 + rI, color.setHex(g)
+            .offsetHSL(0, 0.08, rI % 2 ? 0.09 : -0.07));
+        }
+        // irrigation channel along the plot's south edge
+        dummy.position.set(p.x, 0.1, p.z + 84 / WORLD_SCALE);
+        dummy.scale.set(236 / WORLD_SCALE, 0.07, 11 / WORLD_SCALE);
+        dummy.updateMatrix(); channels.setMatrixAt(i, dummy.matrix);
       });
-      farmMesh.instanceMatrix.needsUpdate = true;
-      if (farmMesh.instanceColor) farmMesh.instanceColor.needsUpdate = true;
-      scene.add(farmMesh);
-      var palmSpots = plots.filter(function (pl, i) { return i % 3 === 0; });
+      [soil, farmMesh, rows, channels].forEach(function (m) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+        scene.add(m);
+      });
+      // palm rows: two per plot, bigger canopies
+      var palmSpots = [];
+      plots.forEach(function (pl) {
+        palmSpots.push({ x: pl.x - 92, y: pl.y - 58 });
+        palmSpots.push({ x: pl.x + 92, y: pl.y + 58 });
+      });
       var fTrunk = new THREE.InstancedMesh(
-        new THREE.CylinderGeometry(0.04, 0.06, 0.7, 5),
+        new THREE.CylinderGeometry(0.055, 0.085, 1.05, 5),
         new THREE.MeshLambertMaterial({ color: 0x6b3f24 }), Math.max(1, palmSpots.length));
-      var fCanopy = new THREE.InstancedMesh(new THREE.ConeGeometry(0.42, 0.36, 7),
-        new THREE.MeshLambertMaterial({ color: 0x2e7a2e }), Math.max(1, palmSpots.length));
+      var fCanopy = new THREE.InstancedMesh(new THREE.ConeGeometry(0.58, 0.5, 8),
+        new THREE.MeshLambertMaterial({ color: 0x1f7a2e }), Math.max(1, palmSpots.length));
       [fTrunk, fCanopy].forEach(function (m) { m.frustumCulled = false; });
       palmSpots.forEach(function (pl, i) {
-        var p = to3D({ x: pl.x + 90, y: pl.y + 60 });
+        var p = to3D(pl);
         dummy.rotation.set(0, 0, 0);
-        dummy.position.set(p.x, 0.35, p.z); dummy.scale.set(1, 1, 1);
+        dummy.position.set(p.x, 0.55, p.z); dummy.scale.set(1, 1, 1);
         dummy.updateMatrix(); fTrunk.setMatrixAt(i, dummy.matrix);
-        dummy.position.y = 0.88; dummy.updateMatrix();
+        dummy.position.y = 1.32; dummy.updateMatrix();
         fCanopy.setMatrixAt(i, dummy.matrix);
       });
       [fTrunk, fCanopy].forEach(function (m) {
         m.instanceMatrix.needsUpdate = true; scene.add(m); });
     }
     function buildWalkers() {
-      walkers = makeWalkers(150, "v3d");
+      // Clearly visible villagers (owner: «ليش مافي بشر»): 420 of
+      // them, ~1.9x taller than before, saturated thobes, white
+      // head cover, ground shadow blob — faceless, unnamed, and
+      // still NOT presence (presence stays count-only).
+      walkers = makeWalkers(420, "v3d");
       var body = new THREE.InstancedMesh(
-        new THREE.CylinderGeometry(0.085, 0.17, 0.42, 7),
+        new THREE.CylinderGeometry(0.15, 0.3, 0.78, 8),
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length);
-      var head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 8, 7),
-        new THREE.MeshLambertMaterial({ color: 0xc98a5e }), walkers.length);
+      var head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 9, 8),
+        new THREE.MeshLambertMaterial({ color: 0xb87a4e }), walkers.length);
+      var cap = new THREE.InstancedMesh(
+        new THREE.ConeGeometry(0.2, 0.24, 8),
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length);
       var arm = new THREE.InstancedMesh(shared.boxGeo,
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length * 2);
-      [body, head, arm].forEach(function (m) {
+      var shadow = new THREE.InstancedMesh(new THREE.CircleGeometry(0.34, 10),
+        new THREE.MeshBasicMaterial({ color: 0x2a1a08, transparent: true,
+          opacity: 0.32, depthWrite: false }), walkers.length);
+      [body, head, cap, arm, shadow].forEach(function (m) {
         m.frustumCulled = false; scene.add(m); });
       var color = new THREE.Color();
       walkers.forEach(function (w, i) {
         body.setColorAt(i, color.setHex(w.color));
         arm.setColorAt(i * 2, color.setHex(w.color));
         arm.setColorAt(i * 2 + 1, color.setHex(w.color));
+        cap.setColorAt(i, color.setHex(i % 3 === 0 ? 0xb3402e : 0xffffff));
       });
-      if (body.instanceColor) body.instanceColor.needsUpdate = true;
-      if (arm.instanceColor) arm.instanceColor.needsUpdate = true;
-      walkerMeshes = { body: body, head: head, arm: arm };
+      [body, arm, cap].forEach(function (m) {
+        if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+      walkerMeshes = { body: body, head: head, cap: cap, arm: arm,
+        shadow: shadow };
       updateWalkers(0, true);
     }
     var walkerDummy = null, lastWalkerAt = 0;
@@ -1114,37 +1339,45 @@
       lastWalkerAt = now;
       if (!reducedMotion && !document.hidden) stepWalkers(walkers, dt);
       if (!walkerDummy) walkerDummy = new THREE.Object3D();
-      var cap = cam.radius > 170 ? 45 : cam.radius > 95 ? 85 : 150;
-      if (qualityTier >= 2) cap = Math.min(cap, 60);
-      else if (qualityTier === 1) cap = Math.min(cap, 105);
+      var capN = cam.radius > 170 ? 200 : cam.radius > 95 ? 320 : 420;
+      if (qualityTier >= 2) capN = Math.min(capN, 240);
+      else if (qualityTier === 1) capN = Math.min(capN, 340);
       var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       walkers.forEach(function (w, i) {
-        var show = i < cap;
+        var show = i < capN;
         var p = to3D(w), d = DIRS[w.dir];
-        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.045;
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.07;
         var ox = d[1] * w.side / WORLD_SCALE, oz = d[0] * w.side / WORLD_SCALE;
-        walkerDummy.rotation.set(0, Math.atan2(d[0], d[1]), 0);
-        walkerDummy.scale.set(show ? 1 : 0.001, show ? 1 : 0.001, show ? 1 : 0.001);
-        walkerDummy.position.set(p.x + ox, 0.21 + bob, p.z + oz);
+        var yaw = Math.atan2(d[0], d[1]);
+        walkerDummy.rotation.set(0, yaw, 0);
+        walkerDummy.scale.set(show ? 1.3 : 0.001, show ? 1.3 : 0.001, show ? 1.3 : 0.001);
+        walkerDummy.position.set(p.x + ox, 0.51 + bob, p.z + oz);
         walkerDummy.updateMatrix();
         walkerMeshes.body.setMatrixAt(i, walkerDummy.matrix);
-        walkerDummy.position.y = 0.52 + bob; walkerDummy.updateMatrix();
+        walkerDummy.position.y = 1.22 + bob; walkerDummy.updateMatrix();
         walkerMeshes.head.setMatrixAt(i, walkerDummy.matrix);
+        walkerDummy.position.y = 1.46 + bob; walkerDummy.updateMatrix();
+        walkerMeshes.cap.setMatrixAt(i, walkerDummy.matrix);
+        walkerDummy.rotation.set(-Math.PI / 2, 0, 0);
+        walkerDummy.position.set(p.x + ox, 0.035, p.z + oz);
+        walkerDummy.scale.set(show ? 1 : 0.001, show ? 1.35 : 0.001, 1);
+        walkerDummy.updateMatrix();
+        walkerMeshes.shadow.setMatrixAt(i, walkerDummy.matrix);
         for (var a = 0; a < 2; a++) {
           var sgn = a ? 1 : -1;
-          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.55;
+          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8;
           walkerDummy.position.set(
-            p.x + ox + d[1] * sgn * 0.16, 0.34 + bob, p.z + oz + d[0] * sgn * 0.16);
-          walkerDummy.rotation.set(swing, Math.atan2(d[0], d[1]), sgn * 0.18);
-          walkerDummy.scale.set(show ? 0.055 : 0.001, show ? 0.3 : 0.001,
-            show ? 0.055 : 0.001);
+            p.x + ox + d[1] * sgn * 0.35, 0.8 + bob, p.z + oz + d[0] * sgn * 0.35);
+          walkerDummy.rotation.set(swing, yaw, sgn * 0.22);
+          walkerDummy.scale.set(show ? 0.12 : 0.001, show ? 0.68 : 0.001,
+            show ? 0.12 : 0.001);
           walkerDummy.updateMatrix();
           walkerMeshes.arm.setMatrixAt(i * 2 + a, walkerDummy.matrix);
         }
       });
-      walkerMeshes.body.instanceMatrix.needsUpdate = true;
-      walkerMeshes.head.instanceMatrix.needsUpdate = true;
-      walkerMeshes.arm.instanceMatrix.needsUpdate = true;
+      [walkerMeshes.body, walkerMeshes.head, walkerMeshes.cap,
+       walkerMeshes.arm, walkerMeshes.shadow].forEach(function (m) {
+        m.instanceMatrix.needsUpdate = true; });
     }
     var cityFrustum = null, cityProj = null;
     function updateCityVisibility() {
@@ -1157,11 +1390,17 @@
       cityFrustum.setFromProjectionMatrix(cityProj);
       var farLod = cam.radius > 82;
       if (cityBlockMesh) cityBlockMesh.visible = farLod;
+      if (cityBlockRoof) cityBlockRoof.visible = farLod;
       gardenMeshes.forEach(function (m) { m.visible = cam.radius < 100; });
-      var showRoofs = cam.radius < (qualityTier >= 2 ? 50 : qualityTier === 1 ? 62 : 82);
+      // Roofs/details stay on at default zoom on every tier — dropping
+      // them is what made houses read as flat slabs (owner 2026-12-18).
+      var showRoofs = cam.radius < 82;
       cityChunks.forEach(function (c) {
         var vis = !farLod && cityFrustum.intersectsSphere(c.sphere);
-        c.body.visible = vis; c.roof.visible = vis && showRoofs;
+        c.body.visible = vis;
+        (c.details || [c.roof]).forEach(function (m) {
+          m.visible = vis && showRoofs;
+        });
       });
     }
     function buildMonument(M) {
@@ -2342,20 +2581,27 @@
     }
     function bindPointer() {
       var el = renderer.domElement;
-      var pointers = {}, pinchDist = 0, downAt = 0, downPos = null, moved = 0, lastMid = null;
+      var pointers = {}, pinchDist = 0, pinchAngle = null,
+        downAt = 0, downPos = null, moved = 0;
       el.style.touchAction = "none"; el.style.cursor = "grab";
+      function twoPointerState() {
+        var ids = Object.keys(pointers);
+        if (ids.length !== 2) return null;
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        return { dist: Math.hypot(a.x - b.x, a.y - b.y),
+          angle: Math.atan2(b.y - a.y, b.x - a.x) };
+      }
       el.addEventListener("pointerdown", function (e) {
-        el.setPointerCapture && e.pointerId != null && el.setPointerCapture(e.pointerId);
+        try {
+          if (el.setPointerCapture && e.pointerId != null)
+            el.setPointerCapture(e.pointerId);
+        } catch (err) { /* synthetic/inactive pointer: drag still works */ }
         pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button };
         downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY }; moved = 0;
         fly = null; if (touring) setTour(false);
         lastInteract = performance.now();
-        var ids = Object.keys(pointers);
-        if (ids.length === 2) {
-          var a = pointers[ids[0]], b = pointers[ids[1]];
-          pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
-          lastMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        }
+        var two = twoPointerState();
+        if (two) { pinchDist = two.dist; pinchAngle = two.angle; }
         el.style.cursor = "grabbing";
       });
       el.addEventListener("pointermove", function (e) {
@@ -2372,19 +2618,25 @@
         lastInteract = performance.now();
         var ids = Object.keys(pointers);
         if (ids.length === 2) {
-          var a = pointers[ids[0]], b = pointers[ids[1]];
-          var dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (pinchDist > 0 && dist > 0) cam.radius *= pinchDist / dist;
-          pinchDist = dist;
-          var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-          if (lastMid) panBy(mid.x - lastMid.x, mid.y - lastMid.y);
-          lastMid = mid;
+          // Two fingers: twist rotates the village, pinch zooms.
+          var two = twoPointerState();
+          if (pinchDist > 0 && two.dist > 0)
+            cam.radius *= pinchDist / two.dist;
+          pinchDist = two.dist;
+          if (pinchAngle != null) {
+            var dAngle = two.angle - pinchAngle;
+            while (dAngle > Math.PI) dAngle -= Math.PI * 2;
+            while (dAngle < -Math.PI) dAngle += Math.PI * 2;
+            cam.theta -= dAngle; // village turns with the fingers
+          }
+          pinchAngle = two.angle;
         } else if (ids.length === 1) {
-          if (prev.button === 2 || e.shiftKey) panBy(dx, dy);
-          else {
+          // One finger / left mouse drag: pan the map.
+          // Right mouse or Shift+drag: rotate/tilt (desktop).
+          if (prev.button === 2 || e.shiftKey) {
             cam.theta -= dx * 0.0052;
             cam.phi -= dy * 0.0042;
-          }
+          } else panBy(dx, dy);
         }
         clampCam();
       });
@@ -2400,7 +2652,7 @@
       function endPointer(e) {
         var wasTap = downPos && moved < 9 && Date.now() - downAt < 500 &&
           Object.keys(pointers).length === 1;
-        delete pointers[e.pointerId]; pinchDist = 0; lastMid = null;
+        delete pointers[e.pointerId]; pinchDist = 0; pinchAngle = null;
         el.style.cursor = "grab";
         lastInteract = performance.now();
         if (wasTap) {
@@ -2563,6 +2815,11 @@
           visibleChunks: cityChunks.filter(function (c) {
             return c.body.visible; }).length,
           radius: cam.radius, qualityTier: qualityTier };
+      },
+      camState: function () {
+        return { theta: cam.theta, phi: cam.phi, radius: cam.radius,
+          target: cam.target ? { x: cam.target.x, y: cam.target.y,
+            z: cam.target.z } : null };
       },
       walkerSample: function () {
         return walkers.slice(0, 5).map(function (w) {

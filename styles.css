@@ -2205,3 +2205,20 @@ body.village-clip .village-scroll-cue{display:none!important}
  .village-page #villageCanvas{height:82dvh;min-height:300px}
 }
 .open-world-card,#villageClaimAcc{scroll-margin-top:76px}
+
+/* Village page tidy (owner 2026-12-18): one clean column under the
+   map — cue, open world, claim, monument/census, guide, premium,
+   milestones, events — consistent card rhythm, no dead spacing. */
+.village-page>#villageSearchMsg:empty{display:none}
+.village-page>.village-hint{margin:8px auto 0;padding:0 16px;font-size:13px}
+.village-page>.open-world-card{margin-top:14px}
+.village-page>.village-acc,.village-page>.village-monument,
+.village-page>.village-currency{margin-top:14px}
+.village-page>.village-premium-line{margin-top:14px;padding:14px 18px;
+  background:var(--card,#fff8ea);border:1px solid rgba(199,154,59,.45);
+  border-radius:16px;text-align:center;font-weight:600}
+.village-page>.village-monument,.village-page>.village-currency{padding:18px}
+@media(max-width:640px){
+  .village-page>.village-monument,.village-page>.village-currency{padding:16px}
+  .village-page>.village-premium-line{margin-inline:16px}
+}

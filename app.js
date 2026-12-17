@@ -309,7 +309,7 @@
       village_sub: "مدينة متابعين نور الأولين: اكتب يوزرك… وشوف بيتك 🏠",
       village_search_btn: "🔎 خذني لبيتي",
       village_search_ph: "اكتب يوزرك… وشوف بيتك",
-      village_hint: "اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.",
+      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدوير القرية، وباعد بين إصبعيك للتكبير. واضغط أي بيت لترى صاحبه.",
       open_world_h: "🌍 قرية أَثَر — العالم المفتوح",
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
       open_world_badge: "جديد",
@@ -843,7 +843,7 @@
       village_sub: "The Noor al-Awwaleen followers city: type your username… and see your house 🏠",
       village_search_btn: "🔎 Take me to my house",
       village_search_ph: "Your username… see your house",
-      village_hint: "Drag to rotate the village, and tap any house to see its owner.",
+      village_hint: "Drag with one finger to move the map, twist with two fingers to rotate the village, and pinch to zoom. Tap any house to see its owner.",
       open_world_h: "🌍 Athar Village — Open World",
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
       open_world_badge: "New",
@@ -7682,8 +7682,10 @@
     if (!canvas) return;
     var pointers = {}, pinchDist = 0, downAt = 0, downPos = null, moved = 0;
     canvas.addEventListener("pointerdown", function (e) {
-      canvas.setPointerCapture && e.pointerId != null &&
-        canvas.setPointerCapture(e.pointerId);
+      try {
+        if (canvas.setPointerCapture && e.pointerId != null)
+          canvas.setPointerCapture(e.pointerId);
+      } catch (err) { /* synthetic/inactive pointer: drag still works */ }
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       downAt = Date.now(); downPos = { x: e.clientX, y: e.clientY }; moved = 0;
       var ids = Object.keys(pointers);
@@ -8085,6 +8087,7 @@
         track("village_3d", "fallback");
       }
     });
+    window.__atharVillage3D = village3D; // verification hook (camState)
   }
   function dnMix(a, b, k) {
     function rgb(h) { var n = parseInt(h.slice(1), 16);

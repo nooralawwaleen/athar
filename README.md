@@ -115,7 +115,8 @@
 
 ## قرية أَثَر (2026-12-14)
 - صفحة `#/village`: قرية **ثلاثية الأبعاد** (Three.js 0.147.0 من CDN
-  يُحمَّل عند فتح القرية فقط، `village3d.js`: تدوير بالسحب، تكبير بإصبعين،
+  يُحمَّل عند فتح القرية فقط، `village3d.js`: تحريك الخريطة بإصبع واحد،
+  تدوير القرية بلفّ إصبعين، تكبير بالقرص،
   ضغط بيت، طيران للبيت عند البحث، دوران تلقائي خفيف، زر شاشة كاملة ⛶
   مع بديل CSS لمتصفح إنستغرام) وبديل Canvas ثنائي الأبعاد تلقائي عند
   غياب WebGL/فشل التحميل. **أسماء الحسابات ظاهرة دائمًا فوق البيوت**
@@ -866,3 +867,125 @@ Owner approved demo, then «ضيف كوفي وزيينا». Free edits (wall/doo
   clearly until it is run. Publish admin.html + admin.js +
   supabase-admin-plus.sql, then run the SQL once. Not visually or
   live-RPC verified locally (no browser/session here).
+
+## Classic village, Alasima style (2026-12-17, local — awaiting owner approval)
+Owner order «طبقهم كلهم + خلي قريتي القديمة نفس قريته» after the
+@alasima.kw analysis, adapted to ATHAR identity (no country-sinking,
+no comment spam, no copied assets/dialect). NOT published yet;
+trial first, live only on his approval.
+- Full-bleed city first view: username search overlay
+  («اكتب يوزرك… وشوف بيتك») flies to the house, named/flagged houses,
+  colour districts, monument chip (stage x/5), reopenable 3-step
+  welcome/help (؟ button), landmark rail (مسجد أَثَر / منارة أَثَر /
+  السوق / المكتبة / قافلة الأصدقاء) — every sign opens a real
+  feature, no dead clicks. 3D منارة أَثَر at the plaza heart with
+  scaffolding + stage sign, market stalls + landmark signs in-world;
+  tapping the monument opens its sheet. Mosque prayer/adhkar, ضيف
+  القرية, كلمة اليوم, premium plots, paid tiers, owner-only editing,
+  share poster, day/sunset/night, guide, count-only presence and the
+  open-world house gate all kept. Bottom nav unchanged.
+- Simplified entry: comment «بيتي + علم بلدك» reserves a public
+  census house number shown in the next census; personal code only
+  for ownership/editing/open-world. Search-not-found gains a reserve
+  button; admin village tab gains a census queue (generate each
+  person's code from there). Reservation never grants ownership.
+- House card: house number, owner, flag, district, 5-step ladder
+  (خيمة → بيت → مجلس → مكتبة → ديوان at 0/2/5/10/20 participation
+  days) with next unlock + exact days left from real data only
+  (server participation, else own-device activity days labelled as
+  such, else an honest "counting starts with tracking" note).
+  Invite-a-friend share + 4-friend مجلس (create/invite; local until
+  SQL applied, labelled as such; no adjacency promise).
+- Collective monument card: 5 stages by real house count
+  (25/100/250/500/1000), progress to next stage, thank-you top 5
+  from the real leaderboard (labelled all-time until weekly SQL),
+  census counts + next house number, stars-vs-coins clarity card.
+- Backend: supabase-village-alasima.sql (run ONCE after
+  supabase-village-personal-codes.sql): village_reservations +
+  reserve/admin RPCs, village_participation (one counted day/house/
+  day, owner-token proof), village_majlis + members (max 4, token
+  proof), xp_transactions.created_at + get_weekly_leaders(), and a
+  reservation-aware claim_house4 (same personal-code gate; census
+  number preserved at build). RLS on, writes via RPCs only.
+  Frontend degrades gracefully before the SQL is applied.
+- Clip-ready (owner correction 2026-12-17, resumed 23:00 with the
+  Alasima opening reel as reference): 🎬 button or ?clip=1 hides all
+  chrome for in-village capture (search overlay stays; &search=0
+  hides it, &house=<username> flies to that house, &dn=day|sunset|
+  night fixes light, &monument=1 opens the monument sheet, ✕ exits).
+  Empty census plots carry an in-world «أراضٍ تنتظر أصحابها» sign.
+  No clip is made until the site update is approved and live.
+- Publish steps (after approval): push index.html, app.js,
+  styles.css, village3d.js, admin.html, admin.js, sw.js
+  (cache athar-v2026-12-17-alasima-village-v2) and
+  supabase-village-alasima.sql to GitHub nooralawwaleen/athar
+  (Vercel deploys), then run supabase-village-alasima.sql once in
+  Supabase SQL Editor, then verify live at phone size: village
+  first view, search-to-house, house ladder, monument, reserve
+  flow, admin census queue. open-world.html untouched.
+- Simplification + 60k city pass (owner orders 2026-12-17 23:39-23:40,
+  trial only, NOT published): village first view is now search pill +
+  ؟ + ⋯ + one merged monument/waiting chip + small landmark chips;
+  title/subtitle removed, controls/tour/day-night inside ⋯ menu,
+  house ladder current label horizontal. The village shows 60,000
+  unnamed waiting houses (names/flags ONLY on real houses) in sandy
+  street blocks around the hero core: main + diagonal + ring sandy
+  avenues, lanes between rows, market street by the square, well
+  square, garden/palm squares, district colour zones + outer signs,
+  premium plots kept at centre. Ambient faceless villagers in varied
+  thobes walk the streets (denser near square/market/mosque, sparse
+  outside; no names/labels, NOT presence — presence stays count-only;
+  capped by zoom/quality, paused when hidden/reduced-motion).
+  Rendering: shared deterministic layout in village3d.js
+  (AtharVillage3D.cityLayout); 3D chunked InstancedMesh body+roof
+  with manual frustum culling and far-zoom roof LOD; 2D prerendered
+  city texture at far zoom + visible-only houses/streets/walkers.
+  Copy is honest: «60,000 بيت ينتظر صاحبه» + real named count from
+  live data (founding fallback labelled offline). Cache bumped to
+  athar-v2026-12-17-alasima-village-v4-city60k. Publish steps above
+  still apply after Saidmuhsin approves the trial screenshots
+  (alasima-preview/22-28).
+- Colour + layout pass (owner orders 2026-12-18 00:45 «حسن الالوان» +
+  «رتب توزيعة القرية احسن من هيك», trial only): richer saturated
+  per-district mud palettes (ansar terracotta/gold, nakhil olive/gold,
+  souq deep terracotta, bir amber) with teal/olive/gold/red accent
+  roofs, light sandy avenues/lanes contrasting house blocks, warm
+  teal-to-gold day sky, greener palms/gardens, stronger district
+  tints + bigger outer signs, district places (nakhil palm grove,
+  souq stall rows, ansar garden square, bir well square, market
+  street), default camera centred on the square at closer radius so
+  the city fills the frame with no empty void, idle auto-rotate
+  delayed. House numbering: waiting houses 24..60023 (after the 23
+  real houses, nearest-centre first), numbers drawn only for visible
+  houses at sufficient zoom (pooled sprites 3D / visible-only 2D),
+  search «1234» or «بيت 1234» flies to the house, tap opens
+  «بيت رقم N — ينتظر صاحبه» + reserve CTA; real houses show
+  name + number on labels and card.
+- Terrain pass (owner order 2026-12-18 00:46, trial only): river
+  east with green banks + 3 bridges, dry wadi west, six farm
+  valleys (varied green plots + palm rows) between districts,
+  mountain ring + dunes on the horizon, garden/nature pockets.
+  Waiting houses are excluded from river/wadi/farms and thin toward
+  the edges (density jitter), so neighbourhoods are shaped by the
+  terrain; numbering/search/claim/perf preserved (instanced river
+  ribbon/farms/palms, subtle river opacity animation, walkers turn
+  at the river except at bridges).
+- Scroll fix + approval (owner 2026-12-18 00:55 «اعتمدت، انشرها على
+  الموقع» + «كيف تنزل تحت وهاي ماخذه الصفحة كلها؟»): map height cut
+  (phone 66dvh, desktop min(74dvh,700px), landscape 82dvh) so a peek
+  of the content below stays visible; explicit scroll-cue strip under
+  the map («⌄ انزل: العالم المفتوح وبناء بيتك والمزيد») scrolls to the
+  open-world card; gold «🌍 العالم المفتوح» chip is first in the
+  landmark rail on the city itself (same house gate + params as the
+  card below); vertical swipes starting on header/rail/cue scroll the
+  page, only the canvas captures drags. Clip/fullscreen heights
+  unchanged. Cache `athar-v2026-12-18-alasima-village-v5-scrollfix`.
+  PUBLISH (approved): push index.html, app.js, styles.css,
+  village3d.js, admin.html, admin.js, sw.js, README.md and
+  supabase-village-alasima.sql to GitHub nooralawwaleen/athar (Vercel
+  deploys), THEN run supabase-village-alasima.sql once in Supabase SQL
+  Editor (idempotent; after supabase-village-personal-codes.sql which
+  is already live). open-world.html untouched. Verify live at phone
+  size: first view + 🌍 chip + scroll cue/peek, scroll to open-world
+  card + claim card, search username + «بيت 1234», house ladder,
+  monument sheet, landmark opens, reserve flow, admin census queue.
