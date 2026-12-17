@@ -190,48 +190,57 @@
 </section>
 
 <section class="section page village-page" id="village" data-page="village">
-  <h2 data-i18n="village_h">🏜️ قرية أَثَر</h2>
-  <p class="sub village-sub" data-i18n="village_sub">اكتب يوزرك وخذ الخريطة لبيتك مباشرة.</p>
-  <form id="villageSearchForm" class="village-search-bar">
-    <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
-    <button class="btn gold big" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
-  </form>
-  <div id="villageSearchMsg" role="status"></div>
+  <h2 class="sr-only" data-i18n="village_h">🏜️ قرية أَثَر</h2>
   <div class="village-map-wrap" id="villageMapWrap">
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
     <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
     <div id="village3dLoading" class="village-3d-loading hidden" role="status"></div>
-    <div class="village-controls">
-      <button class="village-ctl village-guide-btn" id="villageGuideBtn" type="button" aria-label="دليل القرية" aria-expanded="false" aria-controls="villageGuideMenu">🧭</button>
-      <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير">＋</button>
-      <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير">－</button>
-      <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية">⌂</button>
-      <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة">⛶</button>
+    <div class="village-topbar">
+      <form id="villageSearchForm" class="village-search-pill" role="search">
+        <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب يوزرك… وشوف بيتك" aria-label="Instagram username">
+        <button class="village-search-go" id="villageSearchGo" type="submit" aria-label="خذني لبيتي">🔎</button>
+      </form>
+      <button class="village-help-btn" id="villageHelpBtn" type="button" aria-label="كيف تشتغل القرية؟">؟</button>
+      <button class="village-ctl village-guide-btn" id="villageGuideBtn" type="button" aria-label="دليل القرية وأدواتها" aria-expanded="false" aria-controls="villageGuideMenu">⋯</button>
     </div>
-    <div class="village-guide-menu hidden" id="villageGuideMenu" role="menu" aria-label="دليل القرية"></div>
-    <div class="village-tour-panel" id="villageTourPanel">
-      <button class="village-tour-btn" id="villageTour" type="button" aria-pressed="false">🎬 شغّل الجولة</button>
-      <div class="village-dn-row" role="group" aria-label="وضع الليل والنهار">
-        <button class="village-dn-btn" type="button" data-dn-mode="day" aria-pressed="false">☀️ نهار</button>
-        <button class="village-dn-btn" type="button" data-dn-mode="sunset" aria-pressed="false">🌇 غروب</button>
-        <button class="village-dn-btn" type="button" data-dn-mode="night" aria-pressed="false">🌙 ليل</button>
-        <button class="village-dn-btn" type="button" data-dn-mode="auto" aria-pressed="true">🕐 تلقائي</button>
+    <button class="village-monument-chip" id="villageMonumentChip" type="button"></button>
+    <button class="village-clip-exit hidden" id="villageClipExit" type="button" aria-label="خروج من وضع التصوير">✕</button>
+    <div class="village-guide-menu hidden" id="villageGuideMenu" role="menu" aria-label="دليل القرية">
+      <div class="village-menu-tools" id="villageMenuTools">
+        <div class="village-controls">
+          <button class="village-ctl" id="villageZoomIn" type="button" aria-label="تكبير"><span class="ctl-ic" aria-hidden="true">＋</span><span class="ctl-lb">تكبير</span></button>
+          <button class="village-ctl" id="villageZoomOut" type="button" aria-label="تصغير"><span class="ctl-ic" aria-hidden="true">－</span><span class="ctl-lb">تصغير</span></button>
+          <button class="village-ctl" id="villageCenter" type="button" aria-label="وسط القرية"><span class="ctl-ic" aria-hidden="true">⌂</span><span class="ctl-lb">الوسط</span></button>
+          <button class="village-ctl" id="villageFullscreen" type="button" aria-label="شاشة كاملة"><span class="ctl-ic" aria-hidden="true">⛶</span><span class="ctl-lb">شاشة كاملة</span></button>
+          <button class="village-ctl" id="villageClipBtn" type="button" aria-label="وضع التصوير"><span class="ctl-ic" aria-hidden="true">🎬</span><span class="ctl-lb">تصوير</span></button>
+        </div>
+        <div class="village-tour-panel" id="villageTourPanel">
+          <button class="village-tour-btn" id="villageTour" type="button" aria-pressed="false">🎬 شغّل الجولة</button>
+          <div class="village-dn-row" role="group" aria-label="وضع الليل والنهار">
+            <button class="village-dn-btn" type="button" data-dn-mode="day" aria-pressed="false">☀️ نهار</button>
+            <button class="village-dn-btn" type="button" data-dn-mode="sunset" aria-pressed="false">🌇 غروب</button>
+            <button class="village-dn-btn" type="button" data-dn-mode="night" aria-pressed="false">🌙 ليل</button>
+            <button class="village-dn-btn" type="button" data-dn-mode="auto" aria-pressed="true">🕐 تلقائي</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="village-pills">
-      <div class="village-count" id="villageCount"></div>
+      <div class="village-offline hidden" id="villageOffline" role="status"></div>
       <div class="village-live hidden" id="villageLive" role="status"></div>
     </div>
     <div class="village-walkers" id="villageWalkers" aria-hidden="true"></div>
     <div class="village-daynight-ind" id="villageDayNightInd" role="status"></div>
-    <form id="villageFsSearchForm" class="village-fs-search hidden">
-      <input id="villageFsSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
-      <button class="btn gold" type="submit" data-i18n="village_search_btn">🔎 خذني لبيتي</button>
-    </form>
+    <nav class="village-landmarks" id="villageLandmarks" aria-label="معالم القرية"></nav>
+    <div class="village-welcome hidden" id="villageWelcome" role="dialog" aria-modal="false"></div>
     <div class="village-sheet hidden" id="villageSheet"></div>
   </div>
-  <p class="village-premium-line" id="villagePremiumLine" data-i18n="village_premium_line">⭐ 10 أراضٍ مميزة بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.</p>
+  <button class="village-scroll-cue" id="villageScrollCue" type="button" data-i18n="village_scroll_cue">⌄ انزل: العالم المفتوح وبناء بيتك والمزيد</button>
+  <div id="villageSearchMsg" role="status"></div>
   <p class="muted village-hint" data-i18n="village_hint">اسحب لتدوير القرية، واضغط أي بيت لترى صاحبه.</p>
+  <div class="card village-monument" id="villageMonument"></div>
+  <div class="card village-currency" id="villageCurrency"></div>
+  <p class="village-premium-line" id="villagePremiumLine" data-i18n="village_premium_line">⭐ 10 أراضٍ مميزة بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.</p>
 
   <div class="card open-world-card" id="openWorldCard">
     <div class="open-world-head">
@@ -261,7 +270,7 @@
     <div class="village-acc-body">
       <div id="villageClaimOwned" class="hidden"></div>
       <div id="villageClaimFields">
-      <p data-i18n="village_claim_p">علّق على مقطع القرية عند @nooralawwaleen، ويوصلك كودك الخاص بيوزرك، وابنِ بيتك. الكود لمرة واحدة، وبيتك يرتبط بجهازك وأنت وحدك تعدّل عليه وبعدها يفتح لك العالم المفتوح.</p>
+      <p data-i18n="village_claim_p">علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen فينحجز رقم بيتك ويظهر في التعداد الجاي. كودك الخاص لمرة واحدة للملكية والتعديل وفتح العالم المفتوح بس.</p>
       <p class="village-first100-line" id="villageFirst100"></p>
       <form id="villageClaimForm" class="village-form village-claim-form">
         <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">

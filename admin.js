@@ -523,6 +523,49 @@
         "</div>";
     }).join("");
   }
+  // Census queue: «بيتي + علم» reservations (supabase-village-alasima.sql).
+  // Before that SQL runs, say so plainly instead of faking a queue.
+  function loadReservations() {
+    var box = $("reservationsBox"); if (!box) return;
+    sb.rpc("admin_list_village_reservations").then(function (r) {
+      if (r.error) {
+        if (isDenied(r)) { deny(); return; }
+        $("reservationsCount").textContent = "—";
+        box.innerHTML = '<p class="muted empty">غير مفعّل بعد: نفّذ ' +
+          "supabase-village-alasima.sql في Supabase لتفعيل حجوزات التعداد.</p>";
+        return;
+      }
+      var rows = r.data || [];
+      $("reservationsCount").textContent = fmt(rows.length);
+      if (!rows.length) {
+        box.innerHTML = '<p class="muted empty">ما في حجوزات بانتظار التعداد بعد.</p>';
+        return;
+      }
+      box.innerHTML = rows.map(function (h) {
+        var meta = ["بيت رقم " + h.plot_index,
+          h.country_code ? "علم " + h.country_code : "بلا علم",
+          h.source || "", h.status === "reserved" ? "محجوز" : h.status]
+          .filter(Boolean).join(" · ");
+        return '<div class="h-row"><div class="h-main">' +
+          '<div class="h-name">@' + esc(h.username) + "</div>" +
+          '<div class="h-meta">' + esc(meta) + "</div></div>" +
+          '<button class="tool-btn mini-btn" data-reserve-code="' + esc(h.username) +
+          '">ولّد كوده</button></div>';
+      }).join("");
+      box.querySelectorAll("[data-reserve-code]").forEach(function (b) {
+        b.onclick = function () {
+          var inp = $("villageCodeInput");
+          if (inp) {
+            inp.value = "@" + b.getAttribute("data-reserve-code");
+            inp.scrollIntoView({ behavior: "smooth", block: "center" });
+            inp.focus();
+          }
+        };
+      });
+    }, function () {
+      box.innerHTML = '<p class="muted empty">تعذّر جلب الحجوزات الآن.</p>';
+    });
+  }
   function loadHouses() {
     rpcTools("admin_list_village_houses", {}, $("housesBox"), function (data) {
       allHouses = data || [];
@@ -1133,7 +1176,7 @@
 
   // Compact tabs: one panel at a time; village/activity/system
   // lazy-load on first open, refresh re-fetches already-open tools.
-  var LOADERS = { village: function () { loadHouses(); loadCodes(); },
+  var LOADERS = { village: function () { loadHouses(); loadCodes(); loadReservations(); },
     activity: function () { loadEvents(); loadRecent(); loadTop(); loadActionLog(); },
     system: loadStatus };
   function openTab(name) {

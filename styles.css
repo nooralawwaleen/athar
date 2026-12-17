@@ -1882,3 +1882,326 @@ a.open-world-stage{display:block;text-decoration:none;cursor:pointer}
 a.open-world-stage:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 .open-world-stats{margin:10px 0 0;font-weight:800;color:var(--emerald-ink,#174F4A)}
 .open-world-gate{margin:10px 0 0;padding:10px 12px;border:1px solid var(--gold,#C79A3B);border-radius:12px;background:rgba(199,154,59,.14);font-weight:800}
+
+/* --- Alasima-style classic village (2026-12-17): full-bleed city,
+   search overlay, monument chip, landmark rail, welcome, ladder --- */
+.village-page{max-width:none;padding:14px 0 44px}
+.village-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+ max-width:980px;margin:0 auto;padding:0 16px}
+.village-head h2{margin:0}
+.village-head .village-sub{margin:2px 0 0}
+.village-help-btn{flex:0 0 auto;width:46px;height:46px;border-radius:999px;
+ border:2px solid var(--gold2);background:#FFF9EA;color:var(--teal);
+ font-size:24px;font-weight:900;cursor:pointer;font-family:inherit;
+ box-shadow:0 6px 16px #6B3F2430}
+.village-page .village-map-wrap{margin-top:10px;border-radius:0;border-inline:none;
+ border-top:2px solid var(--gold2);border-bottom:2px solid var(--gold2)}
+.village-page #villageCanvas{height:min(78dvh,720px);min-height:520px}
+.village-search-overlay{position:absolute;z-index:8;
+ top:calc(10px + env(safe-area-inset-top,0px));inset-inline:10px;
+ margin-inline:auto;width:min(560px,calc(100% - 20px))}
+.village-search-overlay input{min-height:54px;border-radius:999px;
+ box-shadow:0 10px 26px #26362F45;text-align:start}
+.village-search-overlay .btn{min-height:54px;border-radius:999px}
+.village-page .village-pills{top:76px}
+.village-page .village-controls{top:76px}
+.village-page .village-daynight-ind{top:122px}
+.village-page .village-guide-menu{top:76px}
+.village-monument-chip{position:absolute;z-index:8;top:76px;inset-inline:0;
+ margin-inline:auto;width:max-content;max-width:calc(100% - 150px);
+ border:1px solid var(--gold2);border-radius:999px;cursor:pointer;
+ background:rgba(23,42,36,.92);color:#F2D492;font-family:inherit;
+ font-weight:900;font-size:14px;padding:8px 16px;
+ box-shadow:0 8px 20px #26362F55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.village-landmarks{position:absolute;z-index:6;inset-inline:8px;
+ bottom:calc(118px + env(safe-area-inset-bottom,0px));
+ display:flex;gap:7px;overflow-x:auto;padding:4px 2px;
+ scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.village-landmarks::-webkit-scrollbar{display:none}
+.village-landmark{flex:0 0 auto;border:1px solid rgba(217,168,92,.85);
+ border-radius:999px;background:rgba(255,249,234,.96);color:var(--teal);
+ font-family:inherit;font-weight:900;font-size:14px;padding:9px 14px;
+ cursor:pointer;box-shadow:0 6px 16px #26362F40}
+.village-welcome{position:absolute;z-index:10;inset-inline:12px;top:128px;
+ margin-inline:auto;width:min(460px,calc(100% - 24px));
+ background:linear-gradient(160deg,#FFFDF4,#F6E8C6);
+ border:2px solid var(--gold2);border-radius:20px;padding:18px 20px;
+ box-shadow:0 18px 44px #26362F55;animation:villageSheetIn .3s ease}
+.village-welcome h3{margin:0 0 8px;color:var(--teal);font-size:25px}
+.village-welcome-steps{margin:0 0 14px;padding-inline-start:22px;
+ display:grid;gap:9px;font-weight:700;font-size:16px}
+.village-welcome .btn{width:100%}
+.village-page .village-sheet{bottom:calc(118px + env(safe-area-inset-bottom,0px));
+ max-height:min(58dvh,560px);overflow-y:auto}
+.village-page>#villageSearchMsg,.village-page>.village-hint,
+.village-page>.village-monument,.village-page>.village-currency,
+.village-page>.village-premium-line,.village-page>.open-world-card,
+.village-page>.village-acc{max-width:980px;margin-inline:auto}
+.village-page>#villageSearchMsg{padding:0 16px}
+.village-page>.village-monument,.village-page>.village-currency,
+.village-page>.open-world-card,.village-page>.village-acc{margin-inline:16px}
+@media(min-width:1012px){
+ .village-page>.village-monument,.village-page>.village-currency,
+ .village-page>.open-world-card,.village-page>.village-acc{margin-inline:auto}}
+.village-monument h3,.village-currency h3{color:var(--teal)}
+.monument-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.monument-stage{font-size:15px;font-weight:900;white-space:nowrap}
+.monument-tower{display:flex;align-items:flex-end;gap:6px;justify-content:center;
+ margin:14px 0 10px}
+.monument-seg{width:34px;height:var(--h);border-radius:8px 8px 3px 3px;
+ background:#D8C49A;border:1px solid var(--gold2);opacity:.45}
+.monument-seg.on{background:linear-gradient(180deg,#E3B95C,#B9822E);opacity:1;
+ box-shadow:0 0 14px #C79A3B66}
+.monument-top{margin:8px 0;padding-inline-start:8px;list-style:none;
+ display:grid;gap:6px;font-weight:800}
+.house-ladder{margin:12px 0;padding:12px;border:1px solid var(--line);
+ border-radius:14px;background:#FFFDF6}
+.house-ladder h4{margin:0 0 10px;color:var(--teal)}
+.ladder-row{display:flex;align-items:stretch;gap:4px}
+.ladder-step{flex:1;text-align:center;border-radius:12px;padding:8px 2px;
+ border:1px solid var(--line);background:#F7EED8;opacity:.62;
+ display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+.ladder-step.done{opacity:.9;background:#EFF3E2;border-color:var(--olive)}
+.ladder-step.now{opacity:1;background:linear-gradient(160deg,#FFF3D6,#EAD9B8);
+ border:2px solid var(--gold);box-shadow:0 6px 16px #C79A3B44}
+.ladder-ic{font-size:24px;line-height:1.2}
+.ladder-step small{font-weight:900;font-size:13px}
+.ladder-step b{font-size:11.5px;color:var(--gold)}
+.ladder-arrow{align-self:center;color:var(--gold);font-weight:900}
+.ladder-note{margin:9px 0 0;font-size:14px}
+.house-majlis{margin:12px 0;padding:12px;border:1px dashed var(--gold2);
+ border-radius:14px;background:#C79A3B10}
+.house-majlis h4{margin:0 0 6px;color:var(--teal)}
+.village-reserved{background:#EFF3E2;border-color:var(--olive);color:var(--olive);
+ font-weight:900}
+.village-map-wrap.village-expanded .village-search-overlay,
+.village-map-wrap:fullscreen .village-search-overlay{top:var(--vfs-top)}
+.village-map-wrap.village-expanded .village-monument-chip,
+.village-map-wrap:fullscreen .village-monument-chip{top:calc(var(--vfs-top) + 66px)}
+.village-map-wrap.village-expanded .village-pills,
+.village-map-wrap:fullscreen .village-pills{top:calc(var(--vfs-top) + 66px)}
+.village-map-wrap.village-expanded .village-controls,
+.village-map-wrap:fullscreen .village-controls{top:calc(var(--vfs-top) + 66px)}
+@media(max-width:640px){
+ .village-page{padding-top:10px}
+ .village-page #villageCanvas{height:74dvh;min-height:500px}
+ .village-search-overlay .btn{padding-inline:14px;font-size:15px}
+ .village-search-overlay input{font-size:16px;padding-inline:16px}
+ .village-monument-chip{max-width:calc(100% - 132px);font-size:13px;padding:7px 12px}
+ .village-welcome{top:122px;padding:15px 16px}
+ .village-landmark{font-size:13.5px;padding:8px 12px}
+ .ladder-ic{font-size:21px}
+ .ladder-step small{font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .village-page #villageCanvas{height:92dvh;min-height:340px}
+ .village-welcome{top:76px;max-height:calc(100% - 90px);overflow-y:auto}
+ .village-landmarks{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+ .village-page .village-sheet{max-height:62dvh}
+}
+
+/* Clip mode (2026-12-17): clean in-village capture for clips.
+   ?clip=1 or the 🎬 button; search overlay stays unless &search=0. */
+.village-clip-exit{position:absolute;z-index:12;top:calc(10px + env(safe-area-inset-top,0px));
+ inset-inline-end:10px;width:40px;height:40px;border-radius:999px;
+ border:1px solid rgba(217,168,92,.7);background:rgba(23,42,36,.55);
+ color:#F2D492;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+body.village-clip header.nav,body.village-clip footer,
+body.village-clip .bottom-nav,body.village-clip .village-head,
+body.village-clip .village-page>.village-hint,
+body.village-clip .village-page>#villageSearchMsg,
+body.village-clip .village-page>.village-monument,
+body.village-clip .village-page>.village-currency,
+body.village-clip .village-page>.village-premium-line,
+body.village-clip .village-page>.open-world-card,
+body.village-clip .village-page>.village-acc{display:none!important}
+body.village-clip .village-page{padding:0}
+body.village-clip .village-page .village-map-wrap{margin:0;border:none;
+ height:100dvh}
+body.village-clip .village-page #villageCanvas{height:100dvh;min-height:0}
+body.village-clip .village-controls,body.village-clip .village-tour-panel,
+body.village-clip .village-landmarks,body.village-clip .village-pills,
+body.village-clip .village-monument-chip,
+body.village-clip .village-daynight-ind,
+body.village-clip .village-guide-menu,
+body.village-clip .village-welcome{display:none!important}
+body.village-clip-nosearch .village-search-overlay{display:none!important}
+body.village-clip .village-page .village-sheet{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* Alasima village overlap fixes (verified 390px, 2026-12-17) */
+.village-page .village-pills{top:124px}
+.village-page .village-daynight-ind{top:168px}
+.village-page .village-sheet{max-height:min(54dvh,calc(100% - 252px))}
+.village-search-overlay input{flex:1.5 1 0}
+.village-search-overlay .btn{flex:1 1 0;padding-inline:10px}
+.ladder-row{align-items:center}
+.ladder-step{min-height:88px}
+@media(max-height:500px) and (orientation:landscape){
+ .village-page .village-pills{top:124px}
+ .village-page .village-sheet{max-height:calc(100% - 190px)}
+}
+body.village-clip .village-search-overlay{top:calc(58px + env(safe-area-inset-top,0px))}
+.village-search-overlay input{direction:rtl;text-align:right;unicode-bidi:plaintext}
+html[lang="en"] .village-search-overlay input{direction:ltr;text-align:left}
+
+/* --- Village first-view simplification (2026-12-17, anti-clutter):
+   city first like Alasima — one search pill + ؟ + ⋯ over the city,
+   everything else inside the ⋯ menu or below the map. --- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
+ clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.village-page{padding:0 0 44px}
+.village-page .village-map-wrap{margin-top:0;border-top:none}
+.village-page #villageCanvas{height:min(82dvh,760px);min-height:540px}
+.village-topbar{position:absolute;z-index:9;
+ top:calc(10px + env(safe-area-inset-top,0px));inset-inline:10px;
+ display:flex;align-items:center;gap:8px}
+.village-search-pill{flex:1;min-width:0;display:flex;align-items:center;gap:4px;
+ background:rgba(255,253,244,.98);border:2px solid var(--gold2);
+ border-radius:999px;padding:4px;box-shadow:0 10px 26px #26362F45}
+.village-search-pill input{flex:1;min-width:0;min-height:46px;border:none;
+ background:transparent;outline:none;font-family:inherit;font-size:16px;
+ font-weight:700;color:var(--ink);padding-inline:14px 6px;
+ direction:rtl;text-align:right;unicode-bidi:plaintext}
+html[lang="en"] .village-search-pill input{direction:ltr;text-align:left;
+ font-size:15px}
+.village-search-pill input::placeholder{color:#8A7A5C;opacity:1}
+.village-search-go{flex:0 0 auto;width:46px;height:46px;border-radius:999px;
+ border:1px solid var(--gold2);cursor:pointer;font-size:19px;
+ background:linear-gradient(160deg,#E3B95C,#C79A3B);
+ box-shadow:inset 0 1px 0 #FFF6DE88}
+.village-search-go:active{transform:scale(.95)}
+.village-search-go:focus-visible,.village-topbar .village-help-btn:focus-visible,
+.village-topbar .village-guide-btn:focus-visible{
+ outline:3px solid #F2D492;outline-offset:2px}
+.village-topbar .village-help-btn,.village-topbar .village-guide-btn{
+ flex:0 0 auto;width:46px;height:46px;border-radius:999px;
+ border:2px solid var(--gold2);background:rgba(255,249,234,.97);
+ color:var(--teal);font-weight:900;cursor:pointer;font-family:inherit;
+ box-shadow:0 6px 16px #6B3F2430}
+.village-topbar .village-help-btn{font-size:23px}
+.village-topbar .village-guide-btn{font-size:24px;line-height:1}
+.village-monument-chip{top:calc(66px + env(safe-area-inset-top,0px));
+ max-width:calc(100% - 24px);font-size:13px;padding:6px 14px}
+.village-page .village-pills{top:calc(108px + env(safe-area-inset-top,0px));
+ inset-inline-start:10px;max-width:calc(100% - 20px)}
+.village-pills .village-offline,.village-pills .village-live{
+ position:static;display:inline-flex;align-items:center;gap:6px;
+ background:rgba(23,42,36,.92);color:#F7EED8;font-weight:800;
+ font-size:12px;line-height:1.2;border:1px solid rgba(217,168,92,.85);
+ border-radius:999px;padding:5px 11px;box-shadow:0 6px 16px #26362F40;
+ backdrop-filter:blur(4px);white-space:nowrap}
+.village-pills .village-offline.hidden,.village-pills .village-live.hidden{
+ display:none}
+.village-daynight-ind{display:none!important}
+.village-3d-loading{top:calc(108px + env(safe-area-inset-top,0px))}
+.village-guide-menu{top:calc(66px + env(safe-area-inset-top,0px));
+ inset-inline-end:10px;width:min(308px,calc(100% - 20px));
+ max-height:calc(100% - 78px);z-index:11}
+.village-menu-tools{margin-top:2px}
+.village-menu-tools .village-controls{position:static;display:flex;
+ flex-direction:row;flex-wrap:wrap;gap:6px}
+.village-menu-tools .village-ctl{flex:1 1 29%;width:auto;height:auto;
+ min-height:50px;border-radius:12px;border:1px solid rgba(217,168,92,.55);
+ background:rgba(255,249,234,.08);color:#F7EED8;box-shadow:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:1px;padding:6px 2px}
+.village-menu-tools .ctl-ic{font-size:18px;line-height:1.15}
+.village-menu-tools .ctl-lb{font-size:11px;font-weight:800;white-space:nowrap}
+.village-menu-tools .village-tour-panel{position:static;width:auto;
+ margin:8px 0 0;padding:0;background:none;border:none;box-shadow:none;
+ backdrop-filter:none}
+.village-landmarks{bottom:calc(8px + env(safe-area-inset-bottom,0px));
+ inset-inline:8px;gap:6px;padding:2px}
+.village-landmark{font-size:12.5px;padding:6px 11px;
+ background:rgba(255,249,234,.94)}
+.village-walkers{bottom:44px}
+.village-welcome{top:calc(108px + env(safe-area-inset-top,0px))}
+.village-page .village-sheet{
+ bottom:calc(52px + env(safe-area-inset-bottom,0px));
+ max-height:min(60dvh,calc(100% - 176px))}
+.village-sheet h3{padding-inline-end:48px}
+.house-head{padding-inline-end:48px}
+.house-ladder{padding:10px}
+.ladder-row{gap:3px;align-items:stretch}
+.ladder-step{min-height:78px;padding:7px 1px}
+.ladder-step small,.ladder-step b{white-space:nowrap}
+.ladder-step b{font-size:11px}
+.ladder-arrow{font-size:12px}
+@media(max-width:640px){
+ .village-page #villageCanvas{height:80dvh;min-height:520px}
+ .village-topbar{inset-inline:8px;gap:6px}
+ .village-topbar .village-help-btn,.village-topbar .village-guide-btn{
+  width:44px;height:44px}
+ .village-search-pill input{font-size:15.5px;padding-inline:12px 4px}
+ .village-search-go{width:44px;height:44px}
+ .village-monument-chip{top:calc(64px + env(safe-area-inset-top,0px))}
+ .village-guide-menu{top:calc(64px + env(safe-area-inset-top,0px));
+  inset-inline-end:8px}
+ .ladder-ic{font-size:20px}
+ .ladder-step small{font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .village-page #villageCanvas{height:94dvh;min-height:340px}
+ .village-welcome{top:calc(64px + env(safe-area-inset-top,0px));
+  max-height:calc(100% - 76px)}
+ .village-landmarks{bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+ .village-page .village-sheet{max-height:calc(100% - 128px)}
+ .village-guide-menu{max-height:calc(100% - 76px)}
+}
+/* Fullscreen / expanded: same simple chrome, safe-area aware */
+.village-map-wrap.village-expanded .village-topbar,
+.village-map-wrap:fullscreen .village-topbar{
+ top:var(--vfs-top);inset-inline:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-monument-chip,
+.village-map-wrap:fullscreen .village-monument-chip{
+ top:calc(var(--vfs-top) + 56px)}
+.village-map-wrap.village-expanded .village-pills,
+.village-map-wrap:fullscreen .village-pills{
+ top:calc(var(--vfs-top) + 98px);inset-inline-start:var(--vfs-side)}
+.village-map-wrap.village-expanded .village-guide-menu,
+.village-map-wrap:fullscreen .village-guide-menu{
+ top:calc(var(--vfs-top) + 56px);inset-inline-end:var(--vfs-side);
+ max-height:calc(100dvh - var(--vfs-top) - 68px)}
+.village-map-wrap.village-expanded .village-landmarks,
+.village-map-wrap:fullscreen .village-landmarks{bottom:var(--vfs-bottom)}
+.village-map-wrap.village-expanded .village-sheet,
+.village-map-wrap:fullscreen .village-sheet{
+ bottom:calc(var(--vfs-bottom) + 44px);inset-inline:var(--vfs-side);
+ max-height:min(62dvh,calc(100% - 176px))}
+/* Clip mode: only the search pill stays (unless &search=0) */
+body.village-clip .village-topbar{
+ top:calc(58px + env(safe-area-inset-top,0px));inset-inline:10px}
+body.village-clip .village-search-pill{max-width:560px;margin-inline:auto}
+body.village-clip .village-help-btn,body.village-clip .village-guide-btn,
+body.village-clip .village-guide-menu{display:none!important}
+body.village-clip-nosearch .village-topbar{display:none!important}
+body.village-clip .village-page .village-sheet{
+ bottom:calc(14px + env(safe-area-inset-bottom,0px));
+ max-height:min(62dvh,calc(100% - 140px))}
+
+/* --- Village scroll fix (owner 2026-12-18 00:55 «كيف تنزل تحت وهاي
+   ماخذه الصفحة كلها؟»): map no longer fills the viewport — a peek of
+   the content below + an explicit scroll cue stay visible, the
+   open-world chip lives on the city itself, and vertical swipes
+   starting on the header / landmark rail / cue strip scroll the page
+   (only the canvas itself captures drags). --- */
+.village-page #villageCanvas{height:min(74dvh,700px);min-height:520px}
+.village-landmark-ow{display:inline-flex;align-items:center;gap:5px;
+ text-decoration:none;color:#332106!important;
+ background:linear-gradient(160deg,#E9CD7E,var(--gold2))!important;
+ border-color:#8a6420!important}
+.village-landmarks{touch-action:pan-x pan-y}
+.village-scroll-cue{display:flex;align-items:center;justify-content:center;
+ width:100%;min-height:46px;border:none;cursor:pointer;font-family:inherit;
+ font-size:15px;font-weight:900;color:var(--teal);
+ background:linear-gradient(180deg,#F7EED8,#EFE0BC);
+ border-bottom:1px solid var(--line);touch-action:pan-y}
+.village-scroll-cue:active{background:#EAD9B8}
+body.village-clip .village-scroll-cue{display:none!important}
+@media(max-width:640px){
+ .village-page #villageCanvas{height:66dvh;min-height:470px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .village-page #villageCanvas{height:82dvh;min-height:300px}
+}
+.open-world-card,#villageClaimAcc{scroll-margin-top:76px}

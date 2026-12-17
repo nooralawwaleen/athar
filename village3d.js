@@ -29,9 +29,9 @@
     [0,    0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60],
     [5,    0.00, "#0d1230", "#23204a", "#4a3358", "#2c2444", "#3a4678", "#2e2438", 0.36, "#b8c4ff", 0.44, "#6272b2", 0.11, 1.00, 2.30, 2.60],
     [6,    0.38, "#5a6cae", "#c97e5e", "#f0a35e", "#c98a5e", "#e8a878", "#7a4a30", 0.48, "#ffb066", 1.05, "#d98e5e", 0.16, 1.06, 1.55, 1.70],
-    [7,    1.00, "#c9a86a", "#e8b96a", "#f0b35e", "#e8a856", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.85, "#e8b878", 0.22, 1.12, 0.55, 0.85],
-    [12,   1.00, "#b8c4b8", "#e0bd78", "#f2c06a", "#eab060", "#fff0c0", "#a85a20", 0.66, "#ffc266", 1.95, "#e8b878", 0.24, 1.12, 0.45, 0.70],
-    [17,   1.00, "#c9a86a", "#e8b96a", "#f0b35e", "#e8a856", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.80, "#e8b878", 0.22, 1.12, 0.60, 0.90],
+    [7,    1.00, "#6fb3c4", "#f2c879", "#f7d99a", "#eec27f", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.85, "#e8b878", 0.22, 1.12, 0.55, 0.85],
+    [12,   1.00, "#5fa8bf", "#a8d0d8", "#f7d99a", "#eec27f", "#fff0c0", "#a85a20", 0.66, "#ffc266", 1.95, "#e8b878", 0.24, 1.12, 0.45, 0.70],
+    [17,   1.00, "#7a9ab8", "#f0a868", "#f7c478", "#e8a868", "#ffe0b0", "#a85a20", 0.62, "#ffb84d", 1.80, "#e8b878", 0.22, 1.12, 0.60, 0.90],
     [18,   0.42, "#4a4a7e", "#c96a4e", "#f08a3e", "#b8704e", "#e89a6a", "#6e3f2c", 0.47, "#ff8a3d", 1.00, "#c97e5e", 0.15, 1.06, 1.65, 1.85],
     [19,   0.00, "#0d1230", "#201d48", "#453058", "#2a2242", "#38446e", "#2c2236", 0.35, "#b0bcff", 0.43, "#5e6eb0", 0.11, 1.00, 2.30, 2.60],
     [24,   0.00, "#0b1026", "#1b1f42", "#3a2f52", "#241f3d", "#33406e", "#2a2138", 0.34, "#aebfff", 0.42, "#5a6cae", 0.10, 1.00, 2.30, 2.60]
@@ -82,7 +82,7 @@
       mode: mode || "auto", hour: hour, phase: phase,
       daylight: daylight, night: 1 - daylight,
       skyTop: col(2), skyMid: col(3), skyHorizon: col(4), fog: col(5),
-      fogNear: 80 - (1 - daylight) * 26, fogFar: 185 - (1 - daylight) * 55,
+      fogNear: 130 - (1 - daylight) * 40, fogFar: 460 - (1 - daylight) * 170,
       hemiSky: col(6), hemiGround: col(7), hemiIntensity: num(8),
       sunColor: col(9), sunIntensity: num(10),
       fillColor: col(11), fillIntensity: num(12),
@@ -206,8 +206,8 @@
   function sandTexture(THREE) {
     return canvasTexture(THREE, 256, 256, function (g, w, h) {
       var rnd = texRng(987654);
-      var cols = ["#eaa94e", "#d68c34", "#f0b45e", "#cf7f2a"];
-      g.fillStyle = "#d98f36"; g.fillRect(0, 0, w, h);
+      var cols = ["#e09a3e", "#c97624", "#e8aa4e", "#b8681e"];
+      g.fillStyle = "#cf8430"; g.fillRect(0, 0, w, h);
       for (var i = 0; i < 5200; i++) {
         g.fillStyle = cols[Math.floor(rnd() * cols.length)];
         g.fillRect(rnd() * w, rnd() * h, 2, 2);
@@ -237,20 +237,188 @@
     return tex;
   }
 
+
+  // ---- 60,000 waiting houses (owner order 2026-12-17) ----
+  // Deterministic shared layout for 3D + 2D fallback. Real named
+  // houses keep their hero plots in the core; these are unnamed,
+  // flag-less waiting houses in street blocks around it. Sandy lanes
+  // every 5th column / 4th row, main + diagonal avenues, a ring
+  // avenue, and garden/palm squares breaking up the blocks.
+  var CITY = { count: 60000, cx: 1200, cy: 860, pitchX: 40, pitchY: 36,
+    coreRx: 900, coreRy: 700, maxNorm: 9.2 };
+  var CITY_PALETTES = [
+    [0xd9822e, 0xc96a24, 0xe39a3e, 0xb85a1e, 0xe8b45e], // ansar terracotta/gold
+    [0xc9a83e, 0xa8a03e, 0xd8b84e, 0x8f9a3a, 0xe0c068], // nakhil olive/gold
+    [0xc95a2e, 0xb84a24, 0xd97a3e, 0xa83e1e, 0xe08a52], // souq deep terracotta
+    [0xc97a2e, 0xb86824, 0xd98e3e, 0xa85a1e, 0xe3a85e]  // bir warm amber
+  ];
+  var CITY_ROOFS = [0x7a3e14, 0x8a4a1e, 0x6e3410, 0x96521f,
+    0x14665a, 0x556b2f, 0xc79a3b, 0x8f2e1e]; // incl teal/olive/gold/red trims
+  // Terrain first (owner order 2026-12-18): river east, dry wadi
+  // west, farm valleys between districts, mountains on the horizon.
+  // No waiting houses in river/farms; blocks thin toward the edges.
+  function riverX(y) { return 3900 + Math.sin((y - CITY.cy) / 1500) * 650; }
+  function wadiX(y) { return -1900 + Math.sin((y - CITY.cy) / 1700 + 1.2) * 520; }
+  var FARMS = [
+    { x: 3500, y: -1500, rx: 1150, ry: 720 },
+    { x: -1750, y: -1550, rx: 1000, ry: 680 },
+    { x: -1650, y: 3050, rx: 1100, ry: 720 },
+    { x: 3300, y: 3300, rx: 1050, ry: 700 },
+    { x: 900, y: -3300, rx: 1200, ry: 650 },
+    { x: 700, y: 4300, rx: 1250, ry: 680 }
+  ];
+  function inFarm(x, y) {
+    for (var i = 0; i < FARMS.length; i++) {
+      var f = FARMS[i];
+      var dx = (x - f.x) / f.rx, dy = (y - f.y) / f.ry;
+      if (dx * dx + dy * dy < 1) return true;
+    }
+    return false;
+  }
+  var cityLayoutCache = null;
+  function cityLayout() {
+    if (cityLayoutCache) return cityLayoutCache;
+    var cand = [], gardens = [];
+    for (var gy = -205; gy <= 205; gy++) {
+      for (var gx = -245; gx <= 245; gx++) {
+        if (((gx % 5) + 5) % 5 === 0) continue;      // sandy lane
+        if (((gy % 4) + 4) % 4 === 0) continue;      // sandy lane
+        var dx = gx * CITY.pitchX, dy = gy * CITY.pitchY;
+        if (Math.abs(dx) < 78 || Math.abs(dy) < 66) continue; // main avenues
+        var norm = Math.sqrt((dx / CITY.coreRx) * (dx / CITY.coreRx) +
+          (dy / CITY.coreRy) * (dy / CITY.coreRy));
+        if (norm < 1.02) continue;                    // hero core
+        if (norm > 1.30 && norm < 1.39) continue;     // ring avenue
+        var diag = Math.min(Math.abs(dy - 0.554 * dx),
+          Math.abs(dy + 0.554 * dx)) / 1.143;
+        if (diag < 44) continue;                      // diagonal avenues
+        var wx = CITY.cx + dx, wy = CITY.cy + dy;
+        if (Math.abs(wx - riverX(wy)) < 300) continue;   // river + banks
+        if (Math.abs(wx - wadiX(wy)) < 190) continue;    // dry wadi
+        if (inFarm(wx, wy)) continue;                    // farm valleys
+        var seed = hashStr("city" + gx + "," + gy);
+        if (seed < 0.018) { gardens.push({ x: CITY.cx + dx, y: CITY.cy + dy,
+          norm: norm, seed: seed }); continue; }      // garden square
+        cand.push({ x: CITY.cx + dx, y: CITY.cy + dy, gx: gx, gy: gy,
+          norm: norm + seed * (0.012 + Math.max(0, norm - 4) * 0.16), seed: seed,
+          district: dy < 0 ? (dx < 0 ? 0 : 1) : (dx > 0 ? 2 : 3) });
+      }
+    }
+    cand.sort(function (a, b) { return a.norm - b.norm; });
+    var houses = cand.slice(0, CITY.count);
+    var maxNorm = houses.length ? houses[houses.length - 1].norm : 1;
+    gardens = gardens.filter(function (g) { return g.norm <= maxNorm; });
+    houses.forEach(function (h, idx) {
+      h.number = 24 + idx; // census numbering after the 23 real houses
+      var s1 = hashStr("cw" + h.gx + "," + h.gy);
+      var s2 = hashStr("ch" + h.gx + "," + h.gy);
+      h.w = 29 + s1 * 6; h.d = 24 + s2 * 5; h.h = 24 + hashStr("cht" + h.gx + "," + h.gy) * 11;
+      h.color = CITY_PALETTES[h.district][Math.floor(h.seed * 997) % 5];
+      h.roof = CITY_ROOFS[Math.floor(s1 * 997) % (s2 > 0.72 ? 8 : 4)];
+    });
+    cityLayoutCache = { houses: houses, gardens: gardens, maxNorm: maxNorm,
+      farms: FARMS, riverX: riverX, wadiX: wadiX,
+      count: houses.length, pitchX: CITY.pitchX, pitchY: CITY.pitchY,
+      cx: CITY.cx, cy: CITY.cy, coreRx: CITY.coreRx, coreRy: CITY.coreRy };
+    return cityLayoutCache;
+  }
+  // Ambient villagers: faceless, unnamed, NOT presence. They walk the
+  // sandy street grid (lanes + avenues), turn at intersections, denser
+  // near the square/market/mosque, sparse in the outer districts.
+  var THOBES = [0xf2e7d0, 0xe8dcc0, 0xffffff, 0x8a9a7a, 0x5a7a8a,
+    0xb4653a, 0x7a5a8a, 0x4a6a5a, 0xc9a86a, 0x6a7a9a];
+  function waitingHouseByNumber(n) {
+    n = Number(n);
+    if (!(n >= 24 && n <= 60023)) return null;
+    return cityLayout().houses[n - 24] || null;
+  }
+  function nearestWaitingHouse(x, y, maxDist) {
+    var L = cityLayout(), best = null, bestD = maxDist || 90;
+    for (var i = 0; i < L.houses.length; i++) {
+      var h = L.houses[i];
+      var d = Math.hypot(h.x - x, h.y - y);
+      if (d < bestD) { bestD = d; best = h; }
+    }
+    return best;
+  }
+  function makeWalkers(n, seedBase) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var r1 = hashStr(seedBase + "r" + i), r2 = hashStr(seedBase + "a" + i);
+      var r3 = hashStr(seedBase + "d" + i), r4 = hashStr(seedBase + "s" + i);
+      var rad = 240 + 5600 * Math.pow(r1, 1.9); // dense centre, sparse outskirts
+      var ang = r2 * Math.PI * 2;
+      var x = CITY.cx + Math.cos(ang) * rad, y = CITY.cy + Math.sin(ang) * rad * 0.78;
+      var vertical = r3 < 0.5;
+      if (vertical) x = CITY.cx + Math.round((x - CITY.cx) / 200) * 200;
+      else y = CITY.cy + Math.round((y - CITY.cy) / 144) * 144;
+      out.push({ x: x, y: y, dir: Math.floor(r3 * 997) % 4,
+        speed: 42 + r4 * 30, phase: r2 * 6.28,
+        color: THOBES[i % THOBES.length], side: (i % 2 ? 9 : -9) });
+    }
+    return out;
+  }
+  function stepWalkers(walkers, dt) {
+    if (!(dt > 0) || dt > 0.1) dt = Math.min(Math.max(dt || 0, 0), 0.05);
+    var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    walkers.forEach(function (w, i) {
+      var d = DIRS[w.dir];
+      var px = w.x, py = w.y;
+      w.x += d[0] * w.speed * dt; w.y += d[1] * w.speed * dt;
+      w.phase += dt * (6 + w.speed * 0.06);
+      // turn at intersections (lane/avenue crossings)
+      var crossed = false;
+      if (d[0] !== 0) {
+        var gx0 = Math.floor((px - CITY.cx) / 200), gx1 = Math.floor((w.x - CITY.cx) / 200);
+        if (gx0 !== gx1) { crossed = true; w.x = CITY.cx + Math.round((w.x - CITY.cx) / 200) * 200; }
+      } else {
+        var gy0 = Math.floor((py - CITY.cy) / 144), gy1 = Math.floor((w.y - CITY.cy) / 144);
+        if (gy0 !== gy1) { crossed = true; w.y = CITY.cy + Math.round((w.y - CITY.cy) / 144) * 144; }
+      }
+      if (crossed && hashStr("turn" + i + "," + Math.round(w.x) + "," +
+          Math.round(w.y) + "," + Math.floor(w.phase)) < 0.42) {
+        w.dir = d[0] !== 0 ? (hashStr("td" + i + w.phase) < 0.5 ? 2 : 3)
+                           : (hashStr("td" + i + w.phase) < 0.5 ? 0 : 1);
+      }
+      if (Math.abs(w.x - riverX(w.y)) < 210 &&
+          Math.abs(w.y - 860) > 130 && Math.abs(w.y + 1200) > 130 &&
+          Math.abs(w.y - 3000) > 130) {
+        w.dir = w.x < riverX(w.y) ? 1 : 0;
+        w.x += (w.x < riverX(w.y) ? -1 : 1) * 26;
+      }
+      var dx = w.x - CITY.cx, dy = w.y - CITY.cy;
+      var norm = Math.sqrt((dx / CITY.coreRx) * (dx / CITY.coreRx) +
+        (dy / CITY.coreRy) * (dy / CITY.coreRy));
+      if (norm > 8.6 || Math.abs(dx) > 7800 || Math.abs(dy) > 6100) {
+        w.dir = dx > 0 && Math.abs(dx) > Math.abs(dy) ? 1
+          : dx < 0 && Math.abs(dx) > Math.abs(dy) ? 0 : dy > 0 ? 3 : 2;
+        w.x = CITY.cx + Math.max(-7600, Math.min(7600, dx));
+        w.y = CITY.cy + Math.max(-5900, Math.min(5900, dy));
+      }
+    });
+  }
+
   function create(opts) {
     var container = opts.container;
     var THREE = null, renderer = null, scene = null, camera = null;
     var ready = false, failed = false, disposed = false, raf = 0, running = false;
     var houses = [], selected = null, lang = opts.lang();
     var houseGroup = null, labelGroup = null, flagGroup = null, mosqueGroup = null;
+    var monumentGroup = null, monumentSegs = [], monumentSign = null, monumentStageShown = 0;
     var premiumGroup = null, premiumHitMeshes = [], premiumSigns = [];
     var bodyMesh = null, labels = {}, labelCache = {}, flagTexCache = {};
+    var cityChunks = [], cityRoofs = [], cityBlockMesh = null, walkerMeshes = null, walkers = [];
+    var numberSprites = [], numberTexCache = {}, lastNumberAt = 0, lastNumberKey = "";
+    var gardenMeshes = [], riverMat = null;
+    var reducedMotion = false;
+    try { reducedMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     var ring = null, palms = [], birds = [], clouds = [], flags = [];
     // Adaptive quality tiers (demo): drop pixel ratio / shadow size
     // automatically if fps stays low, so the village never lags.
-    var QUALITY_TIERS = [{ pr: 1.75, shadow: 2048 }, { pr: 1.35, shadow: 1024 }, { pr: 1, shadow: 1024 }];
+    var QUALITY_TIERS = [{ pr: 1.5, shadow: 2048 }, { pr: 1.2, shadow: 1024 }, { pr: 1, shadow: 1024 }];
     var qualityTier = 0, fpsFrames = 0, fpsTime = 0, lowFpsStreak = 0, lastFrameAt = 0;
-    var cam = { target: null, radius: 44, phi: 0.92, theta: 0.55 };
+    var cam = { target: null, radius: 44, phi: 0.80, theta: 0.55 };
     var dn = (opts.dayNight && opts.dayNight()) || dayNightAt(new Date(), "auto");
     var skyTex = null, hemiLight = null, sunLight = null, fillLight = null;
     var stars = null, moonMesh = null, sunMesh = null, nightLights = [];
@@ -260,9 +428,9 @@
     var touring = false, tourStart = 0, tourBlend = null;
     var TOUR_MS = 46000;
     var TOUR_KEYS = [ // target x,y,z, radius, phi, theta (theta keeps rising)
-      [0, 0.8, 0, 52, 0.78, 0.55], [-11, 1.0, -6, 30, 1.04, 1.75],
-      [7, 1.0, 7, 18, 1.14, 3.05], [0, 1.3, 0, 31, 0.64, 4.35],
-      [13, 1.0, -10, 28, 1.00, 5.55], [0, 0.8, 0, 52, 0.78, 0.55 + Math.PI * 2]
+      [0, 0.8, 0, 128, 0.78, 0.55], [-11, 1.0, -6, 34, 1.04, 1.75],
+      [7, 1.0, 7, 20, 1.14, 3.05], [0, 1.3, 0, 64, 0.64, 4.35],
+      [26, 1.0, -18, 72, 1.00, 5.55], [0, 0.8, 0, 128, 0.78, 0.55 + Math.PI * 2]
     ];
     function setTour(on) {
       on = !!on && ready && !disposed;
@@ -311,7 +479,8 @@
     function fitRadius() {
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       var aspect = w / h;
-      return aspect < 0.8 ? 60 : aspect < 1.15 ? 50 : 42;
+      // first view: hero core + waiting-city ring filling the frame
+      return aspect < 0.8 ? 94 : aspect < 1.15 ? 82 : 66;
     }
     function applyCamera() {
       if (!camera) return;
@@ -323,10 +492,10 @@
       camera.lookAt(cam.target);
     }
     function clampCam() {
-      cam.radius = Math.min(72, Math.max(7, cam.radius));
+      cam.radius = Math.min(195, Math.max(7, cam.radius));
       cam.phi = Math.min(1.32, Math.max(0.45, cam.phi));
       var d = Math.hypot(cam.target.x, cam.target.z);
-      if (d > 27) { cam.target.x *= 27 / d; cam.target.z *= 27 / d; }
+      if (d > 155) { cam.target.x *= 155 / d; cam.target.z *= 155 / d; }
       cam.target.y = Math.min(6, Math.max(0, cam.target.y));
     }
     function flyTo(target, radius, phi) {
@@ -361,7 +530,7 @@
       var M = shared.mats;
       // sky dome + fog (day/night palette, updated per minute)
       skyTex = skyTexture(THREE, dn);
-      var sky = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 14),
+      var sky = new THREE.Mesh(new THREE.SphereGeometry(760, 24, 14),
         new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
       scene.add(sky);
       scene.fog = new THREE.Fog(new THREE.Color(dn.fog), dn.fogNear, dn.fogFar);
@@ -391,27 +560,22 @@
       });
 
       // ground: big outer sand + village disc
-      var outer = new THREE.Mesh(new THREE.CircleGeometry(210, 48), mat(0xcf7f2a));
+      var outer = new THREE.Mesh(new THREE.CircleGeometry(430, 48), mat(0xc97624));
       outer.rotation.x = -Math.PI / 2; outer.position.y = -0.06;
       outer.receiveShadow = true; scene.add(outer);
       var sandTex = sandTexture(THREE);
       // square village ground (grid layout, not a disc)
-      var disc = new THREE.Mesh(new THREE.PlaneGeometry(63, 47),
+      var disc = new THREE.Mesh(new THREE.PlaneGeometry(330, 260),
         sandTex ? new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 })
                 : mat(0xe09a3e));
       disc.rotation.x = -Math.PI / 2; disc.receiveShadow = true; scene.add(disc);
-      [[0, -23.5, 63, 0.55], [0, 23.5, 63, 0.55],
-       [-31.5, 0, 0.55, 47], [31.5, 0, 0.55, 47]].forEach(function (e) {
-        var rim = new THREE.Mesh(shared.boxGeo, mat(0xb45f26));
-        rim.scale.set(e[2], 0.3, e[3]); rim.position.set(e[0], 0.02, e[1]);
-        rim.receiveShadow = true; scene.add(rim);
-      });
+      // (no rim: the waiting city now runs to the horizon)
 
       // dunes (flattened spheres) around the edge
       var duneGeo = new THREE.SphereGeometry(1, 18, 10);
       for (var i = 0; i < 26; i++) {
         var a = (i / 26) * Math.PI * 2 + hashStr("dune" + i) * 0.2;
-        var rr = 36 + hashStr("duner" + i) * 26;
+        var rr = 150 + hashStr("duner" + i) * 55;
         var dune = new THREE.Mesh(duneGeo, mat(i % 2 ? 0xe09a3e : 0xcf7f2a));
         dune.scale.set(7 + hashStr("dunew" + i) * 9, 1.1 + hashStr("duneh" + i) * 1.5, 3.4);
         dune.position.set(Math.cos(a) * rr, -0.25, Math.sin(a) * rr);
@@ -421,8 +585,8 @@
       var mtnGeo = new THREE.ConeGeometry(1, 1, 7);
       for (var mI = 0; mI < 30; mI++) {
         var ma = (mI / 30) * Math.PI * 2 + hashStr("mtn" + mI) * 0.14;
-        var mr = 74 + hashStr("mtnr" + mI) * 34;
-        var mh = 9 + hashStr("mtnh" + mI) * 13;
+        var mr = 185 + hashStr("mtnr" + mI) * 75;
+        var mh = 30 + hashStr("mtnh" + mI) * 38;
         var mtn = new THREE.Mesh(mtnGeo,
           mat([0xa85a2e, 0x8f4520, 0x74351a][mI % 3]));
         mtn.scale.set(11 + hashStr("mtnw" + mI) * 10, mh, 8 + hashStr("mtnd" + mI) * 6);
@@ -546,8 +710,8 @@
             (hashStr("puffz" + cI + pj) - 0.5) * 2.4);
           cloud.add(puff);
         }
-        cloud.position.set(-90 + hashStr("cloudx" + cI) * 180,
-          30 + hashStr("cloudy" + cI) * 10, -90 + hashStr("cloudz" + cI) * 110);
+        cloud.position.set(-260 + hashStr("cloudx" + cI) * 520,
+          85 + hashStr("cloudy" + cI) * 30, -260 + hashStr("cloudz" + cI) * 320);
         cloud.userData = { sp: 0.5 + hashStr("clouds" + cI) * 0.5 };
         scene.add(cloud); clouds.push(cloud);
       }
@@ -563,6 +727,9 @@
         scene.add(bird); birds.push(bird);
       }
       buildMilestones(M);
+      buildMonument(M);
+      buildLandmarkSigns(M);
+      buildCity();
       // district signs (always readable)
       opts.districts.forEach(function (d) {
         var p = to3D(d);
@@ -571,6 +738,518 @@
         if (s) { s.position.set(p.x * 1.42, 5.6, p.z * 1.55); scene.add(s); }
         d._sign = s;
       });
+    }
+    // منارة أَثَر: collective monument at the plaza heart, built in
+    // 5 visible stages with scaffolding while under construction.
+    // Stage comes from app.js (real house count); sign shows x/5.
+
+    // 60,000 unnamed waiting houses + sandy streets + arranged places.
+    // Chunked InstancedMesh (body + flat roof slab per chunk) with
+    // manual frustum culling; roofs drop at far zoom / low quality.
+    function buildCity() {
+      var L = cityLayout();
+      var dummy = new THREE.Object3D(), color = new THREE.Color();
+      var bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      var roofMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      var chunks = {};
+      L.houses.forEach(function (h) {
+        var key = Math.floor((h.x - CITY.cx) / 1600) + "," +
+          Math.floor((h.y - CITY.cy) / 1600);
+        (chunks[key] = chunks[key] || []).push(h);
+      });
+      Object.keys(chunks).forEach(function (key) {
+        var list = chunks[key];
+        var body = new THREE.InstancedMesh(shared.boxGeo, bodyMat, list.length);
+        var roof = new THREE.InstancedMesh(shared.boxGeo, roofMat, list.length);
+        body.frustumCulled = roof.frustumCulled = false;
+        var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+        list.forEach(function (h, i) {
+          var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
+            ht = h.h / WORLD_SCALE;
+          dummy.rotation.set(0, 0, 0);
+          dummy.position.set(p.x, ht / 2, p.z); dummy.scale.set(w, ht, d);
+          dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
+          body.setColorAt(i, color.setHex(h.color));
+          dummy.position.set(p.x, ht + 0.035, p.z);
+          dummy.scale.set(w * 1.1, 0.07, d * 1.1);
+          dummy.updateMatrix(); roof.setMatrixAt(i, dummy.matrix);
+          roof.setColorAt(i, color.setHex(h.roof));
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+        });
+        body.instanceMatrix.needsUpdate = roof.instanceMatrix.needsUpdate = true;
+        if (body.instanceColor) body.instanceColor.needsUpdate = true;
+        if (roof.instanceColor) roof.instanceColor.needsUpdate = true;
+        scene.add(body); scene.add(roof);
+        cityChunks.push({ body: body, roof: roof, list: list,
+          sphere: new THREE.Sphere(new THREE.Vector3(
+            (minX + maxX) / 2, 0.4, (minZ + maxZ) / 2),
+            Math.hypot(maxX - minX, maxZ - minZ) / 2 + 2) });
+        cityRoofs.push(roof);
+      });
+      // Far-zoom LOD: one merged box per street block (~5k instances
+      // instead of 60k) so the zoomed-out city stays phone-smooth;
+      // individual waiting houses appear when zoomed in.
+      var blocks = {};
+      L.houses.forEach(function (h) {
+        var key = Math.floor(h.gx / 5) + "," + Math.floor(h.gy / 4);
+        var b = blocks[key] || (blocks[key] = { n: 0, x0: 1e12, x1: -1e12,
+          y0: 1e12, y1: -1e12, h: 0, color: h.color });
+        b.n++; b.h += h.h;
+        b.x0 = Math.min(b.x0, h.x - h.w / 2); b.x1 = Math.max(b.x1, h.x + h.w / 2);
+        b.y0 = Math.min(b.y0, h.y - h.d / 2); b.y1 = Math.max(b.y1, h.y + h.d / 2);
+      });
+      var blockList = Object.keys(blocks).map(function (k) { return blocks[k]; });
+      cityBlockMesh = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), blockList.length);
+      cityBlockMesh.frustumCulled = false;
+      blockList.forEach(function (b, i) {
+        var p = to3D({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+        var ht = (b.h / b.n) / WORLD_SCALE;
+        dummy.rotation.set(0, 0, 0);
+        dummy.position.set(p.x, ht / 2, p.z);
+        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE, ht, (b.y1 - b.y0) / WORLD_SCALE);
+        dummy.updateMatrix(); cityBlockMesh.setMatrixAt(i, dummy.matrix);
+        cityBlockMesh.setColorAt(i, color.setHex(b.color).offsetHSL(0, 0.16, -0.11));
+      });
+      cityBlockMesh.instanceMatrix.needsUpdate = true;
+      if (cityBlockMesh.instanceColor) cityBlockMesh.instanceColor.needsUpdate = true;
+      scene.add(cityBlockMesh);
+      // sandy lanes: instanced strips outside the hero core
+      var laneMat = new THREE.MeshLambertMaterial({ color: 0xf2d492 });
+      var strips = [];
+      function chord(dx, dy, vertical) {
+        var a = vertical ? dy / CITY.coreRy : dx / CITY.coreRx;
+        var b = vertical ? dx / CITY.coreRx : dy / CITY.coreRy;
+        var inner = Math.sqrt(Math.max(0, 1.02 * 1.02 - b * b));
+        var outer = Math.sqrt(Math.max(0, L.maxNorm * L.maxNorm - b * b));
+        if (!(outer > inner)) return;
+        [-1, 1].forEach(function (sgn) {
+          var mid = sgn * (inner + outer) / 2, len = outer - inner;
+          if (vertical) strips.push({ x: CITY.cx + dx,
+            y: CITY.cy + mid * CITY.coreRy, len: len * CITY.coreRy, v: true });
+          else strips.push({ x: CITY.cx + mid * CITY.coreRx,
+            y: CITY.cy + dy, len: len * CITY.coreRx, v: false });
+        });
+      }
+      for (var gx = -210; gx <= 210; gx += 5) chord(gx * CITY.pitchX, 0, true);
+      for (var gy = -180; gy <= 180; gy += 4) chord(0, gy * CITY.pitchY, false);
+      var lanes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+        laneMat, Math.max(1, strips.length));
+      lanes.frustumCulled = false;
+      strips.forEach(function (st, i) {
+        var p = to3D(st);
+        dummy.position.set(p.x, 0.02, p.z);
+        dummy.rotation.set(-Math.PI / 2, 0, st.v ? 0 : Math.PI / 2);
+        dummy.scale.set((st.v ? CITY.pitchX : CITY.pitchY) * 0.94 / WORLD_SCALE,
+          st.len / WORLD_SCALE, 1);
+        dummy.updateMatrix(); lanes.setMatrixAt(i, dummy.matrix);
+      });
+      lanes.instanceMatrix.needsUpdate = true; scene.add(lanes);
+      // main + diagonal sandy avenues and the ring avenue
+      var aveMat = new THREE.MeshLambertMaterial({ color: 0xf7e3ae });
+      function avenue(w, len, x, z, yaw) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), aveMat);
+        m.rotation.x = -Math.PI / 2; m.rotation.z = yaw || 0;
+        m.position.set(x, 0.025, z); scene.add(m);
+      }
+      var cityW = CITY.coreRx * L.maxNorm * 2 / WORLD_SCALE;
+      var cityD = CITY.coreRy * L.maxNorm * 2 / WORLD_SCALE;
+      avenue(156 / WORLD_SCALE, cityD, 0, 0, 0);
+      avenue(132 / WORLD_SCALE, cityW, 0, 0, Math.PI / 2);
+      var diagLen = Math.hypot(cityW, cityD) * 0.92;
+      avenue(88 / WORLD_SCALE, diagLen, 0, 0, Math.atan2(0.554, 1));
+      avenue(88 / WORLD_SCALE, diagLen, 0, 0, -Math.atan2(0.554, 1));
+      var ringAve = new THREE.Mesh(new THREE.RingGeometry(0.968, 1.032, 110),
+        aveMat);
+      ringAve.rotation.x = -Math.PI / 2;
+      ringAve.scale.set(CITY.coreRx * 1.345 / WORLD_SCALE,
+        CITY.coreRy * 1.345 / WORLD_SCALE, 1);
+      ringAve.position.y = 0.024; scene.add(ringAve);
+      // district colour zones over the whole city quadrants
+      opts.districts.forEach(function (d) {
+        var sx = d.x < CITY.cx ? -1 : 1, sz = d.y < CITY.cy ? -1 : 1;
+        var tint = new THREE.Mesh(new THREE.PlaneGeometry(cityW / 2, cityD / 2),
+          new THREE.MeshBasicMaterial({ color: d.tint3d, transparent: true,
+            opacity: 0.17, depthWrite: false }));
+        tint.rotation.x = -Math.PI / 2;
+        tint.position.set(sx * cityW / 4, 0.012, sz * cityD / 4);
+        scene.add(tint);
+        // district sign at the outer corner of each quadrant
+        var sign = makeSign("" + opts.districtLabel(d.id),
+          { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8",
+            border: "rgba(199,154,59,0.8)" }, 17);
+        if (sign) { sign.position.set(sx * cityW * 0.36, 7, sz * cityD * 0.36);
+          scene.add(sign); }
+      });
+      // garden / palm squares breaking up the blocks
+      var gardens = L.gardens.slice(0, 1100);
+      var gMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.34, 10),
+        new THREE.MeshLambertMaterial({ color: 0x3f7a2e }), Math.max(1, gardens.length));
+      var trunk = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.035, 0.05, 0.55, 5),
+        new THREE.MeshLambertMaterial({ color: 0x6b3f24 }), Math.max(1, gardens.length));
+      var canopy = new THREE.InstancedMesh(new THREE.ConeGeometry(0.34, 0.3, 7),
+        new THREE.MeshLambertMaterial({ color: 0x2e6b2e }), Math.max(1, gardens.length));
+      [gMesh, trunk, canopy].forEach(function (m) { m.frustumCulled = false; });
+      gardens.forEach(function (g, i) {
+        var p = to3D(g);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.position.set(p.x, 0.03, p.z); dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix(); gMesh.setMatrixAt(i, dummy.matrix);
+        dummy.rotation.set(0, 0, 0);
+        dummy.position.set(p.x, 0.28, p.z); dummy.updateMatrix();
+        trunk.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(p.x, 0.68, p.z); dummy.updateMatrix();
+        canopy.setMatrixAt(i, dummy.matrix);
+      });
+      [gMesh, trunk, canopy].forEach(function (m) {
+        m.instanceMatrix.needsUpdate = true; scene.add(m); });
+      gardenMeshes = [gMesh, trunk, canopy];
+      // market street: stalls lining the east avenue near the square
+      for (var mi = 0; mi < 8; mi++) {
+        buildStall(3.4 + mi * 1.9, (mi % 2 ? 1.85 : -1.85), 0.82,
+          [0x177e70, 0xb4653a, 0xd9a441][mi % 3], 0xf2d492, false);
+      }
+      // well square: packed-earth disc + benches around the bir well
+      var bir = to3D(opts.districts[3]);
+      var wellSq = new THREE.Mesh(new THREE.CircleGeometry(3.4, 26),
+        new THREE.MeshLambertMaterial({ color: 0xe6d3a3 }));
+      wellSq.rotation.x = -Math.PI / 2;
+      wellSq.position.set(bir.x + 215 / WORLD_SCALE / 2, 0.022,
+        bir.z + 200 / WORLD_SCALE / 2);
+      scene.add(wellSq);
+      // District places, readable per quadrant:
+      // بستان النخيل palm grove, سوق المدينة stall rows,
+      // حي الأنصار garden square (well square is in بئر أَثَر above).
+      var nakP = to3D(opts.districts[1]);
+      for (var gp = 0; gp < 14; gp++) {
+        var gx2 = nakP.x - 6 + (gp % 5) * 3.1;
+        var gz2 = nakP.z - 4.5 + Math.floor(gp / 5) * 3.4;
+        buildPalm(gx2, gz2, 0.95 + (gp % 3) * 0.14);
+      }
+      var souqP = to3D(opts.districts[2]);
+      for (var sp2 = 0; sp2 < 6; sp2++) {
+        buildStall(souqP.x - 5 + sp2 * 2.1, souqP.z + 3.6, 0.9,
+          [0x177e70, 0xb3402e, 0xd9a441][sp2 % 3], 0xf2d492, false);
+      }
+      var ansP = to3D(opts.districts[0]);
+      var ansSq = new THREE.Mesh(new THREE.CircleGeometry(3.6, 26),
+        new THREE.MeshLambertMaterial({ color: 0x4a8a35 }));
+      ansSq.rotation.x = -Math.PI / 2;
+      ansSq.position.set(ansP.x, 0.022, ansP.z + 4.2);
+      scene.add(ansSq);
+      for (var ap = 0; ap < 6; ap++)
+        buildPalm(ansP.x - 2.6 + (ap % 3) * 2.6, ansP.z + 3.2 + Math.floor(ap / 3) * 2.2, 0.9);
+      buildTerrain();
+      buildWalkers();
+      buildNumberPool();
+    }
+    function buildNumberPool() {
+      for (var i = 0; i < 110; i++) {
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          transparent: true, depthWrite: false, depthTest: false }));
+        sp.visible = false; sp.renderOrder = 24; scene.add(sp);
+        numberSprites.push(sp);
+      }
+    }
+    // House numbers only for visible waiting houses at sufficient
+    // zoom (pooled sprites, cached textures) — zoomed out stays clean.
+    function updateHouseNumbers(now) {
+      if (!numberSprites.length) return;
+      if (cam.radius > 40) {
+        numberSprites.forEach(function (sp) { sp.visible = false; });
+        lastNumberKey = ""; return;
+      }
+      var key = Math.round(cam.target.x * 2) + "," + Math.round(cam.target.z * 2) +
+        "," + Math.round(cam.radius);
+      if (key === lastNumberKey && now - lastNumberAt < 900) return;
+      lastNumberKey = key; lastNumberAt = now;
+      var L = cityLayout();
+      var tx = cam.target.x * WORLD_SCALE + CITY.cx;
+      var ty = cam.target.z * WORLD_SCALE + CITY.cy;
+      var range = cam.radius * WORLD_SCALE * 1.15;
+      var near = [];
+      for (var i = 0; i < L.houses.length; i++) {
+        var h = L.houses[i];
+        var d = Math.hypot(h.x - tx, h.y - ty);
+        if (d < range) near.push({ h: h, d: d });
+      }
+      near.sort(function (a, b) { return a.d - b.d; });
+      near = near.slice(0, numberSprites.length);
+      numberSprites.forEach(function (sp, i) {
+        if (i >= near.length) { sp.visible = false; return; }
+        var h = near[i].h, num = String(h.number);
+        var made = numberTexCache[num];
+        if (!made) {
+          made = makeLabelTexture(THREE, num,
+            { bg: "rgba(255,249,234,0.96)", fg: "#174F4A",
+              border: "rgba(199,154,59,0.9)" });
+          if (!made) { sp.visible = false; return; }
+          var keys = Object.keys(numberTexCache);
+          if (keys.length > 420) {
+            var old = keys[0];
+            if (numberTexCache[old].tex) numberTexCache[old].tex.dispose();
+            delete numberTexCache[old];
+          }
+          numberTexCache[num] = made;
+        }
+        sp.material.map = made.tex; sp.material.needsUpdate = true;
+        var p = to3D(h);
+        sp.position.set(p.x, h.h / WORLD_SCALE + 0.34, p.z);
+        var w = Math.max(0.34, Math.min(0.85, cam.radius / 48));
+        sp.scale.set(w, w / made.aspect, 1);
+        sp.visible = true;
+      });
+    }
+
+    function buildTerrain() {
+      var dummy = new THREE.Object3D(), color = new THREE.Color();
+      // river ribbon (east) + green banks + dry wadi (west)
+      var segs = [];
+      for (var y = -5800; y <= 7400; y += 220) segs.push(y);
+      function ribbon(xFn, width, mat, yOff) {
+        var mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+          mat, segs.length);
+        mesh.frustumCulled = false;
+        segs.forEach(function (yy, i) {
+          var x = xFn(yy), x2 = xFn(yy + 220);
+          var p = to3D({ x: (x + x2) / 2, y: yy + 110 });
+          dummy.position.set(p.x, yOff, p.z);
+          dummy.rotation.set(-Math.PI / 2, 0,
+            Math.atan2(x2 - x, 220));
+          dummy.scale.set(width / WORLD_SCALE, 235 / WORLD_SCALE, 1);
+          dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true; scene.add(mesh);
+        return mesh;
+      }
+      ribbon(riverX, 620, new THREE.MeshLambertMaterial({ color: 0x4a8a35 }), 0.014);
+      riverMat = new THREE.MeshLambertMaterial({ color: 0x1f7a8c,
+        transparent: true, opacity: 0.92 });
+      ribbon(riverX, 360, riverMat, 0.03);
+      ribbon(wadiX, 300, new THREE.MeshLambertMaterial({ color: 0xd9b878 }), 0.016);
+      ribbon(wadiX, 150, new THREE.MeshLambertMaterial({ color: 0xc9a45e }), 0.026);
+      // bridges where avenues cross the river
+      [-1200, 860, 3000].forEach(function (by) {
+        var bx = riverX(by), p = to3D({ x: bx, y: by });
+        var deck = box(11, 0.28, 2.0, mat(0x8a653a), p.x, 0.42, p.z);
+        deck.castShadow = false;
+        [-0.92, 0.92].forEach(function (off) {
+          box(11, 0.5, 0.14, mat(0x6b4423), p.x, 0.82, p.z + off);
+        });
+        for (var pi = -4; pi <= 4; pi++)
+          box(0.16, 0.85, 0.16, mat(0x5d3d1e), p.x + pi * 1.25, 0.72, p.z - 0.92);
+      });
+      // farm plots: varied green fields + palm rows in the valleys
+      var plots = [];
+      FARMS.forEach(function (f) {
+        for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 175) {
+          for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 240) {
+            var dx = (fx - f.x) / f.rx, dy = (fy - f.y) / f.ry;
+            if (dx * dx + dy * dy < 0.92) plots.push({ x: fx, y: fy });
+          }
+        }
+      });
+      var GREENS = [0x4a8a35, 0x5a9a3e, 0x3f7a2e, 0x6aa84a, 0x87a83e, 0x2e6b2e];
+      var farmMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, plots.length));
+      farmMesh.frustumCulled = false;
+      plots.forEach(function (pl, i) {
+        var p = to3D(pl);
+        dummy.position.set(p.x, 0.018, p.z);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.scale.set(228 / WORLD_SCALE, 163 / WORLD_SCALE, 1);
+        dummy.updateMatrix(); farmMesh.setMatrixAt(i, dummy.matrix);
+        farmMesh.setColorAt(i, color.setHex(
+          GREENS[Math.floor(hashStr("farm" + pl.x + "," + pl.y) * 997) % GREENS.length]));
+      });
+      farmMesh.instanceMatrix.needsUpdate = true;
+      if (farmMesh.instanceColor) farmMesh.instanceColor.needsUpdate = true;
+      scene.add(farmMesh);
+      var palmSpots = plots.filter(function (pl, i) { return i % 3 === 0; });
+      var fTrunk = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.04, 0.06, 0.7, 5),
+        new THREE.MeshLambertMaterial({ color: 0x6b3f24 }), Math.max(1, palmSpots.length));
+      var fCanopy = new THREE.InstancedMesh(new THREE.ConeGeometry(0.42, 0.36, 7),
+        new THREE.MeshLambertMaterial({ color: 0x2e7a2e }), Math.max(1, palmSpots.length));
+      [fTrunk, fCanopy].forEach(function (m) { m.frustumCulled = false; });
+      palmSpots.forEach(function (pl, i) {
+        var p = to3D({ x: pl.x + 90, y: pl.y + 60 });
+        dummy.rotation.set(0, 0, 0);
+        dummy.position.set(p.x, 0.35, p.z); dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix(); fTrunk.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = 0.88; dummy.updateMatrix();
+        fCanopy.setMatrixAt(i, dummy.matrix);
+      });
+      [fTrunk, fCanopy].forEach(function (m) {
+        m.instanceMatrix.needsUpdate = true; scene.add(m); });
+    }
+    function buildWalkers() {
+      walkers = makeWalkers(150, "v3d");
+      var body = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.085, 0.17, 0.42, 7),
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length);
+      var head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 8, 7),
+        new THREE.MeshLambertMaterial({ color: 0xc98a5e }), walkers.length);
+      var arm = new THREE.InstancedMesh(shared.boxGeo,
+        new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length * 2);
+      [body, head, arm].forEach(function (m) {
+        m.frustumCulled = false; scene.add(m); });
+      var color = new THREE.Color();
+      walkers.forEach(function (w, i) {
+        body.setColorAt(i, color.setHex(w.color));
+        arm.setColorAt(i * 2, color.setHex(w.color));
+        arm.setColorAt(i * 2 + 1, color.setHex(w.color));
+      });
+      if (body.instanceColor) body.instanceColor.needsUpdate = true;
+      if (arm.instanceColor) arm.instanceColor.needsUpdate = true;
+      walkerMeshes = { body: body, head: head, arm: arm };
+      updateWalkers(0, true);
+    }
+    var walkerDummy = null, lastWalkerAt = 0;
+    function updateWalkers(now, force) {
+      if (!walkerMeshes) return;
+      var dt = lastWalkerAt ? (now - lastWalkerAt) / 1000 : 0;
+      lastWalkerAt = now;
+      if (!reducedMotion && !document.hidden) stepWalkers(walkers, dt);
+      if (!walkerDummy) walkerDummy = new THREE.Object3D();
+      var cap = cam.radius > 170 ? 45 : cam.radius > 95 ? 85 : 150;
+      if (qualityTier >= 2) cap = Math.min(cap, 60);
+      else if (qualityTier === 1) cap = Math.min(cap, 105);
+      var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      walkers.forEach(function (w, i) {
+        var show = i < cap;
+        var p = to3D(w), d = DIRS[w.dir];
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.045;
+        var ox = d[1] * w.side / WORLD_SCALE, oz = d[0] * w.side / WORLD_SCALE;
+        walkerDummy.rotation.set(0, Math.atan2(d[0], d[1]), 0);
+        walkerDummy.scale.set(show ? 1 : 0.001, show ? 1 : 0.001, show ? 1 : 0.001);
+        walkerDummy.position.set(p.x + ox, 0.21 + bob, p.z + oz);
+        walkerDummy.updateMatrix();
+        walkerMeshes.body.setMatrixAt(i, walkerDummy.matrix);
+        walkerDummy.position.y = 0.52 + bob; walkerDummy.updateMatrix();
+        walkerMeshes.head.setMatrixAt(i, walkerDummy.matrix);
+        for (var a = 0; a < 2; a++) {
+          var sgn = a ? 1 : -1;
+          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.55;
+          walkerDummy.position.set(
+            p.x + ox + d[1] * sgn * 0.16, 0.34 + bob, p.z + oz + d[0] * sgn * 0.16);
+          walkerDummy.rotation.set(swing, Math.atan2(d[0], d[1]), sgn * 0.18);
+          walkerDummy.scale.set(show ? 0.055 : 0.001, show ? 0.3 : 0.001,
+            show ? 0.055 : 0.001);
+          walkerDummy.updateMatrix();
+          walkerMeshes.arm.setMatrixAt(i * 2 + a, walkerDummy.matrix);
+        }
+      });
+      walkerMeshes.body.instanceMatrix.needsUpdate = true;
+      walkerMeshes.head.instanceMatrix.needsUpdate = true;
+      walkerMeshes.arm.instanceMatrix.needsUpdate = true;
+    }
+    var cityFrustum = null, cityProj = null;
+    function updateCityVisibility() {
+      if (!cityChunks.length || !camera) return;
+      if (!cityFrustum) { cityFrustum = new THREE.Frustum();
+        cityProj = new THREE.Matrix4(); }
+      camera.updateMatrixWorld();
+      cityProj.multiplyMatrices(camera.projectionMatrix,
+        camera.matrixWorldInverse);
+      cityFrustum.setFromProjectionMatrix(cityProj);
+      var farLod = cam.radius > 82;
+      if (cityBlockMesh) cityBlockMesh.visible = farLod;
+      gardenMeshes.forEach(function (m) { m.visible = cam.radius < 100; });
+      var showRoofs = cam.radius < (qualityTier >= 2 ? 50 : qualityTier === 1 ? 62 : 82);
+      cityChunks.forEach(function (c) {
+        var vis = !farLod && cityFrustum.intersectsSphere(c.sphere);
+        c.body.visible = vis; c.roof.visible = vis && showRoofs;
+      });
+    }
+    function buildMonument(M) {
+      var g = new THREE.Group();
+      var base = box(2.5, 0.5, 2.5, mat(0xb97e3e), 0, 0.25, 0, g);
+      base.castShadow = true;
+      box(2.9, 0.22, 2.9, mat(0x8a653a), 0, 0.11, 0, g);
+      monumentSegs = [];
+      var y = 0.5;
+      for (var i = 0; i < 5; i++) {
+        var w = 1.55 - i * 0.16, h = 1.05;
+        var seg = box(w, h, w, mat(i % 2 ? 0xc98a4a : 0xd9a45e), 0, y + h / 2, 0, g);
+        seg.castShadow = true;
+        box(w + 0.18, 0.14, w + 0.18, mat(0x177e70), 0, y + h + 0.07, 0, g);
+        monumentSegs.push(seg);
+        y += h + 0.14;
+      }
+      // scaffolding poles + cross beams (under construction)
+      [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05]].forEach(function (pt) {
+        cyl(0.055, 0.055, 6.4, 6, mat(0x6b4a26), pt[0], 3.2, pt[1], g);
+      });
+      [1.6, 3.4, 5.2].forEach(function (by) {
+        box(2.3, 0.09, 0.09, mat(0x8a653a), 0, by, -1.05, g);
+        box(2.3, 0.09, 0.09, mat(0x8a653a), 0, by, 1.05, g);
+        box(0.09, 0.09, 2.3, mat(0x8a653a), -1.05, by, 0, g);
+        box(0.09, 0.09, 2.3, mat(0x8a653a), 1.05, by, 0, g);
+      });
+      // gold lantern crown
+      var crown = box(0.55, 0.7, 0.55,
+        mat(0xffd98a, { emissive: 0xffd98a, emissiveIntensity: 0.9 }), 0, y + 0.45, 0, g);
+      crown.castShadow = false;
+      box(0.8, 0.14, 0.8, mat(0xa8741f), 0, y + 0.87, 0, g);
+      g.position.set(0, 0, 0);
+      scene.add(g); monumentGroup = g;
+      updateMonument(true);
+    }
+    function updateMonument(force) {
+      if (!monumentGroup) return;
+      var stage = 1;
+      try { stage = Math.max(1, Math.min(5, opts.monumentStage() || 1)); } catch (e) {}
+      if (!force && stage === monumentStageShown) return;
+      monumentStageShown = stage;
+      monumentSegs.forEach(function (seg, i) { seg.visible = i < stage; });
+      if (monumentSign) { scene.remove(monumentSign); monumentSign = null; }
+      var label = "";
+      try { label = opts.monumentLabel(); } catch (e) {}
+      if (label) {
+        monumentSign = makeSign(label,
+          { bg: "rgba(23,42,36,0.94)", fg: "#F2D492", border: "rgba(199,154,59,0.9)" }, 4.4);
+        if (monumentSign) {
+          monumentSign.position.set(0, 8.1, 0);
+          scene.add(monumentSign);
+        }
+      }
+    }
+    // Signed landmarks that open real features (rail + guide in app.js;
+    // signs + market stalls here so the city reads like Alasima's).
+    function buildLandmarkSigns(M) {
+      var souq = to3D(opts.districts[2]);
+      [[-2.6, -1.8, 0x177e70], [0, -2.4, 0xb4653a], [2.6, -1.8, 0xd9a441]]
+        .forEach(function (st) {
+          buildStall(souq.x + st[0], souq.z + st[1], 1, st[2], 0xf2d492, false);
+        });
+      var spots = [
+        ["souq", souq.x, souq.z - 4.6],
+        ["library", to3D(opts.districts[1]).x, to3D(opts.districts[1]).z - 4.6],
+        ["caravan", to3D(opts.districts[0]).x, to3D(opts.districts[0]).z + 4.6]
+      ];
+      spots.forEach(function (sp) {
+        var label = "";
+        try { label = opts.landmarkLabel(sp[0]); } catch (e) {}
+        if (!label) return;
+        var sign = makeSign(label,
+          { bg: "rgba(255,249,234,0.96)", fg: "#174F4A", border: "rgba(199,154,59,0.9)" }, 3.6);
+        if (sign) { sign.position.set(sp[1], 4.4, sp[2]); scene.add(sign); }
+      });
+      // Empty plots visibly waiting for owners (opening-reel mechanic):
+      // one sign over the next census plots.
+      try {
+        var waiting = opts.waitingLabel && opts.waitingLabel();
+        var plots = opts.emptyPlots ? opts.emptyPlots() : [];
+        if (waiting && plots.length) {
+          var wp = to3D(plots[Math.min(3, plots.length - 1)]);
+          var wsign = makeSign(waiting,
+            { bg: "rgba(23,79,74,0.94)", fg: "#F7EED8", border: "rgba(199,154,59,0.9)" }, 4.6);
+          if (wsign) { wsign.position.set(wp.x, 3.6, wp.z); scene.add(wsign); }
+        }
+      } catch (e) {}
     }
     function makeSign(text, style, width) {
       var made = makeLabelTexture(THREE, text, style);
@@ -587,9 +1266,9 @@
       for (var i = 0; i < N; i++) {
         var a = hashStr("star-a" + i) * Math.PI * 2;
         var y = 0.14 + hashStr("star-y" + i) * 0.84;
-        var r = Math.sqrt(Math.max(0, 1 - y * y)) * 198;
+        var r = Math.sqrt(Math.max(0, 1 - y * y)) * 690;
         pos[i * 3] = Math.cos(a) * r;
-        pos[i * 3 + 1] = y * 198;
+        pos[i * 3 + 1] = y * 690;
         pos[i * 3 + 2] = Math.sin(a) * r;
       }
       var g = new THREE.BufferGeometry();
@@ -610,7 +1289,7 @@
       var ang = Math.PI * (1 - t); // east -> west
       return {
         x: Math.cos(ang) * dist,
-        y: 14 + elevation * 105,
+        y: 40 + elevation * 380,
         z: -dist * 0.55
       };
     }
@@ -646,7 +1325,8 @@
         fillLight.color.set(dn.fillColor);
         fillLight.intensity = dn.fillIntensity;
       }
-      if (renderer) renderer.toneMappingExposure = dn.exposure;
+      if (renderer) { renderer.toneMappingExposure = dn.exposure;
+        renderer.shadowMap.needsUpdate = true; }
       if (shared.mats && shared.mats.warmWin)
         shared.mats.warmWin.emissiveIntensity = dn.windowGlow;
       if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow;
@@ -655,14 +1335,14 @@
       nightLights.forEach(function (pl) { pl.intensity = dn.night * 1.15; });
       if (stars) stars.material.opacity = dn.starOpacity * 0.95;
       if (moonMesh) {
-        var mp = celestialPos(dn.moonT, Math.max(0.1, dn.moonElevation), 185);
+        var mp = celestialPos(dn.moonT, Math.max(0.1, dn.moonElevation), 640);
         moonMesh.position.set(mp.x, mp.y, mp.z);
         moonMesh.material.opacity = Math.min(1, dn.night + 0.25) *
           (dn.phase === "day" ? 0 : 1);
         moonMesh.visible = moonMesh.material.opacity > 0.02;
       }
       if (sunMesh) {
-        var sp2 = celestialPos(dn.sunT, Math.max(0.02, dn.sunElevation), 190);
+        var sp2 = celestialPos(dn.sunT, Math.max(0.02, dn.sunElevation), 660);
         sunMesh.position.set(sp2.x, sp2.y, sp2.z);
         sunMesh.material.color.set(dn.sunColor);
         sunMesh.material.opacity = dn.phase === "night" ? 0 : 0.55 + dn.daylight * 0.45;
@@ -1128,8 +1808,9 @@
     }
     function labelSprite(house, isSel) {
       var text = house.username === "nooralawwaleen"
-        ? "" + opts.noorHouseLabel()
-        : (house.founding ? "⭐ @" : "@") + house.username;
+        ? "" + opts.noorHouseLabel() + " · " + (Number(house.plot_index) || 0)
+        : (house.founding ? "⭐ @" : "@") + house.username +
+          " · " + (Number(house.plot_index) || 0);
       var key = text + "|" + (isSel ? "sel" : "std") + "|t" + (house.style_tier || 0);
       var made = labelCache[key];
       if (!made) {
@@ -1170,7 +1851,7 @@
       // Open-world identity (2026-12-16): saturated mud walls
       // (MUD d29a58/c78a4a/dda763/bf7f42/d8a55e in the texture,
       // light warm tints here), accent band + merlons, stepped dome.
-      var MUD = [0xf7ecd4, 0xf0dcb0, 0xf9efd6, 0xe9c07c, 0xf2e7d0, 0xe6d8ba];
+      var MUD = [0xf2d492, 0xe8bc72, 0xf7e3ae, 0xe0a85e, 0xf0d8a0, 0xdca868];
       var MUDROOF = [0x9a7448, 0x8a653a, 0xa87f4c, 0x7a5630];
       var ACCENTS = [0x177e70, 0xb3402e, 0xc98f2e, 0x2e5f8a, 0x7a4a6b, 0x14665a];
       function pickHex(list, key) {
@@ -1509,7 +2190,7 @@
           // Gentle distance compensation so overview names stay readable
           // without ballooning when zoomed in.
           var base = isSel ? 4.2 : 3.55;
-          var boost = Math.min(1.55, Math.max(0.82, cam.radius / 34));
+          var boost = Math.min(1.7, Math.max(0.38, cam.radius / 55));
           var w = base * boost;
           var aspect = item.sp.scale.x / Math.max(0.001, item.sp.scale.y);
           item.sp.scale.set(w, w / aspect, 1);
@@ -1552,8 +2233,8 @@
         cam.radius = fly.fromR + (fly.toR - fly.fromR) * e;
         cam.phi = fly.fromP + (fly.toP - fly.fromP) * e;
         if (k >= 1) fly = null;
-      } else if (now - lastInteract > 4500) {
-        cam.theta += 0.00045 * 16.7; // slow idle auto-rotate
+      } else if (now - lastInteract > 14000) {
+        cam.theta += 0.00022 * 16.7; // slow idle auto-rotate
       }
       clampCam(); applyCamera();
       palms.forEach(function (p) {
@@ -1575,7 +2256,7 @@
       });
       clouds.forEach(function (c) {
         c.position.x += c.userData.sp * 0.016;
-        if (c.position.x > 150) c.position.x = -150;
+        if (c.position.x > 300) c.position.x = -300;
       });
       // adaptive quality: sustained low fps drops a tier (no lag)
       if (lastFrameAt) {
@@ -1600,6 +2281,11 @@
       if (stars && dn.starOpacity > 0)
         stars.material.opacity = dn.starOpacity * (0.82 + Math.sin(now / 700) * 0.13);
       updateLabels(now);
+      if (riverMat && !reducedMotion)
+        riverMat.opacity = 0.88 + Math.sin(now / 900) * 0.06;
+      updateWalkers(now);
+      updateCityVisibility();
+      updateHouseNumbers(now);
       renderer.render(scene, camera);
     }
     function pick(clientX, clientY) {
@@ -1618,6 +2304,11 @@
         var mh = raycaster.intersectObject(mosqueGroup, true);
         if (mh.length) mosqueHit = { mosque: true, dist: mh[0].distance };
       }
+      if (monumentGroup) {
+        var nh = raycaster.intersectObject(monumentGroup, true);
+        if (nh.length && (!mosqueHit || nh[0].distance < mosqueHit.dist))
+          mosqueHit = { monument: true, dist: nh[0].distance };
+      }
       var premiumHit = null;
       if (premiumHitMeshes.length) {
         var ph = raycaster.intersectObjects(premiumHitMeshes);
@@ -1627,6 +2318,26 @@
       var best = houseHit;
       if (mosqueHit && (!best || mosqueHit.dist < best.dist)) best = mosqueHit;
       if (premiumHit && (!best || premiumHit.dist < best.dist)) best = premiumHit;
+      if (!best || best.dist > 0) {
+        var waitHit = null;
+        for (var ci = 0; ci < cityChunks.length && !waitHit; ci++) {
+          var ch = cityChunks[ci];
+          if (!ch.body.visible) continue;
+          var wh = raycaster.intersectObject(ch.body);
+          if (wh.length && wh[0].instanceId != null && ch.list[wh[0].instanceId])
+            waitHit = { waiting: ch.list[wh[0].instanceId], dist: wh[0].distance };
+        }
+        if (!waitHit && cityBlockMesh && cityBlockMesh.visible) {
+          var bh = raycaster.intersectObject(cityBlockMesh);
+          if (bh.length) {
+            var wx = bh[0].point.x * WORLD_SCALE + CITY.cx;
+            var wy = bh[0].point.z * WORLD_SCALE + CITY.cy;
+            var nearH = nearestWaitingHouse(wx, wy, 260);
+            if (nearH) waitHit = { waiting: nearH, dist: bh[0].distance };
+          }
+        }
+        if (waitHit && (!best || waitHit.dist < best.dist)) best = waitHit;
+      }
       return best;
     }
     function bindPointer() {
@@ -1694,7 +2405,9 @@
         lastInteract = performance.now();
         if (wasTap) {
           var hit = pick(e.clientX, e.clientY);
-          if (hit && hit.premium && opts.onPremiumTap) opts.onPremiumTap(hit.premium);
+          if (hit && hit.waiting && opts.onWaitingTap) opts.onWaitingTap(hit.waiting);
+          else if (hit && hit.premium && opts.onPremiumTap) opts.onPremiumTap(hit.premium);
+          else if (hit && hit.monument && opts.onMonumentTap) opts.onMonumentTap();
           else if (hit && hit.mosque && opts.onMosqueTap) opts.onMosqueTap();
           else if (hit && hit.house) opts.onHouseTap(hit.house);
         }
@@ -1718,13 +2431,15 @@
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false; // static scene: refresh on sync/light change
+      renderer.shadowMap.needsUpdate = true;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = dn.exposure;
       renderer.domElement.setAttribute("aria-label", opts.ariaLabel());
       container.appendChild(renderer.domElement);
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 420);
+      camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 1600);
       cam.target = new THREE.Vector3(0, 0.8, 0);
       cam.radius = fitRadius();
       raycaster = new THREE.Raycaster();
@@ -1753,7 +2468,7 @@
         gold: mat(0xc79a3b, { roughness: 0.45, metalness: 0.35 }),
         brown: mat(0x5f3a20),
         warmWin: mat(0xffe9a8, { emissive: 0xffd98a, emissiveIntensity: dn.windowGlow }),
-        palmLeaf: mat(0x556b2f)
+        palmLeaf: mat(0x2e6b2e)
       };
       shared.mats.mudTex = mudTexture(THREE);
       shared.mats.mud = shared.mats.mudTex
@@ -1788,10 +2503,12 @@
       isFailed: function () { return failed; },
       sync: function (newHouses, newSelected, newLang) {
         var sig = (newLang || lang) + "|" +
+          (opts.monumentStage ? opts.monumentStage() : 1) + "|" +
           (newSelected ? newSelected.username : "") + "|" +
           (newHouses || []).map(function (h) {
             return h.username + ":" + (h.country_code || "") + ":" + (h.founding ? 1 : 0) +
-              ":" + (h.style_tier || 0) + ":" + JSON.stringify(h.house_style || {});
+              ":" + (h.style_tier || 0) + ":" + (h.reserved ? 1 : 0) +
+              ":" + JSON.stringify(h.house_style || {});
           }).join(",");
         if (ready && sig === controller._sig) return;
         controller._sig = sig;
@@ -1819,11 +2536,13 @@
           labelCache = {}; // House-of-Noor label text changes with language
         }
         buildHouses();
+        if (renderer) renderer.shadowMap.needsUpdate = true;
+        updateMonument(!!langChanged);
       },
       flyToWorld: function (x, y, scale2d) {
         if (!ready) return;
         var p = to3D({ x: x, y: y });
-        var radius = scale2d >= 1.0 ? 13.5 : scale2d >= 0.8 ? 24 : fitRadius();
+        var radius = scale2d >= 1.4 ? 17 : scale2d >= 1.0 ? 13.5 : scale2d >= 0.8 ? 24 : scale2d >= 0.3 ? 46 : fitRadius();
         flyTo(new THREE.Vector3(p.x, 0.9, p.z), radius, scale2d >= 1.0 ? 1.02 : 0.92);
       },
       setDayNight: function (next) { applyDayNight(next); },
@@ -1837,6 +2556,18 @@
         cam.radius /= factor; clampCam();
       },
       start: start, stop: stop, resize: resize,
+      cityStats: function () {
+        var L = cityLayout();
+        return { waiting: L.count, gardens: L.gardens.length,
+          chunks: cityChunks.length, walkers: walkers.length,
+          visibleChunks: cityChunks.filter(function (c) {
+            return c.body.visible; }).length,
+          radius: cam.radius, qualityTier: qualityTier };
+      },
+      walkerSample: function () {
+        return walkers.slice(0, 5).map(function (w) {
+          return { x: Math.round(w.x), y: Math.round(w.y), dir: w.dir }; });
+      },
       dispose: function () {
         touring = false; tourBlend = null;
         disposed = true; stop();
@@ -1861,6 +2592,12 @@
 
   window.AtharVillage3D = {
     create: create,
+    cityLayout: cityLayout,
+    waitingHouseByNumber: waitingHouseByNumber,
+    nearestWaitingHouse: nearestWaitingHouse,
+    makeWalkers: makeWalkers,
+    stepWalkers: stepWalkers,
+    CITY: CITY,
     to3D: to3D,
     dayNightAt: dayNightAt,
     _test: { hashStr: hashStr, makeLabelTexture: makeLabelTexture, webglOk: webglOk,
