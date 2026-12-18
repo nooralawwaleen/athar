@@ -891,8 +891,10 @@ trial first, live only on his approval.
   person's code from there). Reservation never grants ownership.
 - House card: house number, owner, flag, district, evolution
   ladder خيمة ← كوخ طيني ← بيت طيني ← بيت بطابقين ← دار كبيرة
-  (0/2/5/10/20 participation days; owner 2026-12-18 — all houses
-  reset to tent, counting starts 2026-12-18, «أنت هنا» on خيمة,
+  (0/1/4/10/25 participation days; owner 2026-12-18 13:15 — easy
+  tent->hut, then progressively harder; the 23 already-registered
+  houses start as بيت طيني, new registrations as tents; counting
+  starts 2026-12-18,
   exact days to next stage; named houses render as tents at
   stage 0 in 3D/2D, paid tiers keep their look). Layout same day:
   market buffer (no houses in souq plaza / east market street),

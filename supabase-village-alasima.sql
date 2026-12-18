@@ -139,9 +139,13 @@ revoke all on function public.admin_delete_village_reservation(text) from public
 grant execute on function public.admin_delete_village_reservation(text) to authenticated;
 
 -- ---------- 2) Participation days (house evolution ladder) ----------
--- Evolution: خيمة(0) كوخ طيني(2) بيت طيني(5) بيت بطابقين(10)
--- دار كبيرة(20). ALL houses reset to tent; counting starts
--- 2026-12-18 — earlier rows never count (owner 2026-12-18).
+-- Evolution: خيمة(0) كوخ طيني(1) بيت طيني(4) بيت بطابقين(10)
+-- دار كبيرة(25) — easy first step, then progressively harder
+-- (owner 2026-12-18 13:15). The 23 already-registered houses
+-- (plot_index 1..23) render as بيت طيني from the start; new
+-- registrations start as tents. Counting starts 2026-12-18 —
+-- earlier rows never count. Stage is derived client-side from
+-- participation days + plot_index; no schema change needed.
 create table if not exists public.village_participation (
   username text not null
     check (username ~ '^[a-z0-9._]{1,30}$'),

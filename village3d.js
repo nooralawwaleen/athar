@@ -445,6 +445,11 @@
   // west, farm valleys between districts, mountains on the horizon.
   // No waiting houses in river/farms; blocks thin toward the edges.
   function riverX(y) { return 17500 + Math.sin((y - CITY.cy) / 5000) * 1200; }
+  // River length (owner 2026-12-18 13:09 «النهر قصير»): the channel
+  // used to stop at y -12,680..14,160, inside the pannable map. It now
+  // runs the full map north-south, past the tent sea to the horizon
+  // ridge (z = +/-2,780 3D units), still east of Baghdad/Cordoba.
+  var RIVER_Y0 = -152040, RIVER_Y1 = 153760;
   function wadiX(y) { return -14500 + Math.sin((y - CITY.cy) / 5600 + 1.2) * 1500; }
   var FARMS = [
     { x: 23200, y: -9200, rx: 3800, ry: 2400 },
@@ -498,9 +503,9 @@
     { id: "future-centre-ne", x: 2250, y: 60, rx: 520, ry: 420, zone: "centre" },
     { id: "future-centre-sw", x: 150, y: 1660, rx: 520, ry: 420, zone: "centre" },
     // beside each Atlas quarter (3)
-    { id: "future-baghdad", x: 16200, y: -5400, rx: 2200, ry: 1700, zone: "quarter" },
+    { id: "future-baghdad", x: 14200, y: -5400, rx: 900, ry: 1700, zone: "quarter" },
     { id: "future-damascus", x: -13800, y: -5400, rx: 2200, ry: 1700, zone: "quarter" },
-    { id: "future-cordoba", x: 16200, y: 7120, rx: 2200, ry: 1700, zone: "quarter" },
+    { id: "future-cordoba", x: 14200, y: 7120, rx: 900, ry: 1700, zone: "quarter" },
     // near locked venues (3)
     { id: "future-harbour", x: -31600, y: 5200, rx: 2200, ry: 1500, zone: "venue" },
     { id: "future-equestrian", x: 34800, y: 5400, rx: 2200, ry: 1500, zone: "venue" },
@@ -692,11 +697,13 @@
       var s1 = hashStr("cw" + h.gx + "," + h.gy);
       var s2 = hashStr("ch" + h.gx + "," + h.gy);
       // Uniform tent centred in a reserved evolution plot (544x480):
-      // tent 232x192 (±10% only; doubled AGAIN 2026-12-18 05:00
-      // «كبر الخيم كمان مرة» = 8x the original), ridge height 0.62x
+      // tent 296x244 — pulled back from the lanes after the owner
+      // photo 2026-12-18 13:15 «للحين في بيوت ع الشارع» (rendered
+      // tent + plot frame + blob shadow all encroached visually),
+      // ridge height 0.62x
       // width, clear yard around it for كوخ→بيت→طابقين→دار كبيرة
       // (grand-house max footprint 416x352, inside the plot).
-      h.w = 340 * (0.92 + s1 * 0.16); h.d = 282 * (0.92 + s2 * 0.16);
+      h.w = 296 * (0.92 + s1 * 0.16); h.d = 244 * (0.92 + s2 * 0.16);
       var hs = hashStr("cht" + h.gx + "," + h.gy);
       h.h = h.w * 0.58 * (0.95 + hs * 0.1); // tent ridge height
       var quarter = quarterAt(h.x, h.y);
@@ -714,7 +721,7 @@
     cityLayoutCache = { houses: houses, gardens: gardens, maxNorm: maxNorm,
       farms: FARMS, venues: VENUES, quarters: QUARTERS, areas: AREAS,
       futurePlots: FUTURE_PLOTS,
-      riverX: riverX, wadiX: wadiX,
+      riverX: riverX, wadiX: wadiX, riverY0: RIVER_Y0, riverY1: RIVER_Y1,
       count: houses.length, pitchX: CITY.pitchX, pitchY: CITY.pitchY,
       cx: CITY.cx, cy: CITY.cy, coreRx: CITY.coreRx, coreRy: CITY.coreRy };
     return cityLayoutCache;
@@ -981,7 +988,7 @@
       if (Math.abs(dx) < 330 + r || Math.abs(dy) < 300 + r) return false;
       var diag = Math.min(Math.abs(dy - 0.554 * dx),
         Math.abs(dy + 0.554 * dx)) / 1.143;
-      if (diag < 300 + r) return false;
+      if (diag < 345 + r) return false;
       var ringN = Math.hypot(dx / CITY.coreRx, dy / CITY.coreRy);
       if (ringN > 1.24 && ringN < 1.46) return false;
       // sandy lanes every 5th column / 4th row (220 wide)
@@ -990,7 +997,7 @@
       var laneY = Math.abs(((dy / CITY.pitchY) % 4 + 4) % 4);
       laneY = Math.min(laneY, 4 - laneY) * CITY.pitchY;
       var inCity = ringN < (cityLayout().maxNorm || 18);
-      if (inCity && (laneX < 150 + r || laneY < 150 + r)) return false;
+      if (inCity && (laneX < 205 + r || laneY < 205 + r)) return false;
       if (onQuarterAvenue(x, y)) return false;
       if (allow !== "riverbank" && Math.abs(x - riverX(y)) < 760 + r)
         return false;
@@ -1138,7 +1145,14 @@
       for (var di = 0; di < 64; di++) {
         var da = (di / 64) * Math.PI * 2 + hashStr("dune" + di) * 0.14;
         var drr = (di % 2 ? 3260 : 2780) + hashStr("duner" + di) * 460;
-        pdummy.position.set(Math.cos(da) * drr, -1.2, Math.sin(da) * drr);
+        var duneX = Math.cos(da) * drr, duneZ = Math.sin(da) * drr;
+        // river valley pass: no dune may bury the extended channel
+        var duneRiverX = (riverX(duneZ * WORLD_SCALE + CITY.cy) - CITY.cx) / WORLD_SCALE;
+        if (Math.abs(duneZ) > 900 &&
+            Math.abs(duneX - duneRiverX) < 420)
+          duneX += (duneX < duneRiverX ? -1 : 1) *
+            (420 - Math.abs(duneX - duneRiverX));
+        pdummy.position.set(duneX, -1.2, duneZ);
         pdummy.rotation.set(0, -da + (hashStr("dunerot" + di) - 0.5) * 0.5, 0);
         pdummy.scale.set(150 + hashStr("dunew" + di) * 210,
           15 + hashStr("duneh" + di) * 22, 52 + hashStr("duned" + di) * 40);
@@ -1206,6 +1220,14 @@
           var mh = ring[3] + hashStr("mtnh" + ri + mI) * ring[4];
           var mw = mh * (0.95 + hashStr("mtnw" + ri + mI) * 0.85);
           var mx = Math.cos(ma) * mr, mz = Math.sin(ma) * mr;
+          // river valley pass through every mountain ring: shift any
+          // peak (and its cap/scree, which reuse mx) clear of the
+          // channel + banks so the river reaches the horizon open.
+          var mtnRiverX = (riverX(mz * WORLD_SCALE + CITY.cy) - CITY.cx) / WORLD_SCALE;
+          var mtnClear = mw * 1.3 + 46;
+          if (Math.abs(mz) > 900 && Math.abs(mx - mtnRiverX) < mtnClear)
+            mx += (mx < mtnRiverX ? -1 : 1) *
+              (mtnClear - Math.abs(mx - mtnRiverX));
           var mesh = mtnMeshes[mI % 3], idx = mesh.count++;
           pdummy.position.set(mx, mh / 2 - 3, mz);
           pdummy.rotation.set(0, hashStr("mtnrot" + ri + mI) * Math.PI, 0);
@@ -1736,9 +1758,9 @@
           var shX = -Math.cos(sAng), shZ = 0.55;
           var shLen = ht * (1.6 - dn.sunElevation);
           dummy.rotation.set(-Math.PI / 2, 0, Math.atan2(shZ, shX));
-          dummy.position.set(p.x + shX * shLen * 0.5, 0.24,
-            p.z + shZ * shLen * 0.5);
-          dummy.scale.set(w + shLen, d * 1.05, 1);
+          dummy.position.set(p.x + shX * shLen * 0.16, 0.24,
+            p.z + shZ * shLen * 0.16);
+          dummy.scale.set(w * 1.04, d * 1.04, 1);
           dummy.updateMatrix(); blob.setMatrixAt(i, dummy.matrix);
           body.setColorAt(i, color.setHex(h.color)
             .offsetHSL(0, 0.18, -0.05 + (h.seed - 0.5) * 0.07));
@@ -1746,7 +1768,7 @@
           // yard frame around the centred tent, neighbours clear
           dummy.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
           dummy.position.set(p.x, 0.07, p.z);
-          dummy.scale.set(CITY.pitchX / WORLD_SCALE * 0.92, CITY.pitchY / WORLD_SCALE * 0.92, 1);
+          dummy.scale.set(CITY.pitchX / WORLD_SCALE * 0.76, CITY.pitchY / WORLD_SCALE * 0.76, 1);
           dummy.updateMatrix(); band.setMatrixAt(i, dummy.matrix);
           band.setColorAt(i, color.setHex(0x8a653a).offsetHSL(0, 0, (h.seed - 0.5) * 0.05));
           dummy.rotation.set(0, 0, 0);
@@ -1814,7 +1836,7 @@
         var ht = (b.h / b.n) / WORLD_SCALE;
         dummy.rotation.set(0, 0, 0);
         dummy.position.set(p.x, ht / 2, p.z);
-        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.94, ht, (b.y1 - b.y0) / WORLD_SCALE * 0.94);
+        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.88, ht, (b.y1 - b.y0) / WORLD_SCALE * 0.88);
         dummy.updateMatrix(); cityBlockMesh.setMatrixAt(i, dummy.matrix);
         cityBlockMesh.setColorAt(i, color.setHex(b.color).offsetHSL(0, 0.02, -0.04));
       });
@@ -1831,8 +1853,8 @@
         var ht = (b.h / b.n) / WORLD_SCALE;
         dummy.rotation.set(0, 0, 0);
         dummy.position.set(p.x, ht + 0.05, p.z);
-        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.96, 0.1,
-          (b.y1 - b.y0) / WORLD_SCALE * 0.96);
+        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.90, 0.1,
+          (b.y1 - b.y0) / WORLD_SCALE * 0.90);
         dummy.updateMatrix(); cityBlockRoof.setMatrixAt(i, dummy.matrix);
         cityBlockRoof.setColorAt(i, color.setHex(b.color)
           .offsetHSL(0.01, 0.06, -0.13));
@@ -1867,7 +1889,7 @@
         var p = to3D(st);
         dummy.position.set(p.x, 0.08, p.z);
         dummy.rotation.set(-Math.PI / 2, 0, st.v ? 0 : Math.PI / 2);
-        dummy.scale.set(220 / WORLD_SCALE, st.len / WORLD_SCALE, 1);
+        dummy.scale.set(170 / WORLD_SCALE, st.len / WORLD_SCALE, 1);
         dummy.updateMatrix(); lanes.setMatrixAt(i, dummy.matrix);
       });
       lanes.instanceMatrix.needsUpdate = true; scene.add(lanes);
@@ -1886,9 +1908,9 @@
       // straight centre paths (above) take over inside.
       var wallRxW = WALL.rx / WORLD_SCALE, wallRyW = WALL.ry / WORLD_SCALE;
       [-1, 1].forEach(function (sgn) {
-        avenue(300 / WORLD_SCALE, cityD / 2 - wallRyW, 0,
+        avenue(230 / WORLD_SCALE, cityD / 2 - wallRyW, 0,
           sgn * (wallRyW + (cityD / 2 - wallRyW) / 2), 0);
-        avenue(260 / WORLD_SCALE, cityW / 2 - wallRxW,
+        avenue(210 / WORLD_SCALE, cityW / 2 - wallRxW,
           sgn * (wallRxW + (cityW / 2 - wallRxW) / 2), 0, Math.PI / 2);
       });
       var diagLen = Math.hypot(cityW, cityD) * 0.92;
@@ -1904,7 +1926,7 @@
         [-1, 1].forEach(function (sgn) {
           var segLen = diagLen / 2 - diagStop;
           var mid = diagStop + segLen / 2;
-          avenue(220 / WORLD_SCALE, segLen,
+          avenue(170 / WORLD_SCALE, segLen,
             sgn * dirx * mid, sgn * dirz * mid, yaw);
         });
       });
@@ -1951,7 +1973,7 @@
       trunk.castShadow = canopy.castShadow = true;
       gardens.forEach(function (g, i) {
         var p = to3D(g);
-        var gs = 0.9 + hashStr("garden" + i) * 0.5;
+        var gs = (0.9 + hashStr("garden" + i) * 0.5) * 0.8;
         dummy.rotation.set(-Math.PI / 2, 0, hashStr("gardenrot" + i) * 3);
         dummy.position.set(p.x, 0.055, p.z);
         dummy.scale.set(2.55 * gs, 2.2 * gs, 1);
@@ -2461,18 +2483,27 @@
       // instead of reading as stacked rectangular strips.
       var segs = [];
       for (var y = -12680; y <= 14160; y += 220) segs.push(y);
-      function ribbon(xFn, width, mat, yOff, height, offset, wobble) {
-        var mesh = new THREE.InstancedMesh(shared.boxGeo, mat, segs.length);
+      // River segments run horizon to horizon; coarser far from the
+      // city (fog country) so instance count stays modest.
+      var riverSegs = [];
+      for (var ry2 = RIVER_Y0; ry2 < RIVER_Y1;)
+        { riverSegs.push(ry2); ry2 += Math.abs(ry2) < 20000 ? 220 : 520; }
+      riverSegs.push(RIVER_Y1);
+      function ribbon(xFn, width, mat, yOff, height, offset, wobble, segList) {
+        var list = segList || segs;
+        var mesh = new THREE.InstancedMesh(shared.boxGeo, mat, list.length);
         mesh.frustumCulled = false; mesh.receiveShadow = true;
-        segs.forEach(function (yy, i) {
-          var x = xFn(yy), x2 = xFn(yy + 220);
-          var p = to3D({ x: (x + x2) / 2 + (offset || 0), y: yy + 110 });
+        list.forEach(function (yy, i) {
+          var segLen = (list[i + 1] != null ? list[i + 1] - yy
+            : yy - list[i - 1]) || 220;
+          var x = xFn(yy), x2 = xFn(yy + segLen);
+          var p = to3D({ x: (x + x2) / 2 + (offset || 0), y: yy + segLen / 2 });
           var wmod = 1 + Math.sin(yy / 1730 + width) * (wobble || 0.07) +
             Math.sin(yy / 613 + width * 2) * 0.035;
           dummy.position.set(p.x, yOff, p.z);
           dummy.rotation.set(0, Math.atan2(x2 - x, 220), 0);
           dummy.scale.set(width * wmod / WORLD_SCALE, height || 0.05,
-            248 / WORLD_SCALE);
+            (segLen + 28) / WORLD_SCALE);
           dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
         });
         mesh.instanceMatrix.needsUpdate = true; scene.add(mesh);
@@ -2483,9 +2514,9 @@
       var bankMat2 = new THREE.MeshLambertMaterial({ color: 0x0f3d18 });
       var shoreMat = new THREE.MeshLambertMaterial({ color: 0x2e3a14 });
       valleyMats = [bankMat, bankMat2];
-      ribbon(riverX, 1520, bankMat, 0.10, 0.30, 0, 0.10);
-      ribbon(riverX, 1040, bankMat2, 0.19, 0.30, 0, 0.08);
-      ribbon(riverX, 780, shoreMat, 0.25, 0.22, 0, 0.05);
+      ribbon(riverX, 1520, bankMat, 0.10, 0.30, 0, 0.10, riverSegs);
+      ribbon(riverX, 1040, bankMat2, 0.19, 0.30, 0, 0.08, riverSegs);
+      ribbon(riverX, 780, shoreMat, 0.25, 0.22, 0, 0.05, riverSegs);
       var waterTex = waterTexture(THREE);
       if (waterTex) {
         waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping;
@@ -2496,19 +2527,19 @@
         color: waterTex ? 0xffffff : 0x0e7a9c, map: waterTex || null,
         transparent: true, opacity: 0.96,
         emissive: 0x08384c, emissiveIntensity: 0.32 });
-      ribbon(riverX, 660, riverMat, 0.29, 0.16, 0, 0.045);
+      ribbon(riverX, 660, riverMat, 0.29, 0.16, 0, 0.045, riverSegs);
       ribbon(riverX, 330, new THREE.MeshLambertMaterial({
         color: 0x063e5c, transparent: true, opacity: 0.55,
         emissive: 0x04283e, emissiveIntensity: 0.4 }),
-        0.35, 0.08, -40, 0.16);
+        0.35, 0.08, -40, 0.16, riverSegs);
       // broken foam + sun glints (dashes, never continuous stripes)
       var foamMat = new THREE.MeshBasicMaterial({ color: 0xeaf7fa,
         transparent: true, opacity: 0.5, depthWrite: false });
       var foam = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-        foamMat, 300);
+        foamMat, 1600);
       foam.frustumCulled = false; foam.renderOrder = 3;
-      for (var fi = 0; fi < 300; fi++) {
-        var fy = -12100 + hashStr("foam" + fi) * 25700;
+      for (var fi = 0; fi < 1600; fi++) {
+        var fy = RIVER_Y0 + 3000 + hashStr("foam" + fi) * (RIVER_Y1 - RIVER_Y0 - 6000);
         var fx = riverX(fy) + (fi % 2 ? 1 : -1) *
           (292 + hashStr("foamx" + fi) * 46);
         var fp = to3D({ x: fx, y: fy });
@@ -2523,10 +2554,10 @@
         transparent: true, opacity: 0.4, depthWrite: false });
       shared.riverReflMat = reflMat;
       var glints = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-        reflMat, 240);
+        reflMat, 1300);
       glints.frustumCulled = false; glints.renderOrder = 3;
-      for (var gi = 0; gi < 240; gi++) {
-        var gy = -12100 + hashStr("glint" + gi) * 25700;
+      for (var gi = 0; gi < 1300; gi++) {
+        var gy = RIVER_Y0 + 3000 + hashStr("glint" + gi) * (RIVER_Y1 - RIVER_Y0 - 6000);
         var gx = riverX(gy) + (hashStr("glintx" + gi) - 0.5) * 460;
         var gp = to3D({ x: gx, y: gy });
         dummy.position.set(gp.x, 0.41, gp.z);
@@ -2551,8 +2582,8 @@
       ribbon(wadiX, 210, new THREE.MeshLambertMaterial({ color: 0xb3853f }),
         0.34, 0.72, 470, 0.10);
       // ---- reeds: 3-blade clusters + seed heads, bank-verified ----
-      var reedSpots = scenerySpots("reed", 760, function (i) {
-        var yy = -11800 + hashStr("reedy" + i) * 25000;
+      var reedSpots = scenerySpots("reed", 5200, function (i) {
+        var yy = RIVER_Y0 + 2500 + hashStr("reedy" + i) * (RIVER_Y1 - RIVER_Y0 - 5000);
         return { x: riverX(yy) + (i % 2 ? 1 : -1) *
           (395 + hashStr("reedx" + i) * 215), y: yy };
       }, 42, "riverbank");
@@ -2594,14 +2625,18 @@
       });
       shared.reedsMesh = reeds;
       // ---- bank rocks, separately verified per bank ----
-      function bankRocks(key, count, xFn, lo, hi, allow) {
+      function bankRocks(key, count, xFn, lo, hi, allow, y0, y1) {
         return scenerySpots(key, count, function (i) {
-          var yy = -11800 + hashStr(key + "y" + i) * 25000;
+          var yy = (y0 != null ? y0 : -11800) +
+            hashStr(key + "y" + i) * ((y1 != null ? y1 : 13200) -
+              (y0 != null ? y0 : -11800));
           return { x: xFn(yy) + (i % 2 ? 1 : -1) *
             (lo + hashStr(key + "x" + i) * (hi - lo)), y: yy };
         }, 72, allow);
       }
-      var rockSpots = bankRocks("briver", 150, riverX, 760, 940, "riverbank")
+      var riverRockSpots = bankRocks("briver", 1100, riverX, 760, 940,
+          "riverbank", RIVER_Y0 + 2500, RIVER_Y1 - 2500);
+      var rockSpots = riverRockSpots
         .concat(bankRocks("bwadi", 130, wadiX, 540, 780, "wadibank"));
       var bankRock = new THREE.InstancedMesh(
         new THREE.DodecahedronGeometry(0.62, 0),
@@ -2623,8 +2658,15 @@
       if (bankRock.instanceColor) bankRock.instanceColor.needsUpdate = true;
       scene.add(bankRock);
       // ---- arched stone bridges where avenues cross the river ----
-      [-4860, 860, 9140].forEach(function (by) {
+      [-58660, -31780, -4860, 860, 9140, 33500, 60380].forEach(function (by) {
         var bx = riverX(by), p = to3D({ x: bx, y: by });
+        if (Math.abs(by) > 20000) { // dirt approach tracks, extension bridges
+          [-1, 1].forEach(function (side) {
+            var track = box(118, 0.09, 4.8, mat(0xc9a468),
+              p.x + side * (11 + 59), 0.07, p.z);
+            track.castShadow = false;
+          });
+        }
         var stone = mat(0xc9b088), stoneDark = mat(0xa8895e);
         for (var segI = -4; segI <= 4; segI++) {
           var arcY = 1.05 + (1 - Math.pow(segI / 4.6, 2)) * 0.85;
@@ -2652,6 +2694,9 @@
           });
         });
       });
+      shared.riverCounts = { riverY0: RIVER_Y0, riverY1: RIVER_Y1,
+        segments: riverSegs.length, reeds: reedSpots.length,
+        riverRocks: riverRockSpots.length, bridges: 7 };
       // ---- farms: patchwork plots, crop rows both directions,
       // irrigation channels with hedged banks, crop tufts, hay
       // bales on golden plots, varied palm rows ----
@@ -2793,11 +2838,13 @@
       // Tree spots are placement-verified: river/wadi banks, farm
       // edges and layout garden squares only.
       var spots = [];
-      spots = spots.concat(scenerySpots("gtree-river", 190, function (i) {
-        var y = -11500 + hashStr("gtr" + i) * 24500;
+      var riverTreeSpots = scenerySpots("gtree-river", 1400, function (i) {
+        var y = RIVER_Y0 + 2500 + hashStr("gtr" + i) * (RIVER_Y1 - RIVER_Y0 - 5000);
         return { x: riverX(y) + (i % 2 ? 1 : -1) *
           (845 + hashStr("gtrx" + i) * 105), y: y };
-      }, 95, "riverbank"));
+      }, 95, "riverbank");
+      if (shared.riverCounts) shared.riverCounts.riverTrees = riverTreeSpots.length;
+      spots = spots.concat(riverTreeSpots);
       spots = spots.concat(scenerySpots("gtree-wadi", 150, function (i) {
         var y = -11500 + hashStr("gtw" + i) * 24500;
         return { x: wadiX(y) + (i % 2 ? 1 : -1) *
@@ -2810,7 +2857,7 @@
                  y: f.y + Math.sin(a) * f.ry * 0.94 };
       }, 95, "farm"));
       cityLayout().gardens.slice(0, 240).forEach(function (g) {
-        if (sceneryClear(g.x, g.y, 95, "")) spots.push({ x: g.x, y: g.y });
+        if (sceneryClear(g.x, g.y, 175, "")) spots.push({ x: g.x, y: g.y });
       });
       var trunk = new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.13, 0.24, 2.6, 7),
@@ -4324,9 +4371,15 @@
         // Evolution stage (owner 2026-12-18): all houses reset to
         // tent; days counted from 2026-12-18 only (server/device).
         var evoDays = Number(house.participation_days) || 0;
+        // Ladder (owner 2026-12-18 13:15): tent->hut easy (1 day),
+        // then progressively harder 4/10/25. The 23 already-
+        // registered houses (plot 1..23) start as بيت طيني.
         var evoStage = house.reserved ? 0
-          : evoDays >= 20 ? 4 : evoDays >= 10 ? 3 : evoDays >= 5 ? 2
-          : evoDays >= 2 ? 1 : 0;
+          : evoDays >= 25 ? 4 : evoDays >= 10 ? 3 : evoDays >= 4 ? 2
+          : evoDays >= 1 ? 1 : 0;
+        if (!house.reserved && Number(house.plot_index) >= 1 &&
+            Number(house.plot_index) <= 23)
+          evoStage = Math.max(evoStage, 2);
         // Beit al-Noor is a palace (owner 2026-12-18 02:48
         // «خلي بيت النور قصر»): grand-house visuals + palace annex
         // below, exempt from the tent evolution ladder (its card
@@ -4336,9 +4389,9 @@
         if (isTent) {
           // 8x tents (owner 2026-12-18 05:00 «كبر الخيم كمان مرة»):
           // named tent doubled again, inside its 544x480 plot.
-          var tw = big ? 3.12 : 6.3, td = big ? 2.64 : 5.3;
+          var tw = big ? 3.12 : 5.6, td = big ? 2.64 : 4.7;
           var tentH = tw * 0.62;
-          place(plinth, i, 0, 0.06, 0, tw * 1.28, 0.12, td * 1.28);
+          place(plinth, i, 0, 0.06, 0, tw * 1.12, 0.12, td * 1.12);
           place(tent, i, 0, tentH / 2 + 0.1, 0, tw, tentH, td);
           tent.setColorAt(i, color.setHex(big ? 0xd9962e :
             [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][i % 4]));
@@ -4364,9 +4417,9 @@
           place(pot, i * 2 + 1, -3.2, 0.56, td / 2 + 1.2, 1.04, 1.12, 1.04);
           pot.setColorAt(i * 2 + 1, color.setHex(0x96532f));
           if (hs.tree && hs.tree !== "none") {
-            place(trunk, i, tw * 0.95, 1.12, td / 2 + 0.8, 2.4, 2.4, 2.4);
-            place(canopy, i, tw * 0.95, hs.tree === "palm" ? 2.88 : 2.4,
-              td / 2 + 0.8, hs.tree === "palm" ? 2.8 : 2.2,
+            place(trunk, i, tw * 0.68, 1.12, td / 2 + 0.55, 2.4, 2.4, 2.4);
+            place(canopy, i, tw * 0.68, hs.tree === "palm" ? 2.88 : 2.4,
+              td / 2 + 0.55, hs.tree === "palm" ? 2.8 : 2.2,
               hs.tree === "palm" ? 1.28 : 2.2, hs.tree === "palm" ? 2.8 : 2.2);
             canopy.setColorAt(i, color.setHex(hs.tree === "palm" ? 0x4f7a35 : 0x77894e));
           } else { hide(trunk, i); hide(canopy, i); }
@@ -5237,7 +5290,8 @@
           chunks: cityChunks.length, walkers: walkers.length,
           visibleChunks: cityChunks.filter(function (c) {
             return c.body.visible; }).length,
-          radius: cam.radius, qualityTier: qualityTier };
+          radius: cam.radius, qualityTier: qualityTier,
+          river: shared.riverCounts || null };
       },
       camState: function () {
         return { theta: cam.theta, phi: cam.phi, radius: cam.radius,
@@ -5288,6 +5342,7 @@
     areas: AREAS,
     areaAt: areaAt,
     cityLayout: cityLayout,
+    riverX: riverX, riverY0: RIVER_Y0, riverY1: RIVER_Y1,
     waitingHouseByNumber: waitingHouseByNumber,
     nearestWaitingHouse: nearestWaitingHouse,
     makeWalkers: makeWalkers,

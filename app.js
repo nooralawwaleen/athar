@@ -385,7 +385,7 @@
       village_ladder_now: "⭐ أنت هنا",
       village_ladder_next: "المرحلة الجاية: {t} — باقي {n} يوم مشاركة",
       village_ladder_done: "🏡 وصلت أعلى مرحلة: دار كبيرة",
-      village_ladder_note: "كل البيوت بدأت من الخيمة في 18 ديسمبر 2026، وعدّ أيام المشاركة بدأ من يومها — إجابة صحيحة أو أذكار أو مهمة كل يوم تطوّر بيتك.",
+      village_ladder_note: "الخيمة تصير كوخًا طينيًا بيوم مشاركة واحد، ثم بيتًا طينيًا بـ4 أيام، وبطابقين بـ10، ودارًا كبيرة بـ25. أول 23 بيتًا مسجلًا بدأوا بيوتًا طينية.",
       village_invite_btn: "👋 ادعُ صديقًا يبني جنبك",
       village_invite_text: "🏠 تعال ابنِ بيتك جنبي في قرية أَثَر! علّق «بيتي + علم بلدك» عند @nooralawwaleen، وهذا بيتي:",
       village_majlis_h: "🪑 مجلس الأصدقاء",
@@ -954,7 +954,7 @@
       village_ladder_now: "⭐ You are here",
       village_ladder_next: "Next stage: {t} — {n} participation days to go",
       village_ladder_done: "🏡 Top stage reached: Grand house",
-      village_ladder_note: "Every house restarted as a tent on 18 December 2026 and participation counting began that day — a correct answer, adhkar or a mission each day evolves your house.",
+      village_ladder_note: "A tent becomes a mud hut after 1 participation day, a mud house at 4, two-storey at 10 and a grand house at 25. The first 23 registered houses start as mud houses.",
       village_invite_btn: "👋 Invite a friend to build beside you",
       village_invite_text: "🏠 Come build your house beside mine in Athar Village! Comment “my house + your flag” at @nooralawwaleen — this is my house:",
       village_majlis_h: "🪑 Friends' Majlis",
@@ -4491,7 +4491,7 @@
   var villageParticipation = {}; // username -> days (server, when SQL live)
   var villageParticipationTried = {};
   var VILLAGE_EPOCH = "2026-12-18"; // evolution reset day
-  var VILLAGE_LADDER_DAYS = [0, 2, 5, 10, 20];
+  var VILLAGE_LADDER_DAYS = [0, 1, 4, 10, 25]; // easy first step, then harder (owner 2026-12-18 13:15)
   function myParticipationDays() {
     // Real activity days on this device, from the reset day only.
     return Object.keys(state.days || {}).filter(function (k) {
@@ -4506,6 +4506,10 @@
     VILLAGE_LADDER_DAYS.forEach(function (need, i) {
       if (days >= need) lvl = Math.max(lvl, i);
     });
+    // The 23 already-registered houses start as بيت طيني (owner
+    // 2026-12-18 13:15); new registrations start as tents.
+    if (Number(house.plot_index) >= 1 && Number(house.plot_index) <= 23)
+      lvl = Math.max(lvl, 2);
     return Math.min(4, lvl);
   }
   function houseParticipationDays(house) {
@@ -4621,15 +4625,16 @@
     var best = null;
     villageHouses.forEach(function (h) {
       if (h.reserved) return;
+      if (Number(h.plot_index) <= 23) return; // founders already houses
       var part = houseParticipationDays(h);
       if (!part) return;
       if (!best || part.days > best.days) best = { u: h.username, days: part.days };
     });
     var body;
-    if (best && best.days >= 2)
+    if (best && best.days >= 1)
       body = fmt(t("village_race_won"), null, null, null, best.u);
     else if (best && best.days > 0)
-      body = fmt(t("village_race_near"), null, null, 2 - best.days, best.u);
+      body = fmt(t("village_race_near"), null, null, 1 - best.days, best.u);
     else body = t("village_race_none");
     return '<h4>' + esc(t("village_race_h")) + '</h4><p class="village-race">' +
       esc(body) + "</p>";
@@ -8761,7 +8766,7 @@
     }
     if (houseEvolutionStage(house) === 0 && !tier) {
       // Tent stage (all houses reset 2026-12-18): canvas tent + flap.
-      var tw = 290, th = tw * 0.62;
+      var tw = 256, th = tw * 0.62;
       var tg = ctx.createLinearGradient(x, y - th, x, y);
       tg.addColorStop(0, "#e8dcc0"); tg.addColorStop(1, "#c9b083");
       ctx.fillStyle = tg;
@@ -9046,7 +9051,7 @@
     var g = c.getContext("2d"); if (!g) return null;
     g.scale(k, k); g.translate(-x0, -y0);
     // sandy lanes
-    g.strokeStyle = "#f2d492"; g.lineWidth = 136; g.lineCap = "butt";
+    g.strokeStyle = "#f2d492"; g.lineWidth = 110; g.lineCap = "butt";
     g.beginPath();
     for (var gx = -200; gx <= 200; gx += 5) {
       g.moveTo(1200 + gx * 544, -100000); g.lineTo(1200 + gx * 544, 100000);
@@ -9056,7 +9061,7 @@
     }
     g.stroke();
     // avenues + ring
-    g.strokeStyle = "#f7e3ae"; g.lineWidth = 520;
+    g.strokeStyle = "#f7e3ae"; g.lineWidth = 400;
     g.beginPath(); g.moveTo(1200, -100000); g.lineTo(1200, 100000);
     g.moveTo(-124000, 860); g.lineTo(124000, 860); g.stroke();
     g.lineWidth = 320; g.beginPath();
@@ -9097,9 +9102,11 @@
     function riverPath(g2, xFn, width, col) {
       g2.strokeStyle = col; g2.lineWidth = width; g2.lineCap = "round";
       g2.beginPath();
-      for (var ry = -50000; ry <= 50000; ry += 440) {
+      var ry0 = L.riverY0 != null ? L.riverY0 : -152040;
+      var ry1 = L.riverY1 != null ? L.riverY1 : 153760;
+      for (var ry = ry0; ry <= ry1; ry += 440) {
         var rx = xFn(ry);
-        if (ry === -50000) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
+        if (ry === ry0) g2.moveTo(rx, ry); else g2.lineTo(rx, ry);
       }
       g2.stroke();
     }
@@ -9114,13 +9121,13 @@
       riverPath(g, L.wadiX, 340, "#c9a45e");
       riverPath(g, L.wadiX, 150, "#5a9a3e");
       g.fillStyle = "#8a653a";
-      [-4860, 860, 9140].forEach(function (by) {
+      [-58660, -31780, -4860, 860, 9140, 33500, 60380].forEach(function (by) {
         g.fillRect(L.riverX(by) - 660, by - 110, 1320, 220);
       });
       // palm groves along river/wadi banks
       var gr = seededRand(777);
-      for (var gi2 = 0; gi2 < 420; gi2++) {
-        var gy2 = -26000 + gr() * 56000;
+      for (var gi2 = 0; gi2 < 900; gi2++) {
+        var gy2 = -98000 + gr() * 196000;
         var gx2 = (gi2 % 2 ? L.riverX(gy2) + (gr() > 0.5 ? 620 : -620)
           : L.wadiX(gy2) + (gr() > 0.5 ? 460 : -460)) + (gr() - 0.5) * 300;
         g.fillStyle = gi2 % 3 ? "#3f7a2e" : "#556b2f";
@@ -9187,9 +9194,11 @@
       var drawRiver = function (xFn, width, col) {
         ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = "round";
         ctx.beginPath();
-        for (var ry = Math.max(-30000, vy0 - 600); ry <= Math.min(30000, vy1 + 600); ry += 440) {
+        var ryLo = Math.max(L.riverY0 != null ? L.riverY0 : -152040, vy0 - 600);
+        var ryHi = Math.min(L.riverY1 != null ? L.riverY1 : 153760, vy1 + 600);
+        for (var ry = ryLo; ry <= ryHi; ry += 440) {
           var rx = xFn(ry);
-          if (ry <= Math.max(-30000, vy0 - 600)) ctx.moveTo(rx, ry);
+          if (ry <= ryLo) ctx.moveTo(rx, ry);
           else ctx.lineTo(rx, ry);
         }
         ctx.stroke();
@@ -9203,14 +9212,14 @@
       drawRiver(L.wadiX, 340, "#c9a45e");
       drawRiver(L.wadiX, 150, "#5a9a3e");
       ctx.fillStyle = "#8a653a";
-      [-4860, 860, 9140].forEach(function (by) {
+      [-58660, -31780, -4860, 860, 9140, 33500, 60380].forEach(function (by) {
         if (by > vy0 - 400 && by < vy1 + 400)
           ctx.fillRect(L.riverX(by) - 660, by - 110, 1320, 220);
       });
     }
     // sandy lanes (visible only)
     ctx.strokeStyle = dnMix("#f2d492", "#5a4a72", nk);
-    ctx.lineWidth = 136; ctx.lineCap = "butt"; ctx.beginPath();
+    ctx.lineWidth = 110; ctx.lineCap = "butt"; ctx.beginPath();
     for (var lx = 1200 + Math.ceil((vx0 - 1200) / 2720) * 2720; lx <= vx1; lx += 2720) {
       ctx.moveTo(lx, vy0); ctx.lineTo(lx, vy1);
     }
@@ -9220,9 +9229,9 @@
     ctx.stroke();
     // avenues + ring + diagonals
     ctx.strokeStyle = dnMix("#f7e3ae", "#665a82", nk);
-    ctx.lineWidth = 520; ctx.beginPath();
+    ctx.lineWidth = 400; ctx.beginPath();
     ctx.moveTo(1200, vy0); ctx.lineTo(1200, vy1); ctx.stroke();
-    ctx.lineWidth = 448; ctx.beginPath();
+    ctx.lineWidth = 360; ctx.beginPath();
     ctx.moveTo(vx0, 860); ctx.lineTo(vx1, 860); ctx.stroke();
     ctx.lineWidth = 190; ctx.beginPath();
     villageQuarters().forEach(function (q) {
@@ -9254,7 +9263,7 @@
       if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
       if (sc > 0.055) { // reserved plot yard 544x480
         ctx.fillStyle = "rgba(217,196,154,0.55)";
-        ctx.fillRect(h.x - 256, h.y - 224, 512, 448);
+        ctx.fillRect(h.x - 215, h.y - 190, 430, 380);
       }
       var col = hexCss(h.color);
       if (col !== last) { ctx.fillStyle = col; last = col; }
