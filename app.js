@@ -462,14 +462,14 @@
         "🏺 كنز الصحراء: أثر مخفي في الخريطة يبحث عنه أهل القرية"],
       village_events_note: "نجهّزها الآن، وستُفتح داخل الخريطة نفسها. لا جوائز وهمية — كل فعالية تُعلن بقواعدها عند إطلاقها.",
       village_atlas_h: "🏙️ أحياء مدن الأطلس في القرية",
-      village_atlas_p: "خارج سور القرية ثلاثة أحياء تاريخية: بغداد ودمشق وقرطبة. سافر لأي حي على الخريطة، وافتح قصته الموثقة في الأطلس.",
-      village_quarter_names: { baghdad: "بغداد", damascus: "دمشق", cordoba: "قرطبة" },
-      village_quarter_teasers: { baghdad: "مدينة السلام وبيت الحكمة — عاصمة العلم في العالم الإسلامي", damascus: "عاصمة الأمويين وأقدم عواصم الإسلام — منها حُكمت دولة من الأندلس إلى السند", cordoba: "عاصمة الأندلس ومدينة المكتبة العظمى — منارة العلم في الغرب الإسلامي" },
+      village_atlas_p: "خارج سور القرية أربعة أحياء تاريخية: بغداد ودمشق وقرطبة والقاهرة. سافر لأي حي على الخريطة، وافتح قصته الموثقة في الأطلس.",
+      village_quarter_names: { baghdad: "بغداد", damascus: "دمشق", cordoba: "قرطبة", cairo: "القاهرة" },
+      village_quarter_teasers: { baghdad: "مدينة السلام وبيت الحكمة — عاصمة العلم في العالم الإسلامي", damascus: "عاصمة الأمويين وأقدم عواصم الإسلام — منها حُكمت دولة من الأندلس إلى السند", cordoba: "عاصمة الأندلس ومدينة المكتبة العظمى — منارة العلم في الغرب الإسلامي", cairo: "مدينة الألف مئذنة وموطن الأزهر — عاصمة مصر وحارسة العلم ألف عام" },
       village_quarter_fly: "✈️ سافر للحي",
       village_quarter_atlas: "📖 اقرأ في الأطلس",
       village_quarter_tents: "{n} خيمة في الحي",
       village_battle_h: "⚔️ معركة المدن هذا الأسبوع",
-      village_battle_p: "بغداد ضد دمشق ضد قرطبة. النقاط حقيقية فقط: حجز جديد في الحي هذا الأسبوع = نقطتان، وكل يوم مشاركة محسوب لبيت رقمه في الحي = نقطة. المشاركة غير المعروفة لا تُخترع.",
+      village_battle_p: "بغداد ضد دمشق ضد قرطبة ضد القاهرة. النقاط حقيقية فقط: حجز جديد في الحي هذا الأسبوع = نقطتان، وكل يوم مشاركة محسوب لبيت رقمه في الحي = نقطة. المشاركة غير المعروفة لا تُخترع.",
       village_battle_empty: "لا نقاط بعد هذا الأسبوع — أول حجز أو مشاركة في أي حي يبدأ المعركة.",
       village_battle_leader: "🏆 المتصدر الآن: {t} — رايته على منارة أَثَر",
       village_battle_pts: "{n} نقطة",
@@ -1031,14 +1031,14 @@
         "🏺 Desert treasure: a hidden Athar in the map for villagers to find"],
       village_events_note: "We are preparing these now; they will open inside the map itself. No fake prizes — every event will be announced with its rules at launch.",
       village_atlas_h: "🏙️ Atlas city quarters in the village",
-      village_atlas_p: "Outside the village wall stand three historic quarters: Baghdad, Damascus and Cordoba. Travel to any quarter on the map, and open its sourced story in the Atlas.",
-      village_quarter_names: { baghdad: "Baghdad", damascus: "Damascus", cordoba: "Cordoba" },
-      village_quarter_teasers: { baghdad: "City of Peace and the House of Wisdom — capital of learning", damascus: "Capital of the Umayyads — ruling an empire from al-Andalus to Sindh", cordoba: "Capital of al-Andalus and city of the great library — beacon of learning in the Islamic West" },
+      village_atlas_p: "Outside the village wall stand four historic quarters: Baghdad, Damascus, Cordoba and Cairo. Travel to any quarter on the map, and open its sourced story in the Atlas.",
+      village_quarter_names: { baghdad: "Baghdad", damascus: "Damascus", cordoba: "Cordoba", cairo: "Cairo" },
+      village_quarter_teasers: { baghdad: "City of Peace and the House of Wisdom — capital of learning", damascus: "Capital of the Umayyads — ruling an empire from al-Andalus to Sindh", cordoba: "Capital of al-Andalus and city of the great library — beacon of learning in the Islamic West", cairo: "City of a Thousand Minarets and home of al-Azhar — capital of Egypt, guardian of learning for a thousand years" },
       village_quarter_fly: "✈️ Travel to quarter",
       village_quarter_atlas: "📖 Read in the Atlas",
       village_quarter_tents: "{n} tents in the quarter",
       village_battle_h: "⚔️ City battle this week",
-      village_battle_p: "Baghdad vs Damascus vs Cordoba. Points are real only: a new reservation in a quarter this week = 2 points, each counted participation day for a house whose number stands in the quarter = 1 point. Unknown participation is never invented.",
+      village_battle_p: "Baghdad vs Damascus vs Cordoba vs Cairo. Points are real only: a new reservation in a quarter this week = 2 points, each counted participation day for a house whose number stands in the quarter = 1 point. Unknown participation is never invented.",
       village_battle_empty: "No points yet this week — the first reservation or participation in any quarter starts the battle.",
       village_battle_leader: "🏆 Leading now: {t} — its banner flies on the Athar Minaret",
       village_battle_pts: "{n} pts",
@@ -4762,13 +4762,14 @@
   }
 
   // ----- Atlas quarters + super improvements (owner 2026-12-18) -----
-  // Baghdad/Damascus/Cordoba quarters OUTSIDE the wall, city battle
+  // Baghdad/Damascus/Cordoba/Cairo quarters OUTSIDE the wall, city battle
   // (real points only), daily Atlas treasure (local golden tent,
   // labelled), weekly Hajj caravan, prayer-time village mood.
   var VILLAGE_QUARTERS_FALLBACK = [
     { id: "baghdad", icon: "📚", x: 5600, y: -2600 },
     { id: "damascus", icon: "🕌", x: -3600, y: -2400 },
-    { id: "cordoba", icon: "📖", x: 5600, y: 4200 }
+    { id: "cordoba", icon: "📖", x: 5600, y: 4200 },
+    { id: "cairo", icon: "🌙", x: -3600, y: 4200 }
   ];
   function villageQuarters() {
     var q = window.AtharVillage3D && window.AtharVillage3D.quarters;
@@ -4842,7 +4843,7 @@
   var quarterNumbersCache = null;
   function quarterNumbers() {
     if (quarterNumbersCache) return quarterNumbersCache;
-    var out = { baghdad: {}, damascus: {}, cordoba: {} };
+    var out = { baghdad: {}, damascus: {}, cordoba: {}, cairo: {} };
     var L = cityLayout2D();
     if (L) L.houses.forEach(function (h) {
       if (h.quarter && out[h.quarter]) out[h.quarter][h.number] = true;
@@ -4857,10 +4858,10 @@
   }
   function cityBattle() {
     var nums = quarterNumbers(), weekStart = dubaiWeekStartMs();
-    var pts = { baghdad: 0, damascus: 0, cordoba: 0 };
+    var pts = { baghdad: 0, damascus: 0, cordoba: 0, cairo: 0 };
     villageHouses.forEach(function (h) {
       var plot = Number(h.plot_index) || 0;
-      ["baghdad", "damascus", "cordoba"].forEach(function (id) {
+      ["baghdad", "damascus", "cordoba", "cairo"].forEach(function (id) {
         if (!nums[id][plot]) return;
         if (h.reserved && h.created_at &&
             new Date(h.created_at).getTime() >= weekStart) pts[id] += 2;
@@ -4868,8 +4869,8 @@
         if (part) pts[id] += part.days;
       });
     });
-    var ids = ["baghdad", "damascus", "cordoba"];
-    var best = Math.max(pts.baghdad, pts.damascus, pts.cordoba);
+    var ids = ["baghdad", "damascus", "cordoba", "cairo"];
+    var best = Math.max(pts.baghdad, pts.damascus, pts.cordoba, pts.cairo);
     var leaders = ids.filter(function (id) { return pts[id] === best; });
     return { pts: pts, winner: best > 0 && leaders.length === 1
       ? leaders[0] : null };
@@ -4906,7 +4907,15 @@
       optsEn: ["Abd al-Rahman ad-Dakhil", "Al-Hakam al-Mustansir", "Abd al-Rahman an-Nasir"],
       correct: 2,
       srcAr: "نفح الطيب للمقري؛ جذوة المقتبس للحميدي",
-      srcEn: "Nafh at-Tib by al-Maqqari; Jadhwat al-Muqtabis by al-Humaydi" }
+      srcEn: "Nafh at-Tib by al-Maqqari; Jadhwat al-Muqtabis by al-Humaydi" },
+    { city: "cairo",
+      qAr: "من أسّس مدينة القاهرة سنة 358هـ؟",
+      qEn: "Who founded the city of Cairo in 358 AH?",
+      optsAr: ["جوهر الصقلي", "عمرو بن العاص", "صلاح الدين الأيوبي"],
+      optsEn: ["Jawhar as-Siqilli", "Amr ibn al-As", "Salahuddin al-Ayyubi"],
+      correct: 0,
+      srcAr: "المواعظ والاعتبار بذكر الخطط والآثار للمقريزي؛ حسن المحاضرة للسيوطي",
+      srcEn: "Al-Khitat by al-Maqrizi; Husn al-Muhadara by as-Suyuti" }
   ];
   function treasureToday() {
     var now = dubaiNow();
@@ -9334,9 +9343,11 @@
   function drawQuarters2D(ctx, L, sc) {
     villageQuarters().forEach(function (q) {
       var accent = q.id === "baghdad" ? "#14665a"
-        : q.id === "damascus" ? "#c79a3b" : "#b3402e";
+        : q.id === "damascus" ? "#c79a3b"
+        : q.id === "cairo" ? "#2456a8" : "#b3402e";
       ctx.fillStyle = q.id === "baghdad" ? "rgba(20,102,90,0.16)"
-        : q.id === "damascus" ? "rgba(199,154,59,0.18)" : "rgba(179,64,46,0.15)";
+        : q.id === "damascus" ? "rgba(199,154,59,0.18)"
+        : q.id === "cairo" ? "rgba(36,86,168,0.16)" : "rgba(179,64,46,0.15)";
       ctx.beginPath();
       ctx.ellipse(q.x, q.y, q.rx || 2450, q.ry || 1950, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -9369,6 +9380,44 @@
         for (var si2 = 0; si2 < 12; si2++)
           drawStall(ctx, q.x - 1980 + si2 * 360, q.y + 1250, 2.2,
             si2 % 2 ? "#174F4A" : "#8f4520", "#f0b35e", false);
+      } else if (q.id === "cairo") {
+        // al-Azhar hall, blue dome, twin minarets
+        ctx.fillStyle = "#ecdcb4"; rr(ctx, q.x - 540, q.y - 300, 1080, 560, 24); ctx.fill();
+        ctx.fillStyle = "#8a653a"; ctx.fillRect(q.x - 540, q.y - 300, 1080, 70);
+        ctx.fillStyle = "#2456a8";
+        ctx.beginPath(); ctx.arc(q.x, q.y - 300, 250, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#C79A3B";
+        ctx.beginPath(); ctx.arc(q.x, q.y - 590, 32, 0, Math.PI * 2); ctx.fill();
+        [-660, 660].forEach(function (mx) {
+          ctx.fillStyle = "#ecdcb4";
+          rr(ctx, q.x + mx - 70, q.y - 820, 140, 880, 16); ctx.fill();
+          ctx.fillStyle = "#c79a3b";
+          ctx.fillRect(q.x + mx - 95, q.y - 560, 190, 46);
+          ctx.fillStyle = "#2456a8";
+          ctx.beginPath(); ctx.moveTo(q.x + mx - 85, q.y - 820);
+          ctx.lineTo(q.x + mx, q.y - 1010); ctx.lineTo(q.x + mx + 85, q.y - 820);
+          ctx.closePath(); ctx.fill();
+        });
+        for (var ki2 = 0; ki2 < 7; ki2++) {
+          var kx = q.x - 420 + ki2 * 140;
+          ctx.strokeStyle = ki2 === 3 ? "#2456a8" : "#c79a3b";
+          ctx.lineWidth = 30;
+          ctx.beginPath(); ctx.arc(kx, q.y + 60, 52, Math.PI, 0); ctx.stroke();
+        }
+        // citadel terrace south: stepped platform + domed mosque
+        ctx.fillStyle = "#c9a45e"; ctx.fillRect(q.x - 1600, q.y + 1250, 3200, 480);
+        ctx.fillStyle = "#d9b878"; ctx.fillRect(q.x - 1380, q.y + 1250, 2760, 300);
+        ctx.fillStyle = "#f2e7d0"; rr(ctx, q.x - 280, q.y + 900, 560, 380, 20); ctx.fill();
+        ctx.fillStyle = "#2456a8";
+        ctx.beginPath(); ctx.arc(q.x, q.y + 900, 200, Math.PI, 0); ctx.closePath(); ctx.fill();
+        [-380, 380].forEach(function (px) {
+          ctx.fillStyle = "#ecdcb4";
+          ctx.fillRect(q.x + px - 26, q.y + 560, 52, 720);
+          ctx.fillStyle = "#2456a8";
+          ctx.beginPath(); ctx.moveTo(q.x + px - 55, q.y + 560);
+          ctx.lineTo(q.x + px, q.y + 420); ctx.lineTo(q.x + px + 55, q.y + 560);
+          ctx.closePath(); ctx.fill();
+        });
       } else {
         ctx.fillStyle = "#f3e2c2"; rr(ctx, q.x - 560, q.y - 320, 1120, 580, 24); ctx.fill();
         ctx.fillStyle = "#b3402e";

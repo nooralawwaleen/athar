@@ -1021,12 +1021,16 @@ trial first, live only on his approval.
   waiting tents outside in tidy districts + Atlas quarters
   Baghdad (round wall, green dome) / Damascus (Umayyad mosque,
   souq street) / Cordoba (red-white horseshoe arches, river
-  bridge), travel chips + Atlas card linking `#/atlas/<slug>`,
+  bridge) / Cairo (al-Azhar hall, twin minarets, citadel terrace;
+  added 2026-12-18 «ما نزلت القاهرة؟», SW mirror of Cordoba, same
+  10,158 units from centre, SW farm valley moved south of it),
+  travel chips + Atlas card linking `#/atlas/<slug>`,
   no fake quests, locked venues/open world unchanged.
-  FUTURE_PLOTS: 20 completely empty reserved parcels around the
+  FUTURE_PLOTS: 21 completely empty reserved parcels around the
   whole map (centre/quarters/venues/mid/edges/corners, invisible
   to visitors, documented in village3d.js). 25 named areas with
-  wooden signs (zoom-only, AR+EN, tent cards show area).
+  wooden signs (zoom-only, AR+EN, tent cards show area; 26 with
+  بوابة القاهرة).
   Settlement title by real named+reserved count: قرية أَثَر ←
   بلدة (100) ← مدينة (1,000) ← حاضرة (10,000) ← مملكة (30,000)
   ← دولة (60,000), chip + monument card with next rank.
@@ -1035,14 +1039,14 @@ trial first, live only on his approval.
   overrides kept), weekly Hajj caravan Fri 16:00-18:00 Dubai
   harbour→Baghdad (?caravan=1 preview), names/flags readable
   afar with overview declutter, city battle Baghdad/Damascus/
-  Cordoba from REAL reservations this week (2 pts) + counted
+  Cordoba/Cairo from REAL reservations this week (2 pts) + counted
   participation days (1 pt) only, empty state, winner banner on
   monument, daily Atlas treasure (sourced city question, correct
   = golden tent in square that day, local + labelled, +10 XP
   once), living weather (moving clouds, wind flags/canvas, Thu
   rain then valley greens), starry night (milky way, shooting
   stars, moon phase by date), 20s cinematic tour
-  harbour→monument→Baghdad→Damascus→Cordoba→centre (tap stops,
+  harbour→monument→Baghdad→Damascus→Cordoba→Cairo→centre (tap stops,
   clip-clean, reduced-motion still). Scenery: layered mountains
   + horizon, river banks/reeds/reflections, green wadi, palm
   groves/trees/rocks/dunes, farm patchwork, sky gradient/clouds.

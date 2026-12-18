@@ -391,7 +391,14 @@
       palette: [0xd9a441, 0xc45e38, 0xe0a83e, 0xb3402e, 0xa87f4c] },
     { id: "cordoba", slug: "cordoba", icon: "📖", ar: "قرطبة", en: "Cordoba",
       x: 9200, y: 7120, rx: 4900, ry: 3900, accent: 0xb3402e,
-      palette: [0xd4764e, 0xc9a44e, 0xb3402e, 0x8aa84e, 0xd9962e] }
+      palette: [0xd4764e, 0xc9a44e, 0xb3402e, 0x8aa84e, 0xd9962e] },
+    // Cairo (owner 2026-12-18 13:31 «ما نزلت القاهرة؟»): fourth
+    // quarter in the empty southwest, mirror of Cordoba — same
+    // radii and same 10,158 map units from the centre as the other
+    // three, so the four quarters balance around the walled centre.
+    { id: "cairo", slug: "cairo", icon: "🌙", ar: "القاهرة", en: "Cairo",
+      x: -6800, y: 7120, rx: 4900, ry: 3900, accent: 0x2456a8,
+      palette: [0xc9a44e, 0x4a7ab5, 0xd9962e, 0x2e6b8a, 0xb4653a] }
   ];
   function quarterNorm(q, x, y) {
     var dx = (x - q.x) / q.rx, dy = (y - q.y) / q.ry;
@@ -404,7 +411,7 @@
   }
   // Landmark footprints stay clear of tents (no overlap): central
   // plaza/monument, Baghdad's round wall band, Damascus old-souq
-  // street and Cordoba's river channel.
+  // street, Cordoba's river channel and Cairo's citadel terrace.
   function inQuarterLandmark(x, y) {
     for (var i = 0; i < QUARTERS.length; i++) {
       var q = QUARTERS[i];
@@ -419,6 +426,9 @@
           return true;
       } else if (q.id === "cordoba") {
         if (Math.abs(x - q.x) < 2700 && Math.abs(y - (q.y + 2465)) < 950)
+          return true;
+      } else if (q.id === "cairo") {
+        if (Math.abs(x - q.x) < 3000 && Math.abs(y - (q.y + 2300)) < 950)
           return true;
       }
     }
@@ -454,7 +464,11 @@
   var FARMS = [
     { x: 23200, y: -9200, rx: 3800, ry: 2400 },
     { x: -19800, y: -9200, rx: 3300, ry: 2300 },
-    { x: -6600, y: 9140, rx: 3600, ry: 2400 },
+    // SW farm valley moved south of the Cairo quarter (2026-12-18):
+    // it used to sit inside the quarter ellipse (norm 0.52), which
+    // would have left Cairo with far fewer tents than the other
+    // quarters; now it is the farm belt beyond the citadel.
+    { x: -6600, y: 15800, rx: 3600, ry: 2400 },
     { x: 23200, y: 10800, rx: 3500, ry: 2300 },
     { x: 1800, y: -11860, rx: 4000, ry: 2200 },
     { x: 1200, y: 13340, rx: 4100, ry: 2300 }
@@ -502,10 +516,11 @@
     // inside the wall (2)
     { id: "future-centre-ne", x: 2250, y: 60, rx: 520, ry: 420, zone: "centre" },
     { id: "future-centre-sw", x: 150, y: 1660, rx: 520, ry: 420, zone: "centre" },
-    // beside each Atlas quarter (3)
+    // beside each Atlas quarter (4)
     { id: "future-baghdad", x: 14200, y: -5400, rx: 900, ry: 1700, zone: "quarter" },
     { id: "future-damascus", x: -13800, y: -5400, rx: 2200, ry: 1700, zone: "quarter" },
     { id: "future-cordoba", x: 14200, y: 7120, rx: 900, ry: 1700, zone: "quarter" },
+    { id: "future-cairo", x: -6800, y: 11800, rx: 2200, ry: 1100, zone: "quarter" },
     // near locked venues (3)
     { id: "future-harbour", x: -31600, y: 5200, rx: 2200, ry: 1500, zone: "venue" },
     { id: "future-equestrian", x: 34800, y: 5400, rx: 2200, ry: 1500, zone: "venue" },
@@ -546,7 +561,7 @@
     { id: "hirafiyyun", ar: "حي الحرفيين", en: "Craftsmen Quarter", x: 14200, y: -7600, r: 5200 },
     { id: "nussakh", ar: "حي النسّاخ", en: "Scribes Quarter", x: 9200, y: -2400, r: 4200 },
     { id: "rumat", ar: "حي الرماة", en: "Archers Quarter", x: 26800, y: -4200, r: 5600 },
-    { id: "aqiq", ar: "وادي العقيق", en: "Wadi al-Aqiq", x: -8600, y: 6200, r: 5200 },
+    { id: "aqiq", ar: "وادي العقيق", en: "Wadi al-Aqiq", x: -11600, y: 6200, r: 5200 },
     { id: "manara-hill", ar: "تل المنارة", en: "Minaret Hill", x: 1200, y: 14800, r: 5600 },
     { id: "riverbank", ar: "ضفة النهر", en: "River Bank", x: 18200, y: 5200, r: 5200 },
     { id: "muzariun", ar: "حي المزارعين", en: "Farmers Quarter", x: -9800, y: 14200, r: 5600 },
@@ -559,6 +574,7 @@
     { id: "gate-baghdad", ar: "بوابة بغداد", en: "Baghdad Gate", x: 3480, y: -980, r: 2600 },
     { id: "gate-damascus", ar: "بوابة دمشق", en: "Damascus Gate", x: -1880, y: -760, r: 2600 },
     { id: "gate-cordoba", ar: "بوابة قرطبة", en: "Cordoba Gate", x: 3480, y: 2680, r: 2600 },
+    { id: "gate-cairo", ar: "بوابة القاهرة", en: "Cairo Gate", x: -1080, y: 2680, r: 2600 },
     { id: "shamali", ar: "الحي الشمالي", en: "North Quarter", x: 1200, y: -14200, r: 6400 },
     { id: "janubi", ar: "الحي الجنوبي", en: "South Quarter", x: -4200, y: 21800, r: 6800 },
     { id: "sharqi", ar: "الحي الشرقي", en: "East Quarter", x: 26200, y: 9800, r: 6400 },
@@ -866,14 +882,16 @@
     // any drag / wheel / zoom / fly-to stops it and notifies the UI.
     var touring = false, tourStart = 0, tourBlend = null;
     // Cinematic tour (owner approved 2026-12-18): 20 seconds,
-    // harbour -> monument -> Baghdad -> Damascus -> Cordoba -> centre.
+    // harbour -> monument -> Baghdad -> Damascus -> Cordoba ->
+    // Cairo -> centre.
     // Any tap/drag/wheel stops it (bindPointer); reduced-motion
     // visitors get a still first frame instead of camera motion.
     var TOUR_MS = 20000;
     var TOUR_KEYS = [ // target x,y,z, radius, phi, theta
       [-596, 2, 0, 160, 0.98, 0.55], [0, 2, 0, 104, 0.9, 1.35],
       [145, 2, -114, 116, 0.94, 2.2], [-145, 2, -114, 116, 0.94, 3.1],
-      [145, 2, 114, 116, 0.94, 4.0], [0, 2, 0, 112, 0.925, 0.55 + Math.PI * 2]
+      [145, 2, 114, 116, 0.94, 4.0], [-145, 2, 114, 116, 0.94, 4.9],
+      [0, 2, 0, 112, 0.925, 0.55 + Math.PI * 2]
     ];
     function setTour(on) {
       if (on === touring) return touring;
@@ -1564,7 +1582,7 @@
     function buildWallAndAvenues(M) {
       var dummy = new THREE.Object3D();
       var rx = WALL.rx / WORLD_SCALE, rz = WALL.ry / WORLD_SCALE;
-      // gate angles: cardinal avenues + avenues to the 3 quarters
+      // gate angles: cardinal avenues + avenues to the 4 quarters
       var gates = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
       QUARTERS.forEach(function (q) {
         gates.push(Math.atan2((q.y - CITY.cy) / WALL.ry,
@@ -3148,7 +3166,8 @@
 
     // Atlas quarters (owner approved 2026-12-18): Baghdad's round
     // wall + green dome, Damascus Umayyad-style mosque + old souq
-    // street, Cordoba red-and-white horseshoe arches + river bridge.
+    // street, Cordoba red-and-white horseshoe arches + river bridge,
+    // Cairo al-Azhar hall + twin minarets + citadel terrace.
     // Open quarters inside the ordinary tent census; tapping a
     // landmark opens its Atlas card in app.js (no fake quests).
     function buildAtlasQuarters(M) {
@@ -3320,6 +3339,66 @@
             cyl(0.22, 0.28, 2, 8, mat(0x5d3d1e), 3.6, 2.8,
               riverZ + pi * 2.2, lg);
           }
+        } else if (q.id === "cairo") {
+          // Al-Azhar prayer hall with twin Mamluk minarets (city of
+          // a thousand minarets), citadel terrace to the south.
+          box(19, 5.2, 11, mat(0xe3cf9f), 0, 2.6, -1, lg);
+          box(20, 0.7, 12, mat(0x8a653a), 0, 5.55, -1, lg);
+          box(19.4, 0.8, 0.25, mat(0x2456a8, { emissive: 0x10264a,
+            emissiveIntensity: 0.35 }), 0, 4.4, 4.62, lg); // blue band
+          for (var mi = -4; mi <= 4; mi++) // stepped merlons
+            box(1.1, 0.9, 0.5, mat(0xd9b878), mi * 2.2, 6.35, 4.4, lg);
+          dome(lg, 0, 5.9, -1, 3.7, 0x2456a8);
+          cyl(0.12, 0.12, 2, 8, M.gold, 0, 10.6, -1, lg);
+          var cairoFin = new THREE.Mesh(
+            new THREE.SphereGeometry(0.4, 12, 10), M.gold);
+          cairoFin.position.set(0, 11.8, -1); lg.add(cairoFin);
+          for (var ki = -3; ki <= 3; ki++)
+            arch(lg, ki * 2.55, 2.9, 4.62, 1.0, 0.2,
+              ki === 0 ? 0x2456a8 : 0xc79a3b);
+          [-11.5, 11.5].forEach(function (mx) {
+            // square base -> octagonal shaft -> balcony -> cap
+            box(2.5, 6.5, 2.5, mat(0xdcc39a), mx, 3.25, -3.5, lg);
+            box(3.1, 0.6, 3.1, mat(0xc79a3b), mx, 6.8, -3.5, lg);
+            cyl(0.82, 1.02, 5.6, 8, mat(0xe9d3a3), mx, 9.9, -3.5, lg);
+            cyl(1.4, 1.4, 0.55, 10, mat(0xc79a3b), mx, 12.95, -3.5, lg);
+            cyl(0.55, 0.72, 2.6, 8, mat(0xe9d3a3), mx, 14.5, -3.5, lg);
+            var mCap = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.2, 8),
+              mat(0x2456a8));
+            mCap.position.set(mx, 16.9, -3.5); mCap.castShadow = true;
+            lg.add(mCap);
+          });
+          flat(lg, 24, 8, 0xd9c49a, 0, 9.5, 0.04); // courtyard
+          // Citadel terrace south of the hall: stepped stone platform,
+          // crenellated wall, round towers, domed mosque with twin
+          // pencil minarets. Rendered half-width 17 lg units =
+          // 1,590 map units, inside the 3,000-wide tent exclusion.
+          var citZ = 1350 / WORLD_SCALE;
+          flat(lg, 34, 9.5, 0xe0c794, 0, citZ, 0.035);
+          box(30, 1.6, 8, mat(0xc9a45e), 0, 0.8, citZ, lg);
+          box(26, 1.6, 6.5, mat(0xd9b878), 0, 2.4, citZ, lg);
+          for (var wi2 = -6; wi2 <= 6; wi2++)
+            box(1.2, 1.0, 0.55, mat(0xc9a45e), wi2 * 2.1, 3.7,
+              citZ - 3.1, lg);
+          [-13.5, 13.5].forEach(function (tx) {
+            cyl(1.8, 2.05, 6.5, 12, mat(0xdcc39a), tx, 3.25, citZ, lg);
+            var tCap = new THREE.Mesh(new THREE.ConeGeometry(2.15, 1.9, 12),
+              mat(0x2456a8));
+            tCap.position.set(tx, 7.45, citZ); tCap.castShadow = true;
+            lg.add(tCap);
+          });
+          box(9.5, 3.4, 6, mat(0xf2e7d0), 0, 4.9, citZ, lg);
+          box(10.3, 0.6, 6.8, mat(0xc79a3b), 0, 6.9, citZ, lg);
+          dome(lg, 0, 7.2, citZ, 3.3, 0x2456a8);
+          cyl(0.1, 0.1, 1.8, 8, M.gold, 0, 11.2, citZ, lg);
+          [-6.2, 6.2].forEach(function (px) {
+            cyl(0.42, 0.58, 9.5, 8, mat(0xe9d3a3), px, 7.95, citZ, lg);
+            cyl(0.85, 0.85, 0.45, 10, mat(0xc79a3b), px, 11.4, citZ, lg);
+            var pCap = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.4, 8),
+              mat(0x2456a8));
+            pCap.position.set(px, 13.9, citZ); pCap.castShadow = true;
+            lg.add(pCap);
+          });
         }
         // palms + a few ambient figures (faceless, not presence)
         [[-15, 10], [15, 10], [-15, -11], [15, -11]].forEach(function (pt, i) {
