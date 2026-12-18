@@ -9480,9 +9480,9 @@
     var dn = villageDn || refreshVillageDayNight(false), nk = dn.night;
     // sand base: sandy gold by day, deep blue-purple desert at night
     var sand = ctx.createLinearGradient(0, -200, 0, 1800);
-    sand.addColorStop(0, dnMix("#d98e35", "#3a3358", nk));
-    sand.addColorStop(0.5, dnMix("#d98e35", "#322b4e", nk));
-    sand.addColorStop(1, dnMix("#b8681e", "#2a2444", nk));
+    sand.addColorStop(0, dnMix("#dcb078", "#3a3358", nk));
+    sand.addColorStop(0.5, dnMix("#d9ab6a", "#322b4e", nk));
+    sand.addColorStop(1, dnMix("#c99a58", "#2a2444", nk));
     ctx.fillStyle = sand;
     var _cw = ctx.canvas.clientWidth || 800, _ch = ctx.canvas.clientHeight || 520;
     ctx.fillRect(villageCam.x - _cw / villageCam.scale, villageCam.y - _ch / villageCam.scale,
