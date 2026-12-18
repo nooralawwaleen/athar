@@ -2270,3 +2270,51 @@ body.village-clip .village-scroll-cue{display:none!important}
 .village-battle-row.leader{background:rgba(199,154,59,.22);font-weight:700}
 .village-tour-btn{width:100%;margin-bottom:8px}
 body.village-clip .village-page>.village-atlas{display:none!important}
+
+/* --- Village page simplification (owner 2026-12-18 «بسط صفحة القرية»):
+   first screen = title + house/online pills + one-line how + ONE big
+   primary action, then the map with a worded search pill; everything
+   else collapsed below. Clip mode hides the header like before. --- */
+.village-simple-head{display:block;max-width:980px;margin:0 auto;
+ padding:14px 16px 12px}
+.village-simple-top{display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap}
+.village-simple-top h2{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.2}
+.village-simple-pills{display:flex;gap:8px;flex-wrap:wrap}
+.village-simple-pill{display:inline-flex;align-items:center;gap:6px;
+ background:rgba(23,79,74,.95);color:#F7EED8;border:1px solid rgba(217,168,92,.85);
+ border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px;
+ white-space:nowrap}
+.village-simple-pill b{color:#F2D492}
+.village-how-line{margin:8px 0 12px;font-weight:800;font-size:16px;
+ color:var(--teal,#174F4A)}
+.village-primary{width:100%;min-height:60px;font-size:20px;border-radius:16px}
+.village-page .village-map-wrap{margin-top:0}
+.village-page #villageCanvas{height:min(68dvh,680px);min-height:460px}
+.village-search-go{width:auto;min-width:118px;height:50px;padding:0 18px;
+ font-family:inherit;font-weight:900;font-size:16px;color:#332106;
+ white-space:nowrap}
+.village-search-pill input{min-height:50px;font-size:17px}
+.village-topbar .village-help-btn,.village-topbar .village-guide-btn{
+ width:50px;height:50px}
+.village-acc summary{min-height:56px;font-size:18px}
+.village-landmark{min-height:44px;display:inline-flex;align-items:center}
+.village-ow-compact{max-width:980px;margin:14px 16px 0;padding:16px}
+@media(min-width:1012px){.village-ow-compact{margin-inline:auto}}
+.village-ow-compact .open-world-actions .btn{min-height:52px;
+ display:inline-flex;align-items:center;justify-content:center}
+.village-page>.village-acc{margin-top:12px}
+body.village-clip .village-simple-head{display:none!important}
+@media(max-width:640px){
+ .village-simple-head{padding:12px 14px 10px}
+ .village-how-line{font-size:15px;margin:6px 0 10px}
+ .village-primary{min-height:58px;font-size:19px}
+ .village-page #villageCanvas{height:56dvh;min-height:400px}
+ .village-search-go{min-width:104px;height:50px;padding:0 12px;font-size:15px}
+ .village-topbar .village-help-btn,.village-topbar .village-guide-btn{
+  width:48px;height:48px}
+ .village-simple-pill{font-size:13px;padding:6px 11px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .village-page #villageCanvas{height:82dvh;min-height:300px}
+}

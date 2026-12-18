@@ -308,8 +308,10 @@
       village_h: "🏜️ قرية أَثَر",
       village_sub: "مدينة متابعين نور الأولين: اكتب يوزرك… وشوف بيتك 🏠",
       village_search_btn: "🔎 خذني لبيتي",
-      village_search_ph: "اكتب يوزرك… وشوف بيتك",
-      village_hint: "اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدويرها، واسحب بإصبعين لفوق وتحت لتغيير الزاوية، وباعد بين إصبعيك للتكبير",
+      village_search_ph: "يوزرك…",
+      village_how_line: "علّق «بيتي» وتابعنا ← كودك يوصلك بالخاص 🏠",
+      village_monument_acc_h: "🗼 منارة أَثَر وتعداد القرية",
+      village_hint: "اسحب لتحريك الخريطة، وباعد إصبعيك للتكبير، واضغط أي بيت لترى صاحبه",
       open_world_h: "🌍 قرية أَثَر — العالم المفتوح",
       open_world_p: "انزل بشخصيتك وتمشَّ في القرية: ادخل البيوت والمسجد، قابل أهلها، وسوِّ مهام وفعاليات. الأفضل تلعبها بالوضع الأفقي.",
       open_world_badge: "🔒 قريبًا",
@@ -333,7 +335,7 @@
       village_number_invalid: "رقم الخيمة غير موجود: أرقام القرية من 1 إلى 60,000.",
       village_claim_h: "🏠 ابنِ بيتي",
       village_owned_h: "🏠 عندك بيت في قرية أَثَر",
-      village_claim_p: "علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen فينحجز رقم بيتك ويظهر في التعداد الجاي. كودك الخاص لمرة واحدة للملكية والتعديل وفتح العالم المفتوح بس، وأنت وحدك تعدّل على بيتك.",
+      village_claim_p: "اكتب يوزرك وكودك الخاص (يوصلك بالخاص بعد تعليق «بيتي» والمتابعة) — الكود لمرة واحدة، وأنت وحدك تعدّل على بيتك.",
       village_code_ph: "كودك الخاص 🔑",
       village_code_hint: "🔑 كودك خاص فيك وبيوزرك ولمرة واحدة — علّق على مقطع القرية ويوصلك.",
       village_code_needed: "🔑 اكتب كودك الخاص — علّق على مقطع القرية عند @nooralawwaleen ويوصلك بيوزرك.",
@@ -877,8 +879,10 @@
       village_h: "🏜️ Athar Village",
       village_sub: "The Noor al-Awwaleen followers city: type your username… and see your house 🏠",
       village_search_btn: "🔎 Take me to my house",
-      village_search_ph: "Your username… see your house",
-      village_hint: "Drag with one finger to move the map, twist with two fingers to rotate it, drag two fingers up or down to change the angle, and pinch to zoom",
+      village_search_ph: "Your username…",
+      village_how_line: "Comment “my house” + follow us → your personal code arrives by DM 🏠",
+      village_monument_acc_h: "🗼 Athar Minaret & village census",
+      village_hint: "Drag to move the map, pinch to zoom, tap any house to see its owner",
       open_world_h: "🌍 Athar Village — Open World",
       open_world_p: "Walk through the village as your character: enter houses and the mosque, meet its people, and take on missions and events. Best played in landscape.",
       open_world_badge: "🔒 Coming soon",
@@ -902,7 +906,7 @@
       village_number_invalid: "That tent number does not exist: village numbers run from 1 to 60,000.",
       village_claim_h: "🏠 Build my house",
       village_owned_h: "🏠 You have a house in Athar Village",
-      village_claim_p: "Comment “my house + your flag” on the village clip at @nooralawwaleen and your house number is reserved for the next census. Your one-time personal code is only for ownership, editing and the open world — only you can edit your house.",
+      village_claim_p: "Enter your username and personal code (sent by DM after you comment “my house” and follow) — the code is one-time, and only you can edit your house.",
       village_code_ph: "Your personal code 🔑",
       village_code_hint: "🔑 Your code is personal to your username and one-time — comment on the village clip to get it.",
       village_code_needed: "🔑 Enter your personal code — comment on the village clip at @nooralawwaleen to get it for your username.",
@@ -4646,13 +4650,10 @@
     var m = monumentState();
     var stageTxt = fmt(t("village_monument_stage"), m.stage, null, null);
     var rank = settlementRank();
-    if (chip) chip.innerHTML = "🏜️ " + esc(rank.name) + " · 🗼 " + m.stage + "/5 · ⛺ " +
-      esc(fmt(t("village_remaining"), null, null,
-        remainingTents().toLocaleString("en-US"))) + " · " +
+    if (chip) chip.innerHTML = "🏜️ " + esc(rank.name) + " · 🗼 " + m.stage + "/5 · " +
       esc(fmt(t("village_named_chip"), null, null, villageHouses.length));
     var cur = $("#villageCurrency");
-    if (cur) cur.innerHTML = "<h3>" + esc(t("village_currency_h")) + "</h3><p>" +
-      esc(t("village_currency_p")) + "</p>";
+    if (cur) cur.innerHTML = "<p>" + esc(t("village_currency_p")) + "</p>";
     if (!box) return;
     var towers = [1, 2, 3, 4, 5].map(function (i) {
       return '<span class="monument-seg' + (i <= m.stage ? " on" : "") +
@@ -4758,7 +4759,8 @@
   function maybeShowVillageWelcome() {
     var seen = false;
     try { seen = !!localStorage.getItem("athar-village-welcome-v2"); } catch (e) {}
-    if (!seen && !/[?&]welcome=0/.test(location.search)) openVillageWelcome();
+    // Simplified first screen (2026-12-18): no auto welcome card —
+    // the one-line how in the header replaces it; ؟ reopens the guide.
   }
 
   // ----- Atlas quarters + super improvements (owner 2026-12-18) -----
@@ -4965,8 +4967,7 @@
     }).join("");
     var caravan = caravanState();
     box.innerHTML =
-      "<h3>" + esc(t("village_atlas_h")) + "</h3><p class=\"muted\">" +
-      esc(t("village_atlas_p")) + "</p>" +
+      "<p class=\"muted\">" + esc(t("village_atlas_p")) + "</p>" +
       '<div class="village-quarter-cards">' + cards + "</div>" +
       "<h4>" + esc(t("village_battle_h")) + "</h4><p class=\"muted\">" +
       esc(t("village_battle_p")) + "</p>" + battleRows +
@@ -7707,6 +7708,9 @@
     if (!fields || !owned) return;
     var mine = boundHouse();
     if (title) title.textContent = t(mine ? "village_owned_h" : "village_claim_h");
+    var primary = $("#villagePrimaryBtn");
+    if (primary) primary.textContent =
+      t(mine ? "profile_village_go" : "village_build_btn");
     fields.classList.toggle("hidden", !!mine);
     owned.classList.toggle("hidden", !mine);
     if (!mine) { owned.innerHTML = ""; return; }
@@ -7809,9 +7813,14 @@
     }
     var searchGo = $("#villageSearchGo");
     if (searchGo) {
+      searchGo.textContent = t("village_search_btn");
       searchGo.setAttribute("aria-label", t("village_search_btn"));
       searchGo.title = t("village_search_btn");
     }
+    var housePill = $("#villageHousePill");
+    if (housePill) housePill.textContent =
+      fmt(t("village_count"), null, null, count);
+    renderVillageLive(villageLiveCount);
     renderOpenWorldStats();
     var searchInp = $("#villageSearchInput");
     if (searchInp) searchInp.placeholder = t("village_search_ph");
@@ -7959,6 +7968,24 @@
       openWorldGate(e);
     });
     // Open world locked: no prefetch, no entry (owner 2026-12-18).
+    var primaryBtn = $("#villagePrimaryBtn");
+    if (primaryBtn) primaryBtn.onclick = function () {
+      var mine = null;
+      try { mine = boundHouse(); } catch (e) {}
+      if (mine && mine.username) {
+        location.hash = "#/village/" + encodeURIComponent(mine.username);
+        track("village_primary", "my-house");
+        return;
+      }
+      var card = $("#villageClaimAcc");
+      if (card) {
+        card.open = true;
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        var inp = $("#villageClaimInput");
+        if (inp) setTimeout(function () { inp.focus(); }, 450);
+      }
+      track("village_primary", "build");
+    };
     var helpBtn = $("#villageHelpBtn");
     if (helpBtn) helpBtn.onclick = openVillageWelcome;
     var monumentChip = $("#villageMonumentChip");
@@ -8217,6 +8244,11 @@
   function renderVillageLive(count) {
     villageLiveCount = count || 0;
     renderOpenWorldStats();
+    var onlinePill = $("#villageOnlinePill");
+    if (onlinePill) onlinePill.innerHTML =
+      '<span class="live-dot" aria-hidden="true"></span><b>' +
+      villageLiveCount + "</b> " +
+      (LANG === "en" ? "here now" : "في القرية الآن");
     var box = $("#villageLive"), walk = $("#villageWalkers");
     if (!box || !walk) return;
     if (!count) { box.classList.add("hidden"); walk.innerHTML = ""; return; }

@@ -190,14 +190,24 @@
 </section>
 
 <section class="section page village-page" id="village" data-page="village">
-  <h2 class="sr-only" data-i18n="village_h">🏜️ قرية أَثَر</h2>
+  <div class="village-head village-simple-head">
+    <div class="village-simple-top">
+      <h2 data-i18n="village_h">🏜️ قرية أَثَر</h2>
+      <div class="village-simple-pills">
+        <span class="village-simple-pill" id="villageHousePill" role="status"></span>
+        <span class="village-simple-pill" id="villageOnlinePill" role="status"></span>
+      </div>
+    </div>
+    <p class="village-how-line" data-i18n="village_how_line">علّق «بيتي» وتابعنا ← كودك يوصلك بالخاص 🏠</p>
+    <button class="btn gold big village-primary" id="villagePrimaryBtn" type="button" data-i18n="village_build_btn">🏠 ابنِ بيتي الآن</button>
+  </div>
   <div class="village-map-wrap" id="villageMapWrap">
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
     <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
     <div id="village3dLoading" class="village-3d-loading hidden" role="status"></div>
     <div class="village-topbar">
       <form id="villageSearchForm" class="village-search-pill" role="search">
-        <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اكتب يوزرك… وشوف بيتك" aria-label="Instagram username">
+        <input id="villageSearchInput" type="search" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="يوزرك…" aria-label="Instagram username">
         <button class="village-search-go" id="villageSearchGo" type="submit" aria-label="خذني لبيتي">🔎</button>
       </form>
       <button class="village-help-btn" id="villageHelpBtn" type="button" aria-label="كيف تشتغل القرية؟">؟</button>
@@ -233,7 +243,6 @@
     <div class="village-welcome hidden" id="villageWelcome" role="dialog" aria-modal="false"></div>
     <div class="village-sheet hidden" id="villageSheet"></div>
   </div>
-  <button class="village-scroll-cue" id="villageScrollCue" type="button" data-i18n="village_scroll_cue">⌄ انزل: بناء بيتك والمزيد</button>
   <div id="villageSearchMsg" role="status"></div>
   <p class="muted village-hint" data-i18n="village_hint">اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدويرها، واسحب بإصبعين لفوق وتحت لتغيير الزاوية، وباعد بين إصبعيك للتكبير</p>
 
@@ -250,39 +259,64 @@
         <select id="villageCountrySelect" class="village-country" aria-label="Country flag"></select>
         <button class="btn gold big" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
       </form>
-      <p class="muted village-code-hint" data-i18n="village_code_hint">🔑 كودك خاص فيك وبيوزرك ولمرة واحدة — علّق على مقطع القرية ويوصلك.</p>
       <div id="villageClaimMsg" role="status"></div>
       </div>
     </div>
   </details>
 
   
-  <div class="card village-monument" id="villageMonument"></div>
-  <div class="card village-atlas" id="villageAtlas"></div>
-  <div class="card village-currency" id="villageCurrency"></div>
+  <div class="card open-world-card village-ow-compact">
+    <div class="open-world-head">
+      <div><h3 data-i18n="open_world_h">🌍 قرية أَثَر — العالم المفتوح</h3>
+      <p data-i18n="open_world_note">🔒 قريبًا — نعدّل عليه الحين</p></div>
+      <span class="open-world-badge" data-i18n="open_world_badge">🔒 قريبًا</span>
+    </div>
+    <p class="open-world-stats" id="openWorldStats"></p>
+    <div class="open-world-actions">
+      <a class="btn gold" id="openWorldStage" href="open-world.html" target="_blank" rel="noopener" data-i18n="open_world_btn">🔒 العالم المفتوح قريبًا — نعدّل عليه</a>
+      <a class="btn" id="openWorldMyHouse" href="open-world.html?goto=house" target="_blank" rel="noopener" data-i18n="open_world_my_house">🏠 بيتي بالعالم المفتوح</a>
+      <a class="btn" id="openWorldPhoto" href="open-world.html?goto=house&amp;photo=1" target="_blank" rel="noopener" data-i18n="open_world_photo">📸 صورة بيتي ستوري</a>
+    </div>
+  </div>
+
 <details class="card village-acc">
     <summary><span data-i18n="village_how_h">❓ كيف أبني بيتي؟</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body" id="villageHow"></div>
   </details>
 
-  
 <details class="card village-acc">
     <summary><span data-i18n="village_districts_h">🗺️ مناطق القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body"><div class="tabs village-districts" id="villageDistricts"></div></div>
   </details>
 
-  
-  <p class="village-premium-line" id="villagePremiumLine" data-i18n="village_premium_line">⭐ 10 أراضٍ مميزة بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.</p>
+<details class="card village-acc">
+    <summary><span data-i18n="village_premium_all">⭐ الأراضي المميزة</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body"><p class="village-premium-line" id="villagePremiumLine" data-i18n="village_premium_line">⭐ 10 أراضٍ مميزة بقلب القرية حول الساحة والمسجد — قريبًا للبيع. اضغط أي أرض ذهبية على الخريطة.</p></div>
+  </details>
+
+<details class="card village-acc">
+    <summary><span data-i18n="village_monument_acc_h">🗼 منارة أَثَر وتعداد القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body"><div class="village-monument" id="villageMonument"></div></div>
+  </details>
+
+<details class="card village-acc">
+    <summary><span data-i18n="village_atlas_h">🏙️ أحياء مدن الأطلس في القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body"><div class="village-atlas" id="villageAtlas"></div></div>
+  </details>
 
 <details class="card village-acc">
     <summary><span data-i18n="village_milestones_h">🌟 مراحل نمو القرية</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body" id="villageMilestones"></div>
   </details>
 
-  
 <details class="card village-acc">
     <summary><span data-i18n="village_events_h">🎪 فعاليات القرية — قريبًا</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body" id="villageEvents"></div>
+  </details>
+
+<details class="card village-acc">
+    <summary><span data-i18n="village_currency_h">⭐ النجوم والعملات — وش الفرق؟</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
+    <div class="village-acc-body"><div class="village-currency" id="villageCurrency"></div></div>
   </details>
 </section>
 
