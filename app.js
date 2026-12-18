@@ -536,7 +536,7 @@
       village_well_name: "بئر أَثَر",
       village_well_p: "بئر الحي التاريخي في حي بئر أَثَر، عند تقاطع الشوارع الترابية بين البيوت الطينية.",
       village_plaza_name: "الساحة",
-      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر وبيت النور والأراضي المميزة.",
+      village_plaza_p: "ساحة القرية الترابية في القلب، بين مسجد أَثَر شمالًا وقصر بيت النور جنوبًا والأراضي المميزة حولها.",
       village_premium_all: "الأراضي المميزة",
       village_district_p: "حي مربع مرتب بصفوف بيوت طينية وشوارع ترابية. اضغط أي بيت لترى صاحبه.",
       village_district_houses: "{n} بيت في هذا الحي",
@@ -1104,7 +1104,7 @@
       village_well_name: "Athar Well",
       village_well_p: "The historic neighbourhood well in the Athar Well district, at a dirt-street crossing between the mud houses.",
       village_plaza_name: "The Plaza",
-      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque, the House of Noor and the special plots.",
+      village_plaza_p: "The packed-earth village plaza at the heart, between Athar Mosque to the north, Beit al-Noor palace to the south and the special plots around it.",
       village_premium_all: "Special plots",
       village_district_p: "A tidy square district of mud-house rows and dirt streets. Tap any house to see its owner.",
       village_district_houses: "{n} houses in this district",
@@ -3786,11 +3786,15 @@
     center: { x: 1200, y: 860 },
     // Square grid neighbourhoods (2026-12-15): four square districts
     // in the quadrants, houses in tidy rows/columns (see housePos).
+    // x/y = centre landmark anchors inside the wall (souq stalls,
+    // well, palm grove). home = where the district's regular named
+    // houses live, OUTSIDE the wall (owner 2026-12-18 04:58);
+    // premium plots + Beit al-Noor palace stay inside.
     districts: [
-      { id: "ansar", x: 550, y: 500, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
-      { id: "nakhil", x: 1850, y: 500, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
-      { id: "souq", x: 1850, y: 1220, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
-      { id: "bir", x: 550, y: 1220, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
+      { id: "ansar", x: 550, y: 500, home: { x: -2608, y: -100 }, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
+      { id: "nakhil", x: 1850, y: 500, home: { x: 5008, y: -100 }, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
+      { id: "souq", x: 1850, y: 1220, home: { x: 5008, y: 2300 }, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
+      { id: "bir", x: 550, y: 1220, home: { x: -2608, y: 2300 }, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen",
@@ -4234,8 +4238,8 @@
     if (villageTourRaf) { cancelAnimationFrame(villageTourRaf); villageTourRaf = 0; }
     if (!on) return;
     villageTourStart = performance.now();
-    var keys = [[-31600, 860, 0.05], [1200, 860, 0.09], [5600, -2600, 0.075],
-      [-3600, -2400, 0.075], [5600, 4200, 0.075], [1200, 860, 0.09]];
+    var keys = [[-31600, 860, 0.035], [1200, 860, 0.06], [9800, -5200, 0.05],
+      [-7200, -4800, 0.05], [9800, 8400, 0.05], [1200, 860, 0.06]];
     var step = function (now) {
       if (!villageTouring) { villageTourRaf = 0; return; }
       if (currentPage !== "village") {
@@ -4269,72 +4273,30 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) / 4294967295;
   }
-  // Deterministic plot -> position: square grid neighbourhoods
-  // (2026-12-15, replaces the circular golden spiral). Each district
-  // fills tidy rows/columns in square rings around its centre
-  // (272x240 map-unit cells, wide dirt streets between rows), so
-  // plot_index + district alone fix where a house stands on every
-  // device. Cells that would land on the reserved centre (mosque /
-  // plaza / House of Noor), a premium plot or a milestone feature are
-  // skipped in sequence — no house is lost or moved onto them, and
-  // identities/names/flags/districts are untouched. The House of Noor's
-  // founding house stays by the plaza.
-  var VILLAGE_GRID = { dx: 272, dy: 240 }; // 4x tents: reserved evolution plot
-  var villageGridCache = {};
-  function villageCellReserved(x, y, district) {
-    // each district stays in its quadrant (avenues at x=1200/y=860),
-    // so growing districts can never collide with each other
-    if (district) {
-      var west = district.id === "ansar" || district.id === "bir";
-      var north = district.id === "ansar" || district.id === "nakhil";
-      if (west ? x > 900 : x < 1500) return true;
-      if (north ? y > 780 : y < 940) return true;
-    }
-    if (x > 985 && x < 1415 && y > 500 && y < 1180) return true; // centre
-    for (var i = 0; i < VILLAGE_PREMIUM_PLOTS.length; i++) {
-      var pp = VILLAGE_PREMIUM_PLOTS[i];
-      if (Math.abs(x - pp.x) < 245 && Math.abs(y - pp.y) < 205) return true;
-    }
-    if (Math.abs(x - 2100) < 190 && Math.abs(y - 920) < 160) return true; // grand market
-    // Market buffer (owner 2026-12-18: houses away from the souq):
-    // no named house inside the souq plaza or the east market street.
-    var msx = (x - 1850) / 370, msy = (y - 1220) / 330;
-    if (msx * msx + msy * msy < 1) return true;      // souq plaza
-    if (x > 1280 && Math.abs(y - 860) < 205) return true; // market street
-    if (Math.abs(x - 330) < 190 && Math.abs(y - 1480) < 160) return true; // great well
-    if (Math.abs(x - 2130) < 280 && Math.abs(y - 1440) < 180) return true; // oasis
-    // future land inside the wall stays completely empty
-    if (window.AtharVillage3D && window.AtharVillage3D.inFuturePlot &&
-        window.AtharVillage3D.inFuturePlot(x, y)) return true;
-    return false;
-  }
-  function villageGridPos(district, local) {
-    var cache = villageGridCache[district.id];
-    if (cache && local < cache.length) return cache[local];
-    var out = [];
-    function take(cx, cy) {
-      var x = district.x + cx * VILLAGE_GRID.dx;
-      var y = district.y + cy * VILLAGE_GRID.dy;
-      if (!villageCellReserved(x, y, district)) out.push({ x: x, y: y });
-    }
-    take(0, 0);
-    for (var r = 1; out.length <= local; r++) {
-      var cx, cy;
-      for (cx = -r; cx <= r; cx++) take(cx, -r);        // top row
-      for (cy = -r + 1; cy <= r; cy++) take(r, cy);     // right column
-      for (cx = r - 1; cx >= -r; cx--) take(cx, r);     // bottom row
-      for (cy = r - 1; cy >= -r + 1; cy--) take(-r, cy); // left column
-    }
-    villageGridCache[district.id] = out;
-    return out[local];
-  }
+  // Deterministic plot -> position (owner 2026-12-18 04:58-05:00):
+  // regular named houses live in four tidy districts OUTSIDE the
+  // wall on the waiting-tent grid (544x480 plots, tents doubled
+  // again); premium plots and Beit al-Noor palace stay inside.
+  // village3d.js owns the shared cell layout (namedPlotPos) so 3D,
+  // 2D, search, claim and cards all fly to the same spot, and the
+  // waiting census reserves those cells (no overlap). Identities,
+  // names, flags and districts are untouched.
+  var VILLAGE_GRID = { dx: 544, dy: 480 }; // 8x tents: reserved plot
   function housePos(house) {
-    if (house.username === "nooralawwaleen") return { x: 1200, y: 1035 };
+    if (house.username === "nooralawwaleen") return { x: 1200, y: 1500 };
     var plot = Math.max(1, Number(house.plot_index) || 1);
     var d = villageDistrict(house.district || VILLAGE.districts[plot % 4].id);
     var local = Math.floor(plot / 4);
-    var pos = villageGridPos(d, local);
-    return { x: pos.x, y: pos.y };
+    if (window.AtharVillage3D && window.AtharVillage3D.namedPlotPos)
+      return window.AtharVillage3D.namedPlotPos(d.id, local);
+    // Fallback if village3d.js failed to load: still outside the
+    // wall, ringed around the district home.
+    var home = d.home || d, ring = Math.ceil(Math.sqrt(local + 1));
+    var idx = local - (ring - 1) * (ring - 1);
+    var side = Math.max(1, ring * 2 - 1);
+    var cx = -ring + 1 + (idx % side), cy = -ring + 1 + Math.floor(idx / side);
+    return { x: home.x + cx * VILLAGE_GRID.dx,
+      y: home.y + cy * VILLAGE_GRID.dy };
   }
   function nextPlot() {
     return villageHouses.reduce(function (m, h) {
@@ -5238,9 +5200,9 @@
     return siteUrl(null).replace("#/investigations", "#/village/" + encodeURIComponent(username));
   }
   function clampCam() {
-    villageCam.scale = Math.min(2.4, Math.max(0.014, villageCam.scale));
-    villageCam.x = Math.min(62000, Math.max(-60000, villageCam.x));
-    villageCam.y = Math.min(50000, Math.max(-48000, villageCam.y));
+    villageCam.scale = Math.min(2.4, Math.max(0.007, villageCam.scale));
+    villageCam.x = Math.min(124000, Math.max(-122000, villageCam.x));
+    villageCam.y = Math.min(100000, Math.max(-98000, villageCam.y));
   }
   function flyVillageTo(x, y, scale) {
     if (villageTouring) setVillageTour(false);
@@ -7449,12 +7411,12 @@
       gotoLandmark(id); return;
     }
     if (id.indexOf("quarter:") === 0) { gotoQuarter(id.slice(8)); return; }
-    if (id === "well") flyVillageTo(658, 1320, Math.max(villageCam.scale, 0.8));
+    if (id === "well") flyVillageTo(430, 1050, Math.max(villageCam.scale, 0.8));
     else if (id === "plaza") flyVillageTo(1200, 860, 0.78);
     else if (id === "premium") flyVillageTo(1200, 860, 0.6);
     else if (id.indexOf("district:") === 0) {
       var d = villageDistrict(id.slice(9));
-      flyVillageTo(d.x, d.y, 0.8);
+      flyVillageTo(d.home.x, d.home.y, 0.38);
     } else return;
     openGuideSheet(id);
   }
@@ -7853,7 +7815,7 @@
       chips.querySelectorAll("[data-district]").forEach(function (btn) {
         btn.onclick = function () {
           var d = villageDistrict(btn.dataset.district);
-          flyVillageTo(d.x, d.y, 0.85); track("village_district", d.id);
+          flyVillageTo(d.home.x, d.home.y, 0.38); track("village_district", d.id);
         };
       });
     }
@@ -8179,8 +8141,8 @@
     });
     for (var i = 0; i < sorted.length; i++) {
       var h = sorted[i], pos = housePos(h);
-      var w = h.username === "nooralawwaleen" ? 96 : 68;
-      if (Math.abs(wx - pos.x) <= w / 2 && wy >= pos.y - w && wy <= pos.y + 14) {
+      var w = h.username === "nooralawwaleen" ? 320 : 300;
+      if (Math.abs(wx - pos.x) <= w / 2 && wy >= pos.y - w && wy <= pos.y + 30) {
         villageSearchState = { kind: "found", u: h.username };
         renderVillageSearchMsg(); gotoHouse(h);
         track("village_house_tap", h.district);
@@ -8206,7 +8168,7 @@
     var canvas = $("#villageCanvas");
     var w = Math.min(window.innerWidth || 800,
       canvas && canvas.clientWidth ? canvas.clientWidth : 800);
-    return Math.min(0.16, Math.max(0.025, w / 5200));
+    return Math.min(0.11, Math.max(0.016, w / 7600));
   }
   function startVillageLoop() {
     if (village3D && village3D.isReady()) { village3D.start(); return; }
@@ -8712,7 +8674,7 @@
   function drawHouse(ctx, house, time) {
     var pos = housePos(house), x = pos.x, y = pos.y;
     var big = house.username === "nooralawwaleen";
-    var w = big ? 300 : (62 + hashStr(house.username + "#w") * 14) * 1.9;
+    var w = big ? 300 : (62 + hashStr(house.username + "#w") * 14) * 3.2;
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
     var walls = ["#c97b3d", "#cf7f2a", "#a85424", "#be6e33"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
@@ -8789,7 +8751,7 @@
     }
     if (houseEvolutionStage(house) === 0 && !tier) {
       // Tent stage (all houses reset 2026-12-18): canvas tent + flap.
-      var tw = 145, th = tw * 0.62;
+      var tw = 290, th = tw * 0.62;
       var tg = ctx.createLinearGradient(x, y - th, x, y);
       tg.addColorStop(0, "#e8dcc0"); tg.addColorStop(1, "#c9b083");
       ctx.fillStyle = tg;
@@ -8803,7 +8765,7 @@
         ctx.lineTo(x + o * tw * 0.25, y - th * 0.72); ctx.stroke();
       });
       ctx.fillStyle = "#8a653a";
-      ctx.fillRect(x - 2, y - th - 12, 4, 14);
+      ctx.fillRect(x - 4, y - th - 24, 8, 28);
       ctx.fillStyle = "#5d3d1e";
       ctx.beginPath();
       ctx.moveTo(x - w * 0.14, y); ctx.lineTo(x, y - th * 0.52);
@@ -8811,16 +8773,16 @@
       if (house.country_code && flagEmoji(house.country_code)) {
         ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
         ctx.beginPath(); ctx.moveTo(x - tw * 0.34, y - th * 0.62);
-        ctx.lineTo(x - tw * 0.34, y - th * 0.62 - 96); ctx.stroke();
-        ctx.font = "58px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
+        ctx.lineTo(x - tw * 0.34, y - th * 0.62 - 170); ctx.stroke();
+        ctx.font = "92px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(flagEmoji(house.country_code), x - tw * 0.34 + 4, y - th * 0.62 - 72);
+        ctx.fillText(flagEmoji(house.country_code), x - tw * 0.34 + 6, y - th * 0.62 - 125);
       }
       {
         var tlabel = (house.founding ? "⭐ @" : "@") +
           (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username) +
           " · " + (Number(house.plot_index) || 0);
-        pill(ctx, x, y - th - 52, tlabel, "700 32px Tajawal, sans-serif",
+        pill(ctx, x, y - th - 78, tlabel, "700 44px Tajawal, sans-serif",
           selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#f0b35e");
       }
       return;
@@ -8898,7 +8860,7 @@
     else {
       var label = (house.founding ? "⭐ @" : "@") + (house.username.length > 18 ? house.username.slice(0, 17) + "…" : house.username) +
         " · " + (Number(house.plot_index) || 0);
-      pill(ctx, x, y - h - lift - 34, label, "700 21px Tajawal, sans-serif",
+      pill(ctx, x, y - h - lift - 52, label, "700 32px Tajawal, sans-serif",
         selected ? "#C79A3B" : "rgba(46,31,14,0.92)", selected ? "#2E1F0E" : "#f0b35e");
     }
   }
@@ -9068,28 +9030,28 @@
   }
   function hexCss(n) { return "#" + ("000000" + n.toString(16)).slice(-6); }
   function buildCityTexture(L) {
-    var k = 0.02, x0 = -62000, y0 = -50000;
+    var k = 0.012, x0 = -124000, y0 = -100000;
     var c = document.createElement("canvas");
-    c.width = 2480; c.height = 2000;
+    c.width = 2976; c.height = 2400;
     var g = c.getContext("2d"); if (!g) return null;
     g.scale(k, k); g.translate(-x0, -y0);
     // sandy lanes
-    g.strokeStyle = "#f2d492"; g.lineWidth = 68; g.lineCap = "butt";
+    g.strokeStyle = "#f2d492"; g.lineWidth = 136; g.lineCap = "butt";
     g.beginPath();
-    for (var gx = -260; gx <= 260; gx += 5) {
-      g.moveTo(1200 + gx * 272, -50000); g.lineTo(1200 + gx * 272, 50000);
+    for (var gx = -200; gx <= 200; gx += 5) {
+      g.moveTo(1200 + gx * 544, -100000); g.lineTo(1200 + gx * 544, 100000);
     }
-    for (var gy = -240; gy <= 240; gy += 4) {
-      g.moveTo(-62000, 860 + gy * 240); g.lineTo(62000, 860 + gy * 240);
+    for (var gy = -175; gy <= 175; gy += 4) {
+      g.moveTo(-124000, 860 + gy * 480); g.lineTo(124000, 860 + gy * 480);
     }
     g.stroke();
     // avenues + ring
-    g.strokeStyle = "#f7e3ae"; g.lineWidth = 260;
-    g.beginPath(); g.moveTo(1200, -50000); g.lineTo(1200, 50000);
-    g.moveTo(-62000, 860); g.lineTo(62000, 860); g.stroke();
-    g.lineWidth = 160; g.beginPath();
-    g.moveTo(-40000, 860 + 0.554 * 41200); g.lineTo(42400, 860 - 0.554 * 41200);
-    g.moveTo(-40000, 860 - 0.554 * 41200); g.lineTo(42400, 860 + 0.554 * 41200);
+    g.strokeStyle = "#f7e3ae"; g.lineWidth = 520;
+    g.beginPath(); g.moveTo(1200, -100000); g.lineTo(1200, 100000);
+    g.moveTo(-124000, 860); g.lineTo(124000, 860); g.stroke();
+    g.lineWidth = 320; g.beginPath();
+    g.moveTo(-80000, 860 + 0.554 * 81200); g.lineTo(82400, 860 - 0.554 * 81200);
+    g.moveTo(-80000, 860 - 0.554 * 81200); g.lineTo(82400, 860 + 0.554 * 81200);
     g.stroke();
     g.lineWidth = 140; g.beginPath();
     g.ellipse(1200, 860, 1800 * 1.345, 1400 * 1.345, 0, 0, Math.PI * 2); g.stroke();
@@ -9233,26 +9195,26 @@
     }
     // sandy lanes (visible only)
     ctx.strokeStyle = dnMix("#f2d492", "#5a4a72", nk);
-    ctx.lineWidth = 68; ctx.lineCap = "butt"; ctx.beginPath();
-    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 1360) * 1360; lx <= vx1; lx += 1360) {
+    ctx.lineWidth = 136; ctx.lineCap = "butt"; ctx.beginPath();
+    for (var lx = 1200 + Math.ceil((vx0 - 1200) / 2720) * 2720; lx <= vx1; lx += 2720) {
       ctx.moveTo(lx, vy0); ctx.lineTo(lx, vy1);
     }
-    for (var ly = 860 + Math.ceil((vy0 - 860) / 960) * 960; ly <= vy1; ly += 960) {
+    for (var ly = 860 + Math.ceil((vy0 - 860) / 1920) * 1920; ly <= vy1; ly += 1920) {
       ctx.moveTo(vx0, ly); ctx.lineTo(vx1, ly);
     }
     ctx.stroke();
     // avenues + ring + diagonals
     ctx.strokeStyle = dnMix("#f7e3ae", "#665a82", nk);
-    ctx.lineWidth = 260; ctx.beginPath();
+    ctx.lineWidth = 520; ctx.beginPath();
     ctx.moveTo(1200, vy0); ctx.lineTo(1200, vy1); ctx.stroke();
-    ctx.lineWidth = 224; ctx.beginPath();
+    ctx.lineWidth = 448; ctx.beginPath();
     ctx.moveTo(vx0, 860); ctx.lineTo(vx1, 860); ctx.stroke();
     ctx.lineWidth = 190; ctx.beginPath();
     villageQuarters().forEach(function (q) {
       ctx.moveTo(1200, 860); ctx.lineTo(q.x, q.y);
     });
     ctx.stroke();
-    ctx.lineWidth = 160; ctx.beginPath();
+    ctx.lineWidth = 320; ctx.beginPath();
     ctx.moveTo(vx0, 860 + 0.554 * (1200 - vx0));
     ctx.lineTo(vx1, 860 - 0.554 * (vx1 - 1200));
     ctx.moveTo(vx0, 860 - 0.554 * (1200 - vx0));
@@ -9268,14 +9230,14 @@
       if (sc > 0.15) palm(ctx, gd.x, gd.y + 16, 0.64, 0);
     });
     // waiting tents (visible only): uniform tent centred in its
-    // reserved evolution plot (272x240), clear yard around it
+    // reserved evolution plot (544x480), clear yard around it
     var last = "";
     for (var i = 0; i < L.houses.length; i++) {
       var h = L.houses[i];
       if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
-      if (sc > 0.11) { // reserved plot yard 272x240
+      if (sc > 0.055) { // reserved plot yard 544x480
         ctx.fillStyle = "rgba(217,196,154,0.55)";
-        ctx.fillRect(h.x - 128, h.y - 112, 256, 224);
+        ctx.fillRect(h.x - 256, h.y - 224, 512, 448);
       }
       var col = hexCss(h.color);
       if (col !== last) { ctx.fillStyle = col; last = col; }
@@ -9284,37 +9246,38 @@
       ctx.lineTo(h.x + h.w / 2, h.y); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.2;
       ctx.stroke();
-      if (sc > 0.225) {
+      if (sc > 0.11) {
         ctx.fillStyle = "#5f3a20";
         ctx.beginPath();
-        ctx.moveTo(h.x - 16, h.y); ctx.lineTo(h.x, h.y - 40);
-        ctx.lineTo(h.x + 16, h.y); ctx.closePath(); ctx.fill();
+        ctx.moveTo(h.x - 32, h.y); ctx.lineTo(h.x, h.y - 80);
+        ctx.lineTo(h.x + 32, h.y); ctx.closePath(); ctx.fill();
       }
     }
     // house numbers: visible houses only, sufficient zoom, capped
-    if (sc > 0.25) {
+    if (sc > 0.13) {
       var drawnNums = 0;
-      ctx.font = "700 30px Tajawal, sans-serif";
+      ctx.font = "700 44px Tajawal, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (var ni = 0; ni < L.houses.length && drawnNums < 170; ni++) {
         var nh = L.houses[ni];
         if (nh.x < vx0 || nh.x > vx1 || nh.y < vy0 || nh.y > vy1) continue;
         var txt = String(nh.number);
-        var tw = ctx.measureText(txt).width + 24;
+        var tw = ctx.measureText(txt).width + 36;
         ctx.fillStyle = "rgba(255,249,234,0.96)";
-        rr(ctx, nh.x - tw / 2, nh.y - nh.h - 48, tw, 38, 19); ctx.fill();
+        rr(ctx, nh.x - tw / 2, nh.y - nh.h - 72, tw, 56, 28); ctx.fill();
         ctx.strokeStyle = "rgba(199,154,59,0.9)"; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.fillStyle = "#174F4A";
-        ctx.fillText(txt, nh.x, nh.y - nh.h - 28);
+        ctx.fillText(txt, nh.x, nh.y - nh.h - 43);
         drawnNums++;
       }
     }
   }
 
   function drawWall2D(ctx) {
-    // Elliptical city wall with gates (owner 02:45): centre inside
-    // holds mosque/monument/souq/library/well/premium/named ring;
-    // all waiting tents + Atlas quarters stand outside.
+    // Elliptical city wall with gates (owner 02:45, corrected
+    // 04:58-05:01): centre inside holds mosque/monument/souq/well/
+    // premium plots/palace/plaza only; regular named houses, all
+    // waiting tents + Atlas quarters stand outside.
     var gates = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
     villageQuarters().forEach(function (q) {
       gates.push(Math.atan2((q.y - 860) / 1250, (q.x - 1200) / 1750));
@@ -9352,7 +9315,8 @@
       ctx.ellipse(q.x, q.y, q.rx || 2450, q.ry || 1950, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "rgba(247,227,174,0.9)";
-      ctx.beginPath(); ctx.ellipse(q.x, q.y, 1050, 850, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q.x, q.y, 2100, 1700, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1.7, 1.7); ctx.translate(-q.x, -q.y);
       if (q.id === "baghdad") {
         ctx.strokeStyle = "#c98a4a"; ctx.lineWidth = 110;
         ctx.beginPath();
@@ -9401,18 +9365,20 @@
         ctx.fillRect(q.x - 2600, q.y + 1400, 5200, 90);
         ctx.fillStyle = "#c9a45e"; ctx.fillRect(q.x - 210, q.y + 1080, 420, 740);
       }
-      pill(ctx, q.x, q.y - 1180, q.icon + " " + quarterName(q.id),
-        "800 120px Tajawal, sans-serif", "rgba(23,79,74,0.94)", "#F7EED8");
+      ctx.restore();
+      pill(ctx, q.x, q.y - 2050, q.icon + " " + quarterName(q.id),
+        "800 170px Tajawal, sans-serif", "rgba(23,79,74,0.94)", "#F7EED8");
     });
   }
   function drawLife2D(ctx, time) {
-    // treasure golden tent in the square (local, labelled in card)
+    // treasure golden tent outside the south gate (local, labelled
+    // in card) — no tents inside the wall except premium/palace
     if (treasureState().active) {
       ctx.fillStyle = "#e8c766";
-      ctx.beginPath(); ctx.moveTo(700 - 85, 1120); ctx.lineTo(700, 970);
-      ctx.lineTo(700 + 85, 1120); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#a8741f"; ctx.lineWidth = 4; ctx.stroke();
-      pill(ctx, 700, 920, "🏺", "700 44px Tajawal, sans-serif",
+      ctx.beginPath(); ctx.moveTo(595 - 150, 2455); ctx.lineTo(595, 2190);
+      ctx.lineTo(595 + 150, 2455); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#a8741f"; ctx.lineWidth = 6; ctx.stroke();
+      pill(ctx, 595, 2110, "🏺", "700 64px Tajawal, sans-serif",
         "rgba(46,31,14,0.92)", "#f0b35e");
     }
     // battle winner banner over the monument
@@ -9423,7 +9389,7 @@
     var cv = caravanState();
     if (cv.active) {
       var route = [[-31600, 860], [-18000, 860], [-6000, 860], [1200, 860],
-        [3600, -900], [5600, -2600]];
+        [5600, -2200], [9800, -5200]];
       var segs = [], total = 0;
       for (var i = 0; i < route.length - 1; i++) {
         var len = Math.hypot(route[i + 1][0] - route[i][0],
@@ -9470,7 +9436,7 @@
       var y = w.y + (w.dir < 2 ? w.side : 0);
       if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
       drawn++;
-      var s = Math.max(1.1, Math.min(2.3, sc * 3.2));
+      var s = Math.max(1.4, Math.min(2.6, sc * 4.2));
       var bob = villageReducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 2.2 * s;
       var swing = villageReducedMotion ? 0 : Math.sin(w.phase) * 6 * s;
       ctx.fillStyle = "rgba(107,63,36,0.25)";
@@ -9526,7 +9492,7 @@
     // square district ground tints (grid neighbourhoods)
     VILLAGE.districts.forEach(function (d) {
       ctx.fillStyle = d.tint;
-      ctx.fillRect(d.x - VILLAGE_GRID.dx * 2.5, d.y - VILLAGE_GRID.dy * 2.5,
+      ctx.fillRect(d.home.x - VILLAGE_GRID.dx * 2.5, d.home.y - VILLAGE_GRID.dy * 2.5,
         VILLAGE_GRID.dx * 5, VILLAGE_GRID.dy * 5);
     });
     // tidy dirt streets: main cross avenues + grid streets between
@@ -9538,14 +9504,14 @@
     ctx.moveTo(60, VILLAGE.center.y); ctx.lineTo(2340, VILLAGE.center.y);
     ctx.moveTo(VILLAGE.center.x, 120); ctx.lineTo(VILLAGE.center.x, 1600);
     ctx.stroke();
-    ctx.lineWidth = 46; // wider dirt streets
+    ctx.lineWidth = 72; // wider dirt streets
     VILLAGE.districts.forEach(function (d) {
       ctx.beginPath();
       for (var gi = -2; gi <= 2; gi++) {
-        var gx = d.x + (gi + 0.5) * VILLAGE_GRID.dx;
-        var gy = d.y + (gi + 0.5) * VILLAGE_GRID.dy;
-        ctx.moveTo(gx, d.y - VILLAGE_GRID.dy * 2.5); ctx.lineTo(gx, d.y + VILLAGE_GRID.dy * 2.5);
-        ctx.moveTo(d.x - VILLAGE_GRID.dx * 2.5, gy); ctx.lineTo(d.x + VILLAGE_GRID.dx * 2.5, gy);
+        var gx = d.home.x + (gi + 0.5) * VILLAGE_GRID.dx;
+        var gy = d.home.y + (gi + 0.5) * VILLAGE_GRID.dy;
+        ctx.moveTo(gx, d.home.y - VILLAGE_GRID.dy * 2.5); ctx.lineTo(gx, d.home.y + VILLAGE_GRID.dy * 2.5);
+        ctx.moveTo(d.home.x - VILLAGE_GRID.dx * 2.5, gy); ctx.lineTo(d.home.x + VILLAGE_GRID.dx * 2.5, gy);
       }
       ctx.stroke();
     });
@@ -9599,8 +9565,8 @@
     var nakD = VILLAGE.districts[1];
     for (var p = 0; p < 20; p++) {
       var pcx = (p % 5) - 2, pcy = Math.floor(p / 5) - 2;
-      var ppx = nakD.x + (pcx + 0.5) * VILLAGE_GRID.dx;
-      var ppy = nakD.y + (pcy + 0.5) * VILLAGE_GRID.dy;
+      var ppx = nakD.x + (pcx + 0.5) * 272;
+      var ppy = nakD.y + (pcy + 0.5) * 240;
       var onPremium = VILLAGE_PREMIUM_PLOTS.some(function (pp) {
         return Math.abs(ppx - pp.x) < 170 && Math.abs(ppy - pp.y) < 140; });
       if (!onPremium) palm(ctx, ppx, ppy, 0.85, sway + p * 0.01);
@@ -9621,12 +9587,12 @@
         ["#174F4A", "#8f4520", "#C79A3B"][ms % 3], "#f0b35e", false);
     // well square disc
     ctx.fillStyle = "rgba(230,211,163,0.85)";
-    ctx.beginPath(); ctx.ellipse(658, 1320, 190, 110, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(430, 1050, 190, 110, 0, 0, Math.PI * 2); ctx.fill();
     if (count < 100) pill(ctx, 2100, 790, "🔒 " + t("village_milestone_names")[0] +
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // wells: district well + great well milestone ghost
-    drawWell(ctx, 658, 1320, 1, false); // street intersection, bir (same as 3D)
+    drawWell(ctx, 430, 1050, 1, false); // west of plaza, clear of premium (same as 3D)
     drawWell(ctx, 330, 1480, 1.6, count < 500);
     if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
@@ -9650,7 +9616,7 @@
       var pos = housePos({ username: "plot" + plot, plot_index: plot,
         district: VILLAGE.districts[plot % 4].id });
       ctx.strokeStyle = "rgba(143,79,48,0.55)"; ctx.lineWidth = 3;
-      ctx.strokeRect(pos.x - 128, pos.y - 112, 256, 224); // reserved plot
+      ctx.strokeRect(pos.x - 256, pos.y - 224, 512, 448); // reserved plot
       ctx.fillStyle = "rgba(169,111,53,0.45)";
       ctx.beginPath(); ctx.arc(pos.x, pos.y - 8, 5, 0, Math.PI * 2); ctx.fill();
     }
