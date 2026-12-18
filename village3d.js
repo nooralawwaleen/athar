@@ -277,7 +277,7 @@
   // no tent of any kind stands inside the wall except premium
   // plots and the palace.
   var SPECIAL_TENTS = [
-    { id: "guest", x: 1805, y: 2455 }, { id: "treasure", x: 595, y: 2455 }
+    { id: "guest", x: 1805, y: 2280 }, { id: "treasure", x: 595, y: 2280 }
   ];
   function inSpecialTent(x, y) {
     return SPECIAL_TENTS.some(function (s) {
@@ -326,15 +326,33 @@
       var cx = (x - q.x) / 2100, cy = (y - q.y) / 1700;
       if (cx * cx + cy * cy < 1) return true;
       if (q.id === "baghdad") {
+        // wide band: tent + evolution footprint clear of the wall ring
         var n = quarterNorm(q, x, y);
-        if (n > 0.965 && n < 1.035) return true;
+        if (n > 0.90 && n < 1.10) return true;
       } else if (q.id === "damascus") {
-        if (Math.abs(x - q.x) < 4600 && Math.abs(y - (q.y + 2500)) < 430)
+        if (Math.abs(x - q.x) < 4920 && Math.abs(y - (q.y + 2500)) < 750)
           return true;
       } else if (q.id === "cordoba") {
-        if (Math.abs(x - q.x) < 5200 && Math.abs(y - (q.y + 2900)) < 530)
+        if (Math.abs(x - q.x) < 5520 && Math.abs(y - (q.y + 2900)) < 850)
           return true;
       }
+    }
+    return false;
+  }
+  // Avenues centre -> Atlas quarters are real streets (owner audit
+  // 2026-12-18 05:52 «في بيوت داخلة على الشوارع»): no tent centre
+  // within 380 map units of the avenue line, so the tent AND its
+  // full evolution footprint (grand house 416x352) stay off the
+  // 187-wide avenue surface.
+  function onQuarterAvenue(x, y) {
+    for (var i = 0; i < QUARTERS.length; i++) {
+      var q = QUARTERS[i];
+      var dx = q.x - CITY.cx, dy = q.y - CITY.cy;
+      var len = Math.hypot(dx, dy);
+      var t = ((x - CITY.cx) * dx + (y - CITY.cy) * dy) / len;
+      if (t < 0 || t > len) continue;
+      var d = Math.abs((x - CITY.cx) * dy - (y - CITY.cy) * dx) / len;
+      if (d < 380) return true;
     }
     return false;
   }
@@ -485,11 +503,12 @@
     if (insideWall(wx, wy, 1.22)) return true;       // walled centre
     var diag = Math.min(Math.abs(dy - 0.554 * dx),
       Math.abs(dy + 0.554 * dx)) / 1.143;
-    if (diag < 352) return true;                     // diagonal avenues
+    if (diag < 440) return true;                     // diagonal avenues (footprint-clear)
     if (Math.abs(wx - riverX(wy)) < 1100) return true;
     if (Math.abs(wx - wadiX(wy)) < 800) return true;
     if (inFarm(wx, wy) || inVenue(wx, wy) ||
         inQuarterLandmark(wx, wy) || inFuturePlot(wx, wy) ||
+        onQuarterAvenue(wx, wy) ||
         inSpecialTent(wx, wy)) return true;
     var msx = (wx - 2500) / 1100, msy = (wy - 1580) / 900;
     if (msx * msx + msy * msy < 1) return true;      // souq buffer
@@ -557,12 +576,13 @@
         if (norm > 1.30 && norm < 1.39) continue;     // ring avenue
         var diag = Math.min(Math.abs(dy - 0.554 * dx),
           Math.abs(dy + 0.554 * dx)) / 1.143;
-        if (diag < 352) continue;                      // diagonal avenues
+        if (diag < 440) continue;                      // diagonal avenues (footprint-clear)
         if (Math.abs(wx - riverX(wy)) < 1100) continue;  // river + banks
         if (Math.abs(wx - wadiX(wy)) < 800) continue;    // dry wadi
         if (inFarm(wx, wy)) continue;                    // farm valleys
         if (inVenue(wx, wy)) continue;                   // locked venue plots
         if (inQuarterLandmark(wx, wy)) continue;         // Atlas landmarks
+        if (onQuarterAvenue(wx, wy)) continue;           // quarter avenues
         if (inFuturePlot(wx, wy)) continue;              // future land
         if (inSpecialTent(wx, wy)) continue;             // guest/treasure tents
         // Market buffer (owner 2026-12-18): no waiting houses inside
@@ -1019,17 +1039,26 @@
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.015, p.z);
         tint.receiveShadow = true; scene.add(tint);
         for (var gi = -2; gi <= 2; gi++) {
-          street(p.x + (gi + 0.5) * GSX, p.z, 2.1, GSZ * 4.2, true);
-          street(p.x, p.z + (gi + 0.5) * GSZ, 2.1, GSX * 4.2, false);
+          street(p.x + (gi + 0.5) * GSX, p.z, 1.6, GSZ * 4.2, true);
+          street(p.x, p.z + (gi + 0.5) * GSZ, 1.6, GSX * 4.2, false);
         }
       });
-      street(0, 0, 4.2, 94, true);   // north-south avenue
-      street(0, 0, 4.2, 126, false);  // east-west avenue
-      // packed-earth square plaza (dirt only, no paving/fountain)
-      var plaza = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 9.6),
+      // Tidy centre axis (owner 2026-12-18 05:53 «رتب المنتصف بشكل
+      // ارتب»): straight paths only — mosque (north) -> plaza +
+      // monument (centre, map y=1010) -> Beit al-Noor palace
+      // (south); well (west) -> plaza -> souq (east) on one line.
+      // Paths stop at the plaza and never cross premium plots.
+      street(0, -6.4, 2.4, 12.8, true);        // mosque -> plaza
+      street(0, 8.6, 2.4, 6.2, true);          // plaza -> palace
+      street(-9.6, 2.73, 2.4, 19.2, false);    // well -> plaza
+      street(9.6, 2.73, 2.4, 19.2, false);     // plaza -> souq
+      // packed-earth square plaza south of the mosque sahn, clear
+      // of both premium columns (map 925..1475 x 867..1153)
+      var plaza = new THREE.Mesh(new THREE.PlaneGeometry(10, 5.2),
         new THREE.MeshStandardMaterial({ color: 0xd9c49a, roughness: 1,
           transparent: true, opacity: 0.82, depthWrite: false }));
-      plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.028;
+      plaza.rotation.x = -Math.PI / 2;
+      plaza.position.set(0, 0.028, 2.73);
       plaza.receiveShadow = true; scene.add(plaza);
       // sahn-style diamond inlay + benches + lanterns around the plaza
       // Clear ring around منارة أَثَر: gold-edged circle, nothing inside.
@@ -1037,14 +1066,14 @@
         new THREE.MeshStandardMaterial({ color: 0xc79a3b, roughness: 0.7,
           transparent: true, opacity: 0.85, depthWrite: false,
           side: THREE.DoubleSide }));
-      monRing.rotation.x = -Math.PI / 2; monRing.position.y = 0.04;
+      monRing.rotation.x = -Math.PI / 2; monRing.position.set(0, 0.04, 2.73);
       monRing.receiveShadow = true; scene.add(monRing);
       var monDisc = new THREE.Mesh(new THREE.CircleGeometry(3.1, 40),
         new THREE.MeshStandardMaterial({ color: 0xe6d3a3, roughness: 1,
           transparent: true, opacity: 0.9, depthWrite: false }));
-      monDisc.rotation.x = -Math.PI / 2; monDisc.position.y = 0.035;
+      monDisc.rotation.x = -Math.PI / 2; monDisc.position.set(0, 0.035, 2.73);
       monDisc.receiveShadow = true; scene.add(monDisc);
-      [[-5.9, -4.0], [5.9, -4.0], [-5.9, 4.0], [5.9, 4.0]].forEach(function (bp) {
+      [[-4.4, 0.6], [4.4, 0.6], [-4.4, 4.9], [4.4, 4.9]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
         box(0.16, 0.42, 0.44, mat(0x5d3d1e), bp[0] - 0.65, 0.21, bp[1]);
@@ -1062,7 +1091,7 @@
       buildPremiumPlots(M);
       // well west of the plaza, clear of premium plots (centre
       // pass 2026-12-18); market stalls arrive later via events
-      buildWell(-14, 3.45, 2, false); // map (430, 1050)
+      buildWell(-14, 2.73, 2, false); // map (430, 1010), on the centre axis
       // palm grove (nakhil) on street intersections + avenue palms
       var nak = to3D(opts.districts[1]);
       for (var pI = 0; pI < 20; pI++) {
@@ -1252,10 +1281,14 @@
       QUARTERS.forEach(function (q) {
         var c = to3D(q);
         var len = Math.hypot(c.x, c.z);
-        var ave = new THREE.Mesh(new THREE.PlaneGeometry(3.4, len), aveMat2);
+        // avenue starts at its wall gate, not under the centre
+        var tGate = 1 / Math.hypot((q.x - CITY.cx) / WALL.rx,
+          (q.y - CITY.cy) / WALL.ry);
+        var segLen = len * (1 - tGate);
+        var ave = new THREE.Mesh(new THREE.PlaneGeometry(3.4, segLen), aveMat2);
         ave.rotation.x = -Math.PI / 2;
         ave.rotation.z = Math.atan2(c.x, c.z) + Math.PI;
-        ave.position.set(c.x / 2, 0.026, c.z / 2);
+        ave.position.set(c.x * (1 + tGate) / 2, 0.026, c.z * (1 + tGate) / 2);
         ave.receiveShadow = true; scene.add(ave);
         // palms flanking the avenue outside the wall
         for (var pi = 1; pi <= 5; pi++) {
@@ -1384,7 +1417,7 @@
           // yard frame around the centred tent, neighbours clear
           dummy.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
           dummy.position.set(p.x, 0.03, p.z);
-          dummy.scale.set(CITY.pitchX / WORLD_SCALE * 1.32, CITY.pitchY / WORLD_SCALE * 1.32, 1);
+          dummy.scale.set(CITY.pitchX / WORLD_SCALE * 1.05, CITY.pitchY / WORLD_SCALE * 1.05, 1);
           dummy.updateMatrix(); band.setMatrixAt(i, dummy.matrix);
           band.setColorAt(i, color.setHex(0xb98a4a).offsetHSL(0, 0, (h.seed - 0.5) * 0.05));
           dummy.rotation.set(0, 0, 0);
@@ -1426,7 +1459,17 @@
       // individual waiting houses appear when zoomed in.
       var blocks = {};
       L.houses.forEach(function (h) {
-        var key = Math.floor(h.gx / 5) + "," + Math.floor(h.gy / 4);
+        // split blocks by avenue sides so a far-zoom slab never
+        // bridges a main/diagonal/quarter avenue or the ring
+        var dx = h.x - CITY.cx, dy = h.y - CITY.cy;
+        var side = (dx > 0 ? 1 : 0) + (dy > 0 ? 2 : 0) +
+          (dy - 0.554 * dx > 0 ? 4 : 0) + (dy + 0.554 * dx > 0 ? 8 : 0) +
+          (Math.hypot(dx / CITY.coreRx, dy / CITY.coreRy) > 1.345 ? 16 : 0);
+        QUARTERS.forEach(function (q, qi) {
+          if (dx * (q.y - CITY.cy) - dy * (q.x - CITY.cx) > 0)
+            side += 32 << qi;
+        });
+        var key = Math.floor(h.gx / 5) + "," + Math.floor(h.gy / 4) + "," + side;
         var b = blocks[key] || (blocks[key] = { n: 0, x0: 1e12, x1: -1e12,
           y0: 1e12, y1: -1e12, h: 0, color: h.color });
         b.n++; b.h += h.h;
@@ -1442,7 +1485,7 @@
         var ht = (b.h / b.n) / WORLD_SCALE;
         dummy.rotation.set(0, 0, 0);
         dummy.position.set(p.x, ht / 2, p.z);
-        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE, ht, (b.y1 - b.y0) / WORLD_SCALE);
+        dummy.scale.set((b.x1 - b.x0) / WORLD_SCALE * 0.94, ht, (b.y1 - b.y0) / WORLD_SCALE * 0.94);
         dummy.updateMatrix(); cityBlockMesh.setMatrixAt(i, dummy.matrix);
         cityBlockMesh.setColorAt(i, color.setHex(b.color).offsetHSL(0, 0.02, -0.04));
       });
@@ -1508,11 +1551,33 @@
       }
       var cityW = CITY.coreRx * L.maxNorm * 2 / WORLD_SCALE;
       var cityD = CITY.coreRy * L.maxNorm * 2 / WORLD_SCALE;
-      avenue(624 / WORLD_SCALE, cityD, 0, 0, 0);
-      avenue(528 / WORLD_SCALE, cityW, 0, 0, Math.PI / 2);
+      // Avenues stop at the wall (audit 2026-12-18): no street
+      // surface runs under the mosque/plaza/premium/palace centre;
+      // straight centre paths (above) take over inside.
+      var wallRxW = WALL.rx / WORLD_SCALE, wallRyW = WALL.ry / WORLD_SCALE;
+      [-1, 1].forEach(function (sgn) {
+        avenue(624 / WORLD_SCALE, cityD / 2 - wallRyW, 0,
+          sgn * (wallRyW + (cityD / 2 - wallRyW) / 2), 0);
+        avenue(528 / WORLD_SCALE, cityW / 2 - wallRxW,
+          sgn * (wallRxW + (cityW / 2 - wallRxW) / 2), 0, Math.PI / 2);
+      });
       var diagLen = Math.hypot(cityW, cityD) * 0.92;
-      avenue(352 / WORLD_SCALE, diagLen, 0, 0, Math.atan2(0.554, 1));
-      avenue(352 / WORLD_SCALE, diagLen, 0, 0, -Math.atan2(0.554, 1));
+      var diagStop = 2040 / WORLD_SCALE; // ellipse norm 1.22 on the diagonal
+      // Avenue plane length direction after rotX=-90/rotZ=yaw is
+      // (-sin yaw, -cos yaw); pick yaw so the rendered diagonal
+      // truly runs dy = ±0.554 dx like the layout exclusion
+      // (audit 2026-12-18: the old yaw rendered dy = ±1.8 dx,
+      // straight through tent blocks).
+      [1, -1].forEach(function (slope) {
+        var dirx = 1 / 1.143, dirz = slope * 0.554 / 1.143;
+        var yaw = Math.atan2(-dirx, -dirz);
+        [-1, 1].forEach(function (sgn) {
+          var segLen = diagLen / 2 - diagStop;
+          var mid = diagStop + segLen / 2;
+          avenue(352 / WORLD_SCALE, segLen,
+            sgn * dirx * mid, sgn * dirz * mid, yaw);
+        });
+      });
       var ringAve = new THREE.Mesh(new THREE.RingGeometry(0.968, 1.032, 110),
         aveMat);
       ringAve.rotation.x = -Math.PI / 2;
@@ -1561,14 +1626,14 @@
       gardenMeshes = [gMesh, trunk, canopy];
       // market street: stalls lining the east avenue near the square
       for (var mi = 0; mi < 8; mi++) {
-        buildStall(9.2 + mi * 3.8, (mi % 2 ? 4.2 : -4.2), 1.64,
+        buildStall(13.5 + mi * 3.8, 5.6, 1.64,
           [0x177e70, 0xb4653a, 0xd9a441][mi % 3], 0xf2d492, false);
       }
       // well square: packed-earth disc + benches around the bir well
       var wellSq = new THREE.Mesh(new THREE.CircleGeometry(4.6, 26),
         new THREE.MeshLambertMaterial({ color: 0xe6d3a3 }));
       wellSq.rotation.x = -Math.PI / 2;
-      wellSq.position.set(-14, 0.022, 3.45);
+      wellSq.position.set(-14, 0.022, 2.73);
       scene.add(wellSq);
       // District places, readable per quadrant:
       // بستان النخيل palm grove, سوق المدينة stall rows,
@@ -1587,7 +1652,7 @@
       // Friday market (Asia/Dubai): extra stall rows wake on Fridays
       var friday = isFridayDubai();
       for (var fs = 0; fs < 8; fs++) {
-        var fst = buildStall(9.2 + fs * 3.8, (fs % 2 ? 9.2 : -9.2), 1.64,
+        var fst = buildStall(13.5 + fs * 3.8, 8.8, 1.64,
           [0xb3402e, 0xd9a441, 0x177e70][fs % 3], 0xf2d492, false);
         fst.visible = friday; fridayStalls.push(fst);
       }
@@ -1717,7 +1782,7 @@
       // vendors behind market stalls
       var stallSpots = [];
       for (var mi = 0; mi < 8; mi++)
-        stallSpots.push([9.2 + mi * 3.8, (mi % 2 ? 4.2 : -4.2)]);
+        stallSpots.push([13.5 + mi * 3.8, 5.6]);
       var souqP = to3D(opts.districts[2]);
       for (var sp2 = 0; sp2 < 6; sp2++)
         stallSpots.push([souqP.x - 10 + sp2 * 4.2, souqP.z + 7.2]);
@@ -1727,7 +1792,7 @@
       });
       for (var ci = 0; ci < 4; ci++) caravan.push(camel(2.1 - ci * 0.12));
       // golden guest tent at the plaza edge + label
-      guestTent = new THREE.Group(); guestTent.position.set(11, 0, 29);
+      guestTent = new THREE.Group(); guestTent.position.set(11, 0, 25.82);
       guestTent.scale.set(1.7, 1.7, 1.7); // outside south gate, no tents inside wall
       var gGeo = new THREE.ConeGeometry(1.9, 3.8, 4); gGeo.rotateY(Math.PI / 4);
       var gTent = new THREE.Mesh(gGeo, mat(0xd9a441, { flatShading: true,
@@ -1740,12 +1805,12 @@
         var gl = makeSign(opts.guestLabel ? opts.guestLabel() : "",
           { bg: "rgba(46,31,14,0.94)", fg: "#F2D492",
             border: "rgba(217,168,92,0.95)" }, 11.2);
-        if (gl) { gl.position.set(11, 10.6, 29); scene.add(gl); }
+        if (gl) { gl.position.set(11, 10.6, 25.82); scene.add(gl); }
       } catch (e) {}
       // Atlas treasure golden tent (today's winner on this device,
       // labelled as local in app.js copy) at the plaza west edge.
       treasureTent = new THREE.Group();
-      treasureTent.position.set(-11, 0, 29);
+      treasureTent.position.set(-11, 0, 25.82);
       treasureTent.scale.set(1.7, 1.7, 1.7);
       var tGeo = new THREE.ConeGeometry(2.1, 4.2, 4); tGeo.rotateY(Math.PI / 4);
       var tTent = new THREE.Mesh(tGeo, mat(0xe8b83e, { flatShading: true,
@@ -2380,7 +2445,7 @@
       crown.castShadow = false;
       box(0.8, 0.14, 0.8, mat(0xa8741f), 0, y + 0.87, 0, g);
       g.scale.set(1.35, 1.35, 1.35);
-      g.position.set(0, 0, 0);
+      g.position.set(0, 0, 2.73); // plaza heart, map (1200, 1010)
       scene.add(g); monumentGroup = g;
       updateMonument(true);
     }
@@ -2399,7 +2464,7 @@
         { bg: "rgba(122,90,18,0.96)", fg: "#FFE9A8",
           border: "rgba(255,215,102,0.95)" }, 12);
       if (battleBanner) {
-        battleBanner.position.set(0, 19.5, 0);
+        battleBanner.position.set(0, 19.5, 2.73);
         scene.add(battleBanner);
       }
     }
@@ -2417,7 +2482,7 @@
         monumentSign = makeSign(label,
           { bg: "rgba(23,42,36,0.94)", fg: "#F2D492", border: "rgba(199,154,59,0.9)" }, 10.8);
         if (monumentSign) {
-          monumentSign.position.set(0, 15.5, 0);
+          monumentSign.position.set(0, 15.5, 2.73);
           scene.add(monumentSign);
         }
       }
@@ -2835,17 +2900,17 @@
       // Capital Tower game): marker pill at the plaza + tap = locked.
       var monGame = { id: "monument", icon: "🗼", ar: "لعبة منارة أَثَر",
         en: "Athar Minaret Game", gamesAr: ["لعبة منارة أَثَر"],
-        gamesEn: ["Athar Minaret Game"], x: 1200, y: 860, locked: true };
+        gamesEn: ["Athar Minaret Game"], x: 1200, y: 1010, locked: true };
       var mgLabel = opts.monumentGameLabel ? opts.monumentGameLabel() :
         ("🔒 " + (lang === "en" ? "Minaret Game · Coming soon" : "لعبة المنارة · قريبًا"));
       var mgSign = makeSign(mgLabel,
         { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e",
           border: "rgba(217,168,92,0.95)" }, 10.4);
-      if (mgSign) { mgSign.position.set(11.2, 6.2, 8.8); scene.add(mgSign);
+      if (mgSign) { mgSign.position.set(6.8, 6.2, 6.4); scene.add(mgSign);
         venueSigns.push({ sign: mgSign, venue: monGame }); }
       var mgHit = new THREE.Mesh(new THREE.BoxGeometry(9.2, 10, 9.2),
         new THREE.MeshBasicMaterial({ visible: false }));
-      mgHit.position.set(11.2, 5, 8.8);
+      mgHit.position.set(6.8, 5, 6.4);
       mgHit.userData.venue = monGame;
       scene.add(mgHit); venueHitMeshes.push(mgHit);
     }
@@ -3427,7 +3492,7 @@
         });
         // gold sign, always visible
         var sign = makeSign(opts.premiumLabel ? opts.premiumLabel(plot) : "⭐ Premium " + plot.n,
-          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.6);
+          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.0);
         if (sign) {
           sign.position.set(p.x, 4.9, p.z);
           sign.renderOrder = 26;
@@ -3450,7 +3515,7 @@
         scene.remove(item.sprite);
         var sign = makeSign(opts.premiumLabel ? opts.premiumLabel(item.plot)
             : "⭐ Premium " + item.plot.n,
-          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.6);
+          { bg: "rgba(46,31,14,0.94)", fg: "#f0b35e", border: "rgba(217,168,92,0.95)" }, 3.0);
         if (sign) {
           sign.position.copy(pos); sign.renderOrder = 26;
           item.sprite = sign; scene.add(sign);
@@ -3466,12 +3531,12 @@
       var count = houses.length, names = opts.milestoneNames();
       shared.milestoneSigns = [];
       // grand market (100)
-      var gm = to3D({ x: 2100, y: 920 });
+      var gm = to3D({ x: 1970, y: 1010 });
       buildStall(gm.x, gm.z, 1.7, "#8F4520", "#E09A3E", count < opts.milestones[0]);
       if (count < opts.milestones[0]) shared.milestoneSigns.push(
         ghostSign("" + names[0] + " · " + opts.milestones[0], gm.x, 4.6, gm.z));
       // great well (500)
-      var gw = to3D({ x: 330, y: 1480 });
+      var gw = to3D({ x: 430, y: 1480 });
       buildWell(gw.x, gw.z, 1.7, count < opts.milestones[1]);
       if (count < opts.milestones[1]) shared.milestoneSigns.push(
         ghostSign("" + names[1] + " · " + opts.milestones[1], gw.x, 5.2, gw.z));
@@ -3479,7 +3544,7 @@
       // by buildWallAndAvenues (owner 2026-12-18 02:45); the old
       // ghost square milestone wall is gone.
       // oasis (5000)
-      var oa = to3D({ x: 2130, y: 1440 });
+      var oa = to3D({ x: 1970, y: 1480 });
       var pond = new THREE.Mesh(new THREE.CircleGeometry(3.4, 30),
         new THREE.MeshStandardMaterial({ color: 0x1f6b5e, roughness: 0.25,
           transparent: true, opacity: count < opts.milestones[3] ? 0.42 : 0.92,
@@ -3670,14 +3735,14 @@
           dummy.scale.set(1.92, 2.88, 1); dummy.updateMatrix();
           door.setMatrixAt(i, dummy.matrix);
           door.setColorAt(i, color.setHex(0x5d3d1e));
-          place(carpet, i, 0, 0.04, td / 2 + 2.4, 2.4, 0.08, 4.4);
+          place(carpet, i, 0, 0.04, td / 2 + 0.55, 2.4, 0.08, 1.1);
           [-2.4, 2.4].forEach(function (lx, lI) {
             place(doorLamp, i * 2 + lI, lx, 2.4, td / 2 + 1.12, 0.72, 1.12, 0.72);
             place(lampCap, i * 2 + lI, lx, 3.2, td / 2 + 1.12, 1.04, 0.32, 1.04);
           });
           for (var stp2 = 0; stp2 < 3; stp2++)
-            place(stepStone, i * 3 + stp2, 0, 0.04,
-              td / 2 + 5.2 + stp2 * 1.92, 2.72 - stp2 * 0.4, 0.08, 1.6);
+            place(stepStone, i * 3 + stp2, (stp2 - 1) * 1.9, 0.04,
+              td / 2 + 0.45, 1.7 - stp2 * 0.25, 0.08, 0.6);
           place(pot, i * 2, 3.2, 0.72, td / 2 + 1.28, 1.28, 1.44, 1.28);
           pot.setColorAt(i * 2, color.setHex(0xa85f38));
           place(pot, i * 2 + 1, -3.2, 0.56, td / 2 + 1.2, 1.04, 1.12, 1.04);

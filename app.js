@@ -3815,7 +3815,7 @@
   // the ghost preview below already draws that grander house.
   var PREMIUM_HOUSE_STYLE = {
     id: "premium", scale: 1.414, dome: true, tower: true, garden: true,
-    courtyard: true, plotW: 260, plotH: 200,
+    courtyard: true, plotW: 260, plotH: 180,
     sign: "gold", wall: "#e3b45e", roof: "#8a5a12", domeColor: "#14524B",
     trim: "#C79A3B"
   };
@@ -3851,9 +3851,11 @@
   // is 260x200 map units for garden + spacious courtyard (حوش).
   // Straight columns at x=800/1600, rows 235 apart so plots never
   // touch, clear of founders, mosque, plaza and the House of Noor.
+  // Rows respaced 2026-12-18 (centre tidy): aligned columns, clear
+  // of the east-west centre path (y=1010) and the plaza.
   var VILLAGE_PREMIUM_PLOTS = [
-    [1600, 390], [1600, 625], [1600, 860], [1600, 1095], [1600, 1330],
-    [800, 1330], [800, 1095], [800, 860], [800, 625], [800, 390]
+    [1600, 300], [1600, 505], [1600, 710], [1600, 1245], [1600, 1450],
+    [800, 1450], [800, 1245], [800, 710], [800, 505], [800, 300]
   ].map(function (xy, i) {
     return { n: i + 1, x: xy[0], y: xy[1], premium: true,
       status: "reserved", style: PREMIUM_HOUSE_STYLE.id };
@@ -5060,7 +5062,7 @@
     track("village_landmark", id);
     if (id === "mosque") { gotoGuidePlace("mosque"); return; }
     if (id === "monument") {
-      flyVillageTo(1200, 860, 0.5); openMonumentSheet(); return;
+      flyVillageTo(1200, 1010, 0.5); openMonumentSheet(); return;
     }
     if (id === "souq") {
       flyVillageTo(1850, 1220, 0.55);
@@ -7413,8 +7415,8 @@
       gotoLandmark(id); return;
     }
     if (id.indexOf("quarter:") === 0) { gotoQuarter(id.slice(8)); return; }
-    if (id === "well") flyVillageTo(430, 1050, Math.max(villageCam.scale, 0.8));
-    else if (id === "plaza") flyVillageTo(1200, 860, 0.78);
+    if (id === "well") flyVillageTo(430, 1010, Math.max(villageCam.scale, 0.8));
+    else if (id === "plaza") flyVillageTo(1200, 1010, 0.78);
     else if (id === "premium") flyVillageTo(1200, 860, 0.6);
     else if (id.indexOf("district:") === 0) {
       var d = villageDistrict(id.slice(9));
@@ -9066,7 +9068,9 @@
     // avenues centre -> Atlas quarters
     g.lineWidth = 190; g.beginPath();
     villageQuarters().forEach(function (q) {
-      g.moveTo(1200, 860); g.lineTo(q.x, q.y);
+      var tg = 1 / Math.hypot((q.x - 1200) / 1750, (q.y - 860) / 1250);
+      g.moveTo(1200 + (q.x - 1200) * tg, 860 + (q.y - 860) * tg);
+      g.lineTo(q.x, q.y);
     });
     g.stroke();
     // distant mountain ridges + horizon depth
@@ -9219,7 +9223,9 @@
     ctx.moveTo(vx0, 860); ctx.lineTo(vx1, 860); ctx.stroke();
     ctx.lineWidth = 190; ctx.beginPath();
     villageQuarters().forEach(function (q) {
-      ctx.moveTo(1200, 860); ctx.lineTo(q.x, q.y);
+      var tg2 = 1 / Math.hypot((q.x - 1200) / 1750, (q.y - 860) / 1250);
+      ctx.moveTo(1200 + (q.x - 1200) * tg2, 860 + (q.y - 860) * tg2);
+      ctx.lineTo(q.x, q.y);
     });
     ctx.stroke();
     ctx.lineWidth = 320; ctx.beginPath();
@@ -9509,7 +9515,7 @@
     ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk);
     ctx.lineWidth = 64;
     ctx.beginPath();
-    ctx.moveTo(60, VILLAGE.center.y); ctx.lineTo(2340, VILLAGE.center.y);
+    ctx.moveTo(60, 1010); ctx.lineTo(2340, 1010);
     ctx.moveTo(VILLAGE.center.x, 120); ctx.lineTo(VILLAGE.center.x, 1600);
     ctx.stroke();
     ctx.lineWidth = 72; // wider dirt streets
@@ -9526,14 +9532,14 @@
     var count = villageHouses.length;
     // square plaza
     ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);
-    ctx.fillRect(1200 - 205, 860 - 150, 410, 300);
+    ctx.fillRect(1200 - 275, 1010 - 143, 550, 286);
     // plaza lamps at the square's corners/edges: globes by day,
     // warm halos at night
-    var lampPts = [[-235, -170], [0, -185], [235, -170], [250, 0],
-      [235, 170], [0, 185], [-235, 170], [-250, 0]];
+    var lampPts = [[-260, -128], [0, -143], [260, -128], [275, 0],
+      [260, 128], [0, 143], [-260, 128], [-275, 0]];
     for (var li = 0; li < lampPts.length; li++) {
       var lx = 1200 + lampPts[li][0];
-      var ly = 860 + lampPts[li][1];
+      var ly = 1010 + lampPts[li][1];
       ctx.strokeStyle = "#5f3a20"; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly - 44); ctx.stroke();
       ctx.save();
@@ -9545,11 +9551,11 @@
       ctx.restore();
     }
     ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
-    ctx.strokeRect(1200 - 205, 860 - 150, 410, 300);
-    ctx.strokeRect(1200 - 130, 860 - 95, 260, 190);
-    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 860, 44, 26); ctx.fill();
+    ctx.strokeRect(1200 - 275, 1010 - 143, 550, 286);
+    ctx.strokeRect(1200 - 160, 1010 - 90, 320, 180);
+    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 1010, 44, 26); ctx.fill();
     ctx.fillStyle = "rgba(255,249,234,0.85)";
-    ctx.beginPath(); ctx.arc(1200, 838, 7 + Math.sin(time / 300) * 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1200, 988, 7 + Math.sin(time / 300) * 1.6, 0, Math.PI * 2); ctx.fill();
     // scattered rocks / tufts / flowers (deterministic)
     var r3 = seededRand(99);
     for (var j = 0; j < 130; j++) {
@@ -9588,30 +9594,30 @@
     drawStall(ctx, 1958, 1120, 1, "#174F4A", "#f0b35e", false);
     drawStall(ctx, 1958, 1320, 1.05, "#8f4520", "#f0b35e", false);
     drawStall(ctx, 1958, 920, 0.95, "#C79A3B", "#f0b35e", false);
-    drawStall(ctx, 2100, 920, 1.5, "#8F4520", "#E09A3E", count < 100);
+    drawStall(ctx, 1970, 1010, 1.5, "#8F4520", "#E09A3E", count < 100);
     // market street along the east avenue near the square
     for (var ms = 0; ms < 6; ms++)
-      drawStall(ctx, 1520 + ms * 150, ms % 2 ? 985 : 735, 0.72,
+      drawStall(ctx, 1650 + ms * 150, 1168, 0.72,
         ["#174F4A", "#8f4520", "#C79A3B"][ms % 3], "#f0b35e", false);
     // well square disc
     ctx.fillStyle = "rgba(230,211,163,0.85)";
-    ctx.beginPath(); ctx.ellipse(430, 1050, 190, 110, 0, 0, Math.PI * 2); ctx.fill();
-    if (count < 100) pill(ctx, 2100, 790, "🔒 " + t("village_milestone_names")[0] +
+    ctx.beginPath(); ctx.ellipse(430, 1010, 190, 110, 0, 0, Math.PI * 2); ctx.fill();
+    if (count < 100) pill(ctx, 1970, 880, "🔒 " + t("village_milestone_names")[0] +
       " · " + VILLAGE.milestones[0], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // wells: district well + great well milestone ghost
-    drawWell(ctx, 430, 1050, 1, false); // west of plaza, clear of premium (same as 3D)
-    drawWell(ctx, 330, 1480, 1.6, count < 500);
-    if (count < 500) pill(ctx, 330, 1290, "🔒 " + t("village_milestone_names")[1] +
+    drawWell(ctx, 430, 1010, 1, false); // west of plaza, clear of premium (same as 3D)
+    drawWell(ctx, 430, 1480, 1.6, count < 500);
+    if (count < 500) pill(ctx, 430, 1290, "🔒 " + t("village_milestone_names")[1] +
       " · " + VILLAGE.milestones[1], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     // oasis milestone ghost
     ctx.save(); if (count < 5000) ctx.globalAlpha = 0.45;
-    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 2130, 1440, 190, 82); ctx.fill();
-    ctx.fillStyle = "rgba(255,249,234,0.5)"; ellipse(ctx, 2080, 1422, 90, 30); ctx.fill();
+    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1970, 1480, 190, 82); ctx.fill();
+    ctx.fillStyle = "rgba(255,249,234,0.5)"; ellipse(ctx, 1920, 1462, 90, 30); ctx.fill();
     ctx.restore();
-    palm(ctx, 1980, 1400, 1.1, sway); palm(ctx, 2280, 1410, 1, sway + 0.02);
-    if (count < 5000) pill(ctx, 2130, 1300, "🔒 " + t("village_milestone_names")[3] +
+    palm(ctx, 1820, 1440, 1.1, sway); palm(ctx, 2120, 1450, 1, sway + 0.02);
+    if (count < 5000) pill(ctx, 1970, 1340, "🔒 " + t("village_milestone_names")[3] +
       " · " + VILLAGE.milestones[3], "700 23px Tajawal, sans-serif",
       "rgba(46,31,14,0.9)", "#f0b35e");
     drawMosque(ctx);
