@@ -4242,8 +4242,8 @@
     if (villageTourRaf) { cancelAnimationFrame(villageTourRaf); villageTourRaf = 0; }
     if (!on) return;
     villageTourStart = performance.now();
-    var keys = [[-31600, 860, 0.035], [1200, 860, 0.06], [9800, -5200, 0.05],
-      [-7200, -4800, 0.05], [9800, 8400, 0.05], [1200, 860, 0.06]];
+    var keys = [[-31600, 860, 0.035], [1200, 860, 0.06], [9200, -5400, 0.05],
+      [-6800, -5400, 0.05], [9200, 7120, 0.05], [1200, 860, 0.06]];
     var step = function (now) {
       if (!villageTouring) { villageTourRaf = 0; return; }
       if (currentPage !== "village") {
