@@ -330,6 +330,7 @@
       village_follow_btn: "📸 علّق على مقطع القرية في إنستغرام",
       village_build_btn: "🏠 ابنِ بيتي الآن",
       village_invalid: "اليوزر غير صحيح: حروف إنجليزية وأرقام ونقطة وشرطة سفلية فقط، حتى 30 حرفًا.",
+      village_number_invalid: "رقم الخيمة غير موجود: أرقام القرية من 1 إلى 60,000.",
       village_claim_h: "🏠 ابنِ بيتي",
       village_owned_h: "🏠 عندك بيت في قرية أَثَر",
       village_claim_p: "علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen فينحجز رقم بيتك ويظهر في التعداد الجاي. كودك الخاص لمرة واحدة للملكية والتعديل وفتح العالم المفتوح بس، وأنت وحدك تعدّل على بيتك.",
@@ -898,6 +899,7 @@
       village_follow_btn: "📸 Comment on the village clip on Instagram",
       village_build_btn: "🏠 Build my house now",
       village_invalid: "Invalid username: English letters, numbers, dots and underscores only, up to 30 characters.",
+      village_number_invalid: "That tent number does not exist: village numbers run from 1 to 60,000.",
       village_claim_h: "🏠 Build my house",
       village_owned_h: "🏠 You have a house in Athar Village",
       village_claim_p: "Comment “my house + your flag” on the village clip at @nooralawwaleen and your house number is reserved for the next census. Your one-time personal code is only for ownership, editing and the open world — only you can edit your house.",
@@ -7424,8 +7426,14 @@
     var box = $("#villageSearchMsg"); if (!box) return;
     var st = villageSearchState;
     if (!st) { box.innerHTML = ""; return; }
-    if (st.kind === "invalid") {
-      box.innerHTML = '<p class="village-msg err">' + esc(t("village_invalid")) + "</p>"; return;
+    if (st.kind === "invalid" || st.kind === "invalid-number") {
+      box.innerHTML = '<p class="village-msg err">' +
+        esc(t(st.kind === "invalid-number" ? "village_number_invalid" : "village_invalid")) + "</p>"; return;
+    }
+    if (st.kind === "waiting") {
+      box.innerHTML = '<p class="village-msg ok">⛺ ' +
+        esc(fmt(t("village_waiting_house_h"), null, null, st.u, null)) + "</p>";
+      return;
     }
     if (st.kind === "found") {
       box.innerHTML = '<p class="village-msg ok">' +
@@ -7651,11 +7659,11 @@
         var waiting = window.AtharVillage3D &&
           window.AtharVillage3D.waitingHouseByNumber(num);
         if (waiting) {
-          villageSearchState = { kind: "found", u: String(num) };
+          villageSearchState = { kind: "waiting", u: String(num) };
           renderVillageSearchMsg(); gotoWaitingHouse(waiting);
           track("village_search", "number-waiting"); return waiting;
         }
-        villageSearchState = { kind: "notfound", u: String(num) };
+        villageSearchState = { kind: "invalid-number", u: String(num) };
         renderVillageSearchMsg(); track("village_search", "number-notfound");
         return null;
       });
