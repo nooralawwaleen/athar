@@ -9083,7 +9083,7 @@
       g.setLineDash([]);
     });
     // farm valleys + river/wadi (terrain first, no houses there)
-    var GREENS = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e", "#d9b45c", "#7a9a3e"];
+    var GREENS = ["#2e7a2e", "#55a83e", "#1f6b2e", "#6fbc4a", "#87b83e", "#d9b84a", "#4a9a5e", "#c9a83e"];
     (L.farms || []).forEach(function (f) {
       for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
         for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 480) {
@@ -9104,9 +9104,11 @@
       g2.stroke();
     }
     if (L.riverX) {
-      riverPath(g, L.riverX, 1400, "#4a8a35");
-      riverPath(g, L.riverX, 860, "#3f7a2e");
-      riverPath(g, L.riverX, 660, "#1f7a8c");
+      riverPath(g, L.riverX, 1520, "#1e4d22");
+      riverPath(g, L.riverX, 1040, "#2f6b2a");
+      riverPath(g, L.riverX, 780, "#6b6b38");
+      riverPath(g, L.riverX, 660, "#0e7a9c");
+      riverPath(g, L.riverX, 330, "rgba(6,62,92,0.55)");
       riverPath(g, function (y) { return L.riverX(y) - 120; }, 240, "rgba(180,230,240,0.55)");
       riverPath(g, L.wadiX, 680, "#d9b878");
       riverPath(g, L.wadiX, 340, "#c9a45e");
@@ -9168,7 +9170,7 @@
       }
     }
     // terrain: farm valleys + river/wadi + bridges (visible range)
-    var GREENS2 = ["#4a8a35", "#5a9a3e", "#3f7a2e", "#6aa84a", "#87a83e", "#d9b45c", "#7a9a3e"];
+    var GREENS2 = ["#2e7a2e", "#55a83e", "#1f6b2e", "#6fbc4a", "#87b83e", "#d9b84a", "#4a9a5e", "#c9a83e"];
     (L.farms || []).forEach(function (f) {
       if (f.x + f.rx < vx0 || f.x - f.rx > vx1 || f.y + f.ry < vy0 || f.y - f.ry > vy1) return;
       for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
@@ -9192,9 +9194,10 @@
         }
         ctx.stroke();
       };
-      drawRiver(L.riverX, 1400, "#4a8a35");
-      drawRiver(L.riverX, 860, "#3f7a2e");
-      drawRiver(L.riverX, 660, dnMix("#1f7a8c", "#1a3a5e", nk));
+      drawRiver(L.riverX, 1520, "#1e4d22");
+      drawRiver(L.riverX, 1040, "#2f6b2a");
+      drawRiver(L.riverX, 780, "#6b6b38");
+      drawRiver(L.riverX, 660, dnMix("#0e7a9c", "#123a5e", nk));
       drawRiver(function (y) { return L.riverX(y) - 120; }, 240, "rgba(180,230,240,0.5)");
       drawRiver(L.wadiX, 680, "#d9b878");
       drawRiver(L.wadiX, 340, "#c9a45e");
