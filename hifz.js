@@ -1,7 +1,9 @@
 /* ATHAR — Hifz & recitation (hifz.js)
    Tarteel-inspired, original implementation: memorization mode
-   (hide/reveal ayahs), ayah audio (Mishary Alafasy via AlQuran
-   Cloud / cdn.islamic.network, attributed in UI), repeat ayah or
+   (hide/reveal ayahs), ayah audio (selectable reciter via AlQuran
+   Cloud / cdn.islamic.network, attributed in UI), per-ayah English
+   translation (en.sahih) + tafsir al-muyassar (ar.muyassar),
+   offline surah download (text + audio in Cache API), repeat ayah or
    range, approximate read-and-correct via Web Speech API Arabic
    recognition (word matching only — NOT tajweed AI), voice search,
    hifz plan (daily goal, memorized tracking, streak, fill-in-blank
@@ -14,7 +16,34 @@
 
   var LS = { mem: "athar-hifz-memorized", goal: "athar-hifz-goal",
              days: "athar-hifz-days", theme: "athar-hifz-theme",
-             audio: "athar-hifz-audio-cache" };
+             audio: "athar-hifz-audio-cache",
+             reciter: "athar-hifz-reciter",
+             offline: "athar-quran-offline-surahs" };
+  var API = "https://api.alquran.cloud/v1";
+  /* Verified live 2026-12-19 via api.alquran.cloud/v1/ayah/1:1/<id>
+     and /v1/edition/format/audio. */
+  var RECITERS = [
+    { id: "ar.alafasy", name: "مشاري العفاسي" },
+    { id: "ar.husary", name: "محمود خليل الحصري" },
+    { id: "ar.minshawi", name: "محمد صديق المنشاوي" },
+    { id: "ar.abdulbasitmurattal", name: "عبد الباسط عبد الصمد (مرتل)" }
+  ];
+  var EXTRA = {
+    translation: { edition: "en.sahih", label: "الترجمة",
+      source: "الترجمة: Saheeh International (en.sahih) عبر AlQuran Cloud", dir: "ltr" },
+    tafsir: { edition: "ar.muyassar", label: "التفسير الميسر",
+      source: "التفسير الميسر (ar.muyassar) عبر AlQuran Cloud", dir: "rtl" }
+  };
+  var AUDIO_CACHE = "athar-quran-audio", TEXT_CACHE = "athar-quran-text";
+  function reciterId() {
+    var id = lsGet(LS.reciter, "ar.alafasy");
+    return RECITERS.some(function (r) { return r.id === id; }) ? id : "ar.alafasy";
+  }
+  function reciterName(id) {
+    var r = RECITERS.filter(function (x) { return x.id === (id || reciterId()); })[0];
+    return r ? r.name : "مشاري العفاسي";
+  }
+  function offlineIndex() { return lsGet(LS.offline, {}); }
   function lsGet(k, f) { try { var v = localStorage.getItem(k);
     return v == null ? f : JSON.parse(v); } catch (e) { return f; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -84,6 +113,14 @@
       ".hf-blank{display:inline-block;min-width:64px;border-bottom:2px dashed #c9a227;color:transparent;user-select:none}",
       ".hf-result{font-size:16px;line-height:1.9;color:#243b32}",
       ".hf-note{font-size:13px;color:#8a7a4a;line-height:1.7}",
+      ".hf-extra{margin:8px 0 4px;padding:10px 12px;background:#f7f3e4;border:1px solid #e7dfc9;border-radius:14px;font-size:16px;line-height:1.9;color:#243b32}",
+      ".hf-extra[dir=ltr]{text-align:left;font-size:15px}",
+      ".hf-extra .hf-src{display:block;margin-top:6px;font-size:12px;color:#8a7a4a}",
+      ".hf-badge{display:inline-block;background:#065F46;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px}",
+      ".hf-offline-pill{position:fixed;top:calc(10px + env(safe-area-inset-top));inset-inline-start:12px;z-index:70;background:#9b2226;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}",
+      ".hf-offline-pill.hf-show{display:block}",
+      ".hf-off-ayah{padding:10px 4px;border-bottom:1px solid #eee5cb}",
+      ".hf-off-ayah p{margin:0 0 4px;font-size:26px;line-height:2.1;text-align:justify}",
       /* calm mushaf themes */
       "[data-page=quran].hf-theme-sepia{background:#f7eed8}",
       "[data-page=quran].hf-theme-sepia .qr-ayah{background:#fffaf0}",
@@ -121,9 +158,16 @@
 
   /* ---------- audio ---------- */
   function audioUrl(s, a) {
-    var cache = lsGet(LS.audio, {}), key = s + ":" + a;
+    var rid = reciterId();
+    var cache = lsGet(LS.audio, {}), key = rid + ":" + s + ":" + a;
+    /* legacy un-prefixed keys were Alafasy */
     if (cache[key]) return Promise.resolve(cache[key]);
-    return fetch("https://api.alquran.cloud/v1/ayah/" + s + ":" + a + "/ar.alafasy")
+    if (rid === "ar.alafasy" && cache[s + ":" + a])
+      return Promise.resolve(cache[s + ":" + a]);
+    var dl = offlineIndex()[s];
+    if (dl && dl.reciter === rid && dl.audioUrls && dl.audioUrls[a - 1])
+      return Promise.resolve(dl.audioUrls[a - 1]);
+    return fetch(API + "/ayah/" + s + ":" + a + "/" + rid)
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var url = j && j.data && j.data.audio;
@@ -131,6 +175,27 @@
         cache[key] = url; lsSet(LS.audio, cache);
         return url;
       });
+  }
+  var blobUrl = null;
+  /* Prefer a playable blob from Cache API. cdn.islamic.network sends
+     no CORS header (verified 2026-12-19), so downloads are stored
+     no-cors/opaque and blob extraction may yield nothing; then fall
+     back to the CDN URL, which the browser may serve from its HTTP
+     cache (CDN sends max-age=6048000) while offline. */
+  function resolveSrc(url) {
+    if (!("caches" in window)) return Promise.resolve(url);
+    return caches.open(AUDIO_CACHE)
+      .then(function (c) { return c.match(url); })
+      .then(function (res) {
+        if (!res || res.type === "opaque") return url;
+        return res.blob().then(function (b) {
+          if (!b || !b.size) return url;
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          blobUrl = URL.createObjectURL(b);
+          return blobUrl;
+        });
+      })
+      .catch(function () { return url; });
   }
   function showPlayer() {
     var p = document.getElementById("hfPlayer");
@@ -142,7 +207,7 @@
         sub = document.getElementById("hfPSub"),
         btn = document.getElementById("hfPPlay");
     if (t && cur) t.textContent = "سورة " + cur.s + " · آية " + cur.a;
-    if (sub) sub.textContent = "مشاري العفاسي · تكرار " +
+    if (sub) sub.textContent = reciterName() + " · تكرار " +
       (repeatTotal - repeatLeft + 1) + "/" + repeatTotal +
       (queue.length > 1 ? " · " + (qIndex + 1) + "/" + queue.length : "");
     if (btn) btn.textContent = playing ? "❚❚" : "▶";
@@ -156,8 +221,8 @@
     if (cur.el) { cur.el.classList.add("hf-playing");
       if (cur.el.scrollIntoView) cur.el.scrollIntoView({ behavior: "smooth", block: "center" }); }
     showPlayer(); updatePlayer();
-    audioUrl(cur.s, cur.a).then(function (url) {
-      audio.src = url; playing = true; updatePlayer();
+    audioUrl(cur.s, cur.a).then(resolveSrc).then(function (src) {
+      audio.src = src; playing = true; updatePlayer();
       return audio.play();
     }).catch(function () {
       playing = false; updatePlayer();
@@ -231,17 +296,59 @@
       '<span><b>' + streak() + '</b> يوم متتالٍ</span></div>' +
       '<div class="hf-progress"><i style="width:' + Math.min(100, today / Math.max(1, goal) * 100) + '%"></i></div>';
   }
+  function reciterSelectHTML() {
+    var cur = reciterId();
+    return '<label>القارئ <select class="hf-sel hf-reciter-sel" aria-label="اختر القارئ">' +
+      RECITERS.map(function (r) {
+        return '<option value="' + r.id + '"' +
+          (r.id === cur ? " selected" : "") + ">" + esc(r.name) + "</option>";
+      }).join("") + "</select></label>";
+  }
+  function currentSurah() {
+    var list = ayahs();
+    return list.length ? refOf(list[0]).s : null;
+  }
+  function downloadRowHTML() {
+    var s = currentSurah(), dl = s ? offlineIndex()[s] : null;
+    var badge = dl
+      ? ' <span class="hf-badge">✓ محمّلة دون اتصال · ' + esc(reciterName(dl.reciter)) +
+        " · " + (dl.audioCount || 0) + "/" + (dl.numberOfAyahs || "?") + " آية صوتًا</span>" +
+        ' <button type="button" class="hf-mini" data-hf="offline-delete">حذف التحميل</button>'
+      : "";
+    return '<div class="hf-row">' + reciterSelectHTML() +
+      '<button type="button" class="hf-btn" data-hf="offline-download" id="hfDlBtn">⬇ حمّل السورة</button>' +
+      '<span id="hfDlBadge">' + badge + "</span>" +
+      '<span class="hf-note" id="hfNetStatus">' +
+      (navigator.onLine ? "" : "غير متصل الآن") + "</span></div>" +
+      '<div id="hfOfflineView"></div>';
+  }
+  function offlineLibraryHTML() {
+    var idx = offlineIndex(), keys = Object.keys(idx);
+    if (!keys.length)
+      return '<p class="hf-note">المصحف دون اتصال: افتح أي سورة واضغط «حمّل السورة» لتقرأها وتسمعها دون إنترنت.</p>';
+    return '<div class="hf-row"><b>سور محمّلة دون اتصال:</b>' +
+      keys.sort(function (x, y) { return x - y; }).map(function (s) {
+        var d = idx[s];
+        return '<button type="button" class="hf-btn" data-hf="offline-open" data-s="' + s + '">' +
+          "✓ " + esc(d.name || ("سورة " + s)) + "</button>";
+      }).join("") + "</div>";
+  }
   function homePanelHTML() {
     return '<div class="hf-card" id="hfHome">' +
       "<h3>الحفظ والتلاوة</h3>" +
-      '<p class="hf-sub">احفظ آية آية: إخفاء وكشف، تكرار، تلاوة العفاسي، اقرأ وصحّح، وبحث بصوتك.</p>' +
+      '<p class="hf-sub">احفظ آية آية: إخفاء وكشف، تكرار، تلاوة بأصوات قرّاء، ترجمة وتفسير، اقرأ وصحّح، وبحث بصوتك.</p>' +
+      '<div class="hf-row">' + reciterSelectHTML() +
+      '<span class="hf-note" id="hfNetStatus">' +
+      (navigator.onLine ? "" : "غير متصل الآن") + "</span></div>" +
+      offlineLibraryHTML() +
+      '<div id="hfOfflineView"></div>' +
       '<div id="hfPlanStats">' + planStatsHTML() + "</div>" +
       '<div class="hf-row"><label>هدفي اليومي <input class="hf-num" id="hfGoal" type="number" min="1" max="100" value="' +
       lsGet(LS.goal, 5) + '"> آية</label>' +
       '<button type="button" class="hf-btn" data-hf="goal-save">حفظ الهدف</button>' +
       '<button type="button" class="hf-btn hf-gold" data-hf="voice-search">🎙 ابحث بصوتك</button></div>' +
       '<div class="hf-result" id="hfHomeResult"></div>' +
-      '<p class="hf-note">الصوت: مشاري العفاسي عبر AlQuran Cloud. «اقرأ وصحّح» مطابقة كلمات تقريبية، ليست تصحيح تجويد.</p></div>';
+      '<p class="hf-note">الصوت والترجمة (Saheeh International) والتفسير الميسر عبر AlQuran Cloud. «اقرأ وصحّح» مطابقة كلمات تقريبية، ليست تصحيح تجويد.</p></div>';
   }
   function readerPanelHTML() {
     var list = ayahs();
@@ -249,7 +356,8 @@
     var last = list.length ? refOf(list[list.length - 1]).a : 1;
     return '<div class="hf-card" id="hfReader">' +
       "<h3>الحفظ والتلاوة</h3>" +
-      '<p class="hf-sub" id="hfSelLabel">المس أي آية لاختيارها، ثم شغّل أو سمّع.</p>' +
+      '<p class="hf-sub" id="hfSelLabel">المس أي آية لاختيارها، ثم شغّل أو سمّع. تحت كل آية: الترجمة والتفسير الميسر.</p>' +
+      downloadRowHTML() +
       '<div class="hf-row">' +
       '<button type="button" class="hf-btn hf-gold" data-hf="play-selected">▶ تلاوة الآية</button>' +
       '<button type="button" class="hf-btn" data-hf="play-all">▶ تلاوة الكل</button>' +
@@ -271,7 +379,7 @@
       '<button type="button" class="hf-btn" data-hf="theme" data-theme="sepia">ورقي</button>' +
       '<button type="button" class="hf-btn" data-hf="theme" data-theme="dark">ليلي</button></div>' +
       '<div class="hf-result" id="hfResult"></div>' +
-      '<p class="hf-note">«اقرأ وصحّح» مطابقة كلمات تقريبية بالتعرف الصوتي، ليست تصحيح تجويد متخصصًا. الصوت: مشاري العفاسي عبر AlQuran Cloud.</p></div>';
+      '<p class="hf-note">«اقرأ وصحّح» مطابقة كلمات تقريبية بالتعرف الصوتي، ليست تصحيح تجويد متخصصًا. الصوت والترجمة (Saheeh International) والتفسير الميسر عبر AlQuran Cloud.</p></div>';
   }
   function playerHTML() {
     return '<div class="hf-player" id="hfPlayer" dir="rtl">' +
@@ -304,6 +412,13 @@
       done.setAttribute("data-hf-mem", "1");
       done.textContent = mem[key] ? "✓ حفظتها" : "حفظتها؟";
       meta.appendChild(play); meta.appendChild(done);
+      ["translation", "tafsir"].forEach(function (kind) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "hf-mini";
+        b.setAttribute("data-hf-extra", kind);
+        b.textContent = EXTRA[kind].label;
+        meta.appendChild(b);
+      });
     });
   }
   function enhance() {
@@ -326,6 +441,26 @@
         var first = ayahs()[0]; if (first) select(first, false);
       }
     }
+    if (!document.getElementById("hfOfflinePill")) {
+      var pill = document.createElement("div");
+      pill.id = "hfOfflinePill"; pill.className = "hf-offline-pill";
+      pill.setAttribute("dir", "rtl");
+      pill.textContent = "غير متصل — تُعرض السور المحمّلة";
+      document.body.appendChild(pill);
+    }
+    updateNetIndicator();
+    /* quran.js may render only an error offline (no tabs/reader):
+       still offer the downloaded-surah library. */
+    if (!isReader && !isHome && !document.getElementById("hfOfflineCard") &&
+        Object.keys(offlineIndex()).length) {
+      sec.insertAdjacentHTML("afterbegin",
+        '<div class="hf-card" id="hfOfflineCard"><h3>المصحف دون اتصال</h3>' +
+        offlineLibraryHTML() + '<div id="hfOfflineView"></div></div>');
+    }
+    if (isReader || isHome) {
+      var oc = document.getElementById("hfOfflineCard");
+      if (oc) oc.remove();
+    }
     if (!isReader && readerPanel) readerPanel.remove();
     if (isHome && !homePanel) {
       var tabs = sec.querySelector(".qr-tabs");
@@ -334,6 +469,180 @@
     if (!isHome && homePanel) homePanel.remove();
     if (isReader) decorateAyahs();
   }
+
+  /* ---------- translation / tafsir / offline ---------- */
+  var extraMem = {};
+  function cachedJson(url) {
+    if (extraMem[url]) return Promise.resolve(extraMem[url]);
+    function store(j) { extraMem[url] = j; return j; }
+    if (!("caches" in window))
+      return fetch(url).then(function (r) { return r.json(); }).then(store);
+    return caches.open(TEXT_CACHE).then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) return hit.json().then(store);
+        return fetch(url).then(function (r) {
+          var copy = r.clone();
+          return r.json().then(function (j) {
+            if (j && j.code === 200) c.put(url, copy).catch(function () {});
+            return store(j);
+          });
+        });
+      });
+    });
+  }
+  function toggleExtra(el, kind, btn) {
+    var r = refOf(el), cfg = EXTRA[kind];
+    var box = el.querySelector('.hf-extra[data-kind="' + kind + '"]');
+    if (box) { box.remove(); btn.classList.remove("hf-done"); return; }
+    btn.classList.add("hf-done"); btn.textContent = "…";
+    cachedJson(API + "/ayah/" + r.s + ":" + r.a + "/" + cfg.edition)
+      .then(function (j) {
+        btn.textContent = cfg.label;
+        var text = j && j.data && j.data.text;
+        if (!text) throw new Error("empty");
+        var div = document.createElement("div");
+        div.className = "hf-extra"; div.setAttribute("data-kind", kind);
+        div.setAttribute("dir", cfg.dir);
+        if (cfg.dir === "ltr") div.setAttribute("lang", "en");
+        div.innerHTML = esc(text) +
+          '<span class="hf-src">' + esc(cfg.source) + "</span>";
+        el.appendChild(div);
+      })
+      .catch(function () {
+        btn.classList.remove("hf-done"); btn.textContent = cfg.label;
+        result("تعذّر جلب " + cfg.label + "، تحقق من الاتصال.");
+      });
+  }
+  function cacheAudioFile(url) {
+    if (!("caches" in window)) return Promise.reject(new Error("no Cache API"));
+    return caches.open(AUDIO_CACHE).then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) return true;
+        /* CORS fetch first (playable blob if CDN ever allows it),
+           then no-cors opaque store. */
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return c.put(url, r);
+        }).catch(function () {
+          return fetch(url, { mode: "no-cors" }).then(function (r) {
+            return c.put(url, r);
+          });
+        }).then(function () { return true; });
+      });
+    });
+  }
+  function downloadSurah(btn) {
+    var s = currentSurah();
+    if (!s) { result("افتح سورة أولًا."); return; }
+    if (!navigator.onLine) { result("أنت غير متصل؛ التحميل يحتاج إنترنت."); return; }
+    var rid = reciterId();
+    btn.disabled = true;
+    var setBtn = function (t) { btn.textContent = t; };
+    setBtn("جارٍ تحميل النص…");
+    Promise.all([
+      cachedJson(API + "/surah/" + s + "/quran-uthmani"),
+      cachedJson(API + "/surah/" + s + "/" + rid)
+    ]).then(function (res) {
+      var text = res[0] && res[0].data, aud = res[1] && res[1].data;
+      if (!text || !text.ayahs || !aud || !aud.ayahs)
+        throw new Error("bad surah payload");
+      var urls = aud.ayahs.map(function (x) { return x.audio; }).filter(Boolean);
+      var done = 0, failed = 0;
+      var chain = Promise.resolve();
+      urls.forEach(function (url) {
+        chain = chain.then(function () {
+          return cacheAudioFile(url)
+            .then(function () { done++; })
+            .catch(function () { failed++; })
+            .then(function () {
+              setBtn("جارٍ التحميل " + (done + failed) + "/" + urls.length + "…");
+            });
+        });
+      });
+      return chain.then(function () {
+        var idx = offlineIndex();
+        idx[s] = { name: text.name, englishName: text.englishName,
+          numberOfAyahs: text.numberOfAyahs, reciter: rid,
+          audioUrls: urls, audioCount: done, failed: failed,
+          downloadedAt: new Date().toISOString() };
+        lsSet(LS.offline, idx);
+        btn.disabled = false; setBtn("⬇ حمّل السورة");
+        var badge = document.getElementById("hfDlBadge");
+        if (badge) badge.innerHTML =
+          ' <span class="hf-badge">✓ محمّلة دون اتصال · ' + esc(reciterName(rid)) +
+          " · " + done + "/" + text.numberOfAyahs + " آية صوتًا</span>" +
+          ' <button type="button" class="hf-mini" data-hf="offline-delete">حذف التحميل</button>';
+        result("حُمّلت " + esc(text.name) + " (" + done + " ملف صوت" +
+          (failed ? "، تعذّر " + failed : "") +
+          "). ستجدها في «سور محمّلة دون اتصال».");
+      });
+    }).catch(function () {
+      btn.disabled = false; setBtn("⬇ حمّل السورة");
+      result("تعذّر تحميل السورة، تحقق من الاتصال وحاول مجددًا.");
+    });
+  }
+  function deleteDownload() {
+    var s = currentSurah(); if (!s) return;
+    var idx = offlineIndex(), dl = idx[s];
+    delete idx[s]; lsSet(LS.offline, idx);
+    var badge = document.getElementById("hfDlBadge");
+    if (badge) badge.innerHTML = "";
+    if (dl && "caches" in window) {
+      caches.open(AUDIO_CACHE).then(function (c) {
+        (dl.audioUrls || []).forEach(function (u) { c.delete(u); });
+      }).catch(function () {});
+      caches.open(TEXT_CACHE).then(function (c) {
+        c.delete(API + "/surah/" + s + "/quran-uthmani");
+        if (dl.reciter) c.delete(API + "/surah/" + s + "/" + dl.reciter);
+      }).catch(function () {});
+    }
+    result("حُذف تحميل السورة من هذا الجهاز.");
+  }
+  function renderOfflineSurah(s) {
+    var view = document.getElementById("hfOfflineView");
+    if (!view) return;
+    view.innerHTML = '<p class="hf-note">جارٍ فتح السورة المحمّلة…</p>';
+    cachedJson(API + "/surah/" + s + "/quran-uthmani").then(function (j) {
+      var d = j && j.data;
+      if (!d || !d.ayahs) throw new Error("not cached");
+      var dl = offlineIndex()[s] || {};
+      view.innerHTML = '<div class="hf-card" style="margin:10px 0">' +
+        "<h3>" + esc(d.name) + ' <span class="hf-badge">دون اتصال</span></h3>' +
+        '<p class="hf-sub">' + esc(reciterName(dl.reciter)) +
+        " · النص: رسم عثماني (quran-uthmani) والصوت عبر AlQuran Cloud</p>" +
+        '<div class="hf-row"><button type="button" class="hf-btn hf-gold" data-hf="offline-play-all" data-s="' +
+        s + '">▶ تلاوة السورة</button>' +
+        '<button type="button" class="hf-btn" data-hf="offline-close">إغلاق</button></div>' +
+        d.ayahs.map(function (x) {
+          return '<div class="hf-off-ayah"><p dir="rtl" lang="ar">' + esc(x.text) +
+            " ﴿" + x.numberInSurah + "﴾</p>" +
+            '<button type="button" class="hf-mini" data-hf="offline-play" data-s="' + s +
+            '" data-a="' + x.numberInSurah + '">▶ استمع</button> ' +
+            '<span class="hf-note">' + s + ":" + x.numberInSurah + "</span></div>";
+        }).join("") + "</div>";
+      view.scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function () {
+      view.innerHTML = '<p class="hf-note">هذه السورة غير محمّلة على هذا الجهاز بعد؛ حمّلها وأنت متصل.</p>';
+    });
+  }
+  function updateNetIndicator() {
+    var pill = document.getElementById("hfOfflinePill");
+    if (pill) pill.classList.toggle("hf-show", !navigator.onLine);
+    document.querySelectorAll("#hfNetStatus").forEach(function (el) {
+      el.textContent = navigator.onLine ? "" : "غير متصل الآن — السور المحمّلة متاحة";
+    });
+  }
+  window.addEventListener("online", updateNetIndicator);
+  window.addEventListener("offline", updateNetIndicator);
+  document.addEventListener("change", function (e) {
+    if (!e.target.classList || !e.target.classList.contains("hf-reciter-sel")) return;
+    lsSet(LS.reciter, e.target.value);
+    document.querySelectorAll(".hf-reciter-sel").forEach(function (sel) {
+      sel.value = e.target.value;
+    });
+    updatePlayer();
+    result("القارئ الآن: " + esc(reciterName()) + " (عبر AlQuran Cloud).");
+  });
 
   /* ---------- actions ---------- */
   function result(html) {
@@ -418,6 +727,11 @@
     if (playBtn && ayahEl) { startPlayback([refOf(ayahEl)]); return; }
     var memBtn = e.target.closest ? e.target.closest("[data-hf-mem]") : null;
     if (memBtn && ayahEl) { toggleMemorized(ayahEl, memBtn); return; }
+    var extraBtn = e.target.closest ? e.target.closest("[data-hf-extra]") : null;
+    if (extraBtn && ayahEl) {
+      toggleExtra(ayahEl, extraBtn.getAttribute("data-hf-extra"), extraBtn);
+      return;
+    }
 
     var btn = e.target.closest ? e.target.closest("[data-hf]") : null;
     if (!btn) return;
@@ -480,6 +794,29 @@
       if (qIndex > 0) playIndex(qIndex - 1);
     } else if (action === "p-close") {
       stopAudio();
+    } else if (action === "offline-download") {
+      downloadSurah(btn);
+    } else if (action === "offline-delete") {
+      deleteDownload();
+    } else if (action === "offline-open") {
+      renderOfflineSurah(+btn.getAttribute("data-s"));
+    } else if (action === "offline-close") {
+      var view = document.getElementById("hfOfflineView");
+      if (view) view.innerHTML = "";
+    } else if (action === "offline-play") {
+      /* play with the downloaded reciter, not necessarily current */
+      var dl1 = offlineIndex()[+btn.getAttribute("data-s")];
+      if (dl1 && dl1.reciter) { lsSet(LS.reciter, dl1.reciter);
+        document.querySelectorAll(".hf-reciter-sel").forEach(function (sel) { sel.value = dl1.reciter; }); }
+      startPlayback([{ s: +btn.getAttribute("data-s"),
+        a: +btn.getAttribute("data-a"), el: null }]);
+    } else if (action === "offline-play-all") {
+      var sAll = +btn.getAttribute("data-s"), dlAll = offlineIndex()[sAll];
+      if (dlAll && dlAll.reciter) { lsSet(LS.reciter, dlAll.reciter);
+        document.querySelectorAll(".hf-reciter-sel").forEach(function (sel) { sel.value = dlAll.reciter; }); }
+      var n = (dlAll && dlAll.numberOfAyahs) || 0, list = [];
+      for (var i = 1; i <= n; i++) list.push({ s: sAll, a: i, el: null });
+      startPlayback(list);
     }
   });
 

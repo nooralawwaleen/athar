@@ -2524,3 +2524,321 @@ body .pt-wrap h2,body .qr-wrap h2,body .ax-page h2,body .ct-page h2,body .lp-wra
   text-align:start!important}
 body .pt-wrap h2::after,body .qr-wrap h2::after,body .ax-page h2::after,
 body .ct-page h2::after,body .lp-wrap h2::after{display:none!important}
+
+/* ============================================================
+   App-shell layer (native app feel) — appended final layer.
+   body.app-mode = Capacitor native OR ?app=1 preview (app-shell.js).
+   Prayer hero + iPad layout apply on web too; nothing is removed.
+   ============================================================ */
+
+/* --- Prayer hero card on home (injected by app-shell.js) --- */
+.app-prayer-hero{display:flex;align-items:center;gap:16px;max-width:820px;
+  margin:14px auto 4px;padding:18px 20px;border-radius:24px;color:#F7EED8;
+  background:linear-gradient(150deg,#0B6B4F,#084C39 62%,#06382B);
+  border:1px solid #B98A2F66;box-shadow:0 14px 34px rgba(8,76,57,.22);
+  text-decoration:none;-webkit-tap-highlight-color:transparent}
+.app-prayer-hero:active{transform:scale(.99)}
+.app-prayer-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.app-prayer-label{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#D9B45C}
+.app-prayer-name{font-family:Amiri,serif;font-size:32px;line-height:1.3;font-weight:700}
+.app-prayer-place{font-size:13px;font-weight:700;opacity:.82}
+.app-prayer-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end}
+.app-prayer-time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.app-prayer-count{font-size:14.5px;font-weight:800;color:#D9B45C;
+  font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed;white-space:nowrap}
+.app-prayer-chev{font-size:26px;line-height:1;opacity:.65}
+[dir="ltr"] .app-prayer-chev{transform:scaleX(-1)}
+.home-compact .app-prayer-hero{margin-inline:auto;width:calc(100% - 40px);box-sizing:border-box}
+@media(max-width:760px){
+  .home-compact .app-prayer-hero{margin-inline:16px;width:calc(100% - 32px);padding:16px 18px}
+  .app-prayer-name{font-size:28px}
+  .app-prayer-time{font-size:19px}
+}
+
+/* --- Slim top bar: hidden on web, shown only in app-mode --- */
+.app-topbar{display:none}
+body.app-mode .app-topbar{display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:70;
+  padding:calc(8px + env(safe-area-inset-top)) 16px 8px;
+  background:rgba(250,246,236,.86);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--calm-line)}
+.app-topbar-brand{display:flex;align-items:center;gap:9px;color:var(--calm-emerald-deep);
+  font-family:Amiri,serif;font-size:24px;font-weight:700;line-height:1;min-height:48px}
+.app-topbar-brand img{width:34px;height:34px;border-radius:999px;object-fit:cover;
+  border:1.5px solid var(--calm-line)}
+.app-topbar-date{flex:1;min-width:0;text-align:center;font-size:13.5px;font-weight:700;
+  color:var(--calm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-topbar-profile{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;
+  background:#fff;border:1px solid var(--calm-line);font-size:20px;text-decoration:none}
+/* Website header clutter (main nav, XP pills, lang/auth) goes away in-app;
+   profile + language remain reachable from the bottom tab bar / profile. */
+body.app-mode header.nav{display:none}
+body.app-mode .save-banner{top:calc(66px + env(safe-area-inset-top))}
+
+/* --- iOS-style bottom tab bar (app-mode, every width incl. iPad) --- */
+body.app-mode{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body.app-mode .bottom-nav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:90;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+  backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--calm-line);
+  box-shadow:0 -8px 28px rgba(34,51,43,.08);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+body.app-mode .bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;min-height:56px;border-radius:999px;
+  color:var(--calm-muted);font-size:21px;line-height:1.2;
+  -webkit-tap-highlight-color:transparent;transition:background .18s ease,color .18s ease}
+body.app-mode .bottom-nav a .athar-ic{color:#9DB3A4;transition:transform .18s ease}
+body.app-mode .bottom-nav a.active{color:var(--calm-emerald-deep);background:var(--calm-mint);
+  box-shadow:inset 0 0 0 1px #CFE3D4}
+body.app-mode .bottom-nav a.active .athar-ic{color:var(--calm-emerald);transform:translateY(-1px) scale(1.08)}
+body.app-mode .bottom-nav small{display:block;font-size:11.5px;font-weight:800}
+body.app-mode footer{padding-bottom:36px}
+
+/* --- Page transition (re-triggered by app-shell.js on hashchange) --- */
+@keyframes appPageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+section.page.app-page-enter{animation:appPageIn .32s ease both}
+@media(prefers-reduced-motion:reduce){
+  section.page.app-page-enter{animation:none}
+  .app-prayer-hero:active{transform:none}
+  body.app-mode .bottom-nav a,body.app-mode .bottom-nav a .athar-ic{transition:none}
+}
+
+/* --- Larger touch targets on touch devices / in-app --- */
+@media(pointer:coarse){
+  .btn,.tab,.home-tile,details.card summary{min-height:48px}
+  .bottom-nav a{min-height:52px}
+  .nav nav a,.lang-toggle,.auth-avatar-btn{min-height:44px}
+  input,select,textarea{font-size:16px} /* stops iOS focus zoom */
+}
+body.app-mode .btn,body.app-mode .tab{min-height:52px}
+body.app-mode .home-tile{min-height:124px}
+
+/* --- iPad / tablet layout --- */
+@media(min-width:768px){
+  body{font-size:17.5px}
+  .section:not(.village-page):not(.atlas-page){max-width:920px;margin-inline:auto}
+  .home-compact .hero,.home-compact .section,.home-tiles,.hub-tiles,
+  .app-prayer-hero{max-width:920px}
+  .home-compact .app-prayer-hero{margin-inline:auto}
+  .hub-tiles{grid-template-columns:repeat(2,1fr);gap:16px}
+  .home-hubs{grid-template-columns:repeat(3,1fr);gap:16px}
+  .home-tile{min-height:132px;padding:24px 18px}
+  .home-tile strong{font-size:19px}
+  .home-tile small{font-size:14px}
+  .hero h1{font-size:clamp(34px,4.6vw,46px)}
+  section.page>h2{font-size:36px}
+  .app-prayer-name{font-size:36px}
+  .app-prayer-time{font-size:25px}
+  /* Centre the tab bar content on wide screens instead of stretching it */
+  body.app-mode .bottom-nav{justify-content:center;gap:6px}
+  body.app-mode .bottom-nav a{flex:0 1 132px}
+}
+@media(min-width:1024px){
+  .hub-tiles{grid-template-columns:repeat(3,1fr)}
+  .card{padding:28px}
+}
+
+/* ============================================================
+   10) Full dark theme (theme-i18n.js toggles html[data-theme]).
+   Final override layer: variable remap first, then explicit
+   surfaces so hardcoded light colours in the base sheet and in
+   the feature modules' runtime-injected styles (pt-/qr-/hf-/
+   ax-/ct-/lp-/sy-/rm- and generic *-card/*-tile/*-panel) all
+   land on the same readable night palette. Contrast: body text
+   #EEF3E8 on #0B1512, muted #A9BCAE on card #15241E (both AA+),
+   gold/emerald accents brightened for dark backgrounds.
+   ============================================================ */
+.athar-theme-btn{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;
+  border-radius:999px;border:1px solid var(--calm-line,#E7DFC9);background:#fff;
+  font-size:19px;line-height:1;cursor:pointer;font-family:inherit;padding:0;
+  -webkit-tap-highlight-color:transparent}
+.athar-theme-btn:hover{border-color:#BFD8C6;background:var(--calm-mint,#EAF3EC)}
+.athar-theme-btn:focus-visible{outline:2.5px solid #9CC8AE;outline-offset:2px}
+.athar-theme-btn-top{flex:0 0 auto}
+.athar-theme-btn-fixed{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));
+  inset-inline-end:14px;z-index:95;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --cream:#0B1512; --beige:#1A2C24; --navy:#0B1512; --navy2:#15241E;
+  --ivory:#EEF3E8; --ink:#EEF3E8; --line:rgba(217,180,92,.28);
+  --teal:#4FB286; --teal2:#3FA37C; --olive:#A9BE7A; --brown:#D9B45C;
+  --gold:#E3C26A; --gold2:#C9972B; --gold-soft:#D9B45C; --gold-pale:#E3C26A;
+  --emerald:#3FA37C; --emerald-deep:#0E2A20; --emerald-ink:#DFF2E4;
+  --calm-bg:#0B1512; --calm-card:#15241E; --calm-ink:#EEF3E8;
+  --calm-muted:#A9BCAE; --calm-line:#2A4036; --calm-emerald:#3FA37C;
+  --calm-emerald-deep:#8FD0AE; --calm-mint:#17352A; --calm-gold:#D9B45C;
+  --calm-shadow:0 2px 10px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4);
+}
+html[data-theme="dark"] body{background:#0B1512!important;color:#EEF3E8}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#CDEBD8}
+html[data-theme="dark"] a{color:#7FCBA6}
+html[data-theme="dark"] .sub,html[data-theme="dark"] .muted,
+html[data-theme="dark"] .source,html[data-theme="dark"] .tagline{color:#A9BCAE!important;opacity:1}
+html[data-theme="dark"] ::selection{background:#1E7A5C;color:#fff}
+html[data-theme="dark"] :focus-visible{outline-color:#57B98F}
+
+/* Header / top bar / bottom nav */
+html[data-theme="dark"] .nav{background:rgba(11,21,18,.94)!important;border-bottom:1px solid #2A4036}
+html[data-theme="dark"] .brand{color:#CDEBD8}
+html[data-theme="dark"] .brand small{color:#D9B45C}
+html[data-theme="dark"] .nav nav a{color:#EEF3E8}
+html[data-theme="dark"] .nav nav a:hover,html[data-theme="dark"] .nav nav a.active{
+  background:#17352A;color:#8FD0AE;border-bottom-color:#D9B45C}
+html[data-theme="dark"] .xp-pill,html[data-theme="dark"] .lang-toggle,
+html[data-theme="dark"] .auth-avatar-btn,html[data-theme="dark"] .athar-theme-btn{
+  background:#15241E;color:#EEF3E8;border:1px solid #2A4036}
+html[data-theme="dark"] .athar-theme-btn:hover{background:#17352A;border-color:#3FA37C}
+html[data-theme="dark"] body.app-mode .app-topbar{background:rgba(11,21,18,.88);border-bottom:1px solid #2A4036}
+html[data-theme="dark"] .app-topbar-brand{color:#CDEBD8}
+html[data-theme="dark"] .app-topbar-date{color:#A9BCAE}
+html[data-theme="dark"] .app-topbar-profile{background:#15241E;border-color:#2A4036;color:#EEF3E8}
+html[data-theme="dark"] .bottom-nav{background:rgba(13,26,21,.97)!important;border-top:1px solid #2A4036;
+  box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+html[data-theme="dark"] .bottom-nav a{color:#A9BCAE}
+html[data-theme="dark"] .bottom-nav a .athar-ic{color:#7E968A}
+html[data-theme="dark"] .bottom-nav a.active{color:#8FD0AE;background:#17352A;box-shadow:inset 0 0 0 1px #2A5A44}
+html[data-theme="dark"] .bottom-nav a.active .athar-ic{color:#57B98F}
+
+/* Hero + prayer hero */
+html[data-theme="dark"] .hero,html[data-theme="dark"] .home-compact .hero{
+  background:linear-gradient(160deg,#13241D,#0E1D17)!important;border:1px solid #2A4036!important;
+  color:#EEF3E8;box-shadow:var(--calm-shadow)!important}
+html[data-theme="dark"] .hero h1{color:#CDEBD8}
+html[data-theme="dark"] .hero-badge{background:#17352A;color:#8FD0AE;border-color:#2A5A44}
+html[data-theme="dark"] .hero .stat{background:#15241E;border-color:#2A4036;color:#EEF3E8}
+html[data-theme="dark"] .hero .stat b{color:#8FD0AE}
+html[data-theme="dark"] .app-prayer-hero{background:linear-gradient(150deg,#0E4A37,#093626 62%,#062A1E);
+  border-color:rgba(217,180,92,.45);color:#F7EED8;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+
+/* Cards / tiles / panels — base + every feature module's generic classes.
+   Book covers, village canvas overlays and the house-word panel keep
+   their own artwork colours. */
+html[data-theme="dark"] .card,html[data-theme="dark"] .home-tile,
+html[data-theme="dark"] .lb-row,html[data-theme="dark"] .level-step,
+html[data-theme="dark"] .mission,html[data-theme="dark"] .badge-item,
+html[data-theme="dark"] .order-item,html[data-theme="dark"] .mosque-prayer,
+html[data-theme="dark"] .mosque-dhikr,html[data-theme="dark"] .avatar-choice,
+html[data-theme="dark"] .village-event-card,html[data-theme="dark"] .village-quarter-card,
+html[data-theme="dark"] [class*="-card"]:not(.book-cover):not(.house-word),
+html[data-theme="dark"] [class*="-tile"]:not(.app-prayer-hero),
+html[data-theme="dark"] [class*="-panel"],html[data-theme="dark"] [class*="-sheet"],
+html[data-theme="dark"] .modal-box,html[data-theme="dark"] .save-banner,
+html[data-theme="dark"] .feedback,html[data-theme="dark"] .tomorrow,
+html[data-theme="dark"] .steps li,html[data-theme="dark"] .stat{
+  background:#15241E!important;border:1px solid #2A4036!important;color:#EEF3E8;
+  box-shadow:var(--calm-shadow)!important}
+html[data-theme="dark"] #dailyCard{background:linear-gradient(165deg,#17352A,#12241C)!important;border-color:#2A5A44!important}
+html[data-theme="dark"] .mission.done,html[data-theme="dark"] .level-step.current,
+html[data-theme="dark"] #dailyCard.daily-done{background:#17352A!important;border-color:#2A5A44!important}
+html[data-theme="dark"] .chest,html[data-theme="dark"] .lb-top1{
+  background:linear-gradient(165deg,#2A2412,#1E1A0E)!important;border-color:#5A4A1E!important}
+html[data-theme="dark"] .home-tile:hover{background:#1A2C24!important;border-color:#2A5A44!important}
+html[data-theme="dark"] .home-tile strong{color:#CDEBD8}
+html[data-theme="dark"] .home-tile small{color:#A9BCAE}
+html[data-theme="dark"] .home-tile-ic{background:#17352A;border-color:#2A5A44;color:#57B98F}
+html[data-theme="dark"] .home-tile-ic .athar-ic{color:#57B98F}
+html[data-theme="dark"] .home-tile-village,html[data-theme="dark"] .home-tile-atlas{border-color:#5A4A1E!important}
+html[data-theme="dark"] .home-tile-village .home-tile-ic,
+html[data-theme="dark"] .home-tile-atlas .home-tile-ic{background:#2A2412;border-color:#5A4A1E;color:#D9B45C}
+html[data-theme="dark"] .badge{background:#17352A;color:#8FD0AE;border-color:#2A5A44}
+html[data-theme="dark"] details.card summary{color:#8FD0AE}
+html[data-theme="dark"] .lib-notice,html[data-theme="dark"] .book-cta{
+  background:rgba(217,180,92,.08);border-color:#5A4A1E;color:#EEF3E8}
+
+/* Buttons / tabs / chips / options / rows in modules */
+html[data-theme="dark"] .btn{background:#1A2C24;color:#CDEBD8;border:1px solid #2A4036}
+html[data-theme="dark"] .btn:hover{background:#17352A;border-color:#3FA37C}
+html[data-theme="dark"] .btn.gold,html[data-theme="dark"] .tab.active,
+html[data-theme="dark"] [class*="-primary"],html[data-theme="dark"] .qr-primary,
+html[data-theme="dark"] .ax-big,html[data-theme="dark"] .ct-check{
+  background:#1E7A5C!important;color:#FFFFFF!important;border:1px solid #1E7A5C!important}
+html[data-theme="dark"] .btn.gold:hover{background:#17634B!important}
+html[data-theme="dark"] .btn.ghost{background:transparent;color:#A9BCAE;border-color:transparent}
+html[data-theme="dark"] .btn.ghost:hover{background:#17352A;color:#8FD0AE}
+html[data-theme="dark"] .tab,html[data-theme="dark"] [class*="-chip"],
+html[data-theme="dark"] [class*="-tab"],html[data-theme="dark"] .option,
+html[data-theme="dark"] [class*="-opt"],html[data-theme="dark"] [class*="-row"],
+html[data-theme="dark"] [class*="-btn"]:not(.btn):not(.athar-theme-btn):not([class*="-primary"]):not([class*="-gold"]):not(.ax-big){
+  background:#1A2C24!important;border:1px solid #2A4036!important;color:#EEF3E8!important}
+html[data-theme="dark"] .option:hover,html[data-theme="dark"] [class*="-opt"]:hover{
+  background:#17352A!important;border-color:#3FA37C!important}
+html[data-theme="dark"] .option.correct,html[data-theme="dark"] [class*="-right"]{
+  background:#17352A!important;border-color:#3FA37C!important}
+html[data-theme="dark"] .option.wrong,html[data-theme="dark"] [class*="-wrong"]{
+  background:#3A2018!important;border-color:#8A4A32!important}
+html[data-theme="dark"] [class*="-on"],html[data-theme="dark"] [class*="-sel"],
+html[data-theme="dark"] [class*="-active"],html[data-theme="dark"] .ct-is-today,
+html[data-theme="dark"] .pt-is-next,html[data-theme="dark"] .rm-tile-now{
+  background:#17352A!important;border-color:#2A5A44!important;color:#8FD0AE!important}
+html[data-theme="dark"] .ax-sel,html[data-theme="dark"] .qr-tab.qr-on,
+html[data-theme="dark"] .lp-chip.lp-on,html[data-theme="dark"] .sy-gold,
+html[data-theme="dark"] .rm-gold,html[data-theme="dark"] .hf-gold{
+  background:#1E7A5C!important;color:#fff!important;border-color:#1E7A5C!important}
+html[data-theme="dark"] .sy-danger{background:#3A2018!important;color:#F0B9A6!important;border-color:#8A4A32!important}
+html[data-theme="dark"] button{color:inherit}
+html[data-theme="dark"] .close,html[data-theme="dark"] .banner-close{color:#EEF3E8}
+
+/* Module secondary text + highlights */
+html[data-theme="dark"] [class*="-sub"],html[data-theme="dark"] [class*="-note"],
+html[data-theme="dark"] [class*="-hint"],html[data-theme="dark"] [class*="-meta"],
+html[data-theme="dark"] [class*="-src"],html[data-theme="dark"] [class*="-muted"],
+html[data-theme="dark"] [class*="-place"],html[data-theme="dark"] [class*="-dates"]{
+  color:#A9BCAE!important}
+html[data-theme="dark"] .ct-hijri-big,html[data-theme="dark"] .pt-next-time,
+html[data-theme="dark"] .ax-big-n,html[data-theme="dark"] .benefit-text,
+html[data-theme="dark"] .daily-done-line,html[data-theme="dark"] .book-detail h4,
+html[data-theme="dark"] .village-sheet h3{color:#8FD0AE!important}
+html[data-theme="dark"] .qr-ayah,html[data-theme="dark"] .hf-off-ayah{color:#EEF3E8}
+html[data-theme="dark"] .qr-flash,html[data-theme="dark"] .hf-selected{
+  background:#2A2412!important;border-color:#5A4A1E!important}
+html[data-theme="dark"] .hf-hidden{color:transparent!important}
+html[data-theme="dark"] .ct-day{color:#EEF3E8}
+html[data-theme="dark"] .rm-table td,html[data-theme="dark"] .rm-table th,
+html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:#2A4036}
+html[data-theme="dark"] tr.me td{color:#8FD0AE}
+html[data-theme="dark"] .rm-today,html[data-theme="dark"] .ct-today{background:#17352A!important}
+html[data-theme="dark"] .sy-code{background:#0E1D17!important;color:#E3C26A!important;border:1px dashed #5A4A1E}
+html[data-theme="dark"] .progress-bar,html[data-theme="dark"] [class*="-progress"]{
+  background:#22382E!important}
+html[data-theme="dark"] .progress-bar i{background:linear-gradient(90deg,#3FA37C,#D9B45C)}
+html[data-theme="dark"] .divider{color:#A9BCAE}
+html[data-theme="dark"] .msg{color:#E3C26A}
+html[data-theme="dark"] .toast{background:#1E7A5C;color:#fff;border:none}
+html[data-theme="dark"] .modal{background:rgba(4,10,8,.72)}
+
+/* Inputs everywhere */
+html[data-theme="dark"] input,html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,html[data-theme="dark"] [class*="-input"],
+html[data-theme="dark"] [class*="-field"],html[data-theme="dark"] .hf-sel,
+html[data-theme="dark"] .hf-reciter-sel,
+html[data-theme="dark"] .lib-search,html[data-theme="dark"] .prog-select{
+  background:#0E1D17!important;border:1px solid #2A4036!important;color:#EEF3E8!important;
+  accent-color:#3FA37C}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7E968A}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus{outline:2px solid #3FA37C;outline-offset:1px}
+
+/* Footer / village chrome / misc */
+html[data-theme="dark"] footer{color:#A9BCAE;border-top:1px solid #2A4036}
+html[data-theme="dark"] footer strong{color:#CDEBD8}
+html[data-theme="dark"] footer a{color:#7FCBA6}
+html[data-theme="dark"] .village-topbar,html[data-theme="dark"] .village-simple-top{
+  background:rgba(11,21,18,.92);color:#EEF3E8;border-color:#2A4036}
+html[data-theme="dark"] .village-search-bar,html[data-theme="dark"] .village-search-overlay,
+html[data-theme="dark"] .village-guide-menu,html[data-theme="dark"] .village-tour-panel{
+  background:#15241E!important;color:#EEF3E8;border:1px solid #2A4036}
+html[data-theme="dark"] .house-word.lit{background:#2A2412;border-color:#5A4A1E;color:#EEF3E8}
+html[data-theme="dark"] img.brand-logo,html[data-theme="dark"] .hero-logo img{border-color:#5A4A1E}
+html[data-theme="dark"]{scrollbar-color:#2A5A44 #0B1512}
+
+/* Smooth switch only after first apply (no load-time animation) */
+html.athar-theme-ready body,html.athar-theme-ready .card,
+html.athar-theme-ready .home-tile,html.athar-theme-ready .nav,
+html.athar-theme-ready .bottom-nav,html.athar-theme-ready .btn{
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+@media(prefers-reduced-motion:reduce){
+  html.athar-theme-ready body,html.athar-theme-ready .card,
+  html.athar-theme-ready .home-tile,html.athar-theme-ready .nav,
+  html.athar-theme-ready .bottom-nav,html.athar-theme-ready .btn{transition:none}
+}
