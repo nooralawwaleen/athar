@@ -20,7 +20,7 @@ public struct QiblaView: View {
 
     private let calculator = PrayerCalculator()
 
-    public init(location: LocationService? = nil) {
+    init(location: LocationService? = nil) {
         _location = StateObject(wrappedValue: location ?? LocationService())
     }
 
