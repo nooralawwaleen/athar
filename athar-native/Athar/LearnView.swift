@@ -49,7 +49,7 @@ struct LearnView: View {
                         .frame(maxWidth: .infinity).padding(.vertical, 30)
                 }
             }
-            .padding(20).padding(.bottom, 90).atharColumn()
+            .padding(20).padding(.bottom, 140).atharColumn()
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationBarHidden(true)

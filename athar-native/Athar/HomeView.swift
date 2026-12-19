@@ -40,7 +40,7 @@ struct HomeView: View {
                 if store.ramadanPreview { ramadanBanner }
             }
             .padding(20)
-            .padding(.bottom, 90)
+            .padding(.bottom, 140)
             .atharColumn()
         }
         .background(Theme.background.ignoresSafeArea())

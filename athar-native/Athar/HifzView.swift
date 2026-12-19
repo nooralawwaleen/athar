@@ -83,13 +83,13 @@ struct HifzView: View {
         return Button {
             if peek { peeked.remove(item.ayah.g) } else { peeked.insert(item.ayah.g) }
         } label: {
-            VStack(alignment: .trailing, spacing: 6) {
+            VStack(alignment: .leading, spacing: 6) {
                 // Words in place: revealed in navy, hidden as faint lines.
                 Text(attributed(words: words, start: start, peek: peek))
                     .font(.custom("ScheherazadeNew", size: 26 * store.fontScale))
                     .lineSpacing(14)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("﴿\(item.ayah.n)﴾")
                     .font(.footnote).foregroundColor(Theme.gold)
             }

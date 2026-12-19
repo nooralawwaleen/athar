@@ -30,8 +30,8 @@ struct MushafView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, player.currentGlobal == nil ? 84 : 150)
-                if player.currentGlobal != nil { playerPill.padding(.bottom, 84) }
+                .padding(.bottom, player.currentGlobal == nil ? 112 : 178)
+                if player.currentGlobal != nil { playerPill.padding(.bottom, 112) }
             }
         }
         .navigationBarHidden(true)
@@ -100,27 +100,91 @@ struct MushafView: View {
     }
 
     private func pageView(_ p: MushafPage) -> some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                ForEach(p.items) { item in
-                    if item.startsSurah && item.surahNumber != 1 && item.surahNumber != 9 {
-                        surahHeader(item.surahName)
-                        Text("بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ")
-                            .font(.custom("ScheherazadeNew", size: 24))
-                            .foregroundColor(Theme.navyDeep)
-                    } else if item.startsSurah {
-                        surahHeader(item.surahName)
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 18) {
+                    ForEach(Array(surahGroups(p).enumerated()), id: \.offset) { _, group in
+                        if let first = group.first, first.startsSurah {
+                            surahHeader(first.surahName)
+                            if first.surahNumber != 1 && first.surahNumber != 9 {
+                                Text("بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ")
+                                    .font(.custom("ScheherazadeNew", size: 26))
+                                    .foregroundColor(Theme.navyDeep)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                        }
+                        flowText(group, page: p, width: geo.size.width)
                     }
-                    ayahText(item)
+                    Spacer(minLength: 16)
+                    Text("— \(p.number) —").font(.footnote).foregroundColor(Theme.muted)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
-                Text("— \(p.number) —").font(.footnote).foregroundColor(Theme.muted)
-                    .padding(.top, 6)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .top)
             }
-            .padding(20)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: Theme.navy.opacity(0.08), radius: 12, x: 0, y: 5)
+    }
+
+    /// Consecutive ayahs of one surah on the page, so each surah's text
+    /// flows as one continuous Madinah paragraph under its header.
+    private func surahGroups(_ p: MushafPage) -> [[PageAyah]] {
+        var groups: [[PageAyah]] = []
+        for item in p.items {
+            if item.startsSurah || groups.isEmpty {
+                groups.append([item])
+            } else {
+                groups[groups.count - 1].append(item)
+            }
+        }
+        return groups
+    }
+
+    /// Natural Madinah page: one continuous, centered, large Scheherazade
+    /// paragraph filling the page width, ayah markers inline. Each ayah
+    /// is a link segment, so tapping it still plays from that ayah and
+    /// the playing ayah stays highlighted in soft gold.
+    private func flowText(_ group: [PageAyah], page p: MushafPage,
+                          width: CGFloat) -> some View {
+        let size = mushafFontSize(page: p, width: width)
+        var attr = AttributedString()
+        for item in group {
+            var seg = AttributedString(
+                item.ayah.t + " ﴿\(arabicNumber(item.ayah.n))﴾ ")
+            seg.font = .custom("ScheherazadeNew", size: size)
+            seg.foregroundColor = store.bookmarks.contains(item.ayah.g)
+                ? Theme.gold : Theme.navyDeep
+            seg.link = URL(string: "athar://ayah/\(item.ayah.g)")
+            if player.currentGlobal == item.ayah.g {
+                seg.backgroundColor = Theme.gold.opacity(0.22)
+            }
+            attr += seg
+        }
+        return Text(attr)
+            .lineSpacing(size * 0.55)
+            .multilineTextAlignment(.center)
+            .tint(Theme.navyDeep)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .environment(\.openURL, OpenURLAction { url in
+                guard url.scheme == "athar", url.host == "ayah",
+                      let g = Int(url.lastPathComponent) else { return .discarded }
+                player.play(global: g, reciter: store.reciterID)
+                return .handled
+            })
+            .accessibilityLabel("\(group.first?.surahName ?? "")، صفحة \(p.number)")
+    }
+
+    /// Large type that fills the page: scaled to page width, boosted on
+    /// sparse pages (e.g. Al-Fatiha) so the page never looks empty.
+    private func mushafFontSize(page p: MushafPage, width: CGFloat) -> CGFloat {
+        var size = min(38, max(27, width / 12.5))
+        let chars = p.items.reduce(0) { $0 + $1.ayah.t.count }
+        if chars < 250 { size *= 1.25 } else if chars < 600 { size *= 1.12 }
+        return min(46, size) * CGFloat(store.fontScale)
     }
 
     private func surahHeader(_ name: String) -> some View {
@@ -132,40 +196,6 @@ struct MushafView: View {
             .background(Theme.navyDeep)
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.gold, lineWidth: 1.5))
             .clipShape(RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func ayahText(_ item: PageAyah) -> some View {
-        let playing = player.currentGlobal == item.ayah.g
-        let marked = store.bookmarks.contains(item.ayah.g)
-        return Button {
-            player.play(global: item.ayah.g, reciter: store.reciterID)
-        } label: {
-            Text(item.ayah.t + " ﴿\(arabicNumber(item.ayah.n))﴾")
-                .font(.custom("ScheherazadeNew", size: 27 * store.fontScale))
-                .lineSpacing(14)
-                .multilineTextAlignment(.trailing)
-                .foregroundColor(Theme.navyDeep)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(8)
-                .background(playing ? Theme.gold.opacity(0.18) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(alignment: .topLeading) {
-                    if marked {
-                        Image(systemName: "bookmark.fill")
-                            .foregroundColor(Theme.gold).font(.footnote)
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .contextMenu {
-            Button(marked ? "إزالة العلامة" : "حفظ علامة هنا") {
-                store.toggleBookmark(item.ayah.g)
-            }
-            Button("تشغيل من هذه الآية") {
-                player.play(global: item.ayah.g, reciter: store.reciterID)
-            }
-        }
-        .accessibilityLabel("\(item.surahName) آية \(item.ayah.n)")
     }
 
     // MARK: Text / translation modes
@@ -215,7 +245,7 @@ struct MushafView: View {
                     .padding(.vertical, 8)
                 }
             }
-            .atharColumn()
+            .padding(.horizontal, 20).padding(.bottom, 140).atharColumn()
         }
     }
 
@@ -248,6 +278,15 @@ struct MushafView: View {
                     .foregroundColor(player.repeatAyah ? Theme.gold : .white)
             }
             .accessibilityLabel("تكرار الآية للحفظ")
+            Button {
+                if let g = player.currentGlobal { store.toggleBookmark(g) }
+            } label: {
+                let marked = player.currentGlobal.map {
+                    store.bookmarks.contains($0) } == true
+                Image(systemName: marked ? "bookmark.fill" : "bookmark")
+                    .foregroundColor(marked ? Theme.gold : .white)
+            }
+            .accessibilityLabel("حفظ علامة عند الآية المشغلة")
             Button { player.stop() } label: { Image(systemName: "xmark") }
         }
         .foregroundColor(.white)

@@ -20,9 +20,16 @@ extension View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
             .shadow(color: Theme.navy.opacity(0.07), radius: 14, x: 0, y: 5)
     }
-    /// Content column capped on iPad so nothing stretches full-width.
+    /// Content column capped on iPad and explicitly centered.
+    /// Spacers on both sides guarantee centering in RTL too, where a
+    /// plain maxWidth frame can leave the column stuck to one side.
     func atharColumn() -> some View {
-        self.frame(maxWidth: 760).frame(maxWidth: .infinity)
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            self.frame(maxWidth: 760, alignment: .center)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 }
 

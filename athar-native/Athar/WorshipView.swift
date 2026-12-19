@@ -28,7 +28,7 @@ struct WorshipView: View {
                     }
                 }
             }
-            .padding(20).padding(.bottom, 90).atharColumn()
+            .padding(20).padding(.bottom, 140).atharColumn()
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationBarHidden(true)
@@ -154,6 +154,7 @@ struct AdhkarReaderView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Text(item.source).font(.footnote).foregroundColor(Theme.muted)
+                    .lineLimit(2).layoutPriority(0)
                 Spacer()
                 Button {
                     if !complete {
@@ -163,11 +164,13 @@ struct AdhkarReaderView: View {
                     }
                 } label: {
                     Text(complete ? "تم ✓" : "\(done) / \(item.count)")
-                        .font(.headline.weight(.bold))
-                        .padding(.horizontal, 20).frame(minHeight: 48)
+                        .font(.headline.weight(.bold)).monospacedDigit()
+                        .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 20).frame(minWidth: 84, minHeight: 48)
                         .background(complete ? Theme.gold : Theme.navy)
                         .foregroundColor(.white).clipShape(Capsule())
                 }
+                .layoutPriority(1)
                 .accessibilityLabel("عدّ الذكر، \(done) من \(item.count)")
             }
         }

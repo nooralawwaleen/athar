@@ -20,7 +20,7 @@ struct ProfileView: View {
                     .font(.footnote).foregroundColor(Theme.muted)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(20).padding(.bottom, 90).atharColumn()
+            .padding(20).padding(.bottom, 140).atharColumn()
         }
         .background(Theme.background.ignoresSafeArea())
         .navigationBarHidden(true)

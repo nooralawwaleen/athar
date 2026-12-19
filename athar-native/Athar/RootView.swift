@@ -18,6 +18,7 @@ struct RootView: View {
     @EnvironmentObject var store: AppStore
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tab: AtharTab = .home
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var paths: [AtharTab: [String]] = [:]
 
     init() {
@@ -51,7 +52,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if sizeClass == .regular {
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $columnVisibility) {
                     List(selection: Binding(
                         get: { Optional(tab) },
                         set: { if let v = $0 { tab = v } }
@@ -62,9 +63,11 @@ struct RootView: View {
                     }
                     .navigationTitle("أَثَر")
                     .tint(Theme.navy)
+                    .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
                 } detail: {
-                    navStack
+                    navStack.frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                .navigationSplitViewStyle(.balanced)
             } else {
                 ZStack(alignment: .bottom) {
                     navStack

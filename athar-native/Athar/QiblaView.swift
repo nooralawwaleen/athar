@@ -7,17 +7,36 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var heading: Double? = nil
     @Published var location: CLLocationCoordinate2D? = nil
     @Published var denied = false
+    @Published var authorization: CLAuthorizationStatus = .notDetermined
     private let manager = CLLocationManager()
 
     override init() {
         super.init()
         manager.delegate = self
         manager.headingFilter = 1
+        authorization = manager.authorizationStatus
+        denied = (authorization == .denied || authorization == .restricted)
     }
-    func start() {
-        manager.requestWhenInUseAuthorization()
+    private var isAuthorized: Bool {
+        authorization == .authorizedWhenInUse || authorization == .authorizedAlways
+    }
+    /// Called when Qibla appears. Never prompts: updates start only if
+    /// the user already granted location. Default stays Al Ain.
+    func startIfAuthorized() {
+        authorization = manager.authorizationStatus
+        guard isAuthorized else { return }
         manager.startUpdatingLocation()
         if CLLocationManager.headingAvailable() { manager.startUpdatingHeading() }
+    }
+    /// The ONLY place authorization is requested: explicit tap on the
+    /// location button inside Qibla. Never at launch or other screens,
+    /// so no system dialog can surface over adhkar/journal/etc.
+    func requestAndStart() {
+        if authorization == .notDetermined {
+            manager.requestWhenInUseAuthorization()
+        } else {
+            startIfAuthorized()
+        }
     }
     func stop() {
         manager.stopUpdatingLocation()
@@ -32,7 +51,12 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         location = locs.last?.coordinate
     }
     func locationManager(_ m: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
+        authorization = status
         denied = (status == .denied || status == .restricted)
+        if status == .authorizedWhenInUse || status == .authorizedAlways {
+            m.startUpdatingLocation()
+            if CLLocationManager.headingAvailable() { m.startUpdatingHeading() }
+        }
     }
 }
 
@@ -79,12 +103,25 @@ struct QiblaView: View {
             VStack(spacing: 20) {
                 Text("القبلة").font(.title.weight(.bold)).foregroundColor(Theme.navy)
                 compass
-                Text(loc.heading == nil
+                Text(loc.authorization == .notDetermined
+                     ? "الاتجاه محسوب من العين افتراضيًا"
+                     : loc.heading == nil
                      ? "حرّك الجهاز لمعايرة البوصلة"
                      : aligned ? "أنت باتجاه القبلة ✓" : "أدر الجهاز حتى يصطف المؤشر")
                     .font(.headline)
                     .foregroundColor(aligned ? .green : Theme.muted)
                 statsCard
+                if loc.authorization == .notDetermined {
+                    Button {
+                        loc.requestAndStart()
+                    } label: {
+                        Label("استخدم موقعي لدقة القبلة", systemImage: "location.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(Theme.lavender).foregroundColor(Theme.navy)
+                            .clipShape(Capsule())
+                    }
+                }
                 if loc.denied {
                     Text("إذن الموقع مرفوض — تُعرض قيم العين الافتراضية. فعّل الموقع من الإعدادات لدقة موقعك.")
                         .font(.footnote).foregroundColor(Theme.muted)
@@ -102,7 +139,7 @@ struct QiblaView: View {
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle("القبلة والتسبيح")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { loc.start() }
+        .onAppear { loc.startIfAuthorized() }
         .onDisappear { loc.stop() }
         .onChange(of: aligned) { if $0 { Haptics.success() } }
     }
@@ -126,10 +163,11 @@ struct QiblaView: View {
                 // Kaaba marker at bearing on the dial
                 VStack(spacing: 2) {
                     Image(systemName: "building.columns.fill")
-                        .foregroundColor(Theme.navy)
+                        .font(.footnote).foregroundColor(Theme.navy)
                     Text("الكعبة").font(.caption2.weight(.bold)).foregroundColor(Theme.navy)
+                        .fixedSize()
                 }
-                .offset(y: -(size / 2 - 78))
+                .offset(y: -(size / 2 - 38))
                 .rotationEffect(.degrees(bearing))
             }
             .rotationEffect(.degrees(-heading))
