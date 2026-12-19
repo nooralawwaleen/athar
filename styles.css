@@ -2318,3 +2318,209 @@ body.village-clip .village-simple-head{display:none!important}
 @media(max-height:500px) and (orientation:landscape){
  .village-page #villageCanvas{height:82dvh;min-height:300px}
 }
+
+/* ============================================================
+   Calm redesign (owner 2026-12-19 «ارتب واسهل واحلى منظرا»,
+   inspired by calm minimal Islamic apps like Tarteel — original
+   ATHAR identity kept): soft cream, white rounded cards, hairline
+   borders, generous whitespace, large readable type, one clear
+   primary card, subtle gold. Overrides the heavy luxury frames.
+   ============================================================ */
+:root{
+  --calm-bg:#FAF6EC; --calm-card:#FFFFFF; --calm-ink:#22332B;
+  --calm-muted:#6B7A6E; --calm-line:#E7DFC9; --calm-emerald:#0B6B4F;
+  --calm-emerald-deep:#084C39; --calm-mint:#EAF3EC; --calm-gold:#B98A2F;
+  --calm-radius:22px; --calm-shadow:0 2px 10px rgba(34,51,43,.05),0 14px 34px rgba(34,51,43,.06);
+}
+body{background:var(--calm-bg)!important;color:var(--calm-ink);line-height:1.75;
+  font-size:16.5px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{color:var(--calm-emerald-deep);letter-spacing:0}
+a{color:var(--calm-emerald)}
+.section{max-width:820px;padding:36px 20px 60px}
+.section>h2{font-size:clamp(27px,5vw,34px);text-align:start;margin:0 0 4px}
+.section>h2::after{display:none}
+.section .sub{text-align:start;margin:0 0 20px;color:var(--calm-muted);font-size:15.5px;max-width:600px}
+.sub,.muted{color:var(--calm-muted);opacity:1}
+
+/* Header: soft cream, hairline, no dark bar */
+.nav{background:rgba(250,246,236,.92)!important;border-bottom:1px solid var(--calm-line);
+  box-shadow:none;backdrop-filter:blur(12px);padding:10px 18px}
+.brand{color:var(--calm-emerald-deep);font-size:25px}
+.brand small{color:var(--calm-gold)}
+.brand-logo{border:1.5px solid var(--calm-line);box-shadow:none}
+.nav nav a{color:var(--calm-ink);font-weight:600;padding:8px 10px;border-radius:999px;border-bottom:none}
+.nav nav a:hover{background:var(--calm-mint);color:var(--calm-emerald-deep)}
+.nav nav a.active{background:var(--calm-mint);color:var(--calm-emerald-deep);border-bottom:none}
+.xp-pill{background:#fff;border:1px solid var(--calm-line);color:var(--calm-emerald-deep);font-weight:800}
+.xp-pill .athar-ic{color:var(--calm-gold)}
+.lang-toggle,.auth-avatar-btn{background:#fff;color:var(--calm-emerald-deep);border:1px solid var(--calm-line)}
+.header-avatar{border-color:var(--calm-line);box-shadow:none}
+
+/* Cards: plain white, soft radius, hairline, gentle shadow */
+.card,.home-tile,.lb-row,.level-step,.mission,.badge-item,.order-item,
+.mosque-prayer,.mosque-dhikr,.avatar-choice,.village-event-card,.village-quarter-card{
+  background:var(--calm-card)!important;border:1px solid var(--calm-line)!important;
+  border-radius:var(--calm-radius)!important;box-shadow:var(--calm-shadow)!important}
+.card{padding:24px;margin-top:18px}
+.card h3{font-size:23px;margin:0 0 8px}
+.home-compact .card{padding:22px;border-radius:var(--calm-radius)}
+.badge{background:var(--calm-mint);color:var(--calm-emerald-deep);border:1px solid #CFE3D4;font-weight:800}
+.source{color:var(--calm-muted);opacity:1}
+
+/* Buttons: emerald primary, quiet secondary, pill-soft */
+.btn{background:#fff;color:var(--calm-emerald-deep);border:1px solid var(--calm-line);
+  border-radius:16px;box-shadow:none;font-weight:800;min-height:50px;padding:11px 22px}
+.btn:hover{border-color:#BFD8C6;background:var(--calm-mint);transform:none;box-shadow:none}
+.btn.gold{background:var(--calm-emerald);color:#fff;border:1px solid var(--calm-emerald);
+  box-shadow:0 10px 24px rgba(11,107,79,.22)}
+.btn.gold:hover{background:var(--calm-emerald-deep);border-color:var(--calm-emerald-deep)}
+.btn.gold .athar-ic{color:#fff}
+.btn.ghost{background:transparent;color:var(--calm-muted);border-color:transparent}
+.btn.ghost:hover{background:var(--calm-mint);color:var(--calm-emerald-deep)}
+.btn.big{min-height:58px;font-size:18px;border-radius:18px}
+.tab{background:#fff;color:var(--calm-muted);border:1px solid var(--calm-line);border-radius:999px}
+.tab.active{background:var(--calm-emerald);color:#fff;border-color:var(--calm-emerald)}
+.option{background:#fff;border:1px solid var(--calm-line);border-radius:16px;color:var(--calm-ink)}
+.option:hover{border-color:#BFD8C6;background:#FCFEFC;box-shadow:none}
+.option.correct{background:var(--calm-mint);border-color:var(--calm-emerald)}
+.option.wrong{background:#FBEEE8;border-color:#D8A48C}
+.feedback{background:var(--calm-mint);border:1px solid #CFE3D4;border-radius:16px}
+.progress-bar{background:#EDE6D2;box-shadow:none;height:10px}
+.progress-bar i{background:linear-gradient(90deg,var(--calm-emerald),#3E9B78)}
+input,select,textarea{accent-color:var(--calm-emerald)}
+.lib-search,.modal-box input,.prog-select,.battle-input,.name-row input{
+  background:#fff;border:1px solid var(--calm-line);border-radius:16px;color:var(--calm-ink)}
+.lib-search:focus,.modal-box input:focus,.name-row input:focus{
+  outline:2px solid #9CC8AE;outline-offset:1px}
+:focus-visible{outline:2.5px solid #9CC8AE;outline-offset:2px}
+
+/* Hero: calm light panel, one clear message + primary action */
+.home-compact .hero,.hero{
+  background:linear-gradient(160deg,#FFFFFF,#F3F7F0)!important;
+  border:1px solid var(--calm-line)!important;border-radius:28px;color:var(--calm-ink);
+  box-shadow:var(--calm-shadow)!important;margin:18px auto 6px;max-width:820px;
+  padding:34px 24px 28px}
+.hero h1{color:var(--calm-emerald-deep);text-shadow:none;font-size:clamp(29px,5.6vw,42px);line-height:1.45}
+.home-compact .tagline,.tagline{color:var(--calm-muted);font-size:16.5px}
+.hero-badge{background:var(--calm-mint);color:var(--calm-emerald-deep);border:1px solid #CFE3D4}
+.home-compact .hero-logo img,.hero-logo img{border:1.5px solid var(--calm-line);box-shadow:var(--calm-shadow)}
+.hero .guest-note,.guest-note{color:var(--calm-muted)}
+.hero .stat{background:#fff;border:1px solid var(--calm-line);color:var(--calm-ink);border-radius:16px}
+.hero .stat b{color:var(--calm-emerald-deep)}
+.hero .athar-ic{color:var(--calm-gold)}
+.hero .btn.ghost{color:var(--calm-emerald-deep);border-color:var(--calm-line)}
+
+/* Home: today-only, calmer hierarchy — daily challenge is THE primary card */
+.home-compact .section{padding:18px 20px 8px;max-width:820px}
+.home-compact .section h2{font-size:23px;text-align:start}
+#dailyCard{border:1.5px solid #BFD8C6!important;background:linear-gradient(165deg,#FFFFFF,#F2F8F3)!important}
+#dailyCard.daily-done{background:var(--calm-mint)!important;border-color:#CFE3D4!important}
+.daily-done-line{color:var(--calm-emerald-deep)}
+.benefit-text{color:var(--calm-emerald-deep);font-size:23px;line-height:1.95}
+.mission.done{background:var(--calm-mint)!important;border-color:#CFE3D4!important}
+.chest{background:linear-gradient(165deg,#FFFDF6,#FBF3DC)!important;border-color:#E8D9AE!important}
+.level-step.current{background:var(--calm-mint)!important;border-color:#BFD8C6!important}
+.lb-top1{background:#FBF3DC!important;border-color:#E8D9AE!important}
+details.card summary{cursor:pointer;font-weight:800;color:var(--calm-emerald-deep);min-height:44px;
+  display:flex;align-items:center;gap:8px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+
+/* Tiles: clean grid, soft mint icon medallions */
+.home-tiles,.hub-tiles{gap:14px;max-width:820px;margin:18px auto 0;padding:0 20px}
+.hub-tiles{padding:0}
+.home-tile{padding:20px 16px;gap:4px;min-height:118px;justify-content:center;
+  transition:border-color .15s ease,background .15s ease}
+.home-tile:hover{transform:none;border-color:#BFD8C6!important;background:#FCFEFC!important}
+.home-tile-ic{width:48px;height:48px;background:var(--calm-mint);border:1px solid #DCE9DE;
+  box-shadow:none;color:var(--calm-emerald);font-size:23px}
+.home-tile-ic .athar-ic{width:24px;height:24px;color:var(--calm-emerald)}
+.home-tile strong{color:var(--calm-emerald-deep);font-size:17.5px;white-space:normal}
+.home-tile small{color:var(--calm-muted);opacity:1;font-size:13px}
+.home-tile-village,.home-tile-atlas{border:1.5px solid #E8D9AE!important}
+.home-tile-village .home-tile-ic,.home-tile-atlas .home-tile-ic{background:#FBF3DC;border-color:#EFE0B4;color:var(--calm-gold)}
+.home-tile-village .home-tile-ic .athar-ic,.home-tile-atlas .home-tile-ic .athar-ic{color:var(--calm-gold)}
+/* Worship hub order: prayer, Quran, adhkar first (injected tiles last in DOM) */
+#worship .hub-tiles .pt-tile{order:-6}
+#worship .hub-tiles .qr-tile{order:-5}
+#worship .hub-tiles>a[href="#/adhkar"]{order:-4}
+#worship .hub-tiles>a[href="#/adhkar-plus"]{order:-3}
+#worship .hub-tiles>a[href="#/hijri"]{order:-2}
+#worship .hub-tiles>a[href="#/tools"]{order:-1}
+
+/* Sheets / modal / toast / footer: light and quiet */
+.village-sheet,.modal-box{background:#fff;border:1px solid var(--calm-line);
+  border-radius:26px;box-shadow:0 24px 55px rgba(34,51,43,.16)}
+.village-sheet h3{color:var(--calm-emerald-deep)}
+.toast{background:var(--calm-emerald-deep);color:#fff;border:none;border-radius:999px}
+.save-banner{background:#fff;border:1px solid var(--calm-line);border-radius:18px;box-shadow:var(--calm-shadow)}
+footer{background:transparent;color:var(--calm-muted);border-top:1px solid var(--calm-line);
+  padding:36px 20px 110px}
+footer a{color:var(--calm-emerald)}
+footer strong{color:var(--calm-emerald-deep)}
+footer .athar-ic{color:var(--calm-gold)}
+.house-word{background:linear-gradient(155deg,var(--calm-emerald),var(--calm-emerald-deep));border-color:transparent}
+.house-word.lit{background:#FBF3DC;border-color:#E8D9AE}
+
+/* Bottom nav: light, clear active state (still exactly 5) */
+@media(max-width:760px){
+  .bottom-nav{background:rgba(255,255,255,.96)!important;border-top:1px solid var(--calm-line);
+    box-shadow:0 -8px 24px rgba(34,51,43,.07);backdrop-filter:blur(12px);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .bottom-nav a{color:var(--calm-muted);border-radius:16px;padding:6px 0 4px}
+  .bottom-nav a .athar-ic{color:#9DB3A4}
+  .bottom-nav a.active{color:var(--calm-emerald-deep);background:var(--calm-mint);box-shadow:none}
+  .bottom-nav a.active .athar-ic{color:var(--calm-emerald)}
+  .bottom-nav small{font-size:11.5px;font-weight:800}
+  .section{padding:26px 16px 52px}
+  .home-compact .section{padding:16px 16px 6px}
+  .home-tiles{padding:0 16px;gap:12px}
+  .hub-tiles{gap:12px}
+  .home-tile{min-height:112px;padding:17px 14px}
+  .card{padding:20px}
+  .home-compact .hero{margin:12px 16px 4px;padding:28px 18px 24px;border-radius:26px}
+  .nav{padding:8px 12px}
+}
+@media(min-width:761px){
+  .hub-tiles{grid-template-columns:repeat(3,1fr)}
+  .home-hubs{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Suite pages (prayer/quran/adhkar/hijri/tools/hadith/lessons):
+   same typography + card language. body-prefixed to win over the
+   modules' runtime-injected styles. */
+body .pt-card,body .qr-card,body .ax-card,body .ct-card,body .lp-card,
+body .ax-cat,body .qr-surah,body .lp-lesson,body .ct-day{
+  background:#fff!important;border:1px solid var(--calm-line)!important;
+  border-radius:var(--calm-radius)!important;box-shadow:var(--calm-shadow)!important}
+body .pt-hero,body .qr-head,body .ax-head,body .ct-hd,body .lp-card-head{
+  border-radius:var(--calm-radius)}
+body .pt-btn,body .qr-btn,body .ax-btn,body .ct-navbtn,body .lp-donebtn{
+  border-radius:16px!important;font-family:inherit;font-weight:800;min-height:48px}
+body .qr-primary,body .pt-remind-btn,body .ax-big,body .ct-check{
+  background:var(--calm-emerald)!important;color:#fff!important;border-color:var(--calm-emerald)!important}
+body .pt-btn-ghost,body .qr-font-btn,body .ax-reset,body .ct-toggle,body .lp-toggle{
+  background:#fff!important;color:var(--calm-emerald-deep)!important;border:1px solid var(--calm-line)!important}
+body .pt-field,body .qr-input,body .qr-select,body .ct-field,body .lp-search input{
+  background:#fff!important;border:1px solid var(--calm-line)!important;border-radius:16px!important;color:var(--calm-ink)!important}
+body .pt-note,body .qr-hint,body .qr-meta,body .ax-src,body .ct-note,body .ct-hint,
+body .lp-note,body .lp-src,body .pt-sub,body .qr-sub,body .ax-sub,body .ct-sub,body .lp-sub{
+  color:var(--calm-muted)!important}
+body .qr-ayah-text{line-height:2.15}
+body .ax-text{line-height:2}
+body .ct-is-today,body .pt-is-next,body .qr-on,body .ax-on,body .lp-on{
+  background:var(--calm-mint)!important;border-color:#BFD8C6!important;color:var(--calm-emerald-deep)!important}
+body .ax-chip,body .ct-chip,body .lp-chip,body .qr-tab{
+  border-radius:999px!important;border:1px solid var(--calm-line)!important;background:#fff!important}
+body .ax-sel,body .qr-tab.qr-on,body .lp-chip.lp-on{
+  background:var(--calm-emerald)!important;color:#fff!important;border-color:var(--calm-emerald)!important}
+body .ct-hijri-big,body .pt-next-time,body .ax-big-n{color:var(--calm-emerald-deep)!important}
+@media(prefers-reduced-motion:reduce){
+  .home-tile,.btn{transition:none}
+}
+body section.page>h2{text-align:start}
+body section.page>h2::after{display:none!important}
+body section.page>.sub{text-align:start;margin-inline:0}
+body .pt-wrap h2,body .qr-wrap h2,body .ax-page h2,body .ct-page h2,body .lp-wrap h2{
+  text-align:start!important}
+body .pt-wrap h2::after,body .qr-wrap h2::after,body .ax-page h2::after,
+body .ct-page h2::after,body .lp-wrap h2::after{display:none!important}
