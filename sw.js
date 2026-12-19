@@ -1,8 +1,8 @@
 /* ATHAR service worker: network-first shell so updates always win,
    cache fallback only when offline. Bump CACHE on each release. */
-var CACHE = "athar-v2026-12-19-calm-design";
+var CACHE = "athar-v2026-12-19-hifz";
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "config.js",
-  "prayer.js", "quran.js", "adhkar-plus.js", "calendar-tools.js", "learn-plus.js",
+  "prayer.js", "quran.js", "hifz.js", "adhkar-plus.js", "calendar-tools.js", "learn-plus.js",
   "site.webmanifest", "village3d.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })
