@@ -24,27 +24,8 @@ jobs:
         continue-on-error: true
         working-directory: athar-app
         run: |
-          APP=$(find build -name 'Athar.app' -path '*iphonesimulator*' | head -1)
-          echo "APP=$APP"
-          xcrun simctl list devices available
-          for KIND in iPhone iPad; do
-            LINE=$(xcrun simctl list devices available | grep -E "^[[:space:]]*$KIND" | head -1)
-            DEV=$(echo "$LINE" | sed -E 's/^[[:space:]]*//; s/ \(.*//')
-            UDID=$(echo "$LINE" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
-            [ -z "$UDID" ] && continue
-            echo "$DEV -> $UDID"
-            xcrun simctl boot "$UDID" || true
-            xcrun simctl bootstatus "$UDID" -b || true
-            xcrun simctl install "$UDID" "$APP"
-            for SCREEN in home quran prayer azkar more qibla tasbih onboarding; do
-              xcrun simctl terminate "$UDID" app.athar.noor || true
-              xcrun simctl launch "$UDID" app.athar.noor -atharScreen "$SCREEN"
-              sleep 3
-              xcrun simctl io "$UDID" screenshot "screenshot-$DEV-$SCREEN.png"
-            done
-            xcrun simctl shutdown "$UDID" || true
-          done
-          ls -la screenshot-*.png
+          python3 scripts/screenshots.py
+          ls -la screenshot-*.png || true
       - name: Build unsigned IPA
         working-directory: athar-app
         run: |
