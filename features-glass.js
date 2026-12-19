@@ -4,6 +4,8 @@
    signing decision (see athar-ios/native-extensions/README.md). */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only UI: website untouched */
+
   if (window.__atharFeatures) return; window.__atharFeatures = true;
   function ar() { try { return localStorage.getItem("athar-lang") !== "en"; } catch (e) { return true; } }
   function ls(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }

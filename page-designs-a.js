@@ -7,6 +7,8 @@
    Tafsir/translation remain optional and off by default (hifz.js). */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only UI: website untouched */
+
   var LANTERN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M12 2v2M9 6h6l1 3H8L9 6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 9h7l-.8 9H9.3L8.5 9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 12.2c.9 1.1.9 2.3 0 3.4-.9-1.1-.9-2.3 0-3.4Z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
   function parseClock(txt) {

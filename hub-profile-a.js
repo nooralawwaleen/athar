@@ -8,6 +8,8 @@
    Companion: hub-profile-a.css (load after styles.css). */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only UI: website untouched */
+
   if (window.__atharHubProfileA) return;
   window.__atharHubProfileA = true;
 

@@ -6,6 +6,8 @@
    10 short daily audio lesson. Enhances existing modules. */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only UI: website untouched */
+
   if (window.__atharImprovements) return; window.__atharImprovements = true;
 
   var LANGS = {

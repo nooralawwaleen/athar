@@ -63,6 +63,7 @@
       service-worker cache list so offline village still works. */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only onboarding */
 
   function lang() {
     try { return localStorage.getItem("athar-lang") === "en" ? "en" : "ar"; }

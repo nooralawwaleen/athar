@@ -10,6 +10,8 @@
    Load after prayer.js, quran.js, hifz.js (and page-designs-a.js). */
 (function () {
   "use strict";
+  if (!window.__ATHAR_APP_MODE) return; /* app-only UI: website untouched */
+
   if (window.__atharPagesAFaithful) return;
   window.__atharPagesAFaithful = true;
 
