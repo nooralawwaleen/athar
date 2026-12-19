@@ -27,6 +27,28 @@
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>يُستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة بدقة، ويبقى على جهازك.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>ScheherazadeNew-Regular.ttf</string>
+		<string>ScheherazadeNew-Bold.ttf</string>
+	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يُستخدم الميكروفون للتسميع في وضع الحفظ فقط، ولا يُحفظ أي تسجيل.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>يُستخدم التعرف على الكلام لمطابقة تسميعك مع الآيات في وضع الحفظ.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>تُستخدم الكاميرا لعرض اتجاه القبلة فوق المشهد، ولا تُحفظ أي صورة.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>لحفظ خلفيات الآيات وبطاقات المشاركة التي تصممها في صورك.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.athar.noor</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>athar</string></array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
