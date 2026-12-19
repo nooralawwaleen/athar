@@ -26,13 +26,77 @@ jobs:
           set -e
           mkdir -p app/www app/resources
           # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
-          # App icon + splash from the lantern logo (best effort)
-          sips -s format png -z 1024 1024 noor-logo.jpg --out app/resources/icon.png || true
-          sips -s format png -z 2732 2732 noor-logo.jpg --out app/resources/splash.png || true
-          cp app/resources/splash.png app/resources/splash-dark.png || true
+          # Luxurious icon + splash from the lantern logo (best effort, item 9):
+          # PIL keys out the cream paper background, then centres the gold
+          # lantern/star with padding on deep emerald #052E2B (icon + dark
+          # splash) and cream #F7EED8 (light splash). Aspect is preserved
+          # (resize by max dimension, never stretched). Runs before
+          # capacitor-assets, which derives every iOS size from these.
+          # sips fallback keeps the build alive if PIL cannot be installed.
+          if ! python3 -c "import PIL" 2>/dev/null; then
+            python3 -m pip install --quiet --user pillow || \
+            python3 -m pip install --quiet pillow || \
+            python3 -m pip install --quiet --break-system-packages pillow || true
+          fi
+          if python3 - noor-logo.jpg app/resources <<'ATHAR_ICON_PY_EOF'
+          import sys
+          from PIL import Image
+
+          src_path, out_dir = sys.argv[1], sys.argv[2]
+          EMERALD = (5, 46, 43)      # #052E2B
+          CREAM = (247, 238, 216)    # #F7EED8
+
+          logo = Image.open(src_path).convert("RGB")
+          # Key out the cream paper background: alpha grows with distance from the
+          # sampled corner colour, so the gold star/lantern and its soft glow survive
+          # while the cream square disappears (no cream box on the emerald icon).
+          corner = logo.getpixel((4, 4))
+          px = logo.load()
+          keyed = Image.new("RGBA", logo.size)
+          kp = keyed.load()
+          for y in range(logo.height):
+              for x in range(logo.width):
+                  r, g, b = px[x, y]
+                  dist = max(abs(r - corner[0]), abs(g - corner[1]), abs(b - corner[2]))
+                  alpha = max(0, min(255, int((dist - 8) * 255 / 24)))
+                  if alpha < 255:  # warm the pale glow so it reads gold, not white, on emerald
+                      t = (1 - alpha / 255) * 0.75
+                      r = int(r * (1 - t) + 242 * t)
+                      g = int(g * (1 - t) + 182 * t)
+                      b = int(b * (1 - t) + 82 * t)
+                  kp[x, y] = (r, g, b, alpha)
+          bbox = keyed.getbbox()
+          if bbox:
+              keyed = keyed.crop(bbox)
+
+          def compose(size, bg, frac, out):
+              canvas = Image.new("RGB", (size, size), bg)
+              side = int(size * frac)
+              scale = side / max(keyed.size)
+              art = keyed.resize((max(1, round(keyed.width * scale)),
+                                  max(1, round(keyed.height * scale))), Image.LANCZOS)
+              canvas.paste(art, ((size - art.width) // 2, (size - art.height) // 2), art)
+              canvas.save(out, "PNG")
+              print(out, canvas.size, "art", art.size)
+
+          # Icon: emerald, lantern/star padded (never edge-to-edge, never stretched).
+          compose(1024, EMERALD, 0.78, out_dir + "/icon.png")
+          # Splash: cream (light) + emerald (dark), lantern centred with generous air.
+          compose(2732, CREAM, 0.40, out_dir + "/splash.png")
+          compose(2732, EMERALD, 0.40, out_dir + "/splash-dark.png")
+          ATHAR_ICON_PY_EOF
+          then
+            echo "Icon/splash generated with PIL (emerald icon, cream/emerald splash)"
+          else
+            echo "::warning title=ATHAR icon::PIL icon generation failed; falling back to plain sips resize"
+            sips -s format png -z 1024 1024 noor-logo.jpg --out app/resources/icon.png || true
+            sips -s format png -z 2732 2732 noor-logo.jpg --out app/resources/splash.png || true
+            cp app/resources/splash.png app/resources/splash-dark.png || true
+          fi
+          ls -lh app/resources/
           cat > app/package.json <<'JSON'
           {
             "name": "athar-ios",
@@ -80,6 +144,11 @@ jobs:
           # unsigned IPA build proceeds without the widget.
           set -e
           cd app/ios/App
+          echo "Widget step cwd: $(pwd)"
+          if [ ! -d App.xcodeproj ]; then
+            echo "::warning title=ATHAR widget skipped::App.xcodeproj not found in $(pwd); IPA will build WITHOUT the widget."
+            exit 1
+          fi
           mkdir -p AtharWidget
           cat > AtharWidget/AtharWidget.swift <<'ATHAR_SWIFT_EOF'
           import SwiftUI
@@ -464,6 +533,8 @@ jobs:
           // Rotation matches the site: benefits[floor(epochSeconds/86400) % 30].
           // Regenerate if data.js benefits change; do not hand-edit entries.
 
+          import Foundation
+
           struct AtharBenefit {
               let text: String
               let source: String
@@ -582,11 +653,20 @@ jobs:
           project_path = ARGV[0] or abort 'usage: add-widget-target.rb <App.xcodeproj>'
           project = Xcodeproj::Project.open(project_path)
 
+          %w[AtharWidget.swift PrayerCalc.swift Benefits.swift Info.plist
+             AtharWidget.entitlements].each do |f|
+            path = File.join(File.dirname(project_path), 'AtharWidget', f)
+            abort "widget source missing: #{path}" unless File.file?(path)
+          end
+
           app_target = project.targets.find { |t| t.name == 'App' }
           abort 'App target not found' unless app_target
           abort 'AtharWidget target already exists' if project.targets.any? { |t| t.name == 'AtharWidget' }
 
           widget = project.new_target(:app_extension, 'AtharWidget', :ios, '16.0')
+          if widget.respond_to?(:add_system_frameworks)
+            widget.add_system_frameworks(%w[WidgetKit SwiftUI])
+          end
 
           group = project.main_group.new_group('AtharWidget', 'AtharWidget')
           %w[AtharWidget.swift PrayerCalc.swift Benefits.swift].each do |file|
@@ -631,12 +711,39 @@ jobs:
           rollback() {
             cp /tmp/project.pbxproj.bak App.xcodeproj/project.pbxproj
             rm -rf AtharWidget App/App.entitlements
-            echo "::warning::Widget extension skipped; IPA will build without it."
+            echo "::warning title=ATHAR widget skipped::$1 — IPA will build WITHOUT the widget (project.pbxproj rolled back)."
+            echo "### Widget skipped: $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           }
-          gem install xcodeproj --no-document || sudo gem install xcodeproj --no-document
-          if ! ruby /tmp/add-widget-target.rb App.xcodeproj; then rollback; exit 1; fi
-          if ! xcodebuild -project App.xcodeproj -target AtharWidget -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR=/tmp/athar-widget-build build; then rollback; exit 1; fi
-          echo "AtharWidget extension added and test-built OK"
+          ls -la AtharWidget App/App.entitlements
+          # Stage 1: xcodeproj gem (verify it actually loads, not just installs)
+          if ! ruby -rxcodeproj -e 'puts Xcodeproj::VERSION' 2>/dev/null; then
+            gem install xcodeproj --no-document || \
+            sudo gem install xcodeproj --no-document || \
+            gem install --user-install xcodeproj --no-document || true
+          fi
+          if ! ruby -rxcodeproj -e 'puts "xcodeproj gem OK: #{Xcodeproj::VERSION}"'; then
+            rollback "xcodeproj gem install/require failed"; exit 1
+          fi
+          # Stage 2: inject the extension target into the Capacitor project
+          if ! ruby /tmp/add-widget-target.rb App.xcodeproj; then
+            rollback "add-widget-target.rb failed (see log above)"; exit 1
+          fi
+          if ! grep -q AtharWidget App.xcodeproj/project.pbxproj; then
+            rollback "AtharWidget missing from project.pbxproj after ruby injection"; exit 1
+          fi
+          # Stage 3: test-build the widget alone (unsigned) before the app build
+          set -o pipefail
+          rm -rf /tmp/athar-widget-build
+          if ! xcodebuild -project App.xcodeproj -target AtharWidget -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR=/tmp/athar-widget-build build 2>&1 | tee /tmp/widget-build.log; then
+            grep -m 5 "error:" /tmp/widget-build.log || true
+            rollback "AtharWidget test-build failed (first Swift errors above)"; exit 1
+          fi
+          if [ ! -d /tmp/athar-widget-build/AtharWidget.appex ]; then
+            rollback "test-build produced no AtharWidget.appex"; exit 1
+          fi
+          ls -la /tmp/athar-widget-build/AtharWidget.appex
+          echo "::notice title=ATHAR widget::AtharWidget added + test-built OK; it embeds into PlugIns/ during the app build."
+          echo "### Widget: AtharWidget.appex test-built OK" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
       - name: Build unsigned .app
         run: |
@@ -665,9 +772,20 @@ jobs:
           rm -rf Payload athar-trial-unsigned.ipa
           mkdir Payload
           cp -R "$APP_PATH" Payload/
+          APP_NAME=$(basename "$APP_PATH")
+          if [ -d "Payload/$APP_NAME/PlugIns/AtharWidget.appex" ]; then
+            echo "::notice title=ATHAR widget::PlugIns/AtharWidget.appex present in the .app"
+            ls -la "Payload/$APP_NAME/PlugIns/"
+            echo "### Widget embedded: Payload/$APP_NAME/PlugIns/AtharWidget.appex" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          else
+            echo "::warning title=ATHAR widget missing::PlugIns/AtharWidget.appex NOT in $APP_NAME — this IPA has NO widget. Check the 'Add WidgetKit extension' step log for the stage that failed."
+            echo "### Widget NOT embedded in IPA" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            ls -la "Payload/$APP_NAME/" || true
+          fi
           zip -qr athar-trial-unsigned.ipa Payload
           ls -lh athar-trial-unsigned.ipa
           unzip -l athar-trial-unsigned.ipa | head -30
+          unzip -l athar-trial-unsigned.ipa | grep -i "appex" || echo "::warning title=ATHAR widget missing::no .appex entry in IPA zip listing"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
