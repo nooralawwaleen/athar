@@ -27,6 +27,7 @@ public struct MoreView: View {
                         .foregroundStyle(AtharTheme.navy)
 
                     toolsCard
+                    extrasHub
                     settingsCard
                     aboutCard
 
@@ -92,6 +93,84 @@ public struct MoreView: View {
         }
         .padding(16)
         .atharCard()
+    }
+
+
+    // MARK: Extras hub (100 improvements)
+
+    private var extrasHub: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            hubSection("القرآن والحفظ", [
+                ("بحث المصحف صوتًا ونصًا", "magnifyingglass", AnyView(QuranVoiceSearchView())),
+                ("الحفظ والتسميع", "mic.fill", AnyView(HifzView())),
+                ("خطة الختمة", "calendar.badge.checkmark", AnyView(KhatmaView())),
+                ("علاماتي وملاحظاتي", "bookmark.fill", AnyView(HighlightsNotesView())),
+                ("تنزيل التلاوة أوفلاين", "arrow.down.circle.fill", AnyView(RecitationDownloadsView())),
+                ("التجويد الملون", "paintpalette.fill", AnyView(TajweedGuideView())),
+            ])
+            hubSection("العبادة", [
+                ("الأحاديث", "text.book.closed.fill", AnyView(HadithHubView())),
+                ("أسماء الله الحسنى", "sparkles", AnyView(Names99View())),
+                ("التقويم الهجري", "calendar", AnyView(HijriCalendarView())),
+                ("رمضان", "moon.fill", AnyView(RamadanView())),
+                ("الحج والعمرة", "building.columns.fill", AnyView(HajjUmrahView())),
+                ("مناسبات وأدعية", "hands.sparkles.fill", AnyView(OccasionsView())),
+                ("الأذان والمؤذنون", "speaker.wave.3.fill", AnyView(AdhanSettingsView())),
+                ("مدينة المواقيت", "mappin.and.ellipse", AnyView(CitySearchView())),
+                ("قبلة بالكاميرا", "camera.fill", AnyView(QiblaCameraView())),
+                ("صوت وتذكير الأذكار", "speaker.wave.2.fill", AnyView(AzkarAudioRemindersView())),
+                ("قضاء الفوائت", "clock.arrow.circlepath", AnyView(QadaTrackerView())),
+                ("وضع السفر", "airplane", AnyView(TravelModeView())),
+            ])
+            hubSection("حاسبات", [
+                ("حاسبة الزكاة", "percent", AnyView(ZakatView())),
+                ("حاسبة المواريث", "scale.3d", AnyView(FaraidView())),
+            ])
+            hubSection("تعلّم ومكتبة", [
+                ("دروس", "graduationcap.fill", AnyView(LearnHubView())),
+                ("قصص الأنبياء والصحابة", "person.2.fill", AnyView(StoriesView())),
+                ("المكتبة", "books.vertical.fill", AnyView(LibraryView())),
+                ("خط السيرة", "timeline.selection", AnyView(SeerahTimelineView())),
+                ("أطلس الصحابة", "map.fill", AnyView(SahabaAtlasView())),
+                ("اختبار التاريخ", "questionmark.circle.fill", AnyView(HistoryQuizView())),
+                ("وضع الأطفال", "figure.child", AnyView(KidsModeView())),
+                ("مقاطع نور الأولين", "play.rectangle.fill", AnyView(NoorClipsView())),
+                ("رف كتب Ko-fi", "bag.fill", AnyView(KofiShelfView())),
+            ])
+            hubSection("يومي ومشاركة", [
+                ("ملخص اليوم", "sun.max.fill", AnyView(DailyDigestView())),
+                ("بحث شامل", "magnifyingglass.circle.fill", AnyView(UnifiedSearchView())),
+                ("مذكرة الدعاء", "note.text", AnyView(DuaJournalView())),
+                ("خريطة الالتزام", "square.grid.3x3.fill", AnyView(CommitmentHeatmapView())),
+                ("حصاد السنة", "chart.bar.fill", AnyView(YearHarvestView())),
+                ("ورد العائلة", "house.fill", AnyView(FamilyWirdView())),
+                ("بطاقة مشاركة", "square.and.arrow.up.fill", AnyView(ShareCardView())),
+                ("خلفية آية", "photo.fill", AnyView(VerseWallpaperView())),
+                ("أقرب مسجد", "building.2.fill", AnyView(NearbyMosquesView())),
+                ("أماكن حلال", "fork.knife", AnyView(HalalPlacesView())),
+            ])
+            hubSection("حسابي وإعدادات", [
+                ("ملفي الشخصي", "person.circle.fill", AnyView(ProfileView())),
+                ("المظهر والزجاج", "circle.lefthalf.filled", AnyView(AppearanceSettingsView())),
+                ("تخصيص الرئيسية", "slider.horizontal.3", AnyView(HomeCustomizeView())),
+                ("الخصوصية والبيانات", "lock.shield.fill", AnyView(PrivacyView())),
+                ("نسخ احتياطي", "externaldrive.fill", AnyView(BackupView())),
+            ])
+        }
+    }
+
+    private func hubSection(_ title: String, _ rows: [(String, String, AnyView)]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
+            VStack(spacing: 6) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    NavigationLink { row.2 } label: { navRow(title: row.0, icon: row.1) }
+                        .buttonStyle(.plain)
+                    if index < rows.count - 1 { Divider() }
+                }
+            }
+            .padding(16).glassCard()
+        }
     }
 
     // MARK: Settings
