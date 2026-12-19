@@ -22,6 +22,17 @@
   window.__ATHAR_APP_MODE = appMode;
   if (!appMode) return;
   document.documentElement.classList.add("athar-app");
+  /* Night mode removed from the app (owner order 2026-12-19) until a
+     proper solution: always light identity C. Force before
+     theme-i18n.js reads the saved preference, so a saved dark
+     choice or a dark system setting cannot re-enable it. The
+     website keeps its own dark mode (separate storage, no gate). */
+  try { localStorage.setItem("athar-theme", "light"); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", "light");
+  document.documentElement.style.colorScheme = "light";
+  try{var vm=document.querySelector('meta[name="viewport"]');
+    if(vm&&vm.content.indexOf("viewport-fit")<0)vm.content+=" , viewport-fit=cover";
+    var tm=document.querySelector('meta[name="theme-color"]'); if(tm)tm.content="#f2f4f7";}catch(e){}
   /* Glass amount (owner request 2026-12-19): light/medium/strong,
      medium = the approved current look. Set before CSS loads so
      the saved choice applies from the first frame, app only. */
@@ -31,12 +42,12 @@
     if (savedGlass === "light" || savedGlass === "strong") glass = savedGlass;
   } catch (e) {}
   document.documentElement.setAttribute("data-glass", glass);
-  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css",
+  ["fonts.css", "home-d.css", "pages-a-faithful.css", "hub-profile-a.css",
    "liquid-glass.css", "profile-d.css", "app-native.css", "app-quality.css",
    "app-rebuild.css", "app-final-c.css"]
     .forEach(function (href) {
       var l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = href;
+      l.rel = "stylesheet"; l.href = href + "?v=24nonight";
       document.head.appendChild(l);
     });
 
@@ -63,7 +74,7 @@
   }
   if (!window.ATHAR_CHARACTERS_C) {
     var cs = document.createElement("script");
-    cs.src = "characters-c.js";
+    cs.src = "characters-c.js?v=24nonight";
     cs.onload = patchAvatars;
     document.head.appendChild(cs);
   }
@@ -77,7 +88,7 @@
    "improvements-glass.js", "suggestions-glass.js", "profile-d.js",
    "app-native.js", "app-quality.js", "app-rebuild.js", "app-final-c.js"].forEach(function (src) {
     var s = document.createElement("script");
-    s.src = src;
+    s.src = src + "?v=24nonight";
     s.async = false;
     document.head.appendChild(s);
   });

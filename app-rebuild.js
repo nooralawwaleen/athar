@@ -17,6 +17,7 @@
          drop the duplicate plain search tile; verify (تحقق) is a
          different feature, so it gets a shield icon, not a magnifier. */
   function dedupeSearch() {
+    if ((location.hash || "") === "#/search") { location.replace("#/search-all"); return; }
     document.querySelectorAll('a[href="#/search"]').forEach(function (a) {
       if (a.classList.contains("home-tile") || a.classList.contains("hub-tile") ||
           a.classList.contains("hpa-tile") || a.classList.contains("tile")) {
@@ -47,11 +48,9 @@
     if (actions && pill && pill.parentNode !== actions) {
       actions.insertBefore(pill, actions.firstChild);
     }
-    var theme = document.querySelector(".athar-theme-btn-top, .athar-theme-btn");
-    var topbar = document.querySelector(".app-topbar");
-    if (theme && topbar && theme.parentNode !== topbar) topbar.appendChild(theme);
-    if (theme && !theme.getAttribute("aria-label"))
-      theme.setAttribute("aria-label", "المظهر");
+    /* night mode removed from app: drop any theme toggle */
+    document.querySelectorAll(".athar-theme-btn,.athar-theme-btn-top,.athar-theme-btn-fixed")
+      .forEach(function (b) { b.remove(); });
   }
 
   /* ---- mini player: reserve scroll room so it never covers content ---- */
@@ -65,7 +64,7 @@
   /* ---- mushaf: route class + tap head/page edge toggles tools ---- */
   var quranRetried = false;
   function mushaf() {
-    var onQuran = /^#\/quran/.test(location.hash || "");
+    var onQuran = /^#\/quran\/\d+/.test(location.hash || ""); /* reader only; surah list keeps tab bar */
     document.body.classList.toggle("rb-mushaf", onQuran);
     if (!onQuran) { quranRetried = false; return; }
     /* Reader raced content-pack.js and fell back to network: once the

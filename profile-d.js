@@ -227,16 +227,6 @@
     openSheet("edit", ar ? "تعديل الملف" : "Edit profile");
   }
 
-  function toggleTheme() {
-    var btn = document.querySelector(".athar-theme-btn");
-    if (btn) { btn.click(); schedule(); return; }
-    var root = document.documentElement;
-    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    root.style.colorScheme = next;
-    try { localStorage.setItem("athar-theme", next); } catch (e) {}
-    schedule();
-  }
 
   function row(kind, icon, title, value) {
     return '<button type="button" class="pd-row" data-pd-row="' + kind + '">' +
@@ -268,7 +258,6 @@
     var badges = document.querySelectorAll("#profileSections .badge-item");
     var earned = document.querySelectorAll(
       "#profileSections .badge-item:not(.locked)").length;
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
     var glass = glassLevel();
     var glassOpts = [
       ["light", ar ? "خفيف" : "Light"],
@@ -311,8 +300,6 @@
         "</span></a>" +
       '<nav class="pd-rows" aria-label="' + (ar ? "الإعدادات" : "Settings") + '">' +
         row("settings", ICONS.bell, ar ? "التنبيهات والتذكير" : "Notifications & reminders") +
-        row("theme", ICONS.moon, ar ? "المظهر" : "Appearance",
-            dark ? (ar ? "ليلي" : "Dark") : (ar ? "نهاري" : "Light")) +
         glassSeg +
         row("account", ICONS.user, ar ? "الحساب" : "Account") +
         row("badges", ICONS.medal, ar ? "الإنجازات" : "Achievements",
@@ -339,7 +326,6 @@
       dash.querySelectorAll("[data-pd-row]").forEach(function (b) {
         b.addEventListener("click", function () {
           var kind = b.getAttribute("data-pd-row");
-          if (kind === "theme") { toggleTheme(); return; }
           var title = b.querySelector(".pd-row-title").textContent;
           openSheet(kind, title);
         });
