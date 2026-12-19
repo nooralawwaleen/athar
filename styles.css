@@ -2842,3 +2842,337 @@ html.athar-theme-ready .bottom-nav,html.athar-theme-ready .btn{
   html.athar-theme-ready .home-tile,html.athar-theme-ready .nav,
   html.athar-theme-ready .bottom-nav,html.athar-theme-ready .btn{transition:none}
 }
+
+/* ================================================================
+   hub-onboarding.js (items 1+8) — worship hub groups + onboarding
+   Appended 2026-12-19. Safe to remove together with that script.
+   ================================================================ */
+/* --- 1) Worship hub groups --- */
+#worship .hub-tiles.ho-grouped{max-width:980px}
+.ho-group{grid-column:1/-1;min-width:0}
+.ho-group.ho-empty{display:none}
+.ho-group-h{margin:14px 2px 8px;font-size:19px;color:var(--teal);
+ display:flex;align-items:center;gap:8px}
+.ho-group-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.ho-group:first-child .ho-group-h{margin-top:2px}
+.ho-group-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ho-group-grid .home-tile{grid-column:auto!important;min-height:104px;
+ justify-content:center;height:100%}
+@media(min-width:700px){.ho-group-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1024px){.ho-group-grid{grid-template-columns:repeat(4,1fr)}}
+html[data-theme="dark"] .ho-group-h{color:#CDEBD8}
+html[data-theme="dark"] .ho-group-h::after{background:#2A4036}
+
+/* --- 8) First-run onboarding modal --- */
+body.ho-lock{overflow:hidden}
+.ho-overlay{position:fixed;inset:0;z-index:300;display:flex;
+ align-items:center;justify-content:center;padding:16px;
+ background:rgba(23,42,36,.55);backdrop-filter:blur(3px)}
+.ho-overlay[hidden]{display:none}
+.ho-modal{width:100%;max-width:520px;max-height:calc(100dvh - 32px);
+ overflow-y:auto;background:var(--navy2,#FFF9EA);color:var(--ivory);
+ border:1px solid var(--gold2);border-radius:20px;padding:22px 20px 18px;
+ box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.ho-dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.ho-dots span{width:26px;height:5px;border-radius:99px;background:var(--line)}
+.ho-dots span.on{background:var(--gold2)}
+.ho-step{margin:0;text-align:center;font-size:13px;opacity:.75;font-weight:700}
+.ho-title{margin:6px 0 2px;text-align:center;font-size:26px;color:var(--teal)}
+.ho-sub{margin:0 0 16px;text-align:center;font-size:14.5px;opacity:.85}
+.ho-chips{display:grid;gap:9px}
+.ho-chips-cities{grid-template-columns:repeat(3,1fr)}
+.ho-chips-2{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.ho-chips-cities{grid-template-columns:1fr 1fr}}
+.ho-chip{font-family:inherit;cursor:pointer;text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ min-height:52px;padding:10px 8px;border-radius:14px;
+ border:1.5px solid var(--line);background:transparent;color:var(--ivory);
+ transition:border-color .15s ease,background .15s ease}
+.ho-chip strong{font-size:15.5px;line-height:1.35}
+.ho-chip small{font-size:12px;opacity:.75;line-height:1.4}
+.ho-chip:hover{border-color:var(--gold2)}
+.ho-chip.on{border-color:var(--teal);background:rgba(29,90,82,.10);
+ box-shadow:inset 0 0 0 1px var(--teal)}
+.ho-chip:focus-visible,.ho-modal .btn:focus-visible{
+ outline:2px solid var(--gold2);outline-offset:2px}
+.ho-manual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ho-manual[hidden]{display:none}
+.ho-manual label{display:flex;flex-direction:column;gap:4px;
+ font-size:13px;font-weight:700}
+.ho-manual input{font-family:inherit;font-size:16px;padding:10px 12px;
+ border-radius:12px;border:1.5px solid var(--line);
+ background:transparent;color:var(--ivory);width:100%;box-sizing:border-box}
+.ho-err{margin:12px 0 0;color:#B3261E;font-size:13.5px;font-weight:700;text-align:center}
+.ho-actions{display:flex;align-items:center;gap:10px;margin-top:20px}
+.ho-actions .btn{min-height:48px}
+.ho-spacer{flex:1}
+.ho-skip{opacity:.8}
+html[data-theme="dark"] .ho-overlay{background:rgba(4,12,9,.68)}
+html[data-theme="dark"] .ho-modal{background:#12241D;color:#EEF3E8;border-color:#5A4A1E}
+html[data-theme="dark"] .ho-title{color:#CDEBD8}
+html[data-theme="dark"] .ho-chip{border-color:#2A4036;color:#EEF3E8}
+html[data-theme="dark"] .ho-chip.on{border-color:#3FA37C;background:rgba(63,163,124,.14);
+ box-shadow:inset 0 0 0 1px #3FA37C}
+html[data-theme="dark"] .ho-manual input{background:#0E1D17;border-color:#2A4036;color:#EEF3E8}
+html[data-theme="dark"] .ho-err{color:#F2B8B5}
+@media(prefers-reduced-motion:reduce){.ho-chip{transition:none}}
+
+/* ================================================================
+   Design D (Saidmuhsin chose 2026-12-19 «اخترت D»): clean white,
+   navy #14264C primary, gold accents, editorial typography
+   (Amiri headings / Tajawal body), spacious grid. Final layer
+   over the calm design; functionality and grouped worship hub
+   unchanged, village stays website-only. Dark = navy variant.
+   ================================================================ */
+:root{
+  --d-navy:#14264C; --d-navy-deep:#0E1B38; --d-navy-soft:#EEF1F7;
+  --d-gold:#A87C1F; --d-gold-text:#8A6414; --d-gold-soft:#F7EFD8;
+  --calm-bg:#F7F8FA; --calm-card:#FFFFFF; --calm-ink:#17233B;
+  --calm-muted:#52627A; --calm-line:#E2E7F0;
+  --calm-emerald:#14264C; --calm-emerald-deep:#0E1B38;
+  --calm-mint:#EEF1F7; --calm-gold:#8A6414;
+  --calm-shadow:0 1px 3px rgba(20,38,76,.05),0 12px 30px rgba(20,38,76,.06);
+  --teal:#14264C; --teal2:#1D3565; --ink:#17233B; --ivory:#17233B;
+  --cream:#F7F8FA; --navy:#F7F8FA; --navy2:#FFFFFF;
+  --gold:#8A6414; --gold2:#C19A3D; --line:rgba(20,38,76,.14);
+}
+body{background:#F7F8FA!important;color:#17233B;font-family:Tajawal,system-ui,sans-serif}
+h1,h2,h3,h4,.brand,.app-topbar-brand,.benefit-text,.app-prayer-name{
+  font-family:Amiri,serif;color:var(--d-navy-deep)}
+a{color:var(--d-navy)}
+::selection{background:#D9E1F0;color:var(--d-navy-deep)}
+:focus-visible{outline:2.5px solid var(--d-gold);outline-offset:2px}
+input,select,textarea{accent-color:var(--d-navy)}
+
+/* Header / top bar: white editorial, hairline */
+.nav{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--calm-line)}
+.brand{color:var(--d-navy-deep)} .brand small{color:var(--d-gold-text)}
+.nav nav a{color:#33415C}
+.nav nav a:hover,.nav nav a.active{background:var(--d-navy-soft);color:var(--d-navy-deep)}
+.xp-pill,.lang-toggle,.auth-avatar-btn{background:#fff;color:var(--d-navy-deep);border-color:var(--calm-line)}
+.xp-pill .athar-ic,footer .athar-ic,.hero .athar-ic{color:var(--d-gold)}
+body.app-mode .app-topbar{background:rgba(255,255,255,.9);border-bottom:1px solid var(--calm-line)}
+.app-topbar-brand{color:var(--d-navy-deep)}
+.app-topbar-brand img{border-color:#E7D9AE}
+.app-topbar-date{color:var(--calm-muted)}
+.app-topbar-profile{background:#fff;border-color:var(--calm-line);color:var(--d-navy)}
+
+/* Cards & tiles: white, thin border, navy icons */
+.card,.home-tile,.lb-row,.level-step,.mission,.badge-item,.order-item,
+.mosque-prayer,.mosque-dhikr,.avatar-choice{
+  background:#fff!important;border:1px solid var(--calm-line)!important;
+  box-shadow:var(--calm-shadow)!important}
+.home-tile:hover{border-color:#C6D0E2!important;background:#FCFDFE!important}
+.home-tile strong{color:var(--d-navy-deep)}
+.home-tile small{color:var(--calm-muted)}
+.home-tile-ic{background:var(--d-navy-soft);border:1px solid #DCE3F0;color:var(--d-navy)}
+.home-tile-ic .athar-ic{color:var(--d-navy)}
+.home-tile-village,.home-tile-atlas{border:1.5px solid #E7D9AE!important}
+.home-tile-village .home-tile-ic,.home-tile-atlas .home-tile-ic{
+  background:var(--d-gold-soft);border-color:#EFE0B4;color:var(--d-gold-text)}
+.home-tile-village .home-tile-ic .athar-ic,
+.home-tile-atlas .home-tile-ic .athar-ic{color:var(--d-gold-text)}
+.badge{background:var(--d-navy-soft);color:var(--d-navy-deep);border-color:#DCE3F0}
+.ho-group-h{color:var(--d-navy-deep)}
+.ho-group-h::after{background:var(--calm-line)}
+#villageWebBtn{color:var(--d-navy)!important;border-color:rgba(20,38,76,.25)!important;background:#fff!important}
+
+/* Buttons / tabs / options: navy primary, gold sparingly */
+.btn{background:#fff;color:var(--d-navy-deep);border-color:var(--calm-line)}
+.btn:hover{border-color:#C6D0E2;background:var(--d-navy-soft)}
+.btn.gold{background:var(--d-navy);color:#fff;border-color:var(--d-navy);
+  box-shadow:0 10px 24px rgba(20,38,76,.22)}
+.btn.gold:hover{background:var(--d-navy-deep);border-color:var(--d-navy-deep)}
+.btn.ghost{color:var(--calm-muted)} .btn.ghost:hover{background:var(--d-navy-soft);color:var(--d-navy-deep)}
+.tab{background:#fff;color:var(--calm-muted);border-color:var(--calm-line)}
+.tab.active{background:var(--d-navy);color:#fff;border-color:var(--d-navy)}
+.option{background:#fff;border-color:var(--calm-line);color:#17233B}
+.option:hover{border-color:#C6D0E2;background:#FCFDFE}
+.option.correct{background:var(--d-navy-soft);border-color:var(--d-navy)}
+.feedback{background:var(--d-navy-soft);border-color:#DCE3F0}
+.progress-bar{background:#E8ECF3}
+.progress-bar i{background:linear-gradient(90deg,var(--d-navy),var(--d-gold))}
+.lib-search,.modal-box input,.prog-select,.battle-input,.name-row input{
+  background:#fff;border-color:var(--calm-line);color:#17233B}
+.lib-search:focus,.modal-box input:focus,.name-row input:focus{outline:2px solid #B9C6DE}
+.toast{background:var(--d-navy-deep);color:#fff}
+details.card summary{color:var(--d-navy-deep)}
+footer{color:var(--calm-muted);border-top-color:var(--calm-line)}
+footer a{color:var(--d-navy)} footer strong{color:var(--d-navy-deep)}
+.village-sheet,.modal-box{background:#fff;border-color:var(--calm-line);
+  box-shadow:0 24px 55px rgba(20,38,76,.16)}
+.village-sheet h3{color:var(--d-navy-deep)}
+
+/* Hero + daily: white editorial panel, gold rule */
+.home-compact .hero,.hero{background:linear-gradient(165deg,#FFFFFF,#F2F4F9)!important;
+  border:1px solid var(--calm-line)!important;color:#17233B;box-shadow:var(--calm-shadow)!important}
+.hero h1{color:var(--d-navy-deep)}
+.hero-badge{background:var(--d-gold-soft);color:var(--d-gold-text);border-color:#EFE0B4}
+.hero .stat{background:#fff;border-color:var(--calm-line);color:#17233B}
+.hero .stat b{color:var(--d-navy-deep)}
+#dailyCard{border:1.5px solid #C6D0E2!important;background:linear-gradient(165deg,#FFFFFF,#F4F6FB)!important}
+#dailyCard.daily-done{background:var(--d-navy-soft)!important;border-color:#DCE3F0!important}
+.daily-done-line,.benefit-text{color:var(--d-navy-deep)}
+.mission.done,.level-step.current{background:var(--d-navy-soft)!important;border-color:#C6D0E2!important}
+.chest,.lb-top1{background:var(--d-gold-soft)!important;border-color:#E7D9AE!important}
+
+/* Prayer hero: white card, navy/gold countdown ring (panel D) */
+.app-prayer-hero{background:#fff;color:#17233B;border:1px solid var(--calm-line);
+  box-shadow:var(--calm-shadow);border-radius:24px}
+.app-prayer-label{color:var(--d-gold-text);letter-spacing:.6px}
+.app-prayer-name{color:var(--d-navy-deep)}
+.app-prayer-place{color:var(--calm-muted);opacity:1}
+.app-prayer-side{align-items:flex-start;text-align:start}
+.app-prayer-time{color:var(--d-navy);font-size:19px}
+.app-prayer-ring{--ring-pct:0;flex:0 0 auto;width:92px;height:92px;border-radius:50%;
+  display:grid;place-items:center;margin-inline-start:auto;
+  background:radial-gradient(closest-side,#fff 74%,transparent 75%),
+    conic-gradient(var(--d-gold) calc(var(--ring-pct)*1%),#E8ECF3 0);
+  box-shadow:inset 0 0 0 1px var(--calm-line)}
+.app-prayer-count{color:var(--d-navy-deep);font-size:15px;font-weight:800;
+  font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+.app-prayer-chev{display:none}
+@media(max-width:760px){.app-prayer-ring{width:80px;height:80px}.app-prayer-count{font-size:13.5px}}
+
+/* Bottom tab bar: white, navy active, gold dot */
+.bottom-nav{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--calm-line);
+  box-shadow:0 -8px 24px rgba(20,38,76,.07)}
+.bottom-nav a{color:#64748F;position:relative}
+.bottom-nav a .athar-ic{color:#8B99B0}
+.bottom-nav a.active{color:var(--d-navy-deep);background:transparent;box-shadow:none}
+.bottom-nav a.active .athar-ic{color:var(--d-navy)}
+.bottom-nav a.active::after{content:"";position:absolute;bottom:2px;inset-inline:0;
+  margin-inline:auto;width:5px;height:5px;border-radius:50%;background:var(--d-gold)}
+body.app-mode .bottom-nav{background:rgba(255,255,255,.92);
+  border-top:1px solid var(--calm-line);box-shadow:0 -8px 28px rgba(20,38,76,.08)}
+body.app-mode .bottom-nav a{color:#64748F;border-radius:18px}
+body.app-mode .bottom-nav a .athar-ic{color:#8B99B0}
+body.app-mode .bottom-nav a.active{color:var(--d-navy-deep);background:var(--d-navy-soft);
+  box-shadow:inset 0 0 0 1px #DCE3F0}
+body.app-mode .bottom-nav a.active .athar-ic{color:var(--d-navy)}
+
+/* Suite pages: same navy/white language */
+body .pt-card,body .qr-card,body .ax-card,body .ct-card,body .lp-card,
+body .ax-cat,body .qr-surah,body .lp-lesson,body .ct-day{
+  background:#fff!important;border:1px solid var(--calm-line)!important;
+  box-shadow:var(--calm-shadow)!important}
+body .qr-primary,body .pt-remind-btn,body .ax-big,body .ct-check{
+  background:var(--d-navy)!important;color:#fff!important;border-color:var(--d-navy)!important}
+body .pt-btn-ghost,body .qr-font-btn,body .ax-reset,body .ct-toggle,body .lp-toggle{
+  background:#fff!important;color:var(--d-navy-deep)!important;border:1px solid var(--calm-line)!important}
+body .pt-field,body .qr-input,body .qr-select,body .ct-field,body .lp-search input{
+  background:#fff!important;border:1px solid var(--calm-line)!important;color:#17233B!important}
+body .pt-note,body .qr-hint,body .qr-meta,body .ax-src,body .ct-note,body .ct-hint,
+body .lp-note,body .lp-src,body .pt-sub,body .qr-sub,body .ax-sub,body .ct-sub,body .lp-sub{
+  color:var(--calm-muted)!important}
+body .ct-is-today,body .pt-is-next,body .qr-on,body .ax-on,body .lp-on{
+  background:var(--d-navy-soft)!important;border-color:#C6D0E2!important;color:var(--d-navy-deep)!important}
+body .ax-chip,body .ct-chip,body .lp-chip,body .qr-tab{
+  border:1px solid var(--calm-line)!important;background:#fff!important}
+body .ax-sel,body .qr-tab.qr-on,body .lp-chip.lp-on{
+  background:var(--d-navy)!important;color:#fff!important;border-color:var(--d-navy)!important}
+body .ct-hijri-big,body .pt-next-time,body .ax-big-n{color:var(--d-navy-deep)!important}
+.athar-theme-btn{border-color:var(--calm-line);background:#fff;color:var(--d-navy)}
+.athar-theme-btn:hover{border-color:#C6D0E2;background:var(--d-navy-soft)}
+.athar-theme-btn:focus-visible{outline-color:var(--d-gold)}
+.ho-chip{color:#17233B;border-color:var(--calm-line)}
+.ho-chip.on{border-color:var(--d-navy);background:var(--d-navy-soft);box-shadow:inset 0 0 0 1px var(--d-navy)}
+.ho-manual input{color:#17233B;border-color:var(--calm-line);background:#fff}
+
+/* Spacious editorial grid; iPad two/three columns, centred max-width */
+.section{max-width:880px}
+@media(min-width:768px){
+  .section:not(.village-page):not(.atlas-page){max-width:960px}
+  .home-compact .hero,.home-compact .section,.home-tiles,.hub-tiles,
+  .app-prayer-hero{max-width:960px}
+  .hub-tiles{grid-template-columns:repeat(2,1fr);gap:18px}
+  .ho-group-grid{grid-template-columns:repeat(3,1fr);gap:14px}
+  .home-hubs{grid-template-columns:repeat(3,1fr);gap:18px}
+}
+@media(min-width:1024px){
+  .hub-tiles{grid-template-columns:repeat(3,1fr)}
+  #worship .hub-tiles.ho-grouped{max-width:1020px}
+  .ho-group-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+/* Dark mode: navy variant of D */
+html[data-theme="dark"]{
+  --cream:#0B1428; --beige:#16233F; --navy:#0B1428; --navy2:#131F3A;
+  --ivory:#EDF1F8; --ink:#EDF1F8; --line:rgba(201,154,61,.3);
+  --teal:#9DB4DC; --teal2:#7E9BD0; --olive:#C9B37A; --brown:#D9B45C;
+  --gold:#E3C26A; --gold2:#C9972B; --gold-soft:#D9B45C;
+  --calm-bg:#0B1428; --calm-card:#131F3A; --calm-ink:#EDF1F8;
+  --calm-muted:#A9B8D0; --calm-line:#26365A; --calm-emerald:#7E9BD0;
+  --calm-emerald-deep:#C7D6F2; --calm-mint:#182747; --calm-gold:#D9B45C;
+  --calm-shadow:0 2px 10px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.42);
+}
+html[data-theme="dark"] body{background:#0B1428!important;color:#EDF1F8}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#D7E2F5}
+html[data-theme="dark"] a{color:#A9C2EA}
+html[data-theme="dark"] .nav{background:rgba(11,20,40,.94)!important;border-bottom-color:#26365A}
+html[data-theme="dark"] .brand{color:#D7E2F5}
+html[data-theme="dark"] .nav nav a{color:#EDF1F8}
+html[data-theme="dark"] .nav nav a:hover,html[data-theme="dark"] .nav nav a.active{
+  background:#182747;color:#D7E2F5}
+html[data-theme="dark"] body.app-mode .app-topbar{background:rgba(11,20,40,.9);border-bottom-color:#26365A}
+html[data-theme="dark"] .app-topbar-brand{color:#D7E2F5}
+html[data-theme="dark"] .app-topbar-date{color:#A9B8D0}
+html[data-theme="dark"] .app-topbar-profile{background:#131F3A;border-color:#26365A;color:#EDF1F8}
+html[data-theme="dark"] .bottom-nav{background:rgba(11,20,40,.97)!important;border-top-color:#26365A}
+html[data-theme="dark"] .bottom-nav a{color:#A9B8D0}
+html[data-theme="dark"] .bottom-nav a .athar-ic{color:#7E93B8}
+html[data-theme="dark"] .bottom-nav a.active{color:#EAF0FB;background:transparent;box-shadow:none}
+html[data-theme="dark"] .bottom-nav a.active .athar-ic{color:#C7D6F2}
+html[data-theme="dark"] body.app-mode .bottom-nav a.active{background:#182747;
+  box-shadow:inset 0 0 0 1px #2E4470}
+html[data-theme="dark"] .home-compact .hero,html[data-theme="dark"] .hero{
+  background:linear-gradient(165deg,#16233F,#101B33)!important;
+  border-color:#26365A!important;color:#EDF1F8}
+html[data-theme="dark"] .hero h1{color:#D7E2F5}
+html[data-theme="dark"] .hero-badge{background:#2A2412;color:#E3C26A;border-color:#5A4A1E}
+html[data-theme="dark"] .hero .stat{background:#131F3A;border-color:#26365A;color:#EDF1F8}
+html[data-theme="dark"] .hero .stat b{color:#C7D6F2}
+html[data-theme="dark"] .app-prayer-hero{background:#131F3A;border-color:#26365A;color:#EDF1F8}
+html[data-theme="dark"] .app-prayer-name{color:#D7E2F5}
+html[data-theme="dark"] .app-prayer-label{color:#D9B45C}
+html[data-theme="dark"] .app-prayer-place{color:#A9B8D0}
+html[data-theme="dark"] .app-prayer-time{color:#C7D6F2}
+html[data-theme="dark"] .app-prayer-ring{
+  background:radial-gradient(closest-side,#131F3A 74%,transparent 75%),
+    conic-gradient(#D9B45C calc(var(--ring-pct)*1%),#26365A 0);
+  box-shadow:inset 0 0 0 1px #26365A}
+html[data-theme="dark"] .app-prayer-count{color:#EAF0FB}
+html[data-theme="dark"] .card,html[data-theme="dark"] .home-tile,
+html[data-theme="dark"] .lb-row,html[data-theme="dark"] .level-step,
+html[data-theme="dark"] .mission,html[data-theme="dark"] .badge-item,
+html[data-theme="dark"] .order-item,html[data-theme="dark"] .mosque-prayer,
+html[data-theme="dark"] .mosque-dhikr,html[data-theme="dark"] .avatar-choice{
+  background:#131F3A!important;border-color:#26365A!important}
+html[data-theme="dark"] .home-tile:hover{background:#182747!important;border-color:#2E4470!important}
+html[data-theme="dark"] .home-tile strong{color:#D7E2F5}
+html[data-theme="dark"] .home-tile small{color:#A9B8D0}
+html[data-theme="dark"] .home-tile-ic{background:#182747;border-color:#2E4470;color:#A9C2EA}
+html[data-theme="dark"] .home-tile-ic .athar-ic{color:#A9C2EA}
+html[data-theme="dark"] .ho-group-h{color:#D7E2F5}
+html[data-theme="dark"] .ho-group-h::after{background:#26365A}
+html[data-theme="dark"] .btn{background:#182747;color:#D7E2F5;border-color:#26365A}
+html[data-theme="dark"] .btn:hover{background:#1E2F52;border-color:#2E4470}
+html[data-theme="dark"] .btn.gold{background:#24407A;color:#fff;border-color:#2E4470}
+html[data-theme="dark"] .btn.gold:hover{background:#2B4A8C}
+html[data-theme="dark"] .tab{background:#131F3A;color:#A9B8D0;border-color:#26365A}
+html[data-theme="dark"] .tab.active{background:#24407A;color:#fff;border-color:#2E4470}
+html[data-theme="dark"] #dailyCard{background:linear-gradient(165deg,#16233F,#101B33)!important;
+  border-color:#2E4470!important}
+html[data-theme="dark"] .daily-done-line,html[data-theme="dark"] .benefit-text{color:#C7D6F2!important}
+html[data-theme="dark"] .athar-theme-btn{background:#131F3A;border-color:#26365A;color:#D7E2F5}
+html[data-theme="dark"] .athar-theme-btn:hover{background:#182747;border-color:#2E4470}
+html[data-theme="dark"] .ho-modal{background:#131F3A;color:#EDF1F8;border-color:#5A4A1E}
+html[data-theme="dark"] .ho-title{color:#D7E2F5}
+html[data-theme="dark"] .ho-chip{border-color:#26365A;color:#EDF1F8}
+html[data-theme="dark"] .ho-chip.on{border-color:#7E9BD0;background:rgba(126,155,208,.16);
+  box-shadow:inset 0 0 0 1px #7E9BD0}
+html[data-theme="dark"] .ho-manual input{background:#0E1930;border-color:#26365A;color:#EDF1F8}
+html[data-theme="dark"] #villageWebBtn{background:#131F3A!important;color:#C7D6F2!important;
+  border-color:#2E4470!important}
+html[data-theme="dark"]{scrollbar-color:#2E4470 #0B1428}

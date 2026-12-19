@@ -12,6 +12,13 @@
      (99 اسمًا مرقّمًا 1–99) عند بناء الملف وخُزّنت هنا حتى يعمل دون شبكة.
      المصدر لا يعطي شرحًا عربيًا، فلم نضف شرحًا عربيًا من عندنا؛
      يُعرض الاسم والنقحرة والمعنى الإنجليزي مع نسبة المصدر.
+     أُعيد التحقق 2026-12-19 بحثًا عن شرح عربي موثّق المصدر:
+     api.aladhan.com/v1/asmaAlHusna و/1 (الحقول: name/transliteration/
+     number/en.meaning فقط)، وحزمة esmaulhusna_muslimbg (MIT؛ ملف ar
+     أسماء فقط بلا معانٍ)، وبيانات sunnahsource.org (مدفوعة، 12/99
+     عيّنة، بلا عربية)، ومستودع Falah (MIT؛ شروح عربية تحريرية بلا
+     نسبة لمصدر علمي لكل اسم) — لا مصدر عربي موثّق بوضوح، فبقي
+     التنبيه الصادق أدناه ولم تُخترع معانٍ.
    - الأدعية: منقولة حرفيًا من بيانات adhkar-plus.js في هذا الموقع
      (حصن المسلم والصحيحين والقرآن) مع مصدر كل دعاء كما هو هناك.
    - المسبحة: كل البيانات محلية في localStorage فقط. */
@@ -184,7 +191,7 @@
       dailyName: "✨ اسم الله لليوم", dailyNameCta: "تأمّل الأسماء الـ99 ←",
       namesH: "✨ أسماء الله الحسنى", namesSub: "الـ99 اسمًا بمعانيها — ابحث بالعربية أو النقحرة أو المعنى.",
       searchPh: "ابحث عن اسم… مثال: الرحمن أو Ar Rahmaan أو Merciful",
-      namesNote: "الأسماء ونقحرتها ومعانيها الإنجليزية من Aladhan API (api.aladhan.com/v1/asmaAlHusna). هذا المصدر لا يقدّم شرحًا عربيًا، فلم نضف شرحًا عربيًا غير موثّق — المعنى المعروض هو الإنجليزي كما في المصدر.",
+      namesNote: "الأسماء ونقحرتها ومعانيها الإنجليزية من Aladhan API (api.aladhan.com/v1/asmaAlHusna). بحثنا (2026-12-19) عن شرح عربي موثّق المصدر فلم نجد مصدرًا حرًا منسوبًا بوضوح، فلم نضف شرحًا عربيًا غير موثّق — المعنى المعروض هو الإنجليزي كما في المصدر.",
       noResults: "لا نتائج مطابقة لبحثك.", shown: function (n) { return "يظهر الآن " + n + " من 99"; },
       posterH: "🖼️ أدعية مصوّرة", posterSub: "اختر دعاءً وتصميمًا، ثم شارك الملصق أو احفظه صورةً (1080×1920). الأدعية من حصن المسلم والصحيحين والقرآن.",
       pickDua: "اختر الدعاء", pickDesign: "اختر التصميم", randomDua: "🎲 دعاء عشوائي",
@@ -207,7 +214,7 @@
       dailyName: "✨ Name of Allah for today", dailyNameCta: "Reflect on all 99 names →",
       namesH: "✨ The 99 Names of Allah", namesSub: "All 99 names with their meanings — search in Arabic, transliteration or meaning.",
       searchPh: "Search a name… e.g. الرحمن, Ar Rahmaan or Merciful",
-      namesNote: "Names, transliterations and English meanings are from the Aladhan API (api.aladhan.com/v1/asmaAlHusna). That source provides no Arabic explanation, so we added none unverified — the meaning shown is the source's English.",
+      namesNote: "Names, transliterations and English meanings are from the Aladhan API (api.aladhan.com/v1/asmaAlHusna). We checked (2026-12-19) for a clearly sourced Arabic explanation and found no free, attributable one, so we added none unverified — the meaning shown is the source's English.",
       noResults: "No names match your search.", shown: function (n) { return "Showing " + n + " of 99"; },
       posterH: "🖼️ Dua Posters", posterSub: "Pick a dua and a design, then share the poster or save it as an image (1080×1920). Duas are from Hisn al-Muslim, the two Sahihs and the Qur'an.",
       pickDua: "Choose the dua", pickDesign: "Choose the design", randomDua: "🎲 Random dua",

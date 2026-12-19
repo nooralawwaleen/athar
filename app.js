@@ -9351,7 +9351,16 @@
   function ensureVillage3D() {
     if (village3D || village3DFailed) return;
     var wrap = $("#village3d"), loading = $("#village3dLoading");
-    if (!wrap || !window.AtharVillage3D) { village3DFailed = true; return; }
+    if (!wrap) { village3DFailed = true; return; }
+    if (!window.AtharVillage3D) {
+      // village3d.js is lazy-loaded (perf): fetch it now, then retry once.
+      if (window.ATHAR_LAZY_VILLAGE) {
+        window.ATHAR_LAZY_VILLAGE().then(function () {
+          if (!village3D && !village3DFailed) { ensureVillage3D(); if (village3D && village3D.isReady()) village3D.start(); }
+        }).catch(function () { village3DFailed = true; });
+      } else village3DFailed = true;
+      return;
+    }
     if (loading) {
       loading.textContent = t("village_3d_loading");
       loading.classList.remove("hidden");

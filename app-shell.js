@@ -236,12 +236,19 @@
     var s = settings(), p = place(s);
     var today = dateInTz(p.tz, now);
     function timesFor(date) { return computeTimes(date, p, s, hijriMonthOf(p.tz, date)); }
-    var times = timesFor(today), next = null;
+    var times = timesFor(today), next = null, prevAt = null;
     FARD.forEach(function (k) {
-      if (next || times[k] === null) return;
+      if (times[k] === null) return;
       var at = epochFor(p.tz, today, times[k]);
-      if (at > now.getTime()) next = { key: k, at: at, tomorrow: false };
+      if (at <= now.getTime()) prevAt = at;
+      else if (!next) next = { key: k, at: at, tomorrow: false };
     });
+    if (next && prevAt === null) {
+      var yst = new Date(Date.UTC(today.year, today.month - 1, today.day - 1));
+      var yDate = { year: yst.getUTCFullYear(), month: yst.getUTCMonth() + 1, day: yst.getUTCDate() };
+      var yTimes = timesFor(yDate);
+      if (yTimes.isha !== null) prevAt = epochFor(p.tz, yDate, yTimes.isha);
+    }
     if (!next) {
       var tmr = new Date(Date.UTC(today.year, today.month - 1, today.day + 1));
       var tDate = { year: tmr.getUTCFullYear(), month: tmr.getUTCMonth() + 1, day: tmr.getUTCDate() };
@@ -250,6 +257,7 @@
         next = { key: 'fajr', at: epochFor(p.tz, tDate, tTimes.fajr), tomorrow: true };
       }
     }
+    if (next) next.prevAt = prevAt;
     return { next: next, place: p, settings: s };
   }
 
@@ -274,11 +282,13 @@
     main.appendChild(els.label); main.appendChild(els.name); main.appendChild(els.place);
     var side = el('span', 'app-prayer-side');
     els.time = el('strong', 'app-prayer-time');
+    side.appendChild(els.time);
+    els.ring = el('span', 'app-prayer-ring');
     els.count = el('small', 'app-prayer-count');
-    side.appendChild(els.time); side.appendChild(els.count);
+    els.ring.appendChild(els.count);
     var chev = el('span', 'app-prayer-chev', '‹');
     chev.setAttribute('aria-hidden', 'true');
-    card.appendChild(main); card.appendChild(side); card.appendChild(chev);
+    card.appendChild(main); card.appendChild(side); card.appendChild(els.ring); card.appendChild(chev);
     var daily = document.getElementById('dailySection');
     if (daily && daily.parentNode === home) home.insertBefore(card, daily);
     else home.appendChild(card);
@@ -288,6 +298,13 @@
     var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     return h + ':' + pad(m) + ':' + pad(s);
+  }
+  function paintRing() {
+    if (!els.ring || !current || !current.next) return;
+    var total = current.next.prevAt ? (current.next.at - current.next.prevAt) : 6 * 3600000;
+    var done = total - (current.next.at - Date.now());
+    var pct = Math.max(0, Math.min(100, total > 0 ? (done / total) * 100 : 0));
+    els.ring.style.setProperty('--ring-pct', pct.toFixed(1));
   }
   function renderCard() {
     if (!card) buildCard();
@@ -310,14 +327,16 @@
       els.time.textContent = new Intl.DateTimeFormat(lg === 'en' ? 'en-GB' : 'ar-EG',
         { timeZone: p.tz, hour: 'numeric', minute: '2-digit' }).format(new Date(current.next.at));
     } catch (e) { els.time.textContent = ''; }
-    els.count.textContent = t.in + ' ' + fmtCountdown(current.next.at - Date.now());
+    els.count.textContent = fmtCountdown(current.next.at - Date.now());
+    paintRing();
   }
   function tick() {
     var home = document.getElementById('home');
     if (!home || !home.classList.contains('active')) return;
     if (!current || !current.next || Date.now() >= current.next.at) { renderCard(); return; }
     if (els.count) {
-      els.count.textContent = T[lang()].in + ' ' + fmtCountdown(current.next.at - Date.now());
+      els.count.textContent = fmtCountdown(current.next.at - Date.now());
+      paintRing();
     }
   }
 
@@ -357,7 +376,7 @@
         b.href = 'https://athar-phi-lake.vercel.app/#/village';
         b.target = '_blank'; b.rel = 'noopener';
         b.textContent = '🏜️ قرية أَثَر بالموقع ↗';
-        b.style.cssText = 'display:block;text-align:center;margin:14px auto;padding:12px 18px;max-width:420px;border-radius:16px;background:var(--surface,#fff);border:1px solid rgba(6,95,70,.18);color:#065F46;font-weight:700;text-decoration:none';
+        b.style.cssText = 'display:block;text-align:center;margin:14px auto;padding:12px 18px;max-width:420px;border-radius:16px;background:var(--surface,#fff);border:1px solid rgba(20,38,76,.22);color:#14264C;font-weight:700;text-decoration:none';
         host.parentNode.insertBefore(b, host.nextSibling);
       }
     }

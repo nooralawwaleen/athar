@@ -4,9 +4,16 @@
    It injects two hub tiles into #learn .hub-tiles and two pages
    (data-page="hadith", data-page="lessons") routed by #/hadith and #/lessons.
    Hadith text is fetched live from the free, keyless fawazahmed0 hadith-api
-   CDN (verified 2026-12-19); nothing is invented locally. That API returns
-   an empty "grades" array for these collections, so we show source + number
-   only and say so — grading is displayed only if the API ever provides it. */
+   CDN (verified live 2026-12-19); nothing is invented locally. Grading:
+   that API's grades[] is EMPTY for Bukhari/Muslim/Nawawi (checked
+   sections/1 of each) but POPULATED with grader name + grade for
+   Abu Dawud, Tirmidhi, an-Nasa'i and Ibn Majah (checked sections/1+2:
+   e.g. ara-abudawud/1 = 390/390 graded, "Hasan Sahih — Al-Albani";
+   ara-tirmidhi/1 = 148/148; ara-nasai/1 = 324/324; ara-ibnmajah/1 =
+   400/400). So the four Sunan below show grade + grader exactly as
+   sourced; Bukhari/Muslim/Nawawi show source + number only, and the
+   page note says so. sunnah.com API and hadithapi.com both require a
+   key (403 without one, checked 2026-12-19), so they are not used. */
 (function () {
   'use strict';
   if (window.__atharLearnPlus) return;
@@ -41,6 +48,8 @@
     '.lp-num{background:#065f46;color:#fff;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.85rem}',
     '.lp-src{color:#065f46;font-weight:700;font-size:.9rem}',
     '.lp-grade{color:#92600a;font-weight:700;font-size:.9rem}',
+    '.lp-grades{display:flex;gap:6px 14px;flex-wrap:wrap;margin:0 0 8px;line-height:1.8}',
+    '.lp-grades-label{font-weight:800;font-size:.9rem;opacity:.85}',
     '.lp-text{font-family:Amiri,serif;font-size:1.22rem;line-height:2.15;margin:0}',
     '.lp-more{display:block;margin:6px auto 0;background:#065f46;color:#fff;border:1px solid #c9a227;border-radius:999px;padding:10px 26px;font:inherit;font-weight:700;cursor:pointer}',
     '.lp-status{text-align:center;padding:26px 10px;line-height:2}',
@@ -82,7 +91,17 @@
     { id: 'bukhari-3', ar: 'البخاري: العلم', en: 'Bukhari: Knowledge',
       url: CDN + 'ara-bukhari/sections/3.json', bookAr: 'صحيح البخاري', bookEn: 'Sahih al-Bukhari' },
     { id: 'muslim-1', ar: 'مسلم: الإيمان', en: 'Muslim: Faith',
-      url: CDN + 'ara-muslim/sections/1.json', bookAr: 'صحيح مسلم', bookEn: 'Sahih Muslim' }
+      url: CDN + 'ara-muslim/sections/1.json', bookAr: 'صحيح مسلم', bookEn: 'Sahih Muslim' },
+    /* Sunan: grades[] populated in the source (see header) — grade +
+       grader are displayed exactly as sourced, never added locally. */
+    { id: 'abudawud-1', ar: 'أبو داود: الطهارة', en: 'Abu Dawud: Purification', graded: true,
+      url: CDN + 'ara-abudawud/sections/1.json', bookAr: 'سنن أبي داود', bookEn: 'Sunan Abi Dawud' },
+    { id: 'tirmidhi-1', ar: 'الترمذي: الطهارة', en: 'Tirmidhi: Purification', graded: true,
+      url: CDN + 'ara-tirmidhi/sections/1.json', bookAr: 'جامع الترمذي', bookEn: "Jami' at-Tirmidhi" },
+    { id: 'nasai-1', ar: 'النسائي: الطهارة', en: "An-Nasa'i: Purification", graded: true,
+      url: CDN + 'ara-nasai/sections/1.json', bookAr: 'سنن النسائي', bookEn: "Sunan an-Nasa'i" },
+    { id: 'ibnmajah-1', ar: 'ابن ماجه: الطهارة', en: 'Ibn Majah: Purification', graded: true,
+      url: CDN + 'ara-ibnmajah/sections/1.json', bookAr: 'سنن ابن ماجه', bookEn: 'Sunan Ibn Majah' }
   ];
   var PAGE_SIZE = 20;
   var hState = { col: COLLECTIONS[0], cache: {}, items: [], query: '', shown: PAGE_SIZE, loading: false };
@@ -333,8 +352,11 @@
       '<h2>' + t('📖 الأحاديث النبوية', '📖 Prophetic Hadith') + '</h2>' +
       '<p class="lp-sub">' + t('أحاديث موثقة بمصدرها ورقمها، تُجلب مباشرة من مصدر مفتوح. اختر مجموعة ثم ابحث داخلها.',
         'Hadith with source and number, fetched live from an open source. Pick a collection, then search within it.') + '</p>' +
-      '<p class="lp-note">' + t('المصدر المفتوح لا يوفّر درجة الحديث (صحيح/حسن) لهذه المجموعات، لذا نعرض المصدر والرقم فقط ولا نضيف درجة من عندنا. النص كما ورد في المصدر دون تغيير.',
-        'The open source provides no grading for these collections, so we show source and number only and add no grading of our own. Text is shown exactly as sourced.') + '</p>' +
+      '<p class="lp-note">' + (hState.col.graded
+        ? t('درجة كل حديث واسم من حكم عليه معروضان كما وردا في المصدر المفتوح (fawazahmed0 hadith-api) دون تغيير، وقد تختلف أحكام العلماء على الحديث الواحد فتُعرض كلها. النص كما ورد في المصدر.',
+            'Each hadith\'s grade and grader are shown exactly as given by the open source (fawazahmed0 hadith-api); scholars may differ on one hadith, so all their grades are shown. Text is shown exactly as sourced.')
+        : t('المصدر المفتوح لا يوفّر درجة الحديث (صحيح/حسن) لهذه المجموعة، لذا نعرض المصدر والرقم فقط ولا نضيف درجة من عندنا — ودرجات السنن الأربع (أبو داود والترمذي والنسائي وابن ماجه) متاحة في مجموعاتها أعلاه. النص كما ورد في المصدر دون تغيير.',
+            'The open source provides no grading for this collection, so we show source and number only and add no grading of our own — grading for the four Sunan (Abu Dawud, Tirmidhi, an-Nasa\'i, Ibn Majah) is available in their collections above. Text is shown exactly as sourced.')) + '</p>' +
       '<div class="lp-chips">' + chips + '</div>' +
       '<input class="lp-search" type="search" placeholder="' + t('ابحث داخل المجموعة… مثال: النيات', 'Search within this collection…') + '" value="' + esc(hState.query) + '">' +
       '<p class="lp-count"></p><div class="lp-list"></div></div>';
@@ -380,13 +402,17 @@
       var card = el('article', 'lp-card');
       var num = h.arabicnumber != null ? h.arabicnumber : h.hadithnumber;
       var grades = Array.isArray(h.grades) ? h.grades.filter(function (g) { return g && g.grade; }) : [];
-      var gradeHtml = grades.map(function (g) {
-        return '<span class="lp-grade">' + esc(g.grade) + (g.name ? ' — ' + esc(g.name) : '') + '</span>';
-      }).join(' ');
+      var gradeHtml = grades.length
+        ? '<div class="lp-grades"><span class="lp-grades-label">' +
+          t('الحكم كما في المصدر:', 'Grading as sourced:') + '</span>' +
+          grades.map(function (g) {
+            return '<span class="lp-grade">' + esc(g.grade) + (g.name ? ' — ' + esc(g.name) : '') + '</span>';
+          }).join('') + '</div>'
+        : '';
       card.innerHTML =
         '<div class="lp-card-head"><span class="lp-num">' + t('حديث رقم ', 'Hadith #') + esc(num) + '</span>' +
         '<span class="lp-src">' + esc(t(hState.col.bookAr, hState.col.bookEn)) +
-        (h._section ? ' · ' + esc(h._section) : '') + '</span>' + gradeHtml + '</div>';
+        (h._section ? ' · ' + esc(h._section) : '') + '</span></div>' + gradeHtml;
       var p = el('p', 'lp-text');
       p.setAttribute('dir', 'rtl');
       p.textContent = String(h.text || '').replace(/<br\s*\/?>/gi, ' ');
