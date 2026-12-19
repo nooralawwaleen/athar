@@ -16,7 +16,7 @@
   window.__ATHAR_APP_MODE = appMode;
   if (!appMode) return;
   document.documentElement.classList.add("athar-app");
-  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css", "liquid-glass.css"]
+  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css", "liquid-glass.css", "profile-d.css"]
     .forEach(function (href) {
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.href = href;
