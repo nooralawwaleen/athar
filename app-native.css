@@ -339,3 +339,17 @@ html.athar-app body.app-mode .an-back{min-height:44px!important;padding:0 11px!i
 html.athar-app body.app-mode .an-nav-title{top:calc(env(safe-area-inset-top) + 12px)}
 html.athar-app body.app-mode .qr-reader-head{margin:0 0 4px!important;padding:10px 12px!important}
 html.athar-app body.app-mode .qr-reader-head h3{font-size:28px!important;line-height:1.35!important;margin:0!important}
+
+/* Characters C portraits (owner-chosen image): oval artwork fills
+   its frame; circular slots crop from the top so the face shows. */
+img.avatar-c-img{width:100%;height:100%;object-fit:cover;
+  object-position:center 18%;display:block;-webkit-user-drag:none}
+.avatar-choice-img{border-radius:46%!important}
+.avatar-choice .avatar-choice-img{width:62px;height:82px}
+@media(max-width:420px){.avatar-choice .avatar-choice-img{width:56px;height:74px}}
+
+/* Website chrome never shows in the app (the restored website
+   index carries its nav/footer; the app has its own tab bar and
+   collapsing titles). */
+html.athar-app body.app-mode header.nav,
+html.athar-app body.app-mode footer{display:none!important}

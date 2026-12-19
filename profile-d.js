@@ -1,8 +1,14 @@
-/* ATHAR Profile D dashboard (owner choice D, 2026-12-19).
-   App mode only. Enhancement layer over app.js profile: greeting
-   with character-C avatar, streak + wird cards, hifz progress,
-   weekly goal rings, latest achievements, then the existing
-   account controls + settings accordions unchanged below. */
+/* ATHAR simplified profile (owner request 2026-12-19:
+   «عدل الملف الشخصي خليه ابسط وسهل الاستخدام»).
+   App mode only. One header (big character-C avatar, name,
+   level/XP in one line, clear Edit button), one compact stats
+   row (streak / today's wird / memorized), one main CTA, and an
+   iOS-style settings list. Edit opens a bottom sheet holding the
+   real gender row + character picker + photo upload from app.js
+   (nodes moved, never cloned, so saving/sync handlers survive).
+   Settings rows open the real existing sections in a sheet.
+   Village/house/missions/leaderboard buttons are hidden in the
+   app (village is website-only). Website profile untouched. */
 (function () {
   "use strict";
   if (!window.__ATHAR_APP_MODE) return;
@@ -32,25 +38,15 @@
       '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" ' +
       'stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
   }
-  var BELL = svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>');
-  var BOOK = svg('<path d="M12 6c-1.8-1.4-4.2-2-7-2v14c2.8 0 5.2.6 7 2 1.8-1.4 4.2-2 7-2V4c-2.8 0-5.2.6-7 2z"/><path d="M12 6v14"/>', 20);
-  var FLAME = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
-    '<path d="M12 2c1 4-3.5 5.6-3.5 9a3.6 3.6 0 0 0 7 0c0-1.2-.5-2.2-1.2-3.2C16.6 9.4 18 11.4 18 14a6 6 0 0 1-12 0c0-5 4.6-7.4 6-12z" fill="#F59E0B"/>' +
-    '<path d="M12 21a3.4 3.4 0 0 1-3.4-3.4c0-2.2 2-3.4 3.4-5.6 1.4 2.2 3.4 3.4 3.4 5.6A3.4 3.4 0 0 1 12 21z" fill="#FDE68A"/></svg>';
-  var MEDAL = svg('<circle cx="12" cy="14" r="5"/><path d="M8.5 10.5 6 3h4l2 4 2-4h4l-2.5 7.5"/>', 26);
-  var LOCK = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 24);
-
-  function ring(pct, centre, label, color) {
-    pct = Math.max(0, Math.min(100, pct || 0));
-    var c = 2 * Math.PI * 34;
-    return '<div class="pd-ring-item"><div class="pd-ring" role="img" aria-label="' +
-      esc(label + ": " + centre) + '"><svg viewBox="0 0 84 84">' +
-      '<circle class="pd-ring-track" cx="42" cy="42" r="34"/>' +
-      '<circle class="pd-ring-val" cx="42" cy="42" r="34" stroke="' + color +
-      '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' +
-      (c * (1 - pct / 100)).toFixed(1) + '"/></svg><b>' + esc(centre) +
-      "</b></div><span>" + esc(label) + "</span></div>";
-  }
+  var ICONS = {
+    bell: svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>', 21),
+    moon: svg('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 21),
+    user: svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>', 21),
+    medal: svg('<circle cx="12" cy="14" r="5"/><path d="M8.5 10.5 6 3h4l2 4 2-4h4l-2.5 7.5"/>', 21),
+    info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/>', 21),
+    pen: svg('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>', 16),
+    book: svg('<path d="M12 6c-1.8-1.4-4.2-2-7-2v14c2.8 0 5.2.6 7 2 1.8-1.4 4.2-2 7-2V4c-2.8 0-5.2.6-7 2z"/><path d="M12 6v14"/>', 20)
+  };
 
   function data() {
     var st = ls("athar", {});
@@ -58,76 +54,177 @@
     function active(k) { return !!(days[k] || frozen[k]); }
     var streak = 0, i = active(key(0)) ? 0 : -1;
     while (active(key(i))) { streak++; i--; }
-    var all = Object.keys(days).concat(Object.keys(frozen)).sort();
-    var best = 0, run = 0, prev = null;
-    all.forEach(function (k) {
-      if (prev) {
-        var diff = (new Date(k + "T12:00") - new Date(prev + "T12:00")) / 864e5;
-        run = diff === 1 ? run + 1 : 1;
-      } else run = 1;
-      if (run > best) best = run;
-      prev = k;
-    });
-    /* Quran wird */
     var w = ls("athar-quran-wird", {});
     var goal = Math.max(1, w.goal || 10), type = w.type === "pages" ? "pages" : "ayahs";
-    function wirdCount(k) {
-      var d = (w.days || {})[k]; if (!d) return 0;
-      return (type === "pages" ? d.pages : d.ayahs || []).length;
-    }
-    function wirdDone(k) {
-      var d = (w.days || {})[k];
-      return !!(d && (d.done || wirdCount(k) >= goal)) ||
-        !!((st.awarded || {})["wird-" + k]) || !!(st.wirdDays || {})[k];
-    }
-    /* Hifz */
+    var d = (w.days || {})[key(0)] || {};
+    var count = type === "pages" ? (d.pages || []).length : (d.ayahs || []).length;
     var mem = ls("athar-hifz-memorized", {});
-    var memKeys = Object.keys(mem || {});
-    var hGoal = Math.max(1, parseInt(ls("athar-hifz-goal", 5), 10) || 5);
-    var hDays = ls("athar-hifz-days", {});
-    var latest = memKeys.slice().sort(function (a, b) {
-      return String(mem[a]).localeCompare(String(mem[b]));
-    }).pop() || "";
-    /* Current week Mon..today */
-    var dow = (new Date().getDay() + 6) % 7;
-    var wk = { read: 0, hifz: 0, adhkar: 0 };
-    for (var j = 0; j <= dow; j++) {
-      var k = key(-j), aw = st.awarded || {};
-      if (wirdDone(k)) wk.read++;
-      if ((hDays[k] || 0) > 0) wk.hifz++;
-      if (aw["adhkar-morning-" + k] || aw["adhkar-evening-" + k]) wk.adhkar++;
-    }
     return {
-      xp: st.xp || 0, streak: streak, best: Math.max(best, streak),
-      dots: [6, 5, 4, 3, 2, 1, 0].map(function (o) { return active(key(-o)); }),
-      wird: { count: Math.min(wirdCount(key(0)), goal), goal: goal, type: type },
-      hifz: { total: memKeys.length, today: hDays[key(0)] || 0, goal: hGoal, latest: latest },
-      week: wk
+      xp: st.xp || 0, streak: streak,
+      wird: { count: Math.min(count, goal), goal: goal, type: type,
+              done: count >= goal || !!d.done },
+      hifz: Object.keys(mem || {}).length
     };
   }
 
-  function achievements(ar) {
-    var items = [];
-    document.querySelectorAll("#profileSections .badge-item").forEach(function (b) {
-      var ic = b.querySelector(".ic");
-      items.push({ icon: ic ? ic.textContent.trim() : "★",
-        label: b.textContent.replace(ic ? ic.textContent : "", "").trim(),
-        earned: !b.classList.contains("locked") });
+  /* ---------- bottom sheet (edit + settings sections) ---------- */
+  var sheet = null, sheetKind = null, bypassAvatarClick = false;
+  /* Return moved nodes to their home before the sheet goes away,
+     so nothing is ever lost from the hidden card/sections. */
+  function restoreSheetNodes() {
+    if (!sheet || !sheetKind) return;
+    var body = sheet.querySelector(".pd-sheet-body");
+    if (!body) return;
+    var home = sheetKind === "edit"
+      ? document.getElementById("profileCard")
+      : document.querySelector(
+          '#profileSections details[data-acc="' + sheetKind + '"]');
+    if (!home) return;
+    Array.prototype.slice.call(body.children).forEach(function (n) {
+      if (!n.classList.contains("pd-about")) home.appendChild(n);
     });
-    if (!items.length) return "";
-    var earned = items.filter(function (x) { return x.earned; });
-    var show = earned.concat(items.filter(function (x) { return !x.earned; })).slice(0, 4);
-    var colors = ["#D9A62E", "#3B82F6", "#A855F7", "#94A3B8"];
-    return '<section class="pd-card pd-ach"><div class="pd-card-h"><h3>' +
-      (ar ? "أحدث الإنجازات" : "Latest achievements") + '</h3>' +
-      '<button type="button" class="pd-all" data-pd-all>' +
-      (ar ? "عرض الكل" : "View all") + "</button></div>" +
-      '<div class="pd-ach-row">' + show.map(function (x, idx) {
-        return '<div class="pd-ach-item' + (x.earned ? "" : " locked") + '">' +
-          '<span class="pd-medal" style="--pd-c:' + colors[idx % 4] + '">' +
-          (x.earned ? MEDAL : LOCK) + "</span><small>" + esc(x.label) +
-          "</small></div>";
-      }).join("") + "</div></section>";
+  }
+  function closeSheet() {
+    if (!sheet) return;
+    restoreSheetNodes();
+    var back = sheet; sheet = null;
+    var kind = sheetKind; sheetKind = null;
+    back.classList.add("pd-sheet-out");
+    setTimeout(function () { back.remove(); }, 240);
+    if (kind === "edit") {
+      /* collapse the picker in the hidden card again */
+      var card = document.getElementById("profileCard");
+      if (card && card.querySelector(".avatar-picker")) {
+        var btn = document.getElementById("avatarEditBtn");
+        if (btn) { bypassAvatarClick = true; btn.click(); bypassAvatarClick = false; }
+      }
+    }
+    schedule();
+  }
+  function openSheet(kind, title) {
+    closeSheetSilent();
+    sheetKind = kind;
+    var ar = lang() !== "en";
+    sheet = document.createElement("div");
+    sheet.className = "pd-sheet-backdrop";
+    sheet.innerHTML =
+      '<div class="pd-sheet" role="dialog" aria-modal="true" aria-label="' +
+        esc(title) + '"><div class="pd-sheet-grab" aria-hidden="true"></div>' +
+        '<div class="pd-sheet-head"><h3>' + esc(title) + "</h3>" +
+        '<button type="button" class="pd-sheet-close" aria-label="' +
+        (ar ? "إغلاق" : "Close") + '">✕</button></div>' +
+        '<div class="pd-sheet-body"></div></div>';
+    document.body.appendChild(sheet);
+    requestAnimationFrame(function () {
+      if (sheet) sheet.classList.add("pd-sheet-in");
+    });
+    sheet.addEventListener("click", function (e) {
+      if (e.target === sheet || e.target.closest(".pd-sheet-close")) closeSheet();
+    });
+    /* drag down to dismiss (grabber + header) */
+    var box = sheet.querySelector(".pd-sheet");
+    var startY = null, dy = 0;
+    box.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".pd-sheet-grab,.pd-sheet-head") &&
+          !e.target.closest("button")) {
+        startY = e.clientY; dy = 0;
+        box.setPointerCapture(e.pointerId);
+      }
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (startY == null) return;
+      dy = Math.max(0, e.clientY - startY);
+      box.style.transform = "translateY(" + dy + "px)";
+    });
+    box.addEventListener("pointerup", function () {
+      if (startY == null) return;
+      startY = null;
+      if (dy > 90) closeSheet();
+      else box.style.transform = "";
+    });
+    fillSheet();
+  }
+  function closeSheetSilent() {
+    if (sheet) { restoreSheetNodes(); sheet.remove(); sheet = null; sheetKind = null; }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && sheet) closeSheet();
+  });
+
+  /* Move the real nodes for the open sheet into it. Called again by
+     the observer after every app.js re-render, so gender/avatar/
+     account changes keep working inside the sheet. */
+  function fillSheet() {
+    if (!sheet || !sheetKind) return;
+    var body = sheet.querySelector(".pd-sheet-body");
+    var card = document.getElementById("profileCard");
+    var wanted = [];
+    if (sheetKind === "edit") {
+      if (!card) return;
+      wanted = [card.querySelector(".gender-row") ||
+                  body.querySelector(".gender-row"),
+                card.querySelector(".gender-note") ||
+                  body.querySelector(".gender-note"),
+                card.querySelector(".avatar-picker") ||
+                  body.querySelector(".avatar-picker")].filter(Boolean);
+    } else {
+      var acc = document.querySelector(
+        '#profileSections details[data-acc="' + sheetKind + '"]');
+      if (!acc) return;
+      wanted = Array.prototype.slice.call(acc.children).filter(function (n) {
+        return n.tagName !== "SUMMARY";
+      });
+      if (!wanted.length)
+        wanted = Array.prototype.slice.call(body.children).filter(function (n) {
+          return !n.classList.contains("pd-about");
+        });
+    }
+    /* drop stale nodes from past re-renders, then move the live ones */
+    Array.prototype.slice.call(body.children).forEach(function (n) {
+      if (wanted.indexOf(n) === -1 && !n.classList.contains("pd-about"))
+        n.remove();
+    });
+    wanted.forEach(function (n) {
+      if (n.parentNode !== body) body.appendChild(n);
+    });
+    if (sheetKind === "explore" && !body.querySelector(".pd-about")) {
+      var ar = lang() !== "en";
+      var p = document.createElement("p");
+      p.className = "pd-about";
+      p.textContent = ar
+        ? "أَثَر — رفيقك اليومي للقرآن والأذكار والصلاة وتعلّم سير الصحابة والتاريخ الإسلامي، بمصادر موثقة."
+        : "ATHAR — your daily companion for Quran, adhkar, prayer, and learning the lives of the Sahaba and Islamic history, with documented sources.";
+      body.insertBefore(p, body.firstChild);
+    }
+  }
+
+  function openEdit() {
+    var ar = lang() !== "en";
+    var card = document.getElementById("profileCard");
+    if (card && !card.querySelector(".avatar-picker")) {
+      var btn = document.getElementById("avatarEditBtn");
+      if (btn) { bypassAvatarClick = true; btn.click(); bypassAvatarClick = false; }
+    }
+    openSheet("edit", ar ? "تعديل الملف" : "Edit profile");
+  }
+
+  function toggleTheme() {
+    var btn = document.querySelector(".athar-theme-btn");
+    if (btn) { btn.click(); schedule(); return; }
+    var root = document.documentElement;
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    root.style.colorScheme = next;
+    try { localStorage.setItem("athar-theme", next); } catch (e) {}
+    schedule();
+  }
+
+  function row(kind, icon, title, value) {
+    return '<button type="button" class="pd-row" data-pd-row="' + kind + '">' +
+      '<span class="pd-row-ic" aria-hidden="true">' + icon + "</span>" +
+      '<span class="pd-row-title">' + esc(title) + "</span>" +
+      (value ? '<span class="pd-row-value">' + esc(value) + "</span>" : "") +
+      '<span class="pd-row-chev" aria-hidden="true">‹</span></button>';
   }
 
   function enhance() {
@@ -137,7 +234,7 @@
     var head = card.querySelector(".profile-head");
     var dash = section.querySelector(":scope > .pd-dash");
     if (!head && !dash) return; /* profile not rendered yet */
-    section.classList.add("pd-profile");
+    section.classList.add("pd-profile", "pd-simple");
     var ar = lang() !== "en", d = data();
 
     if (!dash) {
@@ -145,86 +242,76 @@
       dash.className = "pd-dash";
       section.insertBefore(dash, card);
     }
-    /* Name/level from the real profile head (kept in DOM, hidden). */
     var nameEl = head && head.querySelector(".profile-head-meta h3");
     var levelEl = head && head.querySelector(".profile-level");
     var name = nameEl ? nameEl.textContent.trim() : (ar ? "ضيف" : "Guest");
     var level = levelEl ? levelEl.textContent.replace(/\s+/g, " ").trim() : "";
-    var first = name.split(/\s+/)[0] || name;
-    var wirdPct = d.wird.goal ? d.wird.count / d.wird.goal * 100 : 0;
-    var hifzPct = Math.min(100, d.hifz.today / d.hifz.goal * 100);
-    var latestTxt = d.hifz.latest
-      ? (ar ? "آخر آية محفوظة " : "Latest memorized ") + d.hifz.latest.replace(":", " : ")
-      : (ar ? "ابدأ حفظ أول آية اليوم" : "Start memorizing today");
+    var badges = document.querySelectorAll("#profileSections .badge-item");
+    var earned = document.querySelectorAll(
+      "#profileSections .badge-item:not(.locked)").length;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var wirdUnit = d.wird.type === "pages"
+      ? (ar ? "صفحات" : "pages") : (ar ? "آيات" : "ayahs");
+
     var html =
-      '<header class="pd-greet"><div class="pd-greet-txt"><small>' +
-        (ar ? "السلام عليكم" : "As-salamu alaykum") + "</small><h3>" + esc(first) +
-        '</h3><p>' + esc(level) + '</p></div>' +
-        '<div class="pd-greet-side"><span class="pd-avatar-slot"></span>' +
-        '<button type="button" class="pd-bell" data-pd-bell aria-label="' +
-        (ar ? "الإعدادات والتذكير" : "Settings and reminders") + '">' + BELL +
-        "</button></div></header>" +
-      '<div class="pd-top">' +
-        '<a class="pd-card pd-streak" href="#/home"><span class="pd-flame">' + FLAME +
-          '</span><div><b>' + d.streak + "</b><strong>" +
-          (ar ? "يوم متتالٍ" : "day streak") + "</strong><small>" +
-          (ar ? "أفضل رقم: " : "Best: ") + d.best + (ar ? " يوم" : " days") +
-          '</small><span class="pd-dots">' + d.dots.map(function (on) {
-            return '<i class="' + (on ? "on" : "") + '"></i>';
-          }).join("") + "</span></div></a>" +
-        '<a class="pd-card pd-wird" href="#/quran"><div class="pd-card-h"><h3>' +
-          (ar ? "الورد اليومي" : "Daily wird") + "</h3>" + BOOK + "</div>" +
-          ring(wirdPct, Math.round(wirdPct) + "%", "", "#22A06B") +
-          "<small>" + d.wird.count + " " + (ar ? "من" : "of") + " " + d.wird.goal +
-          " " + (d.wird.type === "pages" ? (ar ? "صفحات" : "pages")
-                                          : (ar ? "آيات" : "ayahs")) +
-          "</small></a></div>" +
-      '<a class="pd-card pd-hifz" href="#/quran"><div class="pd-card-h"><h3>' +
-        (ar ? "الحفظ" : "Memorization") + '</h3><span class="pd-hifz-ic">' + BOOK +
-        "</span></div><p>" + esc(latestTxt) + " · " + d.hifz.total + " " +
-        (ar ? "آية محفوظة" : "ayahs memorized") + "</p>" +
-        '<div class="pd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' +
-        d.hifz.goal + '" aria-valuenow="' + Math.min(d.hifz.today, d.hifz.goal) +
-        '"><i style="width:' + hifzPct + '%"></i></div>' +
-        '<div class="pd-hifz-meta"><span>' + Math.round(hifzPct) + '%</span><span>' +
-        d.hifz.today + "/" + d.hifz.goal + " " + (ar ? "هدف اليوم" : "today's goal") +
-        "</span></div></a>" +
-      '<section class="pd-card pd-week"><div class="pd-card-h"><h3>' +
-        (ar ? "أهداف الأسبوع" : "Weekly goals") + "</h3></div>" +
-        '<div class="pd-week-rings">' +
-          ring(d.week.read / 7 * 100, d.week.read + "/7", ar ? "قراءة" : "Reading", "#14264C") +
-          ring(d.week.hifz / 7 * 100, d.week.hifz + "/7", ar ? "حفظ" : "Hifz", "#D9A62E") +
-          ring(d.week.adhkar / 7 * 100, d.week.adhkar + "/7", ar ? "أذكار" : "Adhkar", "#22A06B") +
-        "</div></section>" +
-      achievements(ar);
+      '<header class="pd-head"><span class="pd-avatar-slot"></span>' +
+        '<div class="pd-head-txt"><h3>' + esc(name) + "</h3><p>" +
+        esc(level) + "</p></div>" +
+        '<button type="button" class="pd-edit" data-pd-edit>' + ICONS.pen +
+        "<span>" + (ar ? "تعديل" : "Edit") + "</span></button></header>" +
+      '<div class="pd-stats">' +
+        '<div class="pd-stat"><b>' + d.streak + "</b><span>" +
+          (ar ? "يوم متتالٍ" : "day streak") + "</span></div>" +
+        '<div class="pd-stat"><b>' + d.wird.count + "/" + d.wird.goal +
+          "</b><span>" + (ar ? "ورد اليوم" : "today's wird") + " · " +
+          wirdUnit + "</span></div>" +
+        '<div class="pd-stat"><b>' + d.hifz + "</b><span>" +
+          (ar ? "آية محفوظة" : "ayahs memorized") + "</span></div></div>" +
+      '<a class="pd-cta" href="#/quran">' + ICONS.book + "<span>" +
+        (d.wird.done
+          ? (ar ? "وردك اكتمل اليوم — افتح المصحف" : "Wird complete — open the Mushaf")
+          : (ar ? "أكمل وردك" : "Continue your wird")) +
+        "</span></a>" +
+      '<nav class="pd-rows" aria-label="' + (ar ? "الإعدادات" : "Settings") + '">' +
+        row("settings", ICONS.bell, ar ? "التنبيهات والتذكير" : "Notifications & reminders") +
+        row("theme", ICONS.moon, ar ? "المظهر" : "Appearance",
+            dark ? (ar ? "ليلي" : "Dark") : (ar ? "نهاري" : "Light")) +
+        row("account", ICONS.user, ar ? "الحساب" : "Account") +
+        row("badges", ICONS.medal, ar ? "الإنجازات" : "Achievements",
+            badges.length ? earned + "/" + badges.length : "") +
+        row("explore", ICONS.info, ar ? "عن أَثَر" : "About ATHAR") +
+      "</nav>";
+
     if (dash.getAttribute("data-pd-html") !== html) {
       dash.setAttribute("data-pd-html", html);
       dash.innerHTML = html;
-      var bell = dash.querySelector("[data-pd-bell]");
-      if (bell) bell.addEventListener("click", function () {
-        var acc = document.querySelector('#profileSections details[data-acc="settings"]');
-        if (acc) { acc.open = true; acc.scrollIntoView({ behavior: "smooth", block: "center" }); }
-      });
-      var all = dash.querySelector("[data-pd-all]");
-      if (all) all.addEventListener("click", function () {
-        var acc = document.querySelector('#profileSections details[data-acc="badges"]');
-        if (acc) { acc.open = true; acc.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      dash.querySelector("[data-pd-edit]").addEventListener("click", openEdit);
+      dash.querySelectorAll("[data-pd-row]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var kind = b.getAttribute("data-pd-row");
+          if (kind === "theme") { toggleTheme(); return; }
+          var title = b.querySelector(".pd-row-title").textContent;
+          openSheet(kind, title);
+        });
       });
     }
-    /* Character-C avatar button lives in the greeting (node moved,
-       its edit handler survives; re-render recreates it in the card
-       and the observer moves it back). */
+    /* Real avatar button (character C / photo) in the header; its
+       tap opens the same edit sheet as the Edit button. */
     var slot = dash.querySelector(".pd-avatar-slot");
     var avatarBtn = card.querySelector(".profile-avatar-btn");
-    if (slot && avatarBtn && avatarBtn.parentNode !== slot) slot.appendChild(avatarBtn);
-    if (avatarBtn && !avatarBtn.dataset.pdScroll) {
-      avatarBtn.dataset.pdScroll = "1";
-      avatarBtn.addEventListener("click", function () {
-        setTimeout(function () {
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 80);
-      });
+    if (slot && avatarBtn && avatarBtn.parentNode !== slot) {
+      slot.innerHTML = ""; /* drop stale buttons from past renders */
+      slot.appendChild(avatarBtn);
     }
+    if (avatarBtn && !avatarBtn.dataset.pdEditBound) {
+      avatarBtn.dataset.pdEditBound = "1";
+      avatarBtn.addEventListener("click", function (e) {
+        if (bypassAvatarClick) return;
+        e.preventDefault(); e.stopPropagation();
+        openEdit();
+      }, true);
+    }
+    fillSheet();
   }
 
   var queued = false;

@@ -1,7 +1,13 @@
-/* ATHAR app gate: glass/app UI loads ONLY in the app (Capacitor
+/* ATHAR app gate: the app layer loads ONLY in the app (Capacitor
    native) or explicit ?app=1 preview. Website keeps its prior
    presentation untouched (owner decision 2026-12-19: app differs
-   from website; website restore comes later at his word). */
+   from website; website restored to pre-app design 2026-12-19).
+
+   Separation: index.html carries NO app script tags. The iOS build
+   (build-ios.yml) injects this file + characters-c.js into the
+   bundled www/index.html at build time only, so the live website
+   never downloads any app file. This gate then loads the app CSS
+   and JS layers in dependency order. */
 (function () {
   "use strict";
   var native = false;
@@ -16,16 +22,53 @@
   window.__ATHAR_APP_MODE = appMode;
   if (!appMode) return;
   document.documentElement.classList.add("athar-app");
-  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css", "liquid-glass.css", "profile-d.css", "app-native.css"]
+  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css",
+   "liquid-glass.css", "profile-d.css", "app-native.css"]
     .forEach(function (href) {
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.href = href;
       document.head.appendChild(l);
     });
-  /* Native-feel controls (tab stacks, edge back, sheets, no games).
-     App only: the website never downloads this script. */
-  var s = document.createElement("script");
-  s.src = "app-native.js";
-  s.defer = true;
-  document.head.appendChild(s);
+
+  /* Characters C data: normally injected by the build right after
+     this file (classic script, runs before deferred app.js). In
+     ?app=1 preview it may be absent, so load it here too and patch
+     any avatar already rendered with the fallback drawing. */
+  function patchAvatars() {
+    var map = window.ATHAR_CHARACTERS_C;
+    if (!map) return;
+    document.querySelectorAll("[data-avatar-id]").forEach(function (el) {
+      var src = map[el.getAttribute("data-avatar-id")];
+      if (src && !el.querySelector("img.avatar-c-img"))
+        el.innerHTML = '<img class="avatar-c-img" src="' + src +
+          '" alt="" draggable="false">';
+    });
+    document.querySelectorAll("[data-avatar]").forEach(function (btn) {
+      var src = map[btn.getAttribute("data-avatar")];
+      var slot = btn.querySelector(".avatar-choice-img");
+      if (src && slot && !slot.querySelector("img.avatar-c-img"))
+        slot.innerHTML = '<img class="avatar-c-img" src="' + src +
+          '" alt="" draggable="false">';
+    });
+  }
+  if (!window.ATHAR_CHARACTERS_C) {
+    var cs = document.createElement("script");
+    cs.src = "characters-c.js";
+    cs.onload = patchAvatars;
+    document.head.appendChild(cs);
+  }
+
+  /* App JS layers, dependency order (async=false keeps sequence):
+     onboarding/hub grouping first, page designs before the faithful
+     pages + hub/profile layers that restyle them, glass features,
+     simplified profile, native-feel controls last. */
+  ["app-shell.js", "hub-onboarding.js", "page-designs-a.js", "home-d.js",
+   "pages-a-faithful.js", "hub-profile-a.js", "features-glass.js",
+   "improvements-glass.js", "suggestions-glass.js", "profile-d.js",
+   "app-native.js"].forEach(function (src) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = false;
+    document.head.appendChild(s);
+  });
 })();

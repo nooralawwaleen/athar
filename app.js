@@ -1327,7 +1327,14 @@
     return '<svg viewBox="5 3 90 95" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
   }
   function avatarSvg(a) {
-    if (window.__ATHAR_APP_MODE) return avatarSvgC(a);
+    if (window.__ATHAR_APP_MODE) {
+      /* Owner-chosen C portraits (characters-c.js, app build only):
+         real flat soft-shaded oval artwork, not simplified SVG.
+         Falls back to the drawn set if the data file is absent. */
+      var img = window.ATHAR_CHARACTERS_C && window.ATHAR_CHARACTERS_C[a.id];
+      if (img) return '<img class="avatar-c-img" src="' + img + '" alt="" draggable="false">';
+      return avatarSvgC(a);
+    }
     var art = a.art || a.id, female = a.gender === "female";
     var P = {
       explorer:     { bg:"#DCEEFF", cloth:"#FFFFFF", accent:"#14264C", skin:"#F2C49B" },
@@ -1461,7 +1468,8 @@
     var av = validAvatar(value) || myAvatar();
     if (av.type === "photo")
       return '<img class="' + cls + '" src="' + esc(av.src) + '" alt="">';
-    return '<span class="' + cls + ' avatar-char">' + avatarSvg(avatarById(av.id)) + "</span>";
+    return '<span class="' + cls + ' avatar-char" data-avatar-id="' + av.id + '">' +
+      avatarSvg(avatarById(av.id)) + "</span>";
   }
   var avatarPickerOpen = false, avatarMsg = "", avatarMsgOk = false;
   function renderHeaderAvatar() {
