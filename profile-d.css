@@ -156,3 +156,28 @@ html[data-theme="dark"] .pd-sheet-body .avatar-choice{
 html[data-theme="dark"] .pd-sheet-body .avatar-choice small{color:#fff}
 @media(prefers-reduced-motion:reduce){
   .pd-sheet,.pd-sheet-backdrop{transition:none}}
+
+/* glass amount segmented control (under Appearance) */
+.pd-glass-wrap{padding:10px 16px 14px}
+.pd-glass-wrap+.pd-row,.pd-row+.pd-glass-wrap{border-top:1px solid rgba(20,38,76,.08)}
+.pd-glass-head{display:flex;align-items:center;gap:12px;min-height:44px}
+.pd-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px;
+  padding:3px;border-radius:14px;background:rgba(20,38,76,.08);
+  border:1px solid rgba(20,38,76,.06)}
+.pd-seg-btn{min-height:44px;border:0;border-radius:11px;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:700;color:#33415C;
+  background:transparent;transition:background .2s ease,color .2s ease,
+  box-shadow .2s ease}
+.pd-seg-btn.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));
+  color:#14264C;font-weight:800;
+  box-shadow:0 3px 10px rgba(20,38,76,.18),inset 0 1px 0 #fff}
+.pd-seg-btn:active{transform:scale(.98)}
+html[data-theme="dark"] .pd-glass-wrap+.pd-row,
+html[data-theme="dark"] .pd-row+.pd-glass-wrap{border-top-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] .pd-seg{background:rgba(255,255,255,.12);
+  border-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] .pd-seg-btn{color:rgba(255,255,255,.75)}
+html[data-theme="dark"] .pd-seg-btn.on{
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.20));
+  color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.45),
+  inset 0 1px 0 rgba(255,255,255,.45)}

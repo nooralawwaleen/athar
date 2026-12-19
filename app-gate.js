@@ -22,6 +22,15 @@
   window.__ATHAR_APP_MODE = appMode;
   if (!appMode) return;
   document.documentElement.classList.add("athar-app");
+  /* Glass amount (owner request 2026-12-19): light/medium/strong,
+     medium = the approved current look. Set before CSS loads so
+     the saved choice applies from the first frame, app only. */
+  var glass = "medium";
+  try {
+    var savedGlass = localStorage.getItem("athar-glass");
+    if (savedGlass === "light" || savedGlass === "strong") glass = savedGlass;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-glass", glass);
   ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css",
    "liquid-glass.css", "profile-d.css", "app-native.css"]
     .forEach(function (href) {

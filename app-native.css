@@ -407,3 +407,188 @@ html.athar-app body.app-mode :is(.pd-sheet,.modal .modal-box,.an-sheet,.an-conte
   html.athar-app body.app-mode .hpa-hub .hpa-group-grid{
     grid-template-columns:repeat(5,1fr)}
 }
+
+/* ---------- glass amount: light / medium / strong ----------
+   Owner request 2026-12-19 «اختيار كمية الزجاج». Medium values are
+   the approved current look verbatim; light = clearer, nearer-solid
+   surfaces for easier reading; strong = clearly more transparency,
+   blur and shine over a more vivid mesh. Setting lives in profile
+   under Appearance (profile-d.js), saved as athar-glass, applied
+   instantly via html[data-glass] (seeded early by app-gate.js).
+   Mushaf page stays solid. Website never loads this file. */
+html.athar-app{
+  --g-blur:26px;--g-blur-bar:30px;--g-blur-sheet:30px;--g-sat:1.9;
+  --g-card:linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.24));
+  --g-tile:linear-gradient(150deg,rgba(255,255,255,.46),rgba(255,255,255,.16));
+  --g-bar:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.30));
+  --g-sheet:linear-gradient(165deg,rgba(255,255,255,.94),rgba(255,255,255,.86));
+  --g-btn:linear-gradient(150deg,rgba(255,255,255,.65),rgba(255,255,255,.28));
+  --g-border:rgba(255,255,255,.85);--g-shine:1;--g-mesh:none;
+  --g-hero:radial-gradient(70% 120% at 12% 0%,rgba(96,165,250,.55),transparent 60%),
+    radial-gradient(60% 100% at 95% 110%,rgba(217,180,92,.35),transparent 60%),
+    linear-gradient(150deg,rgba(23,48,102,.92),rgba(10,24,58,.94));
+}
+html.athar-app[data-glass="light"]{
+  --g-blur:10px;--g-blur-bar:12px;--g-blur-sheet:12px;--g-sat:1.25;
+  --g-card:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.84));
+  --g-tile:linear-gradient(150deg,rgba(255,255,255,.90),rgba(255,255,255,.80));
+  --g-bar:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.88));
+  --g-sheet:linear-gradient(165deg,rgba(255,255,255,.99),rgba(248,250,253,.97));
+  --g-btn:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.84));
+  --g-border:rgba(255,255,255,.95);--g-shine:.55;--g-mesh:opacity(.45) saturate(.8);
+  --an-glass:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.88));
+  --g-hero:radial-gradient(70% 120% at 12% 0%,rgba(96,165,250,.35),transparent 60%),
+    radial-gradient(60% 100% at 95% 110%,rgba(217,180,92,.22),transparent 60%),
+    linear-gradient(150deg,rgba(23,48,102,.98),rgba(10,24,58,.99));
+}
+html.athar-app[data-glass="strong"]{
+  --g-blur:40px;--g-blur-bar:44px;--g-blur-sheet:42px;--g-sat:2.4;
+  --g-card:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.09));
+  --g-tile:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.05));
+  --g-bar:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.14));
+  --g-sheet:linear-gradient(165deg,rgba(255,255,255,.80),rgba(246,248,252,.62));
+  --g-btn:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.12));
+  --g-border:rgba(255,255,255,1);--g-shine:1;--g-mesh:saturate(1.35) contrast(1.05);
+  --an-glass:linear-gradient(180deg,rgba(255,255,255,.40),rgba(255,255,255,.16));
+  --g-hero:radial-gradient(70% 120% at 12% 0%,rgba(96,165,250,.70),transparent 60%),
+    radial-gradient(60% 100% at 95% 110%,rgba(217,180,92,.50),transparent 60%),
+    linear-gradient(150deg,rgba(23,48,102,.80),rgba(10,24,58,.84));
+}
+/* dark B values per level (medium = current smoked glass) */
+html[data-theme="dark"].athar-app{
+  --g-card:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  --g-tile:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  --g-bar:linear-gradient(180deg,rgba(40,40,44,.58),rgba(10,10,10,.42));
+  --g-sheet:linear-gradient(165deg,rgba(24,28,40,.94),rgba(10,12,20,.92));
+  --g-btn:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
+  --g-border:rgba(255,255,255,.24);--g-shine:.35;
+}
+html[data-theme="dark"].athar-app[data-glass="light"]{
+  --g-card:linear-gradient(150deg,rgba(34,38,52,.96),rgba(20,23,34,.94));
+  --g-tile:linear-gradient(150deg,rgba(34,38,52,.96),rgba(20,23,34,.94));
+  --g-bar:linear-gradient(180deg,rgba(30,32,40,.97),rgba(12,13,18,.95));
+  --g-sheet:linear-gradient(165deg,rgba(26,30,42,.99),rgba(12,14,22,.98));
+  --g-btn:linear-gradient(150deg,rgba(44,48,64,.95),rgba(28,31,44,.92));
+  --g-border:rgba(255,255,255,.30);--g-shine:.25;
+  --an-glass:linear-gradient(180deg,rgba(30,32,40,.97),rgba(12,13,18,.95));
+}
+html[data-theme="dark"].athar-app[data-glass="strong"]{
+  --g-card:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04));
+  --g-tile:linear-gradient(150deg,rgba(255,255,255,.20),rgba(255,255,255,.03));
+  --g-bar:linear-gradient(180deg,rgba(40,40,44,.40),rgba(10,10,10,.22));
+  --g-sheet:linear-gradient(165deg,rgba(24,28,40,.82),rgba(10,12,20,.68));
+  --g-btn:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.07));
+  --g-border:rgba(255,255,255,.45);--g-shine:.6;
+  --an-glass:linear-gradient(180deg,rgba(40,40,44,.42),rgba(10,10,10,.24));
+}
+/* apply to every glass surface */
+html.athar-app body.app-mode::before{filter:var(--g-mesh)}
+html.athar-app body.app-mode :is(.hd-hadith,.hd-articles,.card,.hub-tile,
+  .hpa-tile,.tile,.pt-row,.cp-card,.home-tile,.pd-stats,.pd-rows){
+  background:var(--g-card)!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  border:1px solid var(--g-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--g-shine)),
+    inset 1px 0 0 rgba(255,255,255,calc(var(--g-shine)*.55)),
+    inset 0 -14px 24px rgba(56,130,246,.10),0 18px 38px rgba(20,38,76,.16)!important}
+html.athar-app body.app-mode :is(.hd-tile,.hd-strip-item){
+  background:var(--g-tile)!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));
+  border:1px solid var(--g-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--g-shine)),
+    0 14px 30px rgba(20,38,76,.14)!important}
+html.athar-app body.app-mode .hd-strip-item.is-next{
+  background:linear-gradient(150deg,rgba(29,53,101,.95),rgba(10,24,58,.95))!important}
+html.athar-app body.app-mode .hd-prayer-card{
+  background:var(--g-hero)!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(1.7);
+  backdrop-filter:blur(var(--g-blur)) saturate(1.7)}
+html.athar-app body.app-mode .bottom-nav{
+  background:var(--g-bar)!important;
+  -webkit-backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat));
+  border:1px solid var(--g-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--g-shine)),
+    inset 0 -10px 20px rgba(56,130,246,.10),0 22px 44px rgba(20,38,76,.24)!important}
+html.athar-app body.app-mode.an-scrolled :is(.app-topbar,.hd-topbar){
+  -webkit-backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat))}
+html.athar-app body.app-mode :is(.hd-icon-btn,.hd-city-pill,.pd-edit,.an-back){
+  background:var(--g-btn)!important;
+  -webkit-backdrop-filter:blur(calc(var(--g-blur)*.75)) saturate(var(--g-sat));
+  backdrop-filter:blur(calc(var(--g-blur)*.75)) saturate(var(--g-sat));
+  border:1px solid var(--g-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--g-shine)),
+    0 8px 20px rgba(20,38,76,.14)!important}
+html.athar-app body.app-mode :is(.pd-sheet,.modal .modal-box,.ho-modal,
+  .an-sheet,.an-context){
+  background:var(--g-sheet)!important;
+  -webkit-backdrop-filter:blur(var(--g-blur-sheet)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur-sheet)) saturate(var(--g-sat));
+  border-top:1px solid var(--g-border)!important}
+html.athar-app body.app-mode .tabs{
+  -webkit-backdrop-filter:blur(calc(var(--g-blur)*.75)) saturate(var(--g-sat));
+  backdrop-filter:blur(calc(var(--g-blur)*.75)) saturate(var(--g-sat))}
+/* mushaf stays a solid full page at every glass level */
+html.athar-app body.app-mode .paf-page{
+  background:#fff!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important}
+html[data-theme="dark"].athar-app body.app-mode .paf-page{background:#000!important}
+@media(prefers-reduced-transparency:reduce){
+  html.athar-app body.app-mode :is(.card,.hd-tile,.bottom-nav,.pd-stats,.pd-rows){
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ---------- iPhone system font for the whole app UI ----------
+   Owner request 2026-12-19 «عدل الخط على خط الايفون الافتراضي».
+   UI text/titles/buttons/tabs/cards/sheets use -apple-system
+   (SF Arabic on iOS). Website keeps Amiri/Tajawal. Quranic text
+   is NOT UI: mushaf ayahs keep the mushaf font (Scheherazade). */
+html.athar-app body.app-mode,
+html.athar-app body.app-mode :is(h1,h2,h3,h4,h5,h6,p,span,small,b,strong,
+  a,button,input,select,textarea,label,li,td,th,summary,div){
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic",
+    system-ui,"Segoe UI",sans-serif!important}
+html.athar-app body.app-mode :is(.qr-ayah-text,.qr-surah-sep,.paf-page-num){
+  font-family:"Scheherazade New",Amiri,serif!important}
+/* Amiri-sized headings shrink a touch in SF so nothing wraps badly */
+html.athar-app body.app-mode .pd-head-txt h3{font-size:26px;font-weight:800;
+  letter-spacing:-.01em}
+html.athar-app body.app-mode .hd-weekday{font-weight:800;letter-spacing:-.01em}
+html.athar-app body.app-mode .hd-basmala{font-size:16px;font-weight:600}
+html.athar-app body.app-mode .hd-hadith-text{font-size:17px;font-weight:600;
+  line-height:1.85}
+html.athar-app body.app-mode .section.hpa-hub>h2{font-size:30px;font-weight:800}
+html.athar-app body.app-mode .pt-wrap.paf-prayer .pt-next-name{font-size:36px;
+  font-weight:800}
+html.athar-app body.app-mode .paf-p-greet{font-size:26px;font-weight:800}
+html.athar-app body.app-mode .qr-reader-head h3{font-size:24px!important;
+  font-weight:800}
+
+/* ---------- collapsed bar never overlaps content ----------
+   Owner screenshot 2026-12-19: after a small scroll the glass bar
+   title «ملفي» sat ON the profile head (name/avatar/edit clipped
+   behind it). Root cause: <main> ran full-height under the fixed
+   bar, so content scrolled underneath it. Now the scroll area
+   starts BELOW the bar on every screen: at the top the large
+   header is fully visible with no bar over it, and while scrolling
+   content clips cleanly at the bar's bottom edge instead of
+   sliding behind the glass. Home's sticky bar becomes fixed in
+   the same reserved strip. Mesh background still fills behind. */
+html.athar-app body.app-mode main{
+  top:calc(52px + env(safe-area-inset-top));padding-top:10px}
+html.athar-app body.app-mode.an-on-home main{padding-top:2px}
+html.athar-app body.app-mode .hd-topbar{
+  position:fixed;top:0;z-index:95;margin-inline:0;
+  inset-inline:auto;left:50%;transform:translateX(-50%);
+  width:min(1140px,100%)}
+/* large headers fade out as the small bar title fades in, so the
+   two never read on top of each other (profile head included) */
+html.athar-app body.app-mode :is(.pd-head,.hd-date-row,
+  section.page>.sub){
+  opacity:calc(1 - var(--an-collapse,0)*1.5)}
+/* will-change:transform on the page would make it the containing
+   block for the fixed home bar, dragging it away on scroll */
+html.athar-app body.app-mode section.page.active{will-change:opacity}
+html.athar-app body.app-mode:not(.an-on-home) .hd-topbar{display:none!important}

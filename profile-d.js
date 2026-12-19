@@ -45,8 +45,27 @@
     medal: svg('<circle cx="12" cy="14" r="5"/><path d="M8.5 10.5 6 3h4l2 4 2-4h4l-2.5 7.5"/>', 21),
     info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/>', 21),
     pen: svg('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>', 16),
-    book: svg('<path d="M12 6c-1.8-1.4-4.2-2-7-2v14c2.8 0 5.2.6 7 2 1.8-1.4 4.2-2 7-2V4c-2.8 0-5.2.6-7 2z"/><path d="M12 6v14"/>', 20)
+    book: svg('<path d="M12 6c-1.8-1.4-4.2-2-7-2v14c2.8 0 5.2.6 7 2 1.8-1.4 4.2-2 7-2V4c-2.8 0-5.2.6-7 2z"/><path d="M12 6v14"/>', 20),
+    drop: svg('<path d="M12 3.5c3.2 4 6 7.4 6 10.6a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2 3.4"/>', 21)
   };
+
+  /* Glass amount: light / medium (default, current look) / strong.
+     Applied instantly via html[data-glass]; saved for next launch. */
+  function glassLevel() {
+    var g = document.documentElement.getAttribute("data-glass");
+    if (g === "light" || g === "strong") return g;
+    try {
+      g = localStorage.getItem("athar-glass");
+      if (g === "light" || g === "strong") return g;
+    } catch (e) {}
+    return "medium";
+  }
+  function setGlass(level) {
+    if (level !== "light" && level !== "strong") level = "medium";
+    document.documentElement.setAttribute("data-glass", level);
+    try { localStorage.setItem("athar-glass", level); } catch (e) {}
+    schedule();
+  }
 
   function data() {
     var st = ls("athar", {});
@@ -250,6 +269,24 @@
     var earned = document.querySelectorAll(
       "#profileSections .badge-item:not(.locked)").length;
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    var glass = glassLevel();
+    var glassOpts = [
+      ["light", ar ? "خفيف" : "Light"],
+      ["medium", ar ? "متوسط" : "Medium"],
+      ["strong", ar ? "قوي" : "Strong"]
+    ];
+    var glassSeg = '<div class="pd-glass-wrap">' +
+      '<div class="pd-glass-head"><span class="pd-row-ic" aria-hidden="true">' +
+        ICONS.drop + '</span><span class="pd-row-title">' +
+        (ar ? "كمية الزجاج" : "Glass amount") + "</span></div>" +
+      '<div class="pd-seg" role="group" aria-label="' +
+        (ar ? "كمية الزجاج" : "Glass amount") + '">' +
+      glassOpts.map(function (o) {
+        var on = glass === o[0];
+        return '<button type="button" class="pd-seg-btn' + (on ? " on" : "") +
+          '" data-pd-glass="' + o[0] + '" aria-pressed="' + on + '">' +
+          o[1] + "</button>";
+      }).join("") + "</div></div>";
     var wirdUnit = d.wird.type === "pages"
       ? (ar ? "صفحات" : "pages") : (ar ? "آيات" : "ayahs");
 
@@ -276,6 +313,7 @@
         row("settings", ICONS.bell, ar ? "التنبيهات والتذكير" : "Notifications & reminders") +
         row("theme", ICONS.moon, ar ? "المظهر" : "Appearance",
             dark ? (ar ? "ليلي" : "Dark") : (ar ? "نهاري" : "Light")) +
+        glassSeg +
         row("account", ICONS.user, ar ? "الحساب" : "Account") +
         row("badges", ICONS.medal, ar ? "الإنجازات" : "Achievements",
             badges.length ? earned + "/" + badges.length : "") +
@@ -283,9 +321,21 @@
       "</nav>";
 
     if (dash.getAttribute("data-pd-html") !== html) {
+      /* rescue the real avatar button before the rebuild, or a
+         glass/theme switch would destroy it with the old markup */
+      var keepAvatar = dash.querySelector(".profile-avatar-btn");
       dash.setAttribute("data-pd-html", html);
       dash.innerHTML = html;
+      if (keepAvatar) {
+        var newSlot = dash.querySelector(".pd-avatar-slot");
+        if (newSlot) { newSlot.innerHTML = ""; newSlot.appendChild(keepAvatar); }
+      }
       dash.querySelector("[data-pd-edit]").addEventListener("click", openEdit);
+      dash.querySelectorAll("[data-pd-glass]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          setGlass(b.getAttribute("data-pd-glass"));
+        });
+      });
       dash.querySelectorAll("[data-pd-row]").forEach(function (b) {
         b.addEventListener("click", function () {
           var kind = b.getAttribute("data-pd-row");
