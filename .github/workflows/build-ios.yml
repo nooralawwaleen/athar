@@ -26,10 +26,40 @@ jobs:
           set -e
           mkdir -p app/www app/resources
           # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js home-d.js home-d.css pages-a-faithful.js pages-a-faithful.css hub-profile-a.js hub-profile-a.css dark-b.css fonts.css; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js home-d.js home-d.css pages-a-faithful.js pages-a-faithful.css hub-profile-a.js hub-profile-a.css dark-b.css fonts.css features-glass.js improvements-glass.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
           mkdir -p app/www/fonts && cp fonts/*.ttf app/www/fonts/ 2>/dev/null || true
+          # Bundle core content INSIDE the app (owner: size does not matter,
+          # core content must work with no download). Downloaded at build
+          # time from the same open sources, attribution file included.
+          mkdir -p app/www/packs
+          curl -fsSL -o app/www/packs/quran.json "https://api.alquran.cloud/v1/quran/quran-uthmani"
+          for h in nawawi qudsi bukhari muslim abudawud tirmidhi nasai ibnmajah malik; do
+            curl -fsSL -o "app/www/packs/$h.json" "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-$h.json"
+          done
+          cat > app/www/packs/ATTRIBUTION.txt <<'ATTR_EOF'
+          Quran Uthmani text verbatim from AlQuran Cloud (api.alquran.cloud);
+          underlying text by the Tanzil project. Credit to both.
+          Hadith collections: classical public-domain texts; data from
+          fawazahmed0/hadith-api (Unlicense) via jsDelivr; grades preserved
+          as sourced where present.
+          Adhkar, lessons, stories and books summaries are bundled in the
+          app JavaScript with their sources shown in-app.
+          ATTR_EOF
+          ls -lh app/www/packs/; du -sh app/www/packs app/www
+          python3 - <<'ATHAR_PACK_CHECK'
+          import json,glob,os
+          q=json.load(open("app/www/packs/quran.json"))
+          surahs=q["data"]["surahs"]; assert len(surahs)==114, len(surahs)
+          total=0
+          for f in sorted(glob.glob("app/www/packs/*.json")):
+              d=json.load(open(f)); size=os.path.getsize(f); total+=size
+              print(os.path.basename(f), size)
+              if "quran" not in f: assert d.get("hadiths"), f
+          print("BUNDLED PACKS VERIFIED total bytes", total)
+          assert total > 40_000_000, "packs suspiciously small"
+          ATHAR_PACK_CHECK
           # Icon + splash A (owner choice): white ground, thin gold
           # 8-point star, small elegant thin-line gold lantern; dark splash
           # is pure OLED black. Drawn with PIL beziers at 4x supersampling.
@@ -43,7 +73,7 @@ jobs:
           if python3 - app/resources <<'ATHAR_ICON_PY_EOF'
           import sys, math
           from PIL import Image, ImageDraw, ImageFont
-          out_dir = sys.argv[2] if len(sys.argv)>2 else "/tmp/icon-test"
+          out_dir = sys.argv[1] if len(sys.argv)>1 else "/tmp/icon-test"
           import os; os.makedirs(out_dir, exist_ok=True)
           WHITE=(255,255,255); NAVY=(20,38,76); GOLD=(176,141,62); GOLD_L=(201,168,92)
           SS=4
@@ -164,9 +194,8 @@ jobs:
           then
             echo "Icon/splash generated with PIL (splash A: white, gold lantern in thin star, navy Athar)"
           else
-            echo "::warning title=ATHAR icon::PIL draw failed"
-            python3 -c "from PIL import Image; Image.new('RGB',(1024,1024),(255,255,255)).save('app/resources/icon.png'); Image.new('RGB',(2732,2732),(255,255,255)).save('app/resources/splash.png')" || true
-            cp app/resources/splash.png app/resources/splash-dark.png || true
+            echo "::error title=ATHAR icon::PIL icon/splash generation FAILED - refusing to ship default Capacitor icon"
+            exit 1
           fi
           ls -lh app/resources/
           cat > app/package.json <<'JSON'
@@ -178,6 +207,7 @@ jobs:
               "@capacitor/core": "^6.2.0",
               "@capacitor/ios": "^6.2.0",
               "@capacitor/local-notifications": "^6.0.0",
+              "@capacitor/app": "^6.0.0",
               "@capacitor/splash-screen": "^6.0.0",
               "@capacitor/status-bar": "^6.0.0"
             },
@@ -204,9 +234,36 @@ jobs:
           cd app
           npm install --no-audit --no-fund
           npx cap add ios
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string app.athar.noor" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/App/App/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string athar" ios/App/App/Info.plist 2>/dev/null || true
+          # Live Activity / Dynamic Island / Watch: native code prepared in
+          # athar-ios/native-extensions but DISABLED until official store
+          # signing decision (same as widget). Do NOT enable here: extra
+          # targets/entitlements would break the current signing store flow.
+          echo "Native extensions (widget/live-activity/watch) intentionally disabled pending store signing decision"
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string أَثَر يستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة" ios/App/App/Info.plist || \
           /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription أَثَر يستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة" ios/App/App/Info.plist
-          npx capacitor-assets generate --ios || true
+          test -s resources/icon.png && test -s resources/splash.png || { echo "::error::icon/splash missing in app/resources"; ls -la resources/; exit 1; }
+          npx capacitor-assets generate --ios
+          ICONSET=$(find ios -path "*AppIcon.appiconset" -type d | head -1)
+          echo "AppIcon set: $ICONSET"; ls -la "$ICONSET"
+          COUNT=$(ls "$ICONSET"/*.png 2>/dev/null | wc -l); echo "AppIcon pngs: $COUNT"
+          test "$COUNT" -ge 5 || { echo "::error::AppIcon set not generated"; exit 1; }
+          python3 - "$ICONSET" <<'ATHAR_VERIFY_PY'
+          import sys,glob
+          from PIL import Image
+          files=sorted(glob.glob(sys.argv[1]+"/*.png"))
+          assert files, "no icon pngs"
+          for f in files:
+              im=Image.open(f).convert("RGB"); w,h=im.size
+              corner=im.getpixel((2,2)); center=im.getpixel((w//2,h//2))
+              print(f, im.size, "corner", corner, "center", center)
+              assert corner[0]>240 and corner[1]>240 and corner[2]>240, f"icon not white-ground A: {f} {corner}"
+          print("ICON A VERIFIED in AppIcon set:", len(files), "sizes")
+          ATHAR_VERIFY_PY
           npx cap sync ios
 
       - name: Add WidgetKit extension (best effort)
@@ -855,8 +912,21 @@ jobs:
             echo "### Widget NOT embedded in IPA" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
             ls -la "Payload/$APP_NAME/" || true
           fi
+          ls Payload/$APP_NAME/AppIcon*.png
+          python3 - Payload/$APP_NAME <<'ATHAR_IPA_ICON_PY'
+          import sys,glob,os
+          from PIL import Image
+          files=sorted(glob.glob(os.path.join(sys.argv[1],"AppIcon*.png")))
+          assert files, "NO AppIcon pngs inside .app - default icon would ship"
+          for f in files:
+              im=Image.open(f).convert("RGB")
+              corner=im.getpixel((1,1))
+              print(os.path.basename(f), im.size, corner)
+              assert corner[0]>235 and corner[1]>235 and corner[2]>235, "icon inside IPA is not white A"
+          print("IPA ICON A VERIFIED:", len(files))
+          ATHAR_IPA_ICON_PY
           zip -qr athar-trial-unsigned.ipa Payload
-          ls -lh athar-trial-unsigned.ipa
+          ls -lh athar-trial-unsigned.ipa; echo "IPA_BYTES=$(stat -f%z athar-trial-unsigned.ipa)"; unzip -l athar-trial-unsigned.ipa | grep -E "packs/|fonts/" | head -25
           unzip -l athar-trial-unsigned.ipa | head -30
           unzip -l athar-trial-unsigned.ipa | grep -i "appex" || echo "::warning title=ATHAR widget missing::no .appex entry in IPA zip listing"
 
