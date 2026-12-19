@@ -21,7 +21,9 @@
       language button is tapped (headers re-localise).
       Manual re-run: window.ATHAR_HUB.group()
 
-   8) First-run onboarding (3 steps: city → madhab → goal)
+   8) First-run onboarding (2 steps: city → goal; no madhab step
+      per Saidmuhsin 2026-12-19 «ما يحتاج مذهب» — Asr defaults to
+      Shafi'i (UAE); madhab stays only in prayer settings)
       Storage (compatible with prayer.js, inspected 2026-12-19):
         athar-prayer-settings  JSON {cityId, lat, lng, method,
                                madhab, remind, remindMin} — MERGED,
@@ -35,9 +37,10 @@
                                modal then never auto-shows again.
         athar-onboarding-goal  "hifz" | "wird" | "adhkar" | "prayer"
         athar-onboarding       JSON summary {cityId, madhab, goal}
+                               (madhab = preserved/default, not asked)
       Reopen any time: window.ATHAR_ONBOARDING.open()
       NOTE: prayer.js reads its settings once at script load, so if
-      the chosen city/madhab differ from what was stored before, we
+      the chosen city differs from what was stored before, we
       reload once after finishing (hash preserved) so prayer times
       are right immediately. Set window.ATHAR_ONBOARDING_NO_RELOAD
       = true before this file loads to opt out (parent may instead
@@ -89,18 +92,19 @@
     "prayer": "prayer", "qibla": "prayer", "mosque": "prayer",
     /* قرآن وحفظ */
     "quran": "quran", "hifz-quiz": "quran", "review": "quran",
-    "audio-lessons": "quran", "search": "quran",
+    "audio-lessons": "quran", "search": "quran", "listen": "quran",
+    "packs": "quran", "search-all": "quran", "favorites": "quran",
     /* أذكار (kids = short adhkar with counter; dua-poster/names here) */
     "adhkar": "adhkar", "adhkar-plus": "adhkar", "tasbih": "adhkar",
     "names": "adhkar", "dua-poster": "adhkar", "kids": "adhkar",
     /* مواسم وتحديات */
     "ramadan": "seasons", "fajr40": "seasons", "hijri": "seasons",
     "worship-year": "seasons", "tools": "seasons", "sadaqah": "seasons",
-    "stats": "seasons"
+    "stats": "seasons", "smart-notify": "seasons", "settings": "seasons", "whats-new": "seasons"
   };
   var ORDER = [
     "prayer", "qibla", "mosque",
-    "quran", "home-wird", "hifz-quiz", "review", "audio-lessons", "search",
+    "quran", "listen", "home-wird", "hifz-quiz", "review", "audio-lessons", "search-all", "search", "packs", "favorites",
     "adhkar", "adhkar-plus", "tasbih", "names", "dua-poster", "kids", "home-benefit",
     "ramadan", "fajr40", "hijri", "worship-year", "tools", "sadaqah", "stats"
   ];
@@ -303,9 +307,6 @@
       cityH: "أين تسكن؟", citySub: "لنحسب مواقيت الصلاة والقبلة بدقة لمدينتك.",
       manual: "إحداثيات يدوية", lat: "خط العرض", lng: "خط الطول",
       manualErr: "أدخل خط عرض بين ‎-90 و90 وخط طول بين ‎-180 و180.",
-      madhabH: "وقت العصر", madhabSub: "يختلف وقت العصر باختلاف المذهب — اختر ما تتبعه.",
-      shafi: "الشافعي", shafiSub: "المثل الأول (الإمارات والخليج غالبًا)",
-      hanafi: "الحنفي", hanafiSub: "المثلان",
       goalH: "ما هدفك الأهم؟", goalSub: "سنركّز تذكيراتك واقتراحاتك عليه. يمكنك تغييره لاحقًا.",
       next: "التالي", back: "رجوع", skip: "تخطّي", finish: "ابدأ 🌙"
     },
@@ -314,9 +315,6 @@
       cityH: "Where do you live?", citySub: "So prayer times and qibla are accurate for your city.",
       manual: "Manual coordinates", lat: "Latitude", lng: "Longitude",
       manualErr: "Enter a latitude between -90 and 90 and a longitude between -180 and 180.",
-      madhabH: "Asr time", madhabSub: "Asr differs by madhab — pick the one you follow.",
-      shafi: "Shafi'i", shafiSub: "First shadow (UAE & Gulf usually)",
-      hanafi: "Hanafi", hanafiSub: "Double shadow",
       goalH: "Your main goal?", goalSub: "We'll focus reminders and suggestions on it. Changeable later.",
       next: "Next", back: "Back", skip: "Skip", finish: "Start 🌙"
     }
@@ -349,7 +347,7 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="ho-modal" role="dialog" aria-modal="true" aria-labelledby="hoTitle">' +
-        '<div class="ho-dots" aria-hidden="true"><span></span><span></span><span></span></div>' +
+        '<div class="ho-dots" aria-hidden="true"><span></span><span></span></div>' +
         '<p class="ho-step" id="hoStep"></p>' +
         '<h2 class="ho-title" id="hoTitle"></h2>' +
         '<p class="ho-sub" id="hoSub"></p>' +
@@ -395,7 +393,7 @@
   function renderStep() {
     var l = lang(), t = T[l];
     overlay.setAttribute("dir", l === "en" ? "ltr" : "rtl");
-    overlay.querySelector("#hoStep").textContent = t.welcome + " · " + t.stepOf(step + 1, 3);
+    overlay.querySelector("#hoStep").textContent = t.welcome + " · " + t.stepOf(step + 1, 2);
     Array.prototype.forEach.call(overlay.querySelectorAll(".ho-dots span"), function (d, i) {
       d.className = i <= step ? "on" : "";
     });
@@ -417,11 +415,6 @@
           '<label>' + esc(t.lng) + '<input id="hoLng" type="number" step="any" min="-180" max="180" inputmode="decimal" value="' +
             (s.lng == null ? "" : esc(s.lng)) + '"></label>' +
         "</div>";
-    } else if (step === 1) {
-      title.textContent = t.madhabH; sub.textContent = t.madhabSub;
-      body.innerHTML = '<div class="ho-chips ho-chips-2">' +
-        chip("shafi", t.shafi, t.shafiSub, "madhab") +
-        chip("hanafi", t.hanafi, t.hanafiSub, "madhab") + "</div>";
     } else {
       title.textContent = t.goalH; sub.textContent = t.goalSub;
       body.innerHTML = '<div class="ho-chips ho-chips-2">' +
@@ -446,7 +439,7 @@
     skipBtn.textContent = t.skip;
     backBtn.textContent = t.back;
     backBtn.hidden = step === 0;
-    nextBtn.textContent = step === 2 ? t.finish : t.next;
+    nextBtn.textContent = step === 1 ? t.finish : t.next;
   }
 
   function validManual() {
@@ -465,7 +458,7 @@
 
   function next() {
     if (step === 0 && !validManual()) return;
-    if (step < 2) { step++; renderStep(); focusFirst(); return; }
+    if (step < 1) { step++; renderStep(); focusFirst(); return; }
     finish();
   }
 
@@ -498,7 +491,7 @@
       }));
     } catch (e) {}
     /* prayer.js cached its settings at load; reload once if the
-       effective city/madhab actually changed (see header note). */
+       effective city actually changed (see header note). */
     var changed = (before.cityId || "dubai") !== sel.cityId ||
                   (before.madhab || "shafi") !== sel.madhab ||
                   (sel.cityId === "custom" &&
@@ -583,5 +576,5 @@
       to the precache list; bump the cache version.
    Optional: a settings/profile button calling
         ATHAR_ONBOARDING.open()
-   to let users redo city/madhab/goal.
+   to let users redo city/goal.
    ============================================================================ */
