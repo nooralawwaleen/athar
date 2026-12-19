@@ -1,0 +1,117 @@
+name: Build ATHAR iOS (unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-ios.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout ATHAR site
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Scaffold Capacitor app from site files
+        run: |
+          set -e
+          mkdir -p app/www app/resources
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png icons.js index.html learn-plus.js noor-logo.jpg og.jpg open-world.html prayer.js privacy.html quran.js site.webmanifest styles.css sw.js village3d.js; do
+            if [ -f "$f" ]; then cp "$f" app/www/; fi
+          done
+          # App icon + splash from the lantern logo (best effort)
+          sips -s format png -z 1024 1024 noor-logo.jpg --out app/resources/icon.png || true
+          sips -s format png -z 2732 2732 noor-logo.jpg --out app/resources/splash.png || true
+          cp app/resources/splash.png app/resources/splash-dark.png || true
+          cat > app/package.json <<'JSON'
+          {
+            "name": "athar-ios",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.2.0",
+              "@capacitor/ios": "^6.2.0",
+              "@capacitor/splash-screen": "^6.0.0",
+              "@capacitor/status-bar": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.2.0",
+              "@capacitor/assets": "^3.0.5"
+            }
+          }
+          JSON
+          cat > app/capacitor.config.json <<'JSON'
+          {
+            "appId": "app.athar.noor",
+            "appName": "أَثَر",
+            "webDir": "www",
+            "backgroundColor": "#F7EED8",
+            "ios": { "contentInset": "automatic", "backgroundColor": "#F7EED8" },
+            "plugins": {
+              "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#F7EED8", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
+              "StatusBar": { "style": "LIGHT", "backgroundColor": "#052E2B" }
+            }
+          }
+          JSON
+          cd app
+          npm install --no-audit --no-fund
+          npx cap add ios
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string أَثَر يستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة" ios/App/App/Info.plist || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription أَثَر يستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة" ios/App/App/Info.plist
+          npx capacitor-assets generate --ios || true
+          npx cap sync ios
+
+      - name: Build unsigned .app
+        run: |
+          set -e
+          cd app
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          cd app
+          APP_PATH=$(find build -name "*.app" -path "*Release-iphoneos*" | head -1)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload athar-trial-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qr athar-trial-unsigned.ipa Payload
+          ls -lh athar-trial-unsigned.ipa
+          unzip -l athar-trial-unsigned.ipa | head -30
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: athar-trial-unsigned-ipa
+          path: app/athar-trial-unsigned.ipa
+
+      - name: Publish IPA as release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "trial-unsigned-${{ github.run_number }}" \
+            app/athar-trial-unsigned.ipa \
+            --title "ATHAR trial unsigned IPA #${{ github.run_number }}" \
+            --notes "Unsigned trial IPA of ATHAR. Sign it with your own certificate before installing." \
+            --repo "${{ github.repository }}"
