@@ -400,8 +400,14 @@ public struct YearHarvestView: View {
 
     public var body: some View {
         let tracker = worshipXTracker()
-        let prayed = tracker.values.flatMap { $0.values }.filter { $0 == "onTime" || $0 == "late" }.count
-        let onTime = tracker.values.flatMap { $0.values }.filter { $0 == "onTime" }.count
+        var prayed = 0
+        var onTime = 0
+        for day in tracker.values {
+            for status in day.values {
+                if status == "onTime" { prayed += 1; onTime += 1 }
+                else if status == "late" { prayed += 1 }
+            }
+        }
         let completeDays = tracker.values.filter { day in
             ["fajr", "dhuhr", "asr", "maghrib", "isha"].allSatisfy {
                 day[$0] == "onTime" || day[$0] == "late"

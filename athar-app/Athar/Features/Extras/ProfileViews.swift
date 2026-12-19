@@ -252,8 +252,10 @@ public struct ProfileView: View {
         let tracker = trackerData.flatMap {
             try? JSONDecoder().decode([String: [String: String]].self, from: $0)
         } ?? [:]
-        let prayed = tracker.values.flatMap { $0.values }
-            .filter { $0 == "onTime" || $0 == "late" }.count
+        var prayed = 0
+        for day in tracker.values {
+            for status in day.values where status == "onTime" || status == "late" { prayed += 1 }
+        }
         let tasbihRaw = UserDefaults.standard.string(forKey: "tasbih.history") ?? "{}"
         let tasbih = (try? JSONDecoder().decode([String: Int].self, from: Data(tasbihRaw.utf8)))?
             .values.reduce(0, +) ?? 0
