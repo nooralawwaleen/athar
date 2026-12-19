@@ -18,7 +18,7 @@
              days: "athar-hifz-days", theme: "athar-hifz-theme",
              audio: "athar-hifz-audio-cache",
              reciter: "athar-hifz-reciter",
-             offline: "athar-quran-offline-surahs" };
+             offline: "athar-quran-offline-surahs", extra: "athar-quran-extra-prefs" };
   var API = "https://api.alquran.cloud/v1";
   /* Verified live 2026-12-19 via api.alquran.cloud/v1/ayah/1:1/<id>
      and /v1/edition/format/audio. */
@@ -34,6 +34,15 @@
     tafsir: { edition: "ar.muyassar", label: "التفسير الميسر",
       source: "التفسير الميسر (ar.muyassar) عبر AlQuran Cloud", dir: "rtl" }
   };
+  /* Tafsir/translation: OPTIONAL, closed by default (Saidmuhsin
+     2026-12-19). Per-ayah toggle + reader switches; choice saved. */
+  function extraPrefs() {
+    var v = lsGet(LS.extra, {});
+    return { translation: !!v.translation, tafsir: !!v.tafsir };
+  }
+  function setExtraPref(kind, on) {
+    var v = extraPrefs(); v[kind] = !!on; lsSet(LS.extra, v); return v;
+  }
   var AUDIO_CACHE = "athar-quran-audio", TEXT_CACHE = "athar-quran-text";
   function reciterId() {
     var id = lsGet(LS.reciter, "ar.alafasy");
@@ -356,7 +365,7 @@
     var last = list.length ? refOf(list[list.length - 1]).a : 1;
     return '<div class="hf-card" id="hfReader">' +
       "<h3>الحفظ والتلاوة</h3>" +
-      '<p class="hf-sub" id="hfSelLabel">المس أي آية لاختيارها، ثم شغّل أو سمّع. تحت كل آية: الترجمة والتفسير الميسر.</p>' +
+      '<p class="hf-sub" id="hfSelLabel">المس أي آية لاختيارها، ثم شغّل أو سمّع. الترجمة والتفسير اختياريان ومغلقان افتراضيًا؛ فعّلهما من الزر عند الآية ويُحفظ اختيارك.</p>' +
       downloadRowHTML() +
       '<div class="hf-row">' +
       '<button type="button" class="hf-btn hf-gold" data-hf="play-selected">▶ تلاوة الآية</button>' +
@@ -378,6 +387,13 @@
       '<button type="button" class="hf-btn" data-hf="theme" data-theme="">فاتح</button>' +
       '<button type="button" class="hf-btn" data-hf="theme" data-theme="sepia">ورقي</button>' +
       '<button type="button" class="hf-btn" data-hf="theme" data-theme="dark">ليلي</button></div>' +
+      '<div class="hf-row"><span>اختياري:</span>' +
+      ["translation", "tafsir"].map(function (kind) {
+        var on = extraPrefs()[kind];
+        return '<button type="button" class="hf-btn' + (on ? " hf-on" : "") +
+          '" data-hf="extra-toggle" data-kind="' + kind + '" aria-pressed="' + on + '">' +
+          EXTRA[kind].label + ": " + (on ? "ظاهر" : "مخفي") + "</button>";
+      }).join("") + "</div>" +
       '<div class="hf-result" id="hfResult"></div>' +
       '<p class="hf-note">«اقرأ وصحّح» مطابقة كلمات تقريبية بالتعرف الصوتي، ليست تصحيح تجويد متخصصًا. الصوت والترجمة (Saheeh International) والتفسير الميسر عبر AlQuran Cloud.</p></div>';
   }
@@ -417,7 +433,9 @@
         b.type = "button"; b.className = "hf-mini";
         b.setAttribute("data-hf-extra", kind);
         b.textContent = EXTRA[kind].label;
+        b.setAttribute("aria-pressed", extraPrefs()[kind] ? "true" : "false");
         meta.appendChild(b);
+        if (extraPrefs()[kind]) toggleExtra(el, kind, b, true);
       });
     });
   }
@@ -490,10 +508,35 @@
       });
     });
   }
-  function toggleExtra(el, kind, btn) {
+  function syncExtraSwitches() {
+    document.querySelectorAll('[data-hf="extra-toggle"]').forEach(function (b) {
+      var on = extraPrefs()[b.getAttribute("data-kind")];
+      b.classList.toggle("hf-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = EXTRA[b.getAttribute("data-kind")].label + ": " + (on ? "ظاهر" : "مخفي");
+    });
+  }
+  function applyExtraToAll(kind, on, exceptEl) {
+    ayahs().forEach(function (el) {
+      if (el === exceptEl) return;
+      var btn = el.querySelector('[data-hf-extra="' + kind + '"]');
+      var box = el.querySelector('.hf-extra[data-kind="' + kind + '"]');
+      if (!btn) return;
+      if (on && !box) toggleExtra(el, kind, btn, true);
+      if (!on && box) toggleExtra(el, kind, btn, true);
+    });
+  }
+  function toggleExtra(el, kind, btn, fromPref) {
     var r = refOf(el), cfg = EXTRA[kind];
     var box = el.querySelector('.hf-extra[data-kind="' + kind + '"]');
-    if (box) { box.remove(); btn.classList.remove("hf-done"); return; }
+    if (box) {
+      box.remove(); btn.classList.remove("hf-done");
+      btn.setAttribute("aria-pressed", "false");
+      if (!fromPref) { setExtraPref(kind, false); syncExtraSwitches(); applyExtraToAll(kind, false, el); }
+      return;
+    }
+    if (!fromPref) { setExtraPref(kind, true); syncExtraSwitches(); applyExtraToAll(kind, true, el); }
+    btn.setAttribute("aria-pressed", "true");
     btn.classList.add("hf-done"); btn.textContent = "…";
     cachedJson(API + "/ayah/" + r.s + ":" + r.a + "/" + cfg.edition)
       .then(function (j) {
@@ -775,6 +818,10 @@
     } else if (action === "blank-reveal") {
       var ans = document.querySelector(".hf-answer");
       if (ans) ans.hidden = false;
+    } else if (action === "extra-toggle") {
+      var kind = btn.getAttribute("data-kind");
+      var on = !extraPrefs()[kind];
+      setExtraPref(kind, on); syncExtraSwitches(); applyExtraToAll(kind, on, null);
     } else if (action === "theme") {
       lsSet(LS.theme, btn.getAttribute("data-theme") || "");
       applyTheme();

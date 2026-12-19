@@ -7,12 +7,12 @@
    Note: in the Capacitor app this SW may not run at all; there the
    hifz.js Cache-API download is the offline path, and it shares the
    cache names below so both layers see the same stored audio. */
-var CACHE = "athar-v2026-12-19-design-d";
+var CACHE = "athar-v2026-12-19-internal-content";
 var AUDIO_CACHE = "athar-quran-audio"; /* shared with hifz.js */
 var TEXT_CACHE = "athar-quran-text";   /* shared with hifz.js */
 var KEEP = [CACHE, AUDIO_CACHE, TEXT_CACHE];
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "claims-plus.js", "config.js",
-  "prayer.js", "quran.js", "hifz.js", "ramadan.js", "sync.js", "notify.js", "app-shell.js", "theme-i18n.js", "audio-fajr.js", "mosque-sadaqah.js", "review-stats.js", "qibla-adhan.js", "search-calendar.js", "stories-plus.js", "names-duas.js", "adhkar-plus.js", "calendar-tools.js", "learn-plus.js", "hub-onboarding.js",
+  "prayer.js", "quran.js", "hifz.js", "ramadan.js", "sync.js", "notify.js", "app-shell.js", "theme-i18n.js", "audio-fajr.js", "mosque-sadaqah.js", "review-stats.js", "qibla-adhan.js", "search-calendar.js", "stories-plus.js", "names-duas.js", "adhkar-plus.js", "calendar-tools.js", "learn-plus.js", "hub-onboarding.js", "content-pack.js", "books-reader.js", "audio-internal.js", "extras-search.js", "extras-settings.js", "extras-notify.js",
   "site.webmanifest", "village3d.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   /* Per-file add (not addAll): one missing/renamed shell file must
@@ -149,7 +149,7 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (isAudio(url)) { handleAudio(e, url); return; }
-  if (url.hostname === "api.alquran.cloud") { handleApi(e, url); return; }
+  if (url.hostname === "api.alquran.cloud" || (url.hostname === "cdn.jsdelivr.net" && url.pathname.indexOf("/gh/fawazahmed0/hadith-api") === 0)) { handleApi(e, url); return; }
   if (url.origin !== self.location.origin) return;
   // Open-world game (~1.7MB): stale-while-revalidate so repeat entry
   // is instant, updates land in the background for the next visit.

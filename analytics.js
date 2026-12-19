@@ -6,6 +6,7 @@
 (function () {
   "use strict";
   try {
+    try { if (localStorage.getItem("athar-analytics-optout") === "1") return; } catch (e) {}
     if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
     if (sessionStorage.getItem("athar-visit-counted")) return;
 
