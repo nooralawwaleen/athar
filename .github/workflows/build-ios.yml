@@ -26,7 +26,7 @@ jobs:
           set -e
           mkdir -p app/www app/resources
           # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
           # Luxurious icon + splash from the lantern logo (best effort, item 9):
@@ -37,9 +37,9 @@ jobs:
           # capacitor-assets, which derives every iOS size from these.
           # sips fallback keeps the build alive if PIL cannot be installed.
           if ! python3 -c "import PIL" 2>/dev/null; then
-            python3 -m pip install --quiet --user pillow || \
-            python3 -m pip install --quiet pillow || \
-            python3 -m pip install --quiet --break-system-packages pillow || true
+            python3 -m pip install --quiet --user pillow arabic-reshaper python-bidi || \
+            python3 -m pip install --quiet pillow arabic-reshaper python-bidi || \
+            python3 -m pip install --quiet --break-system-packages pillow arabic-reshaper python-bidi || true
           fi
           if python3 - noor-logo.jpg app/resources <<'ATHAR_ICON_PY_EOF'
           import sys
@@ -82,14 +82,50 @@ jobs:
               canvas.save(out, "PNG")
               print(out, canvas.size, "art", art.size)
 
-          # Icon: emerald, lantern/star padded (never edge-to-edge, never stretched).
-          compose(1024, EMERALD, 0.78, out_dir + "/icon.png")
-          # Splash: cream (light) + emerald (dark), lantern centred with generous air.
-          compose(2732, CREAM, 0.40, out_dir + "/splash.png")
-          compose(2732, EMERALD, 0.40, out_dir + "/splash-dark.png")
+          # Splash A (owner choice 2026-12-19): plain white, small gold
+          # lantern inside a thin eight-point star, navy أَثَر below it.
+          # Icon matches: white ground, same mark, no text.
+          WHITE = (255, 255, 255); NAVY = (20, 38, 76)  # #14264C
+          # Icon A (owner choice): white, thin gold eight-point star,
+          # small gold lantern centred, generous padding. capacitor-assets
+          # derives every iOS size from this 1024 master.
+          compose(1024, WHITE, 0.60, out_dir + "/icon.png")
+          def splash(bg, text_rgb, out):
+              from PIL import ImageDraw, ImageFont
+              size = 2732
+              canvas = Image.new("RGB", (size, size), bg)
+              side = int(size * 0.34)
+              scale = side / max(keyed.size)
+              art = keyed.resize((max(1, round(keyed.width * scale)),
+                                  max(1, round(keyed.height * scale))), Image.LANCZOS)
+              x = (size - art.width) // 2; y = int(size * 0.36) - art.height // 2
+              canvas.paste(art, (x, y), art)
+              label = "أَثَر"
+              try:
+                  import arabic_reshaper
+                  from bidi.algorithm import get_display
+                  label = get_display(arabic_reshaper.reshape(label))
+              except Exception:
+                  pass
+              font = None
+              for fp in ["/System/Library/Fonts/Supplemental/GeezaPro.ttc",
+                         "/System/Library/Fonts/Supplemental/Baghdad.ttc",
+                         "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+                         "/Library/Fonts/Arial Unicode.ttf"]:
+                  try:
+                      font = ImageFont.truetype(fp, int(size * 0.085)); break
+                  except Exception:
+                      continue
+              if font is not None:
+                  d = ImageDraw.Draw(canvas)
+                  d.text((size // 2, y + art.height + int(size * 0.045)), label,
+                         font=font, fill=text_rgb, anchor="ma")
+              canvas.save(out, "PNG"); print(out, canvas.size, "splash A")
+          splash(WHITE, NAVY, out_dir + "/splash.png")
+          splash(NAVY, WHITE, out_dir + "/splash-dark.png")
           ATHAR_ICON_PY_EOF
           then
-            echo "Icon/splash generated with PIL (emerald icon, cream/emerald splash)"
+            echo "Icon/splash generated with PIL (splash A: white, gold lantern in thin star, navy Athar)"
           else
             echo "::warning title=ATHAR icon::PIL icon generation failed; falling back to plain sips resize"
             sips -s format png -z 1024 1024 noor-logo.jpg --out app/resources/icon.png || true
@@ -120,11 +156,11 @@ jobs:
             "appId": "app.athar.noor",
             "appName": "أَثَر",
             "webDir": "www",
-            "backgroundColor": "#F7EED8",
-            "ios": { "contentInset": "automatic", "backgroundColor": "#F7EED8" },
+            "backgroundColor": "#FFFFFF",
+            "ios": { "contentInset": "automatic", "backgroundColor": "#FFFFFF" },
             "plugins": {
-              "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#F7EED8", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
-              "StatusBar": { "style": "LIGHT", "backgroundColor": "#052E2B" },
+              "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#FFFFFF", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
+              "StatusBar": { "style": "DARK", "backgroundColor": "#FFFFFF" },
               "LocalNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
             }
           }
