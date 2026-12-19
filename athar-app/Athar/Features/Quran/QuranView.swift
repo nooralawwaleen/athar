@@ -483,7 +483,7 @@ private struct MushafPageView: View {
                             surahHeader(first)
                             if first.surah != 1 && first.surah != 9 {
                                 Text(basmala)
-                                    .font(.system(size: fontSize * 0.92, design: .serif))
+                                    .font(.custom("ScheherazadeNew-Regular", size: fontSize))
                                     .foregroundStyle(AtharTheme.navy)
                                     .multilineTextAlignment(.center)
                             }
@@ -499,7 +499,7 @@ private struct MushafPageView: View {
                 .frame(minHeight: max(size.height - 86, 0), alignment: .center)
             }
             Text(QuranStore.arabicIndic(page))
-                .font(.system(size: 14, weight: .semibold, design: .serif))
+                .font(.custom("ScheherazadeNew-Regular", size: 14))
                 .foregroundStyle(AtharTheme.gold)
                 .padding(.bottom, 10)
         }
@@ -536,7 +536,7 @@ private struct MushafPageView: View {
             Text("۞")
                 .foregroundStyle(AtharTheme.gold)
             Text(first.surahName)
-                .font(.system(size: 20, weight: .bold, design: .serif))
+                .font(.custom("ScheherazadeNew-Regular", size: 20))
                 .foregroundStyle(Color.white)
             Text("۞")
                 .foregroundStyle(AtharTheme.gold)
@@ -560,8 +560,8 @@ private struct MushafPageView: View {
     /// ayah is highlighted soft gold, a search/bookmark target lavender.
     private func attributedText(for segment: Segment) -> AttributedString {
         var result = AttributedString()
-        let ayahFont = Font.system(size: fontSize, design: .serif)
-        let numberFont = Font.system(size: fontSize * 0.72, design: .serif)
+        let ayahFont = Font.custom("ScheherazadeNew-Regular", size: fontSize * 1.15)
+        let numberFont = Font.custom("ScheherazadeNew-Regular", size: fontSize * 0.8)
 
         for ayah in segment.ayahs {
             var textRun = AttributedString(ayah.displayText + " ")
@@ -645,7 +645,7 @@ private struct QuranIndexSheet: View {
                         .clipShape(Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(surah.name)
-                            .font(.system(size: 17, weight: .semibold, design: .serif))
+                            .font(.custom("ScheherazadeNew-Regular", size: 17))
                             .foregroundStyle(AtharTheme.navy)
                         Text("\(surah.englishName) · \(QuranStore.arabicIndic(surah.ayahCount)) آية")
                             .font(AtharFont.caption)
@@ -763,7 +763,7 @@ private struct QuranSearchSheet: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(ayah.displayText)
-                                    .font(.system(size: 17, design: .serif))
+                                    .font(.custom("ScheherazadeNew-Regular", size: 17))
                                     .foregroundStyle(AtharTheme.navyDeep)
                                     .lineLimit(2)
                                     .multilineTextAlignment(.leading)
@@ -819,7 +819,7 @@ private struct QuranBookmarksSheet: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(ayah.displayText)
-                                        .font(.system(size: 17, design: .serif))
+                                        .font(.custom("ScheherazadeNew-Regular", size: 17))
                                         .foregroundStyle(AtharTheme.navyDeep)
                                         .lineLimit(2)
                                         .multilineTextAlignment(.leading)
