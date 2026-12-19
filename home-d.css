@@ -1,0 +1,227 @@
+/* ATHAR — app-mode HOME, mockup D (Clean White & Navy • Gold Accent).
+   Scoped to body.app-mode.hd-on-home (set by home-d.js): website home and
+   every other app page keep their existing look. Palette from panel D:
+   white ground, navy #14264C, gold #B98A2F, hairline borders. */
+
+body.app-mode.hd-on-home{background:#FBFBF9;overflow-x:hidden}
+/* Replace, don't stack: website hero/challenge/daily clutter, the old
+   app-shell top bar + emerald prayer hero, and the footer all leave
+   the app home. They return untouched off-home / on web. */
+body.app-mode.hd-on-home .app-topbar,
+body.app-mode.hd-on-home #appPrayerHero,
+body.app-mode.hd-on-home footer,
+body.app-mode.hd-on-home #home > *:not(#homeD){display:none!important}
+body.app-mode.hd-on-home #home{
+  max-width:920px;margin-inline:auto;padding:0;background:#FBFBF9}
+
+.hd-wrap{
+  --hd-navy:#14264C;--hd-navy-2:#1D3565;--hd-gold:#B98A2F;--hd-gold-2:#D9B45C;
+  --hd-ink:#1B2436;--hd-muted:#7A8194;--hd-line:#E4E6EC;--hd-cream:#F7F1E1;
+  direction:rtl;text-align:start;color:var(--hd-ink);
+  font-family:Tajawal,system-ui,sans-serif;
+  max-width:920px;margin-inline:auto;
+  padding:0 18px calc(104px + env(safe-area-inset-bottom)); /* clears tab bar */
+  box-sizing:border-box}
+.hd-wrap *{box-sizing:border-box}
+.hd-wrap a{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.hd-ic{width:22px;height:22px;flex:0 0 auto}
+.hd-ic-sm{width:16px;height:16px}
+
+/* ---- top bar: emblem + أَثَر ATHAR | search / bell ---- */
+.hd-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:60;margin-inline:-18px;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+  background:rgba(251,251,249,.92);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  backdrop-filter:blur(16px) saturate(1.4)}
+.hd-brand{display:flex;align-items:center;gap:9px;min-height:52px}
+.hd-emblem{width:44px;height:44px;flex:0 0 auto}
+.hd-brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.hd-brand-txt strong{font-family:Amiri,serif;font-size:30px;font-weight:700;
+  color:var(--hd-navy);line-height:1.3;padding-top:4px}
+.hd-brand-en{font-size:9.5px;font-weight:800;letter-spacing:4.5px;color:var(--hd-gold)}
+.hd-brand-sub{font-size:11px;font-weight:700;color:var(--hd-muted);margin-top:1px}
+.hd-top-actions{display:flex;align-items:center;gap:4px}
+.hd-icon-btn{position:relative;display:grid;place-items:center;width:48px;height:48px;
+  border-radius:999px;color:var(--hd-navy)}
+.hd-icon-btn:active{background:#EEF0F5}
+.hd-bell-dot{position:absolute;top:11px;inset-inline-end:12px;width:8px;height:8px;
+  border-radius:999px;background:var(--hd-gold-2);border:1.5px solid #FBFBF9}
+
+/* ---- date row: weekday + Hijri | city pill ---- */
+.hd-date-row{display:flex;align-items:flex-end;justify-content:space-between;
+  gap:12px;margin-top:10px}
+.hd-date-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hd-weekday{font-size:27px;font-weight:800;color:var(--hd-navy);line-height:1.2}
+.hd-hijri{font-size:13.5px;font-weight:700;color:var(--hd-muted)}
+.hd-wrap a.hd-city-pill{color:#fff}
+.hd-city-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;
+  padding:7px 16px;border-radius:999px;background:var(--hd-navy);color:#fff;
+  font-size:14px;font-weight:800;white-space:nowrap;
+  box-shadow:0 8px 20px rgba(20,38,76,.22)}
+.hd-city-pill:active{background:var(--hd-navy-2)}
+
+/* ---- basmala divider ---- */
+.hd-basmala{display:flex;align-items:center;gap:14px;margin:16px 0 14px;
+  font-family:Amiri,serif;font-size:16.5px;color:var(--hd-gold);text-align:center}
+.hd-basmala::before,.hd-basmala::after{content:"";flex:1;height:1px;
+  background:linear-gradient(to left,transparent,#E3D3AC,transparent)}
+
+/* ---- prayer card: info RIGHT, countdown ring LEFT, mosque accent ---- */
+.hd-prayer-card{position:relative;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;overflow:hidden;
+  background:#fff;border:1px solid var(--hd-line);border-radius:20px;
+  padding:20px 22px;box-shadow:0 10px 30px rgba(20,38,76,.06)}
+.hd-prayer-card:active{transform:scale(.995)}
+.hd-prayer-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  min-width:0;position:relative;z-index:1}
+.hd-prayer-label{font-size:13px;font-weight:800;color:var(--hd-gold);letter-spacing:.2px}
+.hd-prayer-name{font-size:33px;font-weight:800;color:var(--hd-navy);line-height:1.25}
+.hd-prayer-meta{font-size:14.5px;font-weight:700;color:var(--hd-muted);
+  font-variant-numeric:tabular-nums}
+.hd-remain-pill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  padding:5px 14px;border-radius:999px;background:var(--hd-cream);
+  font-size:13px;font-weight:800;color:var(--hd-navy)}
+.hd-remain{font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.hd-ring{position:relative;flex:0 0 auto;width:118px;height:118px}
+.hd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hd-ring-track{fill:none;stroke:#EDEFF4;stroke-width:7}
+.hd-ring-arc{fill:none;stroke:var(--hd-gold-2);stroke-width:7;
+  stroke-linecap:round;transition:stroke-dashoffset .6s linear}
+.hd-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;line-height:1.05;color:var(--hd-navy)}
+.hd-ring-txt b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}
+.hd-ring-txt small{font-size:10.5px;font-weight:800;color:var(--hd-muted)}
+.hd-mosque{position:absolute;bottom:12px;inset-inline-start:20px;width:96px;height:auto;
+  opacity:.96;pointer-events:none}
+/* mosque sits fully inside the card under the info side (RTL start =
+   right in the mockup); reserved padding keeps it clear of the pill */
+.hd-prayer-info{padding-bottom:58px}
+html[data-theme="dark"] .hd-mosque{fill:#C9A85C;opacity:.92}
+
+/* ---- prayer times strip (6) ---- */
+.hd-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:14px;
+  background:#fff;border:1px solid var(--hd-line);border-radius:18px;
+  padding:12px 4px 8px;box-shadow:0 10px 30px rgba(20,38,76,.05)}
+.hd-strip-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 2px 8px;color:#9AA1B2;position:relative;min-height:64px}
+.hd-strip-item .hd-ic{width:21px;height:21px}
+.hd-strip-item span{font-size:13.5px;font-weight:700;color:var(--hd-ink)}
+.hd-strip-item b{font-size:13.5px;font-weight:700;color:var(--hd-muted);
+  font-variant-numeric:tabular-nums}
+.hd-strip-item.is-next{color:var(--hd-navy)}
+.hd-strip-item.is-next span{font-weight:800;color:var(--hd-navy)}
+.hd-strip-item.is-next b{font-weight:800;color:var(--hd-navy)}
+.hd-strip-item.is-next::after{content:"";position:absolute;bottom:0;
+  inset-inline:22%;height:3px;border-radius:99px;background:var(--hd-navy)}
+
+/* ---- المكتبة + عرض الكل ---- */
+.hd-section-head{display:flex;align-items:center;justify-content:space-between;
+  margin:24px 2px 12px}
+.hd-section-head h2{margin:0;font-size:21px;font-weight:800;color:var(--hd-navy)}
+.hd-view-all{display:inline-flex;align-items:center;gap:5px;min-height:44px;
+  font-size:14px;font-weight:800;color:var(--hd-gold)}
+.hd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hd-tile{min-width:0;display:flex;align-items:center;gap:11px;background:#fff;
+  border:1px solid var(--hd-line);border-radius:16px;padding:16px 15px;
+  min-height:78px;box-shadow:0 6px 18px rgba(20,38,76,.04)}
+.hd-tile:active{background:#F6F7FA}
+.hd-tile-ic{display:grid;place-items:center;width:46px;height:46px;flex:0 0 auto;
+  border-radius:999px;background:#F1F3F8;color:var(--hd-navy)}
+.hd-tile-ic .hd-ic{width:24px;height:24px}
+.hd-tile-txt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.hd-tile-txt strong{font-size:16.5px;font-weight:800;color:var(--hd-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-tile-txt small{font-size:12.5px;font-weight:700;color:var(--hd-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-chev{width:17px;height:17px;color:#C3C9D6}
+
+/* ---- bottom row: articles | daily hadith ---- */
+.hd-bottom-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.hd-articles{position:relative;display:flex;align-items:flex-start;overflow:hidden;
+  min-height:158px;border-radius:18px;border:1px solid #EDE3C8;
+  background:linear-gradient(155deg,#FCF7EA 30%,#F3E8CC 75%,#EDDCB4);
+  padding:18px}
+.hd-articles::before,.hd-articles::after{content:"";position:absolute;bottom:-6px;
+  border:2px solid rgba(185,138,47,.5);border-bottom:none;
+  border-radius:999px 999px 0 0;pointer-events:none}
+.hd-articles::before{inset-inline-end:14px;width:74px;height:118px;
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(185,138,47,.14));
+  box-shadow:inset 0 0 0 7px rgba(252,247,234,.75),inset 0 0 0 9px rgba(185,138,47,.35)}
+.hd-articles::after{inset-inline-end:64px;width:52px;height:88px;opacity:.65}
+.hd-articles-txt{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.hd-articles-txt strong{font-size:20px;font-weight:800;line-height:1.35;color:var(--hd-navy)}
+.hd-articles-txt small{font-size:13.5px;font-weight:800;color:var(--hd-gold)}
+.hd-hadith{display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  min-height:158px;border-radius:18px;border:1px solid #EDE3C8;
+  background:linear-gradient(160deg,#FCF7EA,#F7EFDA);padding:18px}
+.hd-hadith-label{font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--hd-gold)}
+.hd-hadith-text{margin:0;font-family:Amiri,serif;font-size:19px;font-weight:700;
+  line-height:1.75;color:var(--hd-navy);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hd-hadith-source{font-size:12.5px;font-weight:700;color:var(--hd-muted)}
+.hd-wrap a.hd-hadith-btn{color:#fff}
+.hd-hadith-btn{margin-top:auto;display:inline-flex;align-items:center;min-height:40px;
+  padding:7px 20px;border-radius:999px;background:var(--hd-navy);color:#fff;
+  font-size:14px;font-weight:800}
+.hd-hadith-btn:active{background:var(--hd-navy-2)}
+
+/* ---- small phones ---- */
+@media(max-width:380px){
+  .hd-wrap{padding-inline:14px}
+  .hd-topbar{margin-inline:-14px;padding-inline:14px}
+  .hd-prayer-name{font-size:28px}
+  .hd-ring{width:102px;height:102px}
+  .hd-tile{padding:14px 12px;gap:8px}
+  .hd-tile-txt strong{font-size:15px}
+  .hd-strip-item span,.hd-strip-item b{font-size:12.5px}
+}
+/* ---- iPad: centered 920 column, roomier D layout ---- */
+@media(min-width:768px){
+  .hd-wrap{padding-inline:28px}
+  .hd-topbar{margin-inline:-28px;padding-inline:28px}
+  .hd-weekday{font-size:32px}
+  .hd-prayer-card{padding:28px 34px;border-radius:24px}
+  .hd-prayer-name{font-size:40px}
+  .hd-ring{width:140px;height:140px}
+  .hd-mosque{width:116px;bottom:14px;inset-inline-start:26px}
+  .hd-strip{padding:16px 10px 10px}
+  .hd-tile{min-height:92px;padding:20px}
+  .hd-tile-txt strong{font-size:18px}
+  .hd-articles,.hd-hadith{min-height:190px;padding:24px}
+  .hd-hadith-text{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hd-ring-arc{transition:none}
+  .hd-prayer-card:active{transform:none}
+}
+
+/* ---- phone tightening (visual check vs mockup D) ---- */
+@media(max-width:560px){
+  .hd-prayer-card{padding:18px;gap:10px}
+  .hd-prayer-name{font-size:27px;white-space:nowrap}
+  .hd-ring{width:104px;height:104px}
+  .hd-ring-txt b{font-size:20px}
+  .hd-mosque{width:88px;bottom:10px;inset-inline-start:16px}
+  .hd-prayer-info{padding-bottom:54px}
+  .hd-tile{padding:14px 12px;gap:8px;min-height:72px}
+  .hd-tile-ic{width:34px;height:34px;background:transparent}
+  .hd-tile-ic .hd-ic{width:27px;height:27px}
+  .hd-tile-txt strong{font-size:15px}
+  .hd-tile-txt small{font-size:11.5px}
+  .hd-chev{width:13px;height:13px}
+  .hd-brand-txt strong{font-size:28px}
+}
+@media(min-width:768px){
+  .hd-prayer-info{padding-bottom:66px}
+}
+@media(max-width:560px){
+  .hd-tile{padding-inline:10px;gap:6px}
+  .hd-tile-ic{width:30px;height:30px}
+  .hd-tile-txt strong{font-size:14.5px}
+  .hd-tile-txt small{white-space:normal;line-height:1.4}
+}
+@media(max-width:560px){
+  .hd-chev{display:none}
+  .hd-tile{min-height:84px}
+  .hd-tile-txt strong{font-size:15px}
+}
