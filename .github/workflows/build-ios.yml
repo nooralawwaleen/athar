@@ -41,6 +41,15 @@ jobs:
           assert "app-gate.js" not in html, "app gate already in index.html"
           tags = ('<script src="app-gate.js"></script>\n'
                   '<script src="characters-c.js"></script>\n')
+          # Device QA 2026-12-19: bundled copy only — safe areas need
+          # viewport-fit=cover; external Google Fonts/Supabase CDN block
+          # first paint offline (FOUC after splash) and fonts are bundled.
+          html = html.replace('content="width=device-width, initial-scale=1"',
+            'content="width=device-width, initial-scale=1, viewport-fit=cover"')
+          import re as _re
+          html = _re.sub(r'<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>\n?', '', html)
+          html = _re.sub(r'<script defer src="https://cdn\.jsdelivr\.net/npm/@supabase[^>]*></script>\n?', '', html)
+          assert "viewport-fit=cover" in html and "fonts.googleapis" not in html
           assert "</body>" in html, "no </body> in bundled index.html"
           html = html.replace("</body>", tags + "</body>", 1)
           open(path, "w", encoding="utf-8").write(html)
@@ -241,9 +250,9 @@ jobs:
             "appName": "أَثَر",
             "webDir": "www",
             "backgroundColor": "#FFFFFF",
-            "ios": { "contentInset": "automatic", "backgroundColor": "#FFFFFF", "scrollEnabled": false },
+            "ios": { "contentInset": "never", "backgroundColor": "#FFFFFF", "scrollEnabled": false },
             "plugins": {
-              "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#FFFFFF", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
+              "SplashScreen": { "launchShowDuration": 3000, "backgroundColor": "#FFFFFF", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
               "StatusBar": { "style": "DARK", "backgroundColor": "#FFFFFF" },
               "LocalNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
             }
