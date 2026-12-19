@@ -26,110 +26,146 @@ jobs:
           set -e
           mkdir -p app/www app/resources
           # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js home-d.js home-d.css pages-a-faithful.js pages-a-faithful.css hub-profile-a.js hub-profile-a.css dark-b.css fonts.css; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
-          # Luxurious icon + splash from the lantern logo (best effort, item 9):
-          # PIL keys out the cream paper background, then centres the gold
-          # lantern/star with padding on deep emerald #052E2B (icon + dark
-          # splash) and cream #F7EED8 (light splash). Aspect is preserved
-          # (resize by max dimension, never stretched). Runs before
-          # capacitor-assets, which derives every iOS size from these.
+          mkdir -p app/www/fonts && cp fonts/*.ttf app/www/fonts/ 2>/dev/null || true
+          # Icon + splash A (owner choice): white ground, thin gold
+          # 8-point star, small elegant thin-line gold lantern; dark splash
+          # is pure OLED black. Drawn with PIL beziers at 4x supersampling.
+          # Runs before capacitor-assets, which derives every iOS size.
           # sips fallback keeps the build alive if PIL cannot be installed.
           if ! python3 -c "import PIL" 2>/dev/null; then
             python3 -m pip install --quiet --user pillow arabic-reshaper python-bidi || \
             python3 -m pip install --quiet pillow arabic-reshaper python-bidi || \
             python3 -m pip install --quiet --break-system-packages pillow arabic-reshaper python-bidi || true
           fi
-          if python3 - noor-logo.jpg app/resources <<'ATHAR_ICON_PY_EOF'
-          import sys
-          from PIL import Image
-
-          src_path, out_dir = sys.argv[1], sys.argv[2]
-          EMERALD = (5, 46, 43)      # #052E2B
-          CREAM = (247, 238, 216)    # #F7EED8
-
-          logo = Image.open(src_path).convert("RGB")
-          # Key out the cream paper background: alpha grows with distance from the
-          # sampled corner colour, so the gold star/lantern and its soft glow survive
-          # while the cream square disappears (no cream box on the emerald icon).
-          corner = logo.getpixel((4, 4))
-          px = logo.load()
-          keyed = Image.new("RGBA", logo.size)
-          kp = keyed.load()
-          for y in range(logo.height):
-              for x in range(logo.width):
-                  r, g, b = px[x, y]
-                  dist = max(abs(r - corner[0]), abs(g - corner[1]), abs(b - corner[2]))
-                  alpha = max(0, min(255, int((dist - 8) * 255 / 24)))
-                  if alpha < 255:  # warm the pale glow so it reads gold, not white, on emerald
-                      t = (1 - alpha / 255) * 0.75
-                      r = int(r * (1 - t) + 242 * t)
-                      g = int(g * (1 - t) + 182 * t)
-                      b = int(b * (1 - t) + 82 * t)
-                  kp[x, y] = (r, g, b, alpha)
-          bbox = keyed.getbbox()
-          if bbox:
-              keyed = keyed.crop(bbox)
-
-          def compose(size, bg, frac, out):
-              canvas = Image.new("RGB", (size, size), bg)
-              side = int(size * frac)
-              scale = side / max(keyed.size)
-              art = keyed.resize((max(1, round(keyed.width * scale)),
-                                  max(1, round(keyed.height * scale))), Image.LANCZOS)
-              canvas.paste(art, ((size - art.width) // 2, (size - art.height) // 2), art)
-              canvas.save(out, "PNG")
-              print(out, canvas.size, "art", art.size)
-
-          # Splash A (owner choice 2026-12-19): plain white, small gold
-          # lantern inside a thin eight-point star, navy أَثَر below it.
-          # Icon matches: white ground, same mark, no text.
-          WHITE = (255, 255, 255); NAVY = (20, 38, 76)  # #14264C
-          # Icon A (owner choice): white, thin gold eight-point star,
-          # small gold lantern centred, generous padding. capacitor-assets
-          # derives every iOS size from this 1024 master.
-          compose(1024, WHITE, 0.60, out_dir + "/icon.png")
+          if python3 - app/resources <<'ATHAR_ICON_PY_EOF'
+          import sys, math
+          from PIL import Image, ImageDraw, ImageFont
+          out_dir = sys.argv[2] if len(sys.argv)>2 else "/tmp/icon-test"
+          import os; os.makedirs(out_dir, exist_ok=True)
+          WHITE=(255,255,255); NAVY=(20,38,76); GOLD=(176,141,62); GOLD_L=(201,168,92)
+          SS=4
+          def star_points(cx,cy,R,ratio=0.78):
+              # Islamic 8-point star (khatam): alternating outer/inner, inner radius ratio
+              pts=[]
+              for i in range(16):
+                  ang=-math.pi/2 + i*math.pi/8
+                  rad=R if i%2==0 else R*ratio
+                  pts.append((cx+rad*math.cos(ang), cy+rad*math.sin(ang)))
+              return pts
+          def draw_mark(size, bg, mark_frac, cy_frac=0.5):
+              S=size*SS
+              img=Image.new("RGB",(S,S),bg); d=ImageDraw.Draw(img)
+              cx=S/2; cy=S*cy_frac; R=S*mark_frac/2
+              # thin double star outline
+              for rr,w in [(R, max(2,int(S*0.0035))), (R*0.94, max(1,int(S*0.0018)))]:
+                  d.line(star_points(cx,cy,rr)+[star_points(cx,cy,rr)[0]], fill=GOLD, width=w, joint="curve")
+              # Elegant thin-line lantern (chosen A): crescent finial, ogee
+              # dome, curved body, pointed-arch windows, tapered bowl base
+              # and hanging drop. All curves are cubic beziers, never a
+              # straight trapezoid.
+              lh=R*1.02; lw=lh*0.54; top=cy-lh/2
+              w=max(2,int(S*0.0030)); w2=max(1,w-1)
+              def X(f): return cx+lw*f
+              def Y(f): return top+lh*f
+              def bez(p0,p1,p2,p3,n=48):
+                  pts=[]
+                  for i in range(n+1):
+                      t=i/n; u=1-t
+                      pts.append((u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+                                  u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]))
+                  return pts
+              def stroke(pts,fill=GOLD,width=None):
+                  d.line(pts,fill=fill,width=width or w,joint="curve")
+              # crescent finial (horns up) + stem + bead
+              cr=lh*0.048; ccy=Y(0.058)
+              outer=[(cx+cr*math.cos(math.radians(a)),ccy+cr*math.sin(math.radians(a)))
+                     for a in range(214,-35,-4)]
+              inner=[(cx+cr*0.88*math.cos(math.radians(a)),ccy-cr*0.35+cr*0.88*math.sin(math.radians(a)))
+                     for a in range(-34,215,4)]
+              d.polygon(outer+inner,fill=GOLD)
+              stroke([(cx,Y(0.108)),(cx,Y(0.150))])
+              d.ellipse([cx-w*1.3,Y(0.122)-w*1.3,cx+w*1.3,Y(0.122)+w*1.3],fill=GOLD)
+              # ogee dome (outer + inner line)
+              stroke(bez((cx,Y(0.132)),(X(-0.26),Y(0.150)),(X(-0.44),Y(0.215)),(X(-0.44),Y(0.305))) +
+                     bez((X(0.44),Y(0.305)),(X(0.44),Y(0.215)),(X(0.26),Y(0.150)),(cx,Y(0.132))))
+              stroke(bez((cx,Y(0.168)),(X(-0.20),Y(0.185)),(X(-0.35),Y(0.238)),(X(-0.35),Y(0.305))) +
+                     bez((X(0.35),Y(0.305)),(X(0.35),Y(0.238)),(X(0.20),Y(0.185)),(cx,Y(0.168))),
+                     fill=GOLD_L,width=w2)
+              # crown band with small ticks
+              stroke([(X(-0.50),Y(0.305)),(X(0.50),Y(0.305))])
+              stroke([(X(-0.47),Y(0.338)),(X(0.47),Y(0.338))],width=w2)
+              for fx in (-0.36,-0.18,0,0.18,0.36):
+                  stroke([(X(fx),Y(0.305)),(X(fx),Y(0.338))],fill=GOLD_L,width=w2)
+              # curved body sides + ribs following the taper
+              stroke(bez((X(-0.43),Y(0.338)),(X(-0.47),Y(0.520)),(X(-0.38),Y(0.700)),(X(-0.29),Y(0.815))))
+              stroke(bez((X(0.43),Y(0.338)),(X(0.47),Y(0.520)),(X(0.38),Y(0.700)),(X(0.29),Y(0.815))))
+              for sgn in (-1,1):
+                  stroke(bez((X(sgn*0.385),Y(0.345)),(X(sgn*0.405),Y(0.550)),
+                             (X(sgn*0.335),Y(0.700)),(X(sgn*0.255),Y(0.805))),
+                         fill=GOLD_L,width=w2)
+              # pointed-arch windows (centre taller, with inner arch)
+              def arch(ax,hw,ytop,ybot,fill,width):
+                  pts=[(ax-hw,ybot),(ax-hw,Y(0.545))]
+                  pts+=bez((ax-hw,Y(0.545)),(ax-hw,ytop+lh*0.055),(ax-hw*0.42,ytop+lh*0.018),(ax,ytop))
+                  pts+=bez((ax,ytop),(ax+hw*0.42,ytop+lh*0.018),(ax+hw,ytop+lh*0.055),(ax+hw,Y(0.545)))
+                  pts+=[(ax+hw,ybot)]
+                  stroke(pts,fill=fill,width=width)
+              for fx,hwf,yt in ((-0.24,0.085,0.425),(0,0.10,0.405),(0.24,0.085,0.425)):
+                  arch(X(fx),lw*hwf,Y(yt),Y(0.782),GOLD,w2)
+                  arch(X(fx),lw*hwf*0.62,Y(yt+0.035),Y(0.782),GOLD_L,w2)
+              # small flame in the centre window
+              flame=bez((cx,Y(0.600)),(X(0.045),Y(0.650)),(X(0.040),Y(0.705)),(cx,Y(0.720))) + \
+                    bez((cx,Y(0.720)),(X(-0.040),Y(0.705)),(X(-0.045),Y(0.650)),(cx,Y(0.600)))
+              d.polygon(flame,fill=GOLD)
+              # tapered bowl base
+              stroke([(X(-0.36),Y(0.815)),(X(0.36),Y(0.815))])
+              stroke(bez((X(-0.30),Y(0.815)),(X(-0.27),Y(0.872)),(X(-0.13),Y(0.895)),(cx,Y(0.895))) +
+                     bez((cx,Y(0.895)),(X(0.13),Y(0.895)),(X(0.27),Y(0.872)),(X(0.30),Y(0.815))))
+              # hanging drop: stem, bead, teardrop
+              stroke([(cx,Y(0.895)),(cx,Y(0.938))],width=w2)
+              d.ellipse([cx-w*1.4,Y(0.945)-w*1.4,cx+w*1.4,Y(0.945)+w*1.4],fill=GOLD)
+              drop=bez((cx,Y(0.952)),(X(0.042),Y(0.972)),(X(0.036),Y(0.995)),(cx,Y(1.0))) + \
+                   bez((cx,Y(1.0)),(X(-0.036),Y(0.995)),(X(-0.042),Y(0.972)),(cx,Y(0.952)))
+              d.polygon(drop,fill=GOLD)
+              return img.resize((size,size), Image.LANCZOS)
+          # icon no text
+          draw_mark(1024, WHITE, 0.72).save(out_dir+"/icon.png")
           def splash(bg, text_rgb, out):
-              from PIL import ImageDraw, ImageFont
-              size = 2732
-              canvas = Image.new("RGB", (size, size), bg)
-              side = int(size * 0.34)
-              scale = side / max(keyed.size)
-              art = keyed.resize((max(1, round(keyed.width * scale)),
-                                  max(1, round(keyed.height * scale))), Image.LANCZOS)
-              x = (size - art.width) // 2; y = int(size * 0.36) - art.height // 2
-              canvas.paste(art, (x, y), art)
-              label = "أَثَر"
-              try:
-                  import arabic_reshaper
-                  from bidi.algorithm import get_display
-                  label = get_display(arabic_reshaper.reshape(label))
-              except Exception:
-                  pass
-              font = None
-              for fp in ["/System/Library/Fonts/Supplemental/GeezaPro.ttc",
-                         "/System/Library/Fonts/Supplemental/Baghdad.ttc",
-                         "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-                         "/Library/Fonts/Arial Unicode.ttf"]:
+              size=2732; img=draw_mark(size, bg, 0.30, cy_frac=0.42)
+              d=ImageDraw.Draw(img)
+              label="أَثَر"
+              # Shape Arabic properly: libraqm (bundled with Pillow wheels)
+              # shapes the raw string; only fall back to reshaper+bidi when
+              # raqm is unavailable (presentation forms need Amiri, below).
+              from PIL import features
+              use_raqm=features.check("raqm")
+              if not use_raqm:
                   try:
-                      font = ImageFont.truetype(fp, int(size * 0.085)); break
-                  except Exception:
-                      continue
-              if font is not None:
-                  d = ImageDraw.Draw(canvas)
-                  d.text((size // 2, y + art.height + int(size * 0.045)), label,
-                         font=font, fill=text_rgb, anchor="ma")
-              canvas.save(out, "PNG"); print(out, canvas.size, "splash A")
-          splash(WHITE, NAVY, out_dir + "/splash.png")
-          splash(NAVY, WHITE, out_dir + "/splash-dark.png")
+                      import arabic_reshaper
+                      from bidi.algorithm import get_display
+                      label=get_display(arabic_reshaper.reshape(label))
+                  except Exception: pass
+              font=None; small=None
+              for fp in ["fonts/Amiri-700.ttf","app/www/fonts/Amiri-700.ttf","/System/Library/Fonts/Supplemental/GeezaPro.ttc","/System/Library/Fonts/Supplemental/Baghdad.ttc","/System/Library/Fonts/Supplemental/Arial Unicode.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
+                  try:
+                      font=ImageFont.truetype(fp,int(size*0.075)); small=ImageFont.truetype(fp,int(size*0.026)); break
+                  except Exception: continue
+              if font:
+                  d.text((size//2,int(size*0.60)),label,font=font,fill=text_rgb,anchor="ma",direction="rtl" if use_raqm else None,language="ar" if use_raqm else None)
+                  d.text((size//2,int(size*0.695)),"A T H A R",font=small,fill=GOLD,anchor="ma")
+              img.save(out,"PNG"); print(out)
+          splash(WHITE,NAVY,out_dir+"/splash.png")
+          splash((0,0,0),WHITE,out_dir+"/splash-dark.png")
+          print("icon done")
           ATHAR_ICON_PY_EOF
           then
             echo "Icon/splash generated with PIL (splash A: white, gold lantern in thin star, navy Athar)"
           else
-            echo "::warning title=ATHAR icon::PIL icon generation failed; falling back to plain sips resize"
-            sips -s format png -z 1024 1024 noor-logo.jpg --out app/resources/icon.png || true
-            sips -s format png -z 2732 2732 noor-logo.jpg --out app/resources/splash.png || true
+            echo "::warning title=ATHAR icon::PIL draw failed"
+            python3 -c "from PIL import Image; Image.new('RGB',(1024,1024),(255,255,255)).save('app/resources/icon.png'); Image.new('RGB',(2732,2732),(255,255,255)).save('app/resources/splash.png')" || true
             cp app/resources/splash.png app/resources/splash-dark.png || true
           fi
           ls -lh app/resources/
