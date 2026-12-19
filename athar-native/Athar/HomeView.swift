@@ -93,7 +93,8 @@ struct HomeView: View {
     }
 
     private var prayerGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())],
+        // Adaptive: 3 columns on iPhone, one row of 6 on iPad.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 12)],
                   spacing: 12) {
             ForEach(today.entries) { entry in
                 let isNext = entry.id == next.id && entry.date > now
@@ -137,7 +138,8 @@ struct HomeView: View {
     }
 
     private var worshipGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        // Adaptive: 2x2 on iPhone, one row of 4 on iPad.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 12) {
             worshipCard("القرآن", "المصحف · صفحة \(store.mushafPage)", "book.closed.fill") { goTab(.mushaf) }
             NavigationLink(value: "adhkar:morning") {
                 worshipLabel("الأذكار", "الصباح والمساء", "sparkles")

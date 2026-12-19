@@ -16,9 +16,7 @@ enum AtharTab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @EnvironmentObject var store: AppStore
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tab: AtharTab = .home
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var paths: [AtharTab: [String]] = [:]
 
     init() {
@@ -50,30 +48,11 @@ struct RootView: View {
     private var inDetail: Bool { !(paths[tab] ?? []).isEmpty }
 
     var body: some View {
-        Group {
-            if sizeClass == .regular {
-                NavigationSplitView(columnVisibility: $columnVisibility) {
-                    List(selection: Binding(
-                        get: { Optional(tab) },
-                        set: { if let v = $0 { tab = v } }
-                    )) {
-                        ForEach(AtharTab.allCases) { item in
-                            Label(item.rawValue, systemImage: item.symbol).tag(item)
-                        }
-                    }
-                    .navigationTitle("أَثَر")
-                    .tint(Theme.navy)
-                    .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
-                } detail: {
-                    navStack.frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .navigationSplitViewStyle(.balanced)
-            } else {
-                ZStack(alignment: .bottom) {
-                    navStack
-                    if !inDetail { pillBar.padding(.bottom, 10) }
-                }
-            }
+        // Same on iPhone and iPad (Saidmuhsin, 2026-12-20): floating
+        // pill tab bar, no sidebar. Detail screens hide the pill.
+        ZStack(alignment: .bottom) {
+            navStack
+            if !inDetail { pillBar.padding(.bottom, 10) }
         }
         .onChange(of: tab) { _ in Haptics.select() }
     }

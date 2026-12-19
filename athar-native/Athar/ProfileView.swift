@@ -188,8 +188,8 @@ struct CharacterPickerView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()),
-                                GridItem(.flexible())], spacing: 16) {
+            // Adaptive: 3 columns on iPhone, more on iPad.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 16)], spacing: 16) {
                 ForEach(characterNames, id: \.id) { character in
                     Button {
                         store.characterID = character.id
