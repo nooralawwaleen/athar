@@ -22,8 +22,13 @@ struct RootView: View {
         Group {
             if sizeClass == .regular {
                 NavigationSplitView {
-                    List(AtharTab.allCases, selection: $tab) { item in
-                        Label(item.rawValue, systemImage: item.symbol).tag(item)
+                    List(selection: Binding(
+                        get: { Optional(tab) },
+                        set: { if let value = $0 { tab = value } }
+                    )) {
+                        ForEach(AtharTab.allCases) { item in
+                            Label(item.rawValue, systemImage: item.symbol).tag(item)
+                        }
                     }
                     .navigationTitle("أَثَر")
                 } detail: {
