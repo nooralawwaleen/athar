@@ -1,0 +1,59 @@
+name: Build ATHAR App
+on:
+  push:
+    paths:
+      - "athar-app/**"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: athar-app
+        run: xcodegen generate
+      - name: Build simulator app
+        working-directory: athar-app
+        run: |
+          xcodebuild -project Athar.xcodeproj -scheme Athar \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Screenshots
+        working-directory: athar-app
+        run: |
+          APP=$(find build -name 'Athar.app' -path '*iphonesimulator*' | head -1)
+          echo "APP=$APP"
+          for DEV in "iPhone 15 Pro Max" "iPad (10th generation)"; do
+            UDID=$(xcrun simctl list devices available | grep -F "$DEV (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            echo "$DEV -> $UDID"
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b || true
+            xcrun simctl install "$UDID" "$APP"
+            for SCREEN in home quran prayer azkar more qibla tasbih onboarding; do
+              xcrun simctl terminate "$UDID" app.athar.noor || true
+              xcrun simctl launch "$UDID" app.athar.noor -atharScreen "$SCREEN"
+              sleep 3
+              xcrun simctl io "$UDID" screenshot "screenshot-$DEV-$SCREEN.png"
+            done
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls -la screenshot-*.png
+      - name: Build unsigned IPA
+        working-directory: athar-app
+        run: |
+          xcodebuild -project Athar.xcodeproj -scheme Athar \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO build
+          APP=$(find build-device -name 'Athar.app' -path '*iphoneos*' | head -1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry athar-unsigned.ipa Payload
+          ls -la athar-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athar-app
+          path: |
+            athar-app/athar-unsigned.ipa
+            athar-app/screenshot-*.png
