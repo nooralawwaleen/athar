@@ -1,0 +1,156 @@
+/* ATHAR Liquid Glass — app mode ONLY, loaded LAST by app-gate.js.
+   Rebuilt to match approved iOS 26 glass image: blue mesh ground,
+   navy glass prayer hero, frosted tiles, floating pill tab bar. */
+body.app-mode{
+  background:
+    radial-gradient(90% 55% at 88% -5%,rgba(217,180,92,.55),transparent 55%),
+    radial-gradient(85% 60% at -10% 18%,rgba(56,130,246,.50),transparent 60%),
+    radial-gradient(70% 50% at 105% 62%,rgba(52,211,153,.38),transparent 60%),
+    radial-gradient(80% 55% at 8% 105%,rgba(20,38,76,.45),transparent 62%),
+    linear-gradient(165deg,#DCE9FA 0%,#EFF4FC 42%,#F7EFDA 78%,#E4EDFA 100%)!important;
+  background-attachment:fixed!important}
+body.app-mode.hd-on-home,body.app-mode.hd-on-home #home{background:transparent!important}
+body.app-mode main,body.app-mode .page{background:transparent!important}
+
+/* glass material */
+body.app-mode .hd-tile,body.app-mode .hd-hadith,body.app-mode .hd-articles,
+body.app-mode .card,body.app-mode .hub-tile,body.app-mode .hpa-tile,
+body.app-mode .tile,body.app-mode .pt-row,body.app-mode .cp-card,
+body.app-mode .home-tile{
+  background:linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.24))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.9);
+  backdrop-filter:blur(26px) saturate(1.9);
+  border:1px solid rgba(255,255,255,.85)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 1px 0 0 rgba(255,255,255,.55),
+    inset 0 -14px 24px rgba(56,130,246,.10),0 18px 38px rgba(20,38,76,.16)!important;
+  border-radius:26px!important}
+
+/* top bar glass */
+body.app-mode .hd-topbar,body.app-mode .app-topbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.22))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.9);
+  backdrop-filter:blur(28px) saturate(1.9);
+  border-bottom:1px solid rgba(255,255,255,.85)!important;
+  box-shadow:inset 0 1px 0 #fff,0 12px 30px rgba(20,38,76,.12)!important}
+body.app-mode .hd-icon-btn{
+  background:linear-gradient(150deg,rgba(255,255,255,.65),rgba(255,255,255,.28));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(20,38,76,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8)}
+body.app-mode .hd-city-pill{
+  background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.25))!important;
+  color:#14264C!important;border:1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
+  box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(20,38,76,.16)!important}
+
+/* prayer hero: deep navy glass like approved image */
+body.app-mode .hd-prayer-card{
+  background:
+    radial-gradient(70% 120% at 12% 0%,rgba(96,165,250,.55),transparent 60%),
+    radial-gradient(60% 100% at 95% 110%,rgba(217,180,92,.35),transparent 60%),
+    linear-gradient(150deg,rgba(23,48,102,.92),rgba(10,24,58,.94))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);
+  backdrop-filter:blur(26px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.45)!important;
+  border-radius:30px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -20px 34px rgba(0,0,0,.28),
+    0 26px 52px rgba(10,24,58,.38)!important}
+body.app-mode .hd-prayer-name{color:#fff!important}
+body.app-mode .hd-prayer-meta{color:rgba(255,255,255,.78)!important}
+body.app-mode .hd-prayer-label{color:#E9CE8C!important;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+  padding:3px 12px;border-radius:999px;width:fit-content}
+body.app-mode .hd-remain-pill{
+  background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.14))!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+body.app-mode .hd-ring-track{stroke:rgba(255,255,255,.22)!important}
+body.app-mode .hd-ring-txt{color:#fff!important}
+body.app-mode .hd-ring-txt small{color:rgba(255,255,255,.75)!important}
+body.app-mode .hd-mosque{fill:#E9CE8C!important;opacity:.95}
+
+/* prayer strip: separate glass chips, next = navy */
+body.app-mode .hd-strip{background:transparent!important;border:none!important;
+  box-shadow:none!important;gap:8px;padding:0!important}
+body.app-mode .hd-strip-item{
+  background:linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.24));
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  border:1px solid rgba(255,255,255,.85);border-radius:20px;
+  box-shadow:inset 0 1px 0 #fff,0 12px 26px rgba(20,38,76,.13);padding:12px 2px}
+body.app-mode .hd-strip-item.is-next{
+  background:linear-gradient(150deg,rgba(29,53,101,.95),rgba(10,24,58,.95))!important;
+  border-color:rgba(233,206,140,.8);color:#E9CE8C!important}
+body.app-mode .hd-strip-item.is-next span,body.app-mode .hd-strip-item.is-next b{color:#fff!important}
+body.app-mode .hd-strip-item.is-next::after{background:#E9CE8C!important}
+
+/* library tiles vertical like image */
+body.app-mode .hd-tile{flex-direction:column;align-items:center;text-align:center;
+  justify-content:center;gap:8px;min-height:118px}
+body.app-mode .hd-tile-ic{width:52px;height:52px;
+  background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(247,239,218,.45))!important;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(185,138,47,.20);color:#B98A2F!important}
+body.app-mode .hd-tile-txt{align-items:center}
+body.app-mode .hd-chev{display:none}
+
+/* floating pill tab bar */
+body.app-mode .bottom-nav{
+  inset-inline:16px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  border-radius:32px!important;padding:8px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.30))!important;
+  -webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -10px 20px rgba(56,130,246,.10),
+    0 22px 44px rgba(20,38,76,.24)!important}
+body.app-mode .bottom-nav a{border-radius:24px!important}
+body.app-mode .bottom-nav a.active{
+  background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.45))!important;
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(20,38,76,.16)!important;color:#14264C!important}
+
+/* dark B smoked glass */
+html[data-theme="dark"] body.app-mode{
+  background:
+    radial-gradient(90% 55% at 88% -5%,rgba(217,180,92,.30),transparent 55%),
+    radial-gradient(85% 60% at -10% 18%,rgba(37,99,235,.42),transparent 60%),
+    radial-gradient(70% 50% at 105% 62%,rgba(16,185,129,.22),transparent 60%),#000!important;
+  background-attachment:fixed!important}
+html[data-theme="dark"] body.app-mode .hd-tile,
+html[data-theme="dark"] body.app-mode .hd-hadith,
+html[data-theme="dark"] body.app-mode .hd-articles,
+html[data-theme="dark"] body.app-mode .card,
+html[data-theme="dark"] body.app-mode .hub-tile,
+html[data-theme="dark"] body.app-mode .tile,
+html[data-theme="dark"] body.app-mode .home-tile,
+html[data-theme="dark"] body.app-mode .hd-strip-item{
+  background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 38px rgba(0,0,0,.6)!important;color:#fff}
+html[data-theme="dark"] body.app-mode .hd-topbar,
+html[data-theme="dark"] body.app-mode .bottom-nav{
+  background:linear-gradient(180deg,rgba(40,40,44,.58),rgba(10,10,10,.42))!important;
+  border-color:rgba(255,255,255,.26)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 22px 44px rgba(0,0,0,.65)!important}
+html[data-theme="dark"] body.app-mode .bottom-nav a.active{
+  background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.08))!important;color:#fff!important}
+/* Quran C solid */
+body.app-mode .paf-page{background:#fff!important;backdrop-filter:none!important}
+html[data-theme="dark"] body.app-mode .paf-page{background:#000!important}
+@media(prefers-reduced-transparency:reduce){
+  body.app-mode .hd-tile,body.app-mode .bottom-nav,body.app-mode .hd-topbar{
+    backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff!important}}
+/* stronger visible mesh behind glass */
+body.app-mode::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(65% 42% at 92% 2%,rgba(217,180,92,.75),transparent 62%),
+    radial-gradient(70% 48% at -8% 26%,rgba(56,130,246,.68),transparent 64%),
+    radial-gradient(62% 44% at 108% 68%,rgba(52,211,153,.55),transparent 64%),
+    radial-gradient(72% 48% at 4% 102%,rgba(20,38,76,.58),transparent 66%),
+    linear-gradient(165deg,#C9DDF8,#EFF4FC 45%,#F7EFDA 80%,#D7E6FA)}
+html[data-theme="dark"] body.app-mode::before{
+  background:
+    radial-gradient(65% 42% at 92% 2%,rgba(217,180,92,.42),transparent 62%),
+    radial-gradient(70% 48% at -8% 26%,rgba(37,99,235,.58),transparent 64%),
+    radial-gradient(62% 44% at 108% 68%,rgba(16,185,129,.34),transparent 64%),#000}
+body.app-mode .hd-tile,body.app-mode .hd-strip-item{
+  background:linear-gradient(150deg,rgba(255,255,255,.46),rgba(255,255,255,.16))!important}

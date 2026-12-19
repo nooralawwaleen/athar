@@ -102,7 +102,7 @@
       lib_search_ph: "ابحث بالعنوان أو المؤلف…", shelf_all: "كل الرفوف", shelf_favs: "⭐ مفضلتي",
       shelf_hadith: "الحديث والأخلاق", shelf_seerah: "السيرة", shelf_history: "الصحابة والتاريخ", shelf_noor: "كتب نور الأولين",
       book_why: "لماذا تقرأه؟", book_who: "لمن يناسب؟", book_plan: "خطة قراءة", book_picks: "مواضع مختارة",
-      book_question: "سؤال نقاش", book_read_source: "📖 اقرأ في المصدر", book_details: "تفاصيل الكتاب",
+      book_question: "سؤال نقاش", book_read_source: "المصدر ↗", book_read_inside: "📖 اقرأ داخل التطبيق", book_details: "تفاصيل الكتاب",
       book_back: "→ كل الكتب", book_paid: "مدفوع ${n} على Ko-fi", book_free_source: "النص عند المصدر",
       fav_add: "☆ أضف للمفضلة", fav_remove: "⭐ في المفضلة", fav_saved: "حُفظ في مفضلتك ⭐", fav_removed: "أُزيل من المفضلة",
       prog_label: "تقدمي:", prog_none: "لم أبدأ", prog_reading: "أقرأ الآن", prog_done: "أنهيته ✅", prog_saved: "حُفظ تقدمك 📚",
@@ -673,7 +673,7 @@
       lib_search_ph: "Search by title or author…", shelf_all: "All shelves", shelf_favs: "⭐ My favourites",
       shelf_hadith: "Hadith & Character", shelf_seerah: "Seerah", shelf_history: "Companions & History", shelf_noor: "Noor al-Awwaleen Books",
       book_why: "Why read it?", book_who: "Who is it for?", book_plan: "Reading plan", book_picks: "Selected passages",
-      book_question: "Discussion question", book_read_source: "📖 Read at the source (Arabic)", book_details: "Book details",
+      book_question: "Discussion question", book_read_source: "Source ↗", book_read_inside: "📖 Read inside the app", book_details: "Book details",
       book_back: "← All books", book_paid: "Paid ${n} on Ko-fi", book_free_source: "Full text at source (Arabic)",
       fav_add: "☆ Add to favourites", fav_remove: "⭐ Favourited", fav_saved: "Saved to your favourites ⭐", fav_removed: "Removed from favourites",
       prog_label: "My progress:", prog_none: "Not started", prog_reading: "Reading now", prog_done: "Finished ✅", prog_saved: "Progress saved 📚",
@@ -1192,7 +1192,7 @@
   function save() { store.set(state); renderXp(); renderProfile(); renderLeaders(); renderRetention(); }
 
   // ---------- Profile avatar: characters + own photo ----------
-  // 14 luxurious faceless characters (inline SVG, emerald/gold):
+  // 14 cute flat 2D characters (inline SVG, pastel):
   // a balanced male set and female set, filtered by the profile
   // gender. Legacy IDs keep their original character/gender
   // (astronomer + librarian stay female); new IDs are the matching
@@ -1224,228 +1224,62 @@
   function avatarById(id) {
     return AVATARS.filter(function (a) { return a.id === id; })[0] || AVATARS[0];
   }
-  // Luxurious faceless busts (2026-12-16): emerald + antique-gold
-  // medallion portraits — double gold ring, arched mihrab frame,
-  // eight-point stars, embroidered trim and a gold prop medallion per
-  // character. Bold shapes so each still reads at 26-36px in the
-  // header / leaderboard. No facial features anywhere. IDs unchanged.
+  // Cute flat 2D characters (owner choice C, 2026-12-19): pastel
+  // ground, faceless, thobe/ghutra/cap for male, varied hijab for
+  // female, small prop per character. IDs unchanged.
   function avatarSvg(a) {
     var art = a.art || a.id, female = a.gender === "female";
-    var G = "#C79A3B", GL = "#E9CD7E", GD = "#8A6414", EM = "#065F46",
-        ED = "#052E2B", CR = "#FFF6DE";
-    function star8(cx, cy, r, fill, op) {
-      var d = "", i, ang, rr;
-      for (i = 0; i < 16; i++) {
-        ang = Math.PI * i / 8 - Math.PI / 2;
-        rr = i % 2 ? r * 0.45 : r;
-        d += (i ? "L" : "M") + (cx + rr * Math.cos(ang)).toFixed(1) + " " +
-             (cy + rr * Math.sin(ang)).toFixed(1);
+    var P = {
+      explorer:     { bg:"#DCEEFF", cloth:"#FFFFFF", accent:"#14264C", skin:"#F2C49B" },
+      historian:    { bg:"#F7E8D8", cloth:"#EFE6D8", accent:"#B98A2F", skin:"#E8B48C" },
+      calligrapher: { bg:"#E4F2E4", cloth:"#2F5D50", accent:"#D9B45C", skin:"#C98A5A" },
+      traveller:    { bg:"#FDEBD2", cloth:"#FFFFFF", accent:"#8A5A2B", skin:"#A96F45" },
+      astronomer:   { bg:"#E2E4FA", cloth:"#24365E", accent:"#D9B45C", skin:"#F2C49B" },
+      librarian:    { bg:"#F9E2E2", cloth:"#7A3B4A", accent:"#E9CD7E", skin:"#E8B48C" },
+      sailor:       { bg:"#D9F0F2", cloth:"#1D4E5F", accent:"#FFFFFF", skin:"#8A5A38" }
+    }[art] || { bg:"#DCEEFF", cloth:"#fff", accent:"#14264C", skin:"#F2C49B" };
+    var hijab = { explorer:"#5B8DB8", historian:"#C98A9A", calligrapher:"#6FA287",
+      traveller:"#D9A75A", astronomer:"#5A6BB0", librarian:"#B4657A", sailor:"#4A7D8C" }[art];
+    var s = '<rect width="100" height="100" fill="' + P.bg + '"/>' +
+      '<circle cx="82" cy="18" r="7" fill="#fff" opacity=".55"/>' +
+      '<path d="M86 12a6 6 0 1 0 4 10 7.5 7.5 0 1 1-4-10z" fill="#E9CD7E"/>' +
+      '<circle cx="16" cy="30" r="2" fill="#fff"/><circle cx="88" cy="46" r="1.6" fill="#fff"/>';
+    if (female) {
+      s += '<path d="M22 100c0-24 12-36 28-36s28 12 28 36z" fill="' + hijab + '"/>' +
+        '<path d="M26 100c1-20 10-30 24-30s23 10 24 30z" fill="#000" opacity=".08"/>' +
+        '<ellipse cx="50" cy="44" rx="19" ry="22" fill="' + hijab + '"/>' +
+        '<ellipse cx="50" cy="46" rx="13.5" ry="15.5" fill="' + P.skin + '"/>' +
+        '<path d="M36.5 42a13.5 15 0 0 1 27 0c-3-8-7-11-13.5-11S39.5 34 36.5 42z" fill="#000" opacity=".12"/>' +
+        '<circle cx="35" cy="34" r="3.4" fill="#fff"/><circle cx="35" cy="34" r="1.4" fill="#E9CD7E"/>';
+    } else {
+      s += '<path d="M20 100c2-22 14-32 30-32s28 10 30 32z" fill="' + P.cloth + '"/>' +
+        '<path d="M42 68h16l-8 14z" fill="#000" opacity=".07"/>' +
+        '<circle cx="50" cy="86" r="2.2" fill="' + P.accent + '"/>' +
+        '<ellipse cx="50" cy="44" rx="15" ry="17" fill="' + P.skin + '"/>';
+      if (art === "explorer" || art === "traveller") {
+        s += '<path d="M30 78V38a20 19 0 0 1 40 0v40l-7-5-6 4-7-4-7 4-6-4z" fill="#fff"/>' +
+          '<ellipse cx="50" cy="45" rx="13" ry="15" fill="' + P.skin + '"/>' +
+          '<path d="M31 34a20 16 0 0 1 38 0" fill="none" stroke="#1B2436" stroke-width="4.4" stroke-linecap="round"/>';
+      } else if (art === "historian") {
+        s += '<path d="M33 36a17 15 0 0 1 34 0c-5-4-10-6-17-6s-12 2-17 6z" fill="#fff"/>' +
+          '<path d="M36 52c1 10 6 15 14 15s13-5 14-15c-3 6-7 8-14 8s-11-2-14-8z" fill="#EFE6D8"/>';
+      } else {
+        s += '<path d="M34 38a16 14 0 0 1 32 0z" fill="' + (art==="sailor" ? "#fff" : P.accent) + '"/>' +
+          '<rect x="33" y="36" width="34" height="5" rx="2.5" fill="' + P.accent + '"/>';
       }
-      return '<path d="' + d + 'z" fill="' + fill + '" opacity="' + op + '"/>';
     }
-    function frame(bg1, bg2) {
-      return '<defs><linearGradient id="avbg-' + a.id + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/>' +
-        '</linearGradient><radialGradient id="avgl-' + a.id + '" cx="0.5" cy="0.34" r="0.75">' +
-        '<stop offset="0" stop-color="#FFF6DE" stop-opacity="0.55"/>' +
-        '<stop offset="1" stop-color="#FFF6DE" stop-opacity="0"/></radialGradient></defs>' +
-        '<rect width="100" height="100" fill="url(#avbg-' + a.id + ')"/>' +
-        star8(13, 15, 5.5, GL, 0.5) + star8(88, 13, 4.2, GL, 0.45) +
-        star8(90, 62, 3.4, GL, 0.35) + star8(10, 58, 3.4, GL, 0.35) +
-        '<rect width="100" height="100" fill="url(#avgl-' + a.id + ')"/>' +
-        // arched mihrab frame, double gold line
-        '<path d="M14 100V44a36 36 0 0 1 72 0v56" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
-        '<path d="M19 100V45a31 31 0 0 1 62 0v55" fill="none" stroke="' + GL + '" stroke-width="1.1" opacity="0.8"/>' +
-        '<circle cx="50" cy="7.5" r="3" fill="' + G + '"/><circle cx="50" cy="7.5" r="1.3" fill="' + ED + '"/>';
+    // prop: book / tasbih / lantern
+    if (art === "librarian" || art === "calligrapher" || art === "explorer") {
+      s += '<path d="M36 100V84q7-4 14 0 7-4 14 0v16q-7-4-14 0-7-4-14 0z" fill="#8A6414"/>' +
+        '<path d="M39 97V86q5.5-3 11 0 5.5-3 11 0v11q-5.5-3-11 0-5.5-3-11 0z" fill="#FFF6DE"/>' +
+        '<path d="M50 86v11" stroke="#D9C69A" stroke-width="1.6"/>';
+    } else if (art === "historian" || art === "astronomer") {
+      s += '<circle cx="50" cy="88" r="9" fill="none" stroke="#B98A2F" stroke-width="2.4" stroke-dasharray="0.1 4.6" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="98" r="2.4" fill="#B98A2F"/>';
+    } else {
+      s += '<path d="M72 78h10l-1.5 14h-7z" fill="none" stroke="#B98A2F" stroke-width="2.2"/>' +
+        '<circle cx="77" cy="85" r="3.2" fill="#E9CD7E"/><path d="M77 72v6" stroke="#B98A2F" stroke-width="2.2"/>';
     }
-    function head(skin, beard) {
-      return '<rect x="43" y="54" width="14" height="17" rx="5" fill="' + skin + '"/>' +
-        '<rect x="43" y="54" width="14" height="7" rx="3" fill="#000" opacity="0.14"/>' +
-        '<circle cx="32.5" cy="43" r="4.5" fill="' + skin + '"/>' +
-        '<circle cx="67.5" cy="43" r="4.5" fill="' + skin + '"/>' +
-        '<ellipse cx="50" cy="42" rx="17.5" ry="19.5" fill="' + skin + '"/>' +
-        '<ellipse cx="44" cy="34" rx="7" ry="10" fill="#FFF" opacity="0.10"/>' +
-        (beard ? '<path d="M33 40c0 17 7 27 17 27s17-10 17-27c-2 10-8 15-17 15S35 50 33 40z" fill="' + beard + '"/>' +
-          '<path d="M40 58q2 5 4 7M50 60v6M60 58q-2 5-4 7" stroke="#000" stroke-opacity="0.18" stroke-width="1.6" fill="none" stroke-linecap="round"/>' : "");
-    }
-    function bust(robe, inner) {
-      return '<path d="M4 100c3-22 21-33 46-33s43 11 46 33z" fill="' + robe + '"/>' +
-        '<path d="M4 100c3-22 21-33 46-33v33z" fill="#000" opacity="0.12"/>' +
-        '<path d="M14 82q36-13 72 0" fill="none" stroke="' + GL + '" stroke-width="1.4" opacity="0.55"/>' +
-        (inner || "");
-    }
-    function collar(inner) {
-      return '<path d="M38 68h24l-12 20z" fill="' + CR + '"/>' +
-        '<path d="M38 68l12 20 12-20" fill="none" stroke="' + G + '" stroke-width="3"/>' +
-        '<path d="M41 68l9 14 9-14" fill="none" stroke="' + GD + '" stroke-width="1.2" stroke-dasharray="1 3.4" stroke-linecap="round"/>' +
-        (inner || "");
-    }
-    function medallion(cx, cy, inner) {
-      return '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="' + ED + '"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="12.2" fill="none" stroke="' + GL + '" stroke-width="1" opacity="0.85"/>' +
-        inner;
-    }
-    var s = "";
-    if (art === "explorer") {
-      s = frame("#0A6B4F", ED) +
-        '<path d="M0 84q25-15 50-4t50 2v18H0z" fill="#D9A75A" opacity="0.9"/>' +
-        '<path d="M0 93q30-12 58-3t42 1v9H0z" fill="#B9832F"/>' +
-        bust(EM, collar('<path d="M26 74l14 26h-9L18 82z" fill="' + GD + '"/>' +
-          '<circle cx="50" cy="93" r="3.4" fill="' + G + '"/><circle cx="50" cy="93" r="1.5" fill="' + ED + '"/>')) +
-        head("#A96F45", "") +
-        (female ? "" :
-        '<path d="M31 34a19 15 0 0 1 38 0z" fill="#6E4520"/>' +
-        '<path d="M31 34a19 15 0 0 1 38 0l-3-7a19 12 0 0 0-32 0z" fill="#8A5A2B"/>' +
-        '<rect x="30" y="28.5" width="40" height="6.5" rx="3" fill="' + ED + '"/>' +
-        '<rect x="30" y="31" width="40" height="1.6" fill="' + G + '"/>' +
-        '<ellipse cx="50" cy="35" rx="31" ry="6" fill="#54301B"/>' +
-        '<ellipse cx="50" cy="33.6" rx="31" ry="5.5" fill="#7A4A21"/>') +
-        medallion(77, 79,
-          '<circle cx="77" cy="79" r="9.5" fill="' + CR + '"/>' +
-          '<path d="M77 70.5l3 8.5-3 8.5-3-8.5z" fill="' + EM + '"/>' +
-          '<path d="M68.5 79h17l-8.5 3zM68.5 79h17l-8.5-3z" fill="#B4552D"/>' +
-          '<circle cx="77" cy="79" r="2" fill="' + GD + '"/>');
-    } else if (art === "historian") {
-      s = frame("#0B5C46", "#04352E") +
-        '<path d="M3 100V24a9 9 0 0 1 18 0v76zM79 100V24a9 9 0 0 1 18 0v76z" fill="#000" opacity="0.22"/>' +
-        '<path d="M6 40h12M6 60h12M82 40h12M82 60h12" stroke="' + G + '" stroke-width="2.4" opacity="0.7"/>' +
-        bust("#14532D", collar('<circle cx="50" cy="93" r="3.4" fill="' + G + '"/>')) +
-        head("#E0B088", female ? "" : "#F1E9D6") +
-        (female ? "" :
-        '<path d="M34 48c1 13 7 21 16 21s15-8 16-21c-3 8-8 11-16 11s-13-3-16-11z" fill="#E3D8BE"/>' +
-        '<path d="M27 38c-2-14 9-23 23-23s25 9 23 23c-7-6-14-8-23-8s-16 2-23 8z" fill="' + CR + '"/>' +
-        '<path d="M28 34c7-7 14-10 22-10s15 3 22 10M33 25c5-5 11-7 17-7s12 2 17 7" fill="none" stroke="#D9C69A" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M27 38c7-6 14-8 23-8s16 2 23 8l-2 4c-6-5-13-7-21-7s-15 2-21 7z" fill="' + G + '"/>' +
-        star8(50, 19, 5, G, 1) + '<circle cx="50" cy="19" r="1.8" fill="' + EM + '"/>') +
-        // open scroll with gold rollers
-        '<path d="M20 85h60v15H20z" fill="#FFF3D6"/><path d="M20 85h60" stroke="' + G + '" stroke-width="2.6"/>' +
-        '<ellipse cx="20" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/><ellipse cx="80" cy="92.5" rx="5" ry="8.5" fill="#E8D3A8"/>' +
-        '<circle cx="20" cy="84" r="2.4" fill="' + GD + '"/><circle cx="80" cy="84" r="2.4" fill="' + GD + '"/>' +
-        '<path d="M32 90h36M32 95.5h25" stroke="#B9832F" stroke-width="2.4" stroke-linecap="round"/>';
-    } else if (art === "calligrapher") {
-      s = frame("#075E4A", ED) +
-        '<path d="M6 34q10-9 18-2M76 30q10-7 18 2" fill="none" stroke="' + GL + '" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>' +
-        '<circle cx="14" cy="46" r="2.2" fill="' + GL + '"/><circle cx="87" cy="44" r="2.2" fill="' + GL + '"/>' +
-        bust("#5C430B", collar('<path d="M22 76l20 24h-12L14 84zM78 76L58 100h12l16-16z" fill="#3E2C06"/>')) +
-        head("#B97F52", female ? "" : "#2E1F0E") +
-        (female ? "" :
-        '<path d="M31 36a19 17 0 0 1 38 0z" fill="' + EM + '"/>' +
-        star8(50, 27, 4.6, GL, 0.95) +
-        '<path d="M34 31a17 13 0 0 1 32 0" fill="none" stroke="' + GL + '" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/>' +
-        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>' +
-        '<rect x="30" y="36.6" width="40" height="1.4" fill="' + GD + '"/>') +
-        medallion(78, 78,
-          '<path d="M86 68L70 90l-4-2L81 65z" fill="#E8D3A8"/>' +
-          '<path d="M86 68l-6-3 1 7z" fill="' + G + '"/>' +
-          '<path d="M66 88l4 2-3.6 3.4z" fill="' + CR + '"/>') +
-        '<path d="M10 88h21l-3.2 12H13.2z" fill="' + ED + '"/>' +
-        '<path d="M10 88h21" stroke="' + G + '" stroke-width="2.4"/>' +
-        '<ellipse cx="20.5" cy="88" rx="10.5" ry="3.4" fill="#101B16"/>' +
-        '<ellipse cx="20.5" cy="87.4" rx="6" ry="1.8" fill="#3E6B63"/>';
-    } else if (art === "traveller") {
-      s = frame("#0A6B4F", "#04352E") +
-        '<circle cx="84" cy="16" r="8" fill="' + GL + '"/><circle cx="84" cy="16" r="12" fill="' + GL + '" opacity="0.3"/>' +
-        '<path d="M0 76q28-17 55-5t45 0v29H0z" fill="#DE9E4A" opacity="0.92"/>' +
-        '<path d="M0 90q32-13 62-3t38 0v13H0z" fill="#B9832F"/>' +
-        '<path d="M79 60q1-6 6-6l3-4 3 1-2 4q5 1 6 6l1 7h-3l-1-5h-8l-1 5h-3z" fill="#54301B"/>' +
-        bust("#6E4520", collar('<path d="M18 80l26 20H30L12 88zM82 80L56 100h14l18-12z" fill="#54301B"/>')) +
-        head("#8A5A38", "#1E1408") +
-        '<path d="M25 84V41a25 24 0 0 1 50 0v43l-9-6-8 5-8-5-8 5-8-5z" fill="' + CR + '"/>' +
-        '<path d="M30 30v48M70 30v48M26 52h10M64 52h10M28 67h9M63 67h9" stroke="#C9B48A" stroke-width="2.2"/>' +
-        '<path d="M25 84l9-6 8 5 8-5 8 5 8-5 9 6v3l-9-6-8 5-8-5-8 5-8-5-9 6z" fill="' + G + '" opacity="0.85"/>' +
-        '<ellipse cx="50" cy="43" rx="16" ry="18" fill="#8A5A38"/>' +
-        (female ? "" :
-        '<path d="M34 46c1 12 7 20 16 20s15-8 16-20c-3 8-8 11-16 11s-13-3-16-11z" fill="#1E1408"/>' +
-        '<path d="M28 33a23 19 0 0 1 44 0" fill="none" stroke="' + ED + '" stroke-width="4.4" stroke-linecap="round"/>' +
-        '<path d="M30 27a21 16 0 0 1 40 0" fill="none" stroke="' + G + '" stroke-width="2.6" stroke-linecap="round"/>') +
-        medallion(20, 79,
-          '<path d="M20 68v3M15 74h10l-1.6 13h-6.8z" fill="none" stroke="' + GL + '" stroke-width="2.2"/>' +
-          '<circle cx="20" cy="80.5" r="3.6" fill="' + GL + '"/>' +
-          '<path d="M14.5 89.5h11" stroke="' + G + '" stroke-width="2.4" stroke-linecap="round"/>');
-    } else if (art === "astronomer") {
-      s = frame("#123B4F", "#071E2B") +
-        '<path d="M88 50a11 11 0 1 1-9-15 13 13 0 1 0 9 15z" fill="' + GL + '"/>' +
-        star8(16, 26, 4, GL, 0.9) + star8(24, 48, 3, CR, 0.8) +
-        '<circle cx="76" cy="58" r="1.8" fill="' + CR + '"/><circle cx="10" cy="70" r="1.6" fill="' + CR + '"/>' +
-        bust("#0B3D5C", collar(star8(30, 88, 5, GL, 0.95) + star8(64, 84, 4, GL, 0.9))) +
-        (female ?
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="' + EM + '"/>' +
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
-        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="' + ED + '" stroke-width="2.6" stroke-linecap="round"/>' +
-        star8(31, 82, 3.6, GL, 0.9) + star8(69, 82, 3.6, GL, 0.9) +
-        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#D9A878"/>' +
-        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="' + ED + '"/>' +
-        star8(68, 31, 4.6, GL, 1)
-        : head("#D9A878", "#2E1F0E") +
-        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#0B3D5C"/>' +
-        star8(50, 27, 4.6, GL, 0.95) +
-        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>') +
-        medallion(78, 79,
-          '<circle cx="78" cy="79" r="9.5" fill="none" stroke="' + G + '" stroke-width="2.6"/>' +
-          '<circle cx="78" cy="79" r="5.6" fill="none" stroke="' + GL + '" stroke-width="1.6"/>' +
-          '<path d="M70 86L86 72" stroke="' + GL + '" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<circle cx="78" cy="79" r="2" fill="' + GL + '"/>');
-    } else if (art === "librarian") {
-      s = frame("#075E4A", "#04352E") +
-        '<path d="M2 100V16h14v84zM84 100V16h14v84z" fill="#000" opacity="0.24"/>' +
-        '<path d="M5 22h3v11H5zM9.5 22h3v11h-3zM87.5 22h3v11h-3zM92 22h3v11h-3z" fill="' + GL + '"/>' +
-        '<path d="M4 42h10M4 64h10M86 42h10M86 64h10" stroke="' + G + '" stroke-width="2.6" opacity="0.8"/>' +
-        '<path d="M5 48h3v11H5zM92 48h3v11h-3z" fill="#B4552D"/>' +
-        bust("#5C2E3E", collar('<circle cx="50" cy="92" r="3.6" fill="' + G + '"/><circle cx="50" cy="92" r="1.5" fill="' + ED + '"/>')) +
-        (female ?
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="#7A3B4A"/>' +
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
-        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#5C2E3E" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<path d="M33 94l4-6 4 6v6h-8z" fill="' + G + '"/>' +
-        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="#C98A5A"/>' +
-        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#5C2E3E"/>' +
-        star8(68, 33, 4.4, GL, 1) + '<circle cx="68" cy="33" r="1.5" fill="' + CR + '"/>'
-        : head("#C98A5A", "#2E1F0E") +
-        '<path d="M31 36a19 17 0 0 1 38 0z" fill="#5C2E3E"/>' +
-        star8(50, 27, 4.6, GL, 0.95) +
-        '<rect x="30" y="34" width="40" height="6.5" rx="3" fill="' + G + '"/>') +
-        // stack of gilt books
-        '<path d="M56 100v-9h38v9z" fill="' + EM + '"/><path d="M59 91v-8h32v8z" fill="#B4552D"/>' +
-        '<path d="M62 83v-8h26v8z" fill="' + G + '"/>' +
-        '<path d="M60 95h30M63 87h24M66 79h18" stroke="' + CR + '" stroke-width="2.2" stroke-linecap="round"/>' +
-        '<path d="M56 91h38M59 83h32M62 75h26" stroke="' + GD + '" stroke-width="1.4"/>';
-    } else if (art === "sailor") {
-      s = frame("#0B5C5E", "#04352E") +
-        '<path d="M80 4l15 34H80z" fill="' + CR + '"/><path d="M76 12L64 38h12z" fill="#F3E3BC"/>' +
-        '<path d="M80 4v34" stroke="' + GD + '" stroke-width="2.2"/>' +
-        star8(15, 18, 4.4, GL, 0.9) +
-        '<path d="M0 85q12-9 25 0t25 0 25 0 25 0v15H0z" fill="#2E7D74"/>' +
-        '<path d="M0 94q12-8 25 0t25 0 25 0 25 0v6H0z" fill="' + ED + '"/>' +
-        '<path d="M6 88q6-4 12 0M56 88q6-4 12 0" fill="none" stroke="' + GL + '" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
-        bust(EM, collar('<path d="M12 84h76" stroke="' + GL + '" stroke-width="3" opacity="0.7"/>')) +
-        head("#6E4526", female ? "" : "#140D06") +
-        (female ? "" :
-        '<path d="M29 35a21 16 0 0 1 42 0z" fill="' + CR + '"/>' +
-        '<path d="M32 29a19 13 0 0 1 36 0" fill="none" stroke="#D9C69A" stroke-width="3"/>' +
-        '<rect x="28" y="33" width="44" height="7.5" rx="3.5" fill="' + ED + '"/>' +
-        '<rect x="28" y="33" width="44" height="1.8" fill="' + G + '"/>' +
-        '<circle cx="50" cy="25" r="5.4" fill="' + G + '"/>' +
-        '<path d="M50 21.4v7.2M46.4 25.6q3.6 4.2 7.2 0M46.8 23h6.4" fill="none" stroke="' + ED + '" stroke-width="1.7" stroke-linecap="round"/>') +
-        medallion(19, 76,
-          '<circle cx="19" cy="76" r="8.6" fill="none" stroke="' + G + '" stroke-width="3"/>' +
-          '<circle cx="19" cy="76" r="4.4" fill="none" stroke="' + GL + '" stroke-width="2.4"/>');
-    }
-    if (female && art !== "astronomer" && art !== "librarian") {
-      var hijab = { explorer: "#0F766E", historian: "#7A3B4A",
-        calligrapher: "#14532D", traveller: "#8A5A2B", sailor: "#0B3D5C" }[art];
-      var skin = { explorer: "#A96F45", historian: "#E0B088",
-        calligrapher: "#B97F52", traveller: "#8A5A38", sailor: "#6E4526" }[art];
-      s += '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="' + hijab + '"/>' +
-        '<path d="M24 100V47a26 27 0 0 1 52 0v53l-13-11H37z" fill="none" stroke="' + G + '" stroke-width="2.2"/>' +
-        '<path d="M30 72q-2 14 1 26M70 72q2 14-1 26" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<ellipse cx="50" cy="45" rx="16" ry="18" fill="' + skin + '"/>' +
-        '<path d="M33.5 41a16.5 17.5 0 0 1 33 0c-4-9-9-13-16.5-13S37.5 32 33.5 41z" fill="#000" opacity="0.28"/>' +
-        star8(68, 32, 4.4, GL, 1) + '<circle cx="68" cy="32" r="1.5" fill="' + CR + '"/>';
-    }
-    // outer medallion ring: double gold over emerald edge
-    s += '<rect x="1.6" y="1.6" width="96.8" height="96.8" fill="none" stroke="' + G + '" stroke-width="3.2"/>' +
-      '<rect x="5.4" y="5.4" width="89.2" height="89.2" fill="none" stroke="' + GL + '" stroke-width="1.1" opacity="0.85"/>';
     return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
   }
   function validAvatar(v) {
@@ -1979,8 +1813,8 @@
   }
 
   var BOOKS = {
-    salman: { url: "https://ko-fi.com/s/d85278d41f", label: "book_salman" },
-    bilal: { url: "https://ko-fi.com/s/113f4e5ae4", label: "book_bilal" }
+    salman: { id: "salman-book", url: "https://ko-fi.com/s/d85278d41f", label: "book_salman" },
+    bilal: { id: "bilal-book", url: "https://ko-fi.com/s/113f4e5ae4", label: "book_bilal" }
   };
   var playState = null; // {id, stage, correct} so language switch keeps your place
   function showInvGrid() {
@@ -2031,8 +1865,8 @@
           '<button class="btn" id="shareCopy" type="button">🔗 ' + t("copy_link") + "</button>" +
           '<button class="btn" id="shareSys" type="button">↗ ' + t("share_sys") + "</button>" +
           storyBtnHtml("shareCard") + "</div>" +
-          (book ? '<div class="book-cta"><p>' + t("book_note") + '</p><a class="btn gold" target="_blank" ' +
-            'rel="noopener" href="' + book.url + '">' + t(book.label) + "</a></div>" : "") +
+          (book ? '<div class="book-cta"><p>' + t("book_note") + '</p><a class="btn gold" href="#/book/' + book.id + '">' + t("book_read_inside") + '</a> ' +
+            '<a class="btn ghost" target="_blank" rel="noopener" href="' + book.url + '">' + t(book.label) + "</a></div>" : "") +
           '<div class="win-actions">' +
           (nextInv ? '<button class="btn gold" id="nextFile" type="button">' + t("next_file") + " " +
             esc(nextInv.title) + "</button>" : "") +
@@ -3175,8 +3009,8 @@
       "<h4>" + t("book_plan") + "</h4><p>" + esc(b.plan) + "</p>" +
       "<h4>" + t("book_picks") + "</h4><p>" + esc(b.picks) + "</p>" +
       "<h4>" + t("book_question") + "</h4><p>" + esc(b.question) + "</p>" +
-      '<div class="book-actions"><a class="btn gold" target="_blank" rel="noopener" href="' + esc(b.url) + '">' + t("book_read_source") + "</a>" +
-      favBtn(b) + "</div></div>";
+      '<div class="book-actions"><a class="btn gold" href="#/book/' + esc(b.id) + '">' + t("book_read_inside") + "</a>" +
+      favBtn(b) + '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(b.url) + '">' + t("book_read_source") + "</a></div></div>";
     $("#bookBack").onclick = function () { navigate("library"); };
     bindBookActions(box);
   }
