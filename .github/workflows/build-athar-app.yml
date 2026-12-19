@@ -21,12 +21,17 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Screenshots
+        continue-on-error: true
         working-directory: athar-app
         run: |
           APP=$(find build -name 'Athar.app' -path '*iphonesimulator*' | head -1)
           echo "APP=$APP"
-          for DEV in "iPhone 15 Pro Max" "iPad (10th generation)"; do
-            UDID=$(xcrun simctl list devices available | grep -F "$DEV (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl list devices available
+          for KIND in iPhone iPad; do
+            LINE=$(xcrun simctl list devices available | grep -E "^[[:space:]]*$KIND" | head -1)
+            DEV=$(echo "$LINE" | sed -E 's/^[[:space:]]*//; s/ \(.*//')
+            UDID=$(echo "$LINE" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            [ -z "$UDID" ] && continue
             echo "$DEV -> $UDID"
             xcrun simctl boot "$UDID" || true
             xcrun simctl bootstatus "$UDID" -b || true
@@ -52,6 +57,7 @@ jobs:
           zip -qry athar-unsigned.ipa Payload
           ls -la athar-unsigned.ipa
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: athar-app
           path: |
