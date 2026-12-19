@@ -89,9 +89,30 @@
   var suppressClickUntil = 0;
   var suppressPoint = null;
 
-  function saveScroll() { scrollPos[currentHash] = window.scrollY || 0; }
+  /* Fixed app shell: <main> is the only scroller (see app-native.css).
+     The document never scrolls, so the screen cannot be pulled down
+     like a web page. Every legacy window.scrollTo(0,0) in the app
+     layers is delegated to the shell scroller. */
+  function scroller() { return document.querySelector('main'); }
+  function scrollY() { var m = scroller(); return m ? m.scrollTop : 0; }
+  function scrollShellTo(top, behavior) {
+    var m = scroller(); if (!m) return;
+    if (behavior === 'smooth') m.scrollTo({ top: top, behavior: 'smooth' });
+    else m.scrollTop = top;
+  }
+  (function delegateWindowScroll() {
+    var nativeScrollTo = window.scrollTo.bind(window);
+    window.scrollTo = function (a, b) {
+      var m = scroller();
+      if (!m) { nativeScrollTo(a, b); return; }
+      if (a && typeof a === 'object')
+        scrollShellTo(a.top || 0, a.behavior === 'smooth' ? 'smooth' : 'auto');
+      else scrollShellTo(b || 0, 'auto');
+    };
+  })();
+  function saveScroll() { scrollPos[currentHash] = scrollY(); }
   var scrollTick = false;
-  window.addEventListener('scroll', function () {
+  function onShellScroll() {
     if (!scrollTick) {
       scrollTick = true;
       requestAnimationFrame(function () {
@@ -100,10 +121,11 @@
         paintChrome();
       });
     }
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', onShellScroll, { passive: true, capture: true });
 
   function paintChrome() {
-    var y = window.scrollY || 0;
+    var y = scrollY();
     document.body.classList.toggle('an-scrolled', y > 36);
     document.documentElement.style.setProperty('--an-collapse',
       String(Math.max(0, Math.min(1, y / 96))));
@@ -321,7 +343,7 @@
           pendingClone = snapshot(); intent = 'pop';
           stacks[tabLink] = ['#/' + tabLink];
           location.hash = '#/' + tabLink;
-        } else window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else scrollShellTo(0, 'smooth');
         return;
       }
       pendingClone = null; intent = 'tab';
@@ -371,7 +393,7 @@
     requestAnimationFrame(function () {
       animateIn(kind);
       var y = scrollPos[newHash] || 0; /* preserve each screen/tab state */
-      window.scrollTo(0, y);
+      scrollShellTo(y, 'auto');
       paintTabs(); paintChromeState();
       var active = document.querySelector('section.page.active');
       if (active) { removeGames(active); enhance(active); }
@@ -615,6 +637,44 @@
     if (e.target.closest && e.target.closest('button,.btn,.tab,.bottom-nav a,.home-tile,.hd-tile'))
       haptic('light');
   }, { passive: true });
+
+
+  /* ---------------- no page drag (rubber-band guard) ----------------
+     Even with the fixed shell, WKWebView can chain a drag at the
+     scroll bounds into a whole-screen pull. Cancel vertical moves
+     that cannot scroll anything: at the shell's top pulling down,
+     at its bottom pulling up, or outside any scroller. Horizontal
+     gestures (edge-back, mushaf/adhkar swipe, tab strips) and
+     sheet drags are left untouched. */
+  (function noPageDrag() {
+    var sx = 0, sy = 0;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 1 || !e.cancelable) return;
+      var dx = e.touches[0].clientX - sx;
+      var dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy)) return; /* horizontal gesture */
+      var el = e.target;
+      /* nearest scrollable ancestor (sheet, modal, textarea, strip) */
+      var node = el;
+      while (node && node !== document.body) {
+        if (node.scrollHeight > node.clientHeight + 1) {
+          var st = getComputedStyle(node);
+          if (/auto|scroll/.test(st.overflowY)) {
+            var atTop = node.scrollTop <= 0;
+            var atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+            if ((dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
+            return;
+          }
+        }
+        node = node.parentElement;
+      }
+      e.preventDefault(); /* nothing scrollable under the finger */
+    }, { passive: false });
+  })();
 
   /* ---------------- content swipes: mushaf + adhkar ---------------- */
   (function contentSwipe() {

@@ -353,3 +353,57 @@ img.avatar-c-img{width:100%;height:100%;object-fit:cover;
    collapsing titles). */
 html.athar-app body.app-mode header.nav,
 html.athar-app body.app-mode footer{display:none!important}
+
+/* ---------- fixed app shell: no page drag / rubber-band ----------
+   Owner trial 2026-12-19 (iPad): the whole screen pulled down like
+   a web page. Root cause: the DOCUMENT was the scroller, and
+   overscroll-behavior on body does not stop WKWebView bounce.
+   Now html/body are pinned and <main> is the ONLY scroller, with
+   overscroll contained at both ends; app-native.js also guards
+   touchmove at the bounds. Header/tab bar are fixed chrome. */
+html.athar-app{height:100%;overflow:hidden;overscroll-behavior:none}
+html.athar-app body.app-mode{
+  position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;
+  overscroll-behavior:none;padding-bottom:0!important}
+html.athar-app body.app-mode main{
+  position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding-bottom:calc(var(--an-tab-h) + 30px + env(safe-area-inset-bottom))}
+html.athar-app body.app-mode main::-webkit-scrollbar{display:none}
+html.athar-app body.app-mode .hd-wrap{
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+html.athar-app body.app-mode #profile.pd-simple{padding-bottom:24px}
+/* sheets/modals keep their own contained scroll */
+html.athar-app body.app-mode :is(.pd-sheet,.modal .modal-box,.an-sheet,.an-context){
+  overscroll-behavior:contain}
+
+/* ---------- iPad: use the width, no narrow phone column ----------
+   Profile becomes two columns; home/hub widen and tiles spread. */
+@media(min-width:768px){
+  html.athar-app body.app-mode #profile.pd-simple{max-width:1060px}
+  html.athar-app body.app-mode .pd-dash{
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+    grid-template-areas:"head head" "stats rows" "cta rows";
+    gap:18px;align-items:start}
+  html.athar-app body.app-mode .pd-head{grid-area:head;padding-top:10px}
+  html.athar-app body.app-mode .pd-stats{grid-area:stats;padding:26px 10px}
+  html.athar-app body.app-mode .pd-stat b{font-size:34px}
+  html.athar-app body.app-mode .pd-cta{grid-area:cta;min-height:64px}
+  html.athar-app body.app-mode .pd-rows{grid-area:rows}
+  html.athar-app body.app-mode .pd-row{min-height:62px}
+  html.athar-app body.app-mode .section{max-width:1060px}
+  html.athar-app body.app-mode .hpa-hub .hub-tiles,
+  html.athar-app body.app-mode .hpa-hub .ho-group,
+  html.athar-app body.app-mode .hpa-hub .hpa-group,
+  html.athar-app body.app-mode .hpa-feature{max-width:1060px}
+  html.athar-app body.app-mode .hpa-search{max-width:860px}
+}
+@media(min-width:1024px){
+  html.athar-app body.app-mode #home,
+  html.athar-app body.app-mode .hd-wrap{max-width:1140px}
+  html.athar-app body.app-mode .hd-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.athar-app body.app-mode .hpa-hub .ho-group-grid,
+  html.athar-app body.app-mode .hpa-hub .hpa-group-grid{
+    grid-template-columns:repeat(5,1fr)}
+}
