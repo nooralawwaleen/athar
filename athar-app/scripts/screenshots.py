@@ -17,7 +17,7 @@ for d in picks:
     udid=d['udid']; name=d['name'].replace(' ','-').replace('(','').replace(')','')
     subprocess.run(['xcrun','simctl','boot',udid])
     subprocess.run(['xcrun','simctl','bootstatus',udid,'-b'])
-    print('INSTALL',subprocess.run(['xcrun','simctl','install',udid,app]).returncode,flush=True)
+    r=subprocess.run(['xcrun','simctl','install',udid,app]); print('INSTALL',r.returncode,flush=True); assert r.returncode==0
     for screen in 'home quran prayer azkar more qibla tasbih onboarding'.split():
         subprocess.run(['xcrun','simctl','terminate',udid,'app.athar.noor'])
         print(screen,subprocess.run(['xcrun','simctl','launch',udid,'app.athar.noor','-atharScreen',screen]).returncode,flush=True)
