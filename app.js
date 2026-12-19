@@ -1227,7 +1227,107 @@
   // Cute flat 2D characters (owner choice C, 2026-12-19): pastel
   // ground, faceless, thobe/ghutra/cap for male, varied hijab for
   // female, small prop per character. IDs unchanged.
+  // App-only detailed C set: large flat bust, coloured clothing,
+  // arms/hands and a readable prop, on a pastel oval ground.
+  // The website keeps the previous simpler rendering untouched.
+  function avatarSvgC(a) {
+    var art = a.art || a.id, female = a.gender === "female";
+    var P = {
+      explorer:     { bg:"#8FC3EE", oval:"#CBE7FA", cloth:"#EDF4FA", shade:"#9CC2DE", accent:"#14264C", skin:"#F0BE96", hijab:"#5B8DB8", dress:"#3E6E96" },
+      historian:    { bg:"#F2D3AC", oval:"#FAEAD2", cloth:"#E7D0AA", shade:"#C8A574", accent:"#8A5A2B", skin:"#E3AC7E", hijab:"#C98A9A", dress:"#A96B7D" },
+      calligrapher: { bg:"#CDEBD2", oval:"#E8F6EA", cloth:"#2F6B57", shade:"#214E3F", accent:"#D9B45C", skin:"#C98A5A", hijab:"#6FA287", dress:"#4E7D63" },
+      traveller:    { bg:"#F8D9A4", oval:"#FCEBCB", cloth:"#DDB87F", shade:"#BE9557", accent:"#9A5B2E", skin:"#A96F45", hijab:"#D9A75A", dress:"#B98343" },
+      astronomer:   { bg:"#D8DCF8", oval:"#ECEEFC", cloth:"#24365E", shade:"#182747", accent:"#E9CD7E", skin:"#F0BE96", hijab:"#5A6BB0", dress:"#42538C" },
+      librarian:    { bg:"#F8D7DC", oval:"#FCE9EC", cloth:"#7A3B4A", shade:"#5E2C39", accent:"#E9CD7E", skin:"#E3AC7E", hijab:"#B4657A", dress:"#8F4C60" },
+      sailor:       { bg:"#C4ECEE", oval:"#E2F6F7", cloth:"#1D4E5F", shade:"#143A47", accent:"#FFFFFF", skin:"#8A5A38", hijab:"#4A7D8C", dress:"#35616E" }
+    }[art] || { bg:"#BFE0F7", oval:"#E3F2FD", cloth:"#fff", shade:"#DCE8F2", accent:"#14264C", skin:"#F0BE96", hijab:"#5B8DB8", dress:"#3E6E96" };
+    var s = '<rect width="100" height="100" fill="' + P.bg + '"/>' +
+      '<ellipse cx="50" cy="52" rx="43" ry="48" fill="' + P.oval + '"/>' +
+      '<path d="M84 14a7 7 0 1 0 5 12 8.5 8.5 0 1 1-5-12z" fill="#E9CD7E"/>' +
+      '<path d="M15 24l1.6 3.6L20 29l-3.4 1.4L15 34l-1.6-3.6L10 29l3.4-1.4z" fill="#fff"/>' +
+      '<circle cx="86" cy="52" r="2" fill="#fff"/><circle cx="12" cy="58" r="1.7" fill="#fff"/>';
+    if (female) {
+      // dress + hijab drape + faceless head
+      s += '<path d="M14 100c2-26 16-38 36-38s34 12 36 38z" fill="' + P.dress + '"/>' +
+        '<path d="M50 62c-14 0-24 8-28 20 8 6 17 9 28 9s20-3 28-9c-4-12-14-20-28-20z" fill="' + P.hijab + '"/>' +
+        '<path d="M24 100c1-22 8-34 20-40l6 40z" fill="#000" opacity=".10"/>' +
+        '<ellipse cx="50" cy="40" rx="21" ry="25" fill="' + P.hijab + '"/>' +
+        '<path d="M29 44c0 18 8 28 21 28s21-10 21-28c-6 8-12 11-21 11S35 52 29 44z" fill="' + P.hijab + '"/>' +
+        '<ellipse cx="50" cy="41" rx="14.5" ry="16.5" fill="' + P.skin + '"/>' +
+        '<path d="M35.5 38a14.5 16 0 0 1 29 0c-2-9-7-14-14.5-14S37.5 29 35.5 38z" fill="#000" opacity=".14"/>' +
+        '<circle cx="33" cy="28" r="4" fill="#fff"/><circle cx="33" cy="28" r="1.7" fill="#E9CD7E"/>' +
+        '<circle cx="29.5" cy="31" r="2.4" fill="#fff"/><circle cx="36.5" cy="31" r="2.4" fill="#fff"/>';
+      if (art === "librarian" || art === "astronomer") {
+        s += '<circle cx="43" cy="42" r="6" fill="none" stroke="#5A4632" stroke-width="1.8"/>' +
+          '<circle cx="57" cy="42" r="6" fill="none" stroke="#5A4632" stroke-width="1.8"/>' +
+          '<path d="M49 42h2M37 40l-3-2M63 40l3-2" stroke="#5A4632" stroke-width="1.8" stroke-linecap="round"/>';
+      }
+    } else {
+      // thobe torso with shading, collar and buttons
+      s += '<path d="M13 100c2-26 16-38 37-38s35 12 37 38z" fill="' + P.cloth + '"/>' +
+        '<path d="M13 100c2-26 16-38 37-38v38z" fill="' + P.shade + '" opacity=".55"/>' +
+        '<path d="M41 62h18l-9 15z" fill="' + P.shade + '"/>' +
+        '<circle cx="50" cy="82" r="2.3" fill="' + P.accent + '"/><circle cx="50" cy="90" r="2.3" fill="' + P.accent + '"/>' +
+        '<ellipse cx="50" cy="40" rx="16" ry="18" fill="' + P.skin + '"/>' +
+        '<ellipse cx="34" cy="42" rx="3" ry="4.5" fill="' + P.skin + '"/><ellipse cx="66" cy="42" rx="3" ry="4.5" fill="' + P.skin + '"/>';
+      if (art === "explorer" || art === "traveller") {
+        var gh = art === "explorer" ? "#FFFFFF" : "#F3E3C2";
+        s += '<path d="M27 84V36a23 21 0 0 1 46 0v48l-8-7-7 5-8-5-8 5-7-5z" fill="' + gh + '" stroke="#A9C4DA" stroke-width="1.6"/>' +
+          '<path d="M27 84V36a23 21 0 0 1 23-21v62l-8-5-7 5z" fill="#7FA8C4" opacity=".28"/>' +
+          '<ellipse cx="50" cy="42" rx="14.5" ry="16.5" fill="' + P.skin + '"/>' +
+          '<path d="M28 31a23 17 0 0 1 44 0" fill="none" stroke="#1B2436" stroke-width="5" stroke-linecap="round"/>' +
+          '<path d="M31 27a21 15 0 0 1 38 0" fill="none" stroke="#1B2436" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>';
+      } else if (art === "historian") {
+        s += '<path d="M32 34a18 16 0 0 1 36 0c-6-5-11-7-18-7s-12 2-18 7z" fill="#FFFFFF"/>' +
+          '<path d="M34 50c1 13 7 20 16 20s15-7 16-20c-4 7-9 10-16 10s-12-3-16-10z" fill="#C9B18C"/>' +
+          '<path d="M38 62l12 18 12-18 5 4-17 26-17-26z" fill="' + P.accent + '" opacity=".85"/>';
+      } else {
+        var cap = art === "sailor" ? "#FFFFFF" : P.accent;
+        s += '<path d="M33 33a17 16 0 0 1 34 0z" fill="' + cap + '"/>' +
+          '<rect x="32" y="31" width="36" height="5.5" rx="2.75" fill="' + (art === "sailor" ? P.cloth : P.shade) + '"/>' +
+          '<circle cx="50" cy="27" r="2.6" fill="' + (art === "sailor" ? "#B98A2F" : "#FFF6DE") + '"/>';
+        if (art === "librarian") {
+          s += '<circle cx="43" cy="43" r="6" fill="none" stroke="#3A2C22" stroke-width="1.8"/>' +
+            '<circle cx="57" cy="43" r="6" fill="none" stroke="#3A2C22" stroke-width="1.8"/>' +
+            '<path d="M49 43h2" stroke="#3A2C22" stroke-width="1.8"/>';
+        }
+      }
+    }
+    // arms (sleeves) reaching to the prop
+    var sleeve = female ? P.dress : ((art==="explorer"||art==="historian"||art==="traveller") ? P.shade : P.cloth);
+    s += '<path d="M20 100c0-14 6-24 16-28l6 10c-6 3-9 9-10 18z" fill="' + sleeve + '"/>' +
+      '<path d="M80 100c0-14-6-24-16-28l-6 10c6 3 9 9 10 18z" fill="' + sleeve + '"/>';
+    // prop per character, large enough to read at tab-bar size
+    if (art === "explorer" || art === "librarian" || art === "calligrapher") {
+      var cover = art === "calligrapher" ? "#8A6414" : (art === "librarian" ? "#5E2C39" : "#B98A2F");
+      s += '<path d="M30 100V76q10-6 20 0 10-6 20 0v24q-10-6-20 0-10-6-20 0z" fill="' + cover + '"/>' +
+        '<path d="M35 96V80q7.5-4.5 15 0 7.5-4.5 15 0v16q-7.5-4.5-15 0-7.5-4.5-15 0z" fill="#FFF6DE"/>' +
+        '<path d="M50 83v14" stroke="#D9C69A" stroke-width="2"/>' +
+        '<path d="M40 87q5-2 8 0M52 87q5-2 8 0M40 92q5-2 8 0M52 92q5-2 8 0" stroke="#C9B083" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+      if (art === "calligrapher")
+        s += '<path d="M66 78l8-12 3 2-7 12z" fill="#3A2C22"/><circle cx="76" cy="66" r="2.4" fill="#E9CD7E"/>';
+    } else if (art === "historian" || art === "astronomer") {
+      s += '<circle cx="50" cy="87" r="11" fill="none" stroke="#B98A2F" stroke-width="3.4" stroke-dasharray="0.1 5.8" stroke-linecap="round"/>' +
+        '<path d="M50 98v-4" stroke="#B98A2F" stroke-width="2.4"/><circle cx="50" cy="99" r="2.6" fill="#B98A2F"/>';
+      if (art === "astronomer")
+        s += '<path d="M76 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#E9CD7E"/>';
+    } else {
+      // traveller / sailor: lantern held at the side
+      s += '<path d="M74 70a5 5 0 0 1 10 0" fill="none" stroke="#8A6414" stroke-width="2.4"/>' +
+        '<rect x="72" y="70" width="14" height="4" rx="2" fill="#8A6414"/>' +
+        '<path d="M73 74h12l-2 18h-8z" fill="#FFF3CF" stroke="#B98A2F" stroke-width="2.2"/>' +
+        '<circle cx="79" cy="83" r="4" fill="#F2C94C"/>' +
+        '<rect x="74" y="92" width="10" height="3.4" rx="1.7" fill="#8A6414"/>';
+      if (art === "sailor")
+        s += '<circle cx="24" cy="86" r="8" fill="#FFF6DE" stroke="#B98A2F" stroke-width="2.2"/>' +
+          '<path d="M24 80l2.4 6L24 92l-2.4-6z" fill="#B98A2F"/>';
+    }
+    // hands over the prop
+    s += '<circle cx="35" cy="90" r="5" fill="' + P.skin + '"/><circle cx="65" cy="90" r="5" fill="' + P.skin + '"/>';
+    return '<svg viewBox="5 3 90 95" role="img" aria-hidden="true" focusable="false">' + s + "</svg>";
+  }
   function avatarSvg(a) {
+    if (window.__ATHAR_APP_MODE) return avatarSvgC(a);
     var art = a.art || a.id, female = a.gender === "female";
     var P = {
       explorer:     { bg:"#DCEEFF", cloth:"#FFFFFF", accent:"#14264C", skin:"#F2C49B" },
@@ -11469,6 +11569,9 @@
   // scrolled far down a list (e.g. tapping «تفاصيل الكتاب» in the library),
   // which looked frozen. Pull the view to the detail/top on those routes.
   function scrollRouteIntoView(r) {
+    /* App mode: app-native.js owns scroll (per-tab stacks + restoration,
+       instant like iOS). Website behaviour below is unchanged. */
+    if (window.__ATHAR_APP_MODE) return;
     var reduced = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var behavior = reduced ? "instant" : "smooth";
