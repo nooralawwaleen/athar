@@ -1,38 +1,29 @@
-# أَثَر Native — SwiftUI Sample
+# ATHAR Native (SwiftUI) — full app
 
-Real native SwiftUI sample (no WebView). Approved plan 2026-12-19: sample first
-(Home C + Mushaf + navigation), full build only after approval.
+Full standalone ATHAR app, FlutterFlow-approved design (light lavender-grey,
+white cards, deep navy #0A1F5C, periwinkle, restrained gold, floating pill
+tab bar). No WebView, website untouched, always light (night mode deleted).
 
-## Scope of this sample
-- iPhone `TabView` / iPad `NavigationSplitView` sidebar, RTL Arabic, light only.
-- Home C: greeting, Hijri (Umm al-Qura) + Al Ain, next-prayer countdown,
-  6 prayer times, 4 section cards. Prayer times are **calculated**
-  (PrayTimes solar algorithm, UAE method Fajr/Isha 18.2°, offsets
-  sunrise -3 / dhuhr +3 / asr +3 / maghrib +3, Shafi'i Asr) — not static.
-- Mushaf: natural Madinah page, 1 page portrait / 2 pages landscape, surah
-  band, basmala (skipped for Al-Fatiha/At-Tawba), ayah markers, page/juz/hizb,
-  swipe pages, Scheherazade New bundled. Sample data: Al-Fatiha, Al-Baqarah
-  pages 2-3, Maryam full — structure ready for the full 604 pages.
-- Learn A / Worship C / Profile A: native skeletons only (placeholder).
-- Icon A (thin gold star + lantern), character C artwork in profile.
-- Haptics on tab change, cards, wird checklist, page swipe.
+- Home: real calculated prayer times (Al Ain default), live countdown,
+  3x2 grid, wird card, Daily Worship 2x2.
+- Learn: one search, category chips, 18 sourced lessons with reader + quiz,
+  14-book library with reading plans. Progress persisted.
+- Mushaf: full 604-page Madinah pagination embedded (114 surahs, 6236 ayahs),
+  1 page portrait / 2 landscape, index (surahs/juz/bookmarks), ayah search,
+  format sheet (Madinah / resizable text / optional translation off),
+  tap-ayah murattal streaming (Islamic Network CDN, stated in UI),
+  hifz mode: hidden ayahs, Arabic SFSpeechRecognizer reveal + manual fallback.
+- Worship: wird checklist + streak + 35-day heatmap, adhkar categories with
+  counters/haptics (morning/evening/after-prayer/sleep/...), tasbih,
+  live qibla compass (CoreLocation heading + location; Al Ain fallback
+  262.38°/1660.5km), dua journal (on-device CRUD), Ramadan manual preview.
+- Profile: 14 characters C artwork picker, stats, glass amount, font size,
+  real prayer notifications with صلّيت/بعد ١٠ دقائق actions, optional
+  tafsir/translation (off), share card, year harvest.
+- No Face ID, widget, Dynamic Island, Watch, Siri, alternate icons.
+  Village/games stay website-only. Assistant not restored.
 
-## Build (no Mac needed)
-GitHub Actions workflow is prepared at `.github/workflows/build-native.yml`
-**inside this folder**; to run it, copy it to the repo root
-`.github/workflows/build-native.yml`. It is path-filtered to `athar-native/**`
-so website/Vercel deploys are not triggered by app-only changes beyond the
-normal push. Recommendation: keep `athar-native/` in the existing repo for the
-sample (one upload), move to a separate repo before the full build so app
-commits never touch the website repo.
-
-Locally on a Mac: `brew install xcodegen && xcodegen generate && open Athar.xcodeproj`
-
-## Upload order (when approved)
-1. `athar-native/` folder (all files) in one commit.
-2. `.github/workflows/build-native.yml` at repo root last (triggers build).
-
-## Not yet
-Full Quran data, recitation, hifz mic, qibla, notifications, account/sync,
-glass setting function, night mode (removed until a proper solution),
-widget/Dynamic Island/subscriptions (official release).
+Build: GitHub Actions macos-15, XcodeGen, simulator screenshots for
+home/learn/mushaf/worship/profile/qibla/adhkar/journal on iPhone + iPad
+via `-atharScreen <name>` launch argument, unsigned IPA artifact.
+Upload order: content files first, workflow last.

@@ -14,7 +14,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.athar.noor.sample
         PRODUCT_NAME: Athar
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_UILaunchStoryboardName: ""
@@ -27,6 +27,11 @@ targets:
       path: Athar/Info.plist
       properties:
         CFBundleDisplayName: "أَثَر"
+        NSMicrophoneUsageDescription: "يستخدم أَثَر الميكروفون لتسميع الحفظ: تُخفى الآيات وتظهر كلماتها أثناء قراءتك."
+        NSSpeechRecognitionUsageDescription: "يستخدم أَثَر التعرف على الكلام بالعربية لمطابقة تسميعك مع نص المصحف وإظهار الكلمات."
+        NSLocationWhenInUseUsageDescription: "يستخدم أَثَر موقعك لحساب اتجاه القبلة ومسافتها بدقة من مكانك."
+        UIBackgroundModes:
+          - audio
         UIAppFonts:
           - ScheherazadeNew-400.ttf
         UILaunchScreen:
