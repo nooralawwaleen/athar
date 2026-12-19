@@ -398,7 +398,13 @@
     // three, so the four quarters balance around the walled centre.
     { id: "cairo", slug: "cairo", icon: "🌙", ar: "القاهرة", en: "Cairo",
       x: -6800, y: 7120, rx: 4900, ry: 3900, accent: 0x2456a8,
-      palette: [0xc9a44e, 0x4a7ab5, 0xd9962e, 0x2e6b8a, 0xb4653a] }
+      palette: [0xc9a44e, 0x4a7ab5, 0xd9962e, 0x2e6b8a, 0xb4653a] },
+    // Jerusalem (owner 2026-12-19 «أضف حي القدس بعد قفل التصويت»):
+    // fifth quarter due north on the cardinal avenue, same radii
+    // and same 10,160 map units from the centre as the other four.
+    { id: "jerusalem", slug: "jerusalem", icon: "🕌", ar: "القدس", en: "Jerusalem",
+      x: 1200, y: -9300, rx: 4900, ry: 3900, accent: 0xb8860b,
+      palette: [0xd9c49a, 0x8aa84e, 0xc9a44e, 0x2e8a7a, 0xe0d0a8] }
   ];
   function quarterNorm(q, x, y) {
     var dx = (x - q.x) / q.rx, dy = (y - q.y) / q.ry;
@@ -411,7 +417,8 @@
   }
   // Landmark footprints stay clear of tents (no overlap): central
   // plaza/monument, Baghdad's round wall band, Damascus old-souq
-  // street, Cordoba's river channel and Cairo's citadel terrace.
+  // street, Cordoba's river channel, Cairo's citadel terrace and
+  // Jerusalem's al-Aqsa terrace south of the Dome of the Rock plaza.
   function inQuarterLandmark(x, y) {
     for (var i = 0; i < QUARTERS.length; i++) {
       var q = QUARTERS[i];
@@ -428,6 +435,9 @@
         if (Math.abs(x - q.x) < 2700 && Math.abs(y - (q.y + 2465)) < 950)
           return true;
       } else if (q.id === "cairo") {
+        if (Math.abs(x - q.x) < 3000 && Math.abs(y - (q.y + 2300)) < 950)
+          return true;
+      } else if (q.id === "jerusalem") {
         if (Math.abs(x - q.x) < 3000 && Math.abs(y - (q.y + 2300)) < 950)
           return true;
       }
@@ -470,7 +480,11 @@
     // quarters; now it is the farm belt beyond the citadel.
     { x: -6600, y: 15800, rx: 3600, ry: 2400 },
     { x: 23200, y: 10800, rx: 3500, ry: 2300 },
-    { x: 1800, y: -11860, rx: 4000, ry: 2200 },
+    // North farm valley moved north of the Jerusalem quarter
+    // (2026-12-19): it sat inside the quarter ellipse, which would
+    // have left Jerusalem with far fewer tents than the others;
+    // now it is the farm belt beyond the quarter.
+    { x: 1800, y: -17200, rx: 4000, ry: 2200 },
     { x: 1200, y: 13340, rx: 4100, ry: 2300 }
   ];
   function inFarm(x, y) {
@@ -516,17 +530,18 @@
     // inside the wall (2)
     { id: "future-centre-ne", x: 2250, y: 60, rx: 520, ry: 420, zone: "centre" },
     { id: "future-centre-sw", x: 150, y: 1660, rx: 520, ry: 420, zone: "centre" },
-    // beside each Atlas quarter (4)
+    // beside each Atlas quarter (5)
     { id: "future-baghdad", x: 14200, y: -5400, rx: 900, ry: 1700, zone: "quarter" },
     { id: "future-damascus", x: -13800, y: -5400, rx: 2200, ry: 1700, zone: "quarter" },
     { id: "future-cordoba", x: 14200, y: 7120, rx: 900, ry: 1700, zone: "quarter" },
     { id: "future-cairo", x: -6800, y: 11800, rx: 2200, ry: 1100, zone: "quarter" },
+    { id: "future-jerusalem", x: 1200, y: -14800, rx: 2200, ry: 1100, zone: "quarter" },
     // near locked venues (3)
     { id: "future-harbour", x: -31600, y: 5200, rx: 2200, ry: 1500, zone: "venue" },
     { id: "future-equestrian", x: 34800, y: 5400, rx: 2200, ry: 1500, zone: "venue" },
     { id: "future-dar-shifa", x: 23800, y: -15800, rx: 2200, ry: 1500, zone: "venue" },
-    // mid-map open land between districts (4)
-    { id: "future-north", x: 1200, y: -8200, rx: 2000, ry: 1400, zone: "mid" },
+    // mid-map open land between districts (3; future-north became
+    // future-jerusalem when the quarter took the north, 2026-12-19)
     { id: "future-south", x: 1200, y: 9800, rx: 2000, ry: 1400, zone: "mid" },
     { id: "future-east", x: 23500, y: 860, rx: 2000, ry: 1400, zone: "mid" },
     { id: "future-west", x: -15200, y: 860, rx: 2000, ry: 1400, zone: "mid" },
@@ -575,6 +590,7 @@
     { id: "gate-damascus", ar: "بوابة دمشق", en: "Damascus Gate", x: -1880, y: -760, r: 2600 },
     { id: "gate-cordoba", ar: "بوابة قرطبة", en: "Cordoba Gate", x: 3480, y: 2680, r: 2600 },
     { id: "gate-cairo", ar: "بوابة القاهرة", en: "Cairo Gate", x: -1080, y: 2680, r: 2600 },
+    { id: "gate-jerusalem", ar: "بوابة القدس", en: "Jerusalem Gate", x: 1200, y: -700, r: 2600 },
     { id: "shamali", ar: "الحي الشمالي", en: "North Quarter", x: 1200, y: -14200, r: 6400 },
     { id: "janubi", ar: "الحي الجنوبي", en: "South Quarter", x: -4200, y: 21800, r: 6800 },
     { id: "sharqi", ar: "الحي الشرقي", en: "East Quarter", x: 26200, y: 9800, r: 6400 },
@@ -883,7 +899,7 @@
     var touring = false, tourStart = 0, tourBlend = null;
     // Cinematic tour (owner approved 2026-12-18): 20 seconds,
     // harbour -> monument -> Baghdad -> Damascus -> Cordoba ->
-    // Cairo -> centre.
+    // Cairo -> Jerusalem -> centre.
     // Any tap/drag/wheel stops it (bindPointer); reduced-motion
     // visitors get a still first frame instead of camera motion.
     var TOUR_MS = 20000;
@@ -891,6 +907,7 @@
       [-596, 2, 0, 160, 0.98, 0.55], [0, 2, 0, 104, 0.9, 1.35],
       [145, 2, -114, 116, 0.94, 2.2], [-145, 2, -114, 116, 0.94, 3.1],
       [145, 2, 114, 116, 0.94, 4.0], [-145, 2, 114, 116, 0.94, 4.9],
+      [0, 2, -185, 116, 0.94, 5.7],
       [0, 2, 0, 112, 0.925, 0.55 + Math.PI * 2]
     ];
     function setTour(on) {
@@ -1582,7 +1599,7 @@
     function buildWallAndAvenues(M) {
       var dummy = new THREE.Object3D();
       var rx = WALL.rx / WORLD_SCALE, rz = WALL.ry / WORLD_SCALE;
-      // gate angles: cardinal avenues + avenues to the 4 quarters
+      // gate angles: cardinal avenues + avenues to the 5 quarters
       var gates = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
       QUARTERS.forEach(function (q) {
         gates.push(Math.atan2((q.y - CITY.cy) / WALL.ry,
@@ -3167,7 +3184,8 @@
     // Atlas quarters (owner approved 2026-12-18): Baghdad's round
     // wall + green dome, Damascus Umayyad-style mosque + old souq
     // street, Cordoba red-and-white horseshoe arches + river bridge,
-    // Cairo al-Azhar hall + twin minarets + citadel terrace.
+    // Cairo al-Azhar hall + twin minarets + citadel terrace,
+    // Jerusalem Dome of the Rock + al-Aqsa hall on its esplanade.
     // Open quarters inside the ordinary tent census; tapping a
     // landmark opens its Atlas card in app.js (no fake quests).
     function buildAtlasQuarters(M) {
@@ -3398,6 +3416,67 @@
               mat(0x2456a8));
             pCap.position.set(px, 13.9, citZ); pCap.castShadow = true;
             lg.add(pCap);
+          });
+        } else if (q.id === "jerusalem") {
+          // Haram esplanade: raised stone platform, Dome of the Rock
+          // (octagonal turquoise-tiled drum, golden dome) at its
+          // heart, al-Aqsa prayer hall with lead-grey dome and
+          // arched portico on the southern terrace, olive trees.
+          // Architecture only, treated with respect.
+          box(30, 1.2, 19, mat(0xcbb489), 0, 0.6, -1, lg);
+          box(27, 1.2, 16.5, mat(0xe0cfa4), 0, 1.8, -1, lg);
+          for (var ji = -6; ji <= 6; ji++) // merlons on platform edge
+            box(1.1, 0.9, 0.5, mat(0xc9a45e), ji * 2.1, 2.85, 6.9, lg);
+          // octagonal drum with arched faces + gold band
+          cyl(5.4, 5.8, 4.8, 8, mat(0x1f7a8c), 0, 4.8, -2, lg);
+          cyl(5.75, 5.75, 0.55, 8, mat(0xc79a3b), 0, 7.35, -2, lg);
+          for (var ja = 0; ja < 8; ja++) {
+            var jang = ja / 8 * Math.PI * 2 + Math.PI / 8;
+            arch(lg, Math.sin(jang) * 5.55, 4.9, -2 + Math.cos(jang) * 5.55,
+              1.05, 0.2, 0xf7eed8, jang);
+          }
+          dome(lg, 0, 7.6, -2, 5.1, 0xd9a441); // golden dome
+          cyl(0.13, 0.13, 2.6, 8, M.gold, 0, 14.2, -2, lg);
+          var jFin = new THREE.Mesh(
+            new THREE.SphereGeometry(0.45, 12, 10), M.gold);
+          jFin.position.set(0, 15.7, -2); lg.add(jFin);
+          // corner turrets of the esplanade
+          [[-12.5, -8], [12.5, -8], [-12.5, 6], [12.5, 6]].forEach(function (pt) {
+            cyl(1.0, 1.2, 5.2, 8, mat(0xdcc39a), pt[0], 2.6, pt[1], lg);
+            dome(lg, pt[0], 5.2, pt[1], 1.25, 0x1f7a8c);
+          });
+          flat(lg, 24, 7, 0xd9c49a, 0, 11.5, 0.04); // courtyard walk
+          // Al-Aqsa hall south of the plaza (inside the 3,000-wide
+          // tent exclusion, like Cairo's citadel terrace).
+          var aqZ = 1350 / WORLD_SCALE;
+          flat(lg, 34, 9.5, 0xe0c794, 0, aqZ, 0.035);
+          box(26, 1.4, 8, mat(0xc9a45e), 0, 0.7, aqZ, lg);
+          box(17, 4.6, 7.5, mat(0xe3cf9f), 0, 3.7, aqZ, lg);
+          box(18, 0.65, 8.5, mat(0x8a653a), 0, 6.3, aqZ, lg);
+          dome(lg, 0, 6.6, aqZ, 3.6, 0x5a6a72); // lead-grey dome
+          cyl(0.11, 0.11, 2, 8, M.gold, 0, 11.2, aqZ, lg);
+          var aqFin = new THREE.Mesh(
+            new THREE.SphereGeometry(0.38, 12, 10), M.gold);
+          aqFin.position.set(0, 12.4, aqZ); lg.add(aqFin);
+          for (var qi = -3; qi <= 3; qi++) // arched portico
+            arch(lg, qi * 2.4, 3.6, aqZ - 3.85, 1.0, 0.2,
+              qi === 0 ? 0xb8860b : 0x1f7a8c);
+          // square minaret beside the hall
+          box(2.3, 13, 2.3, mat(0xdcc39a), 11.5, 6.5, aqZ - 1, lg);
+          box(3.1, 0.6, 3.1, mat(0xc79a3b), 11.5, 10.6, aqZ - 1, lg);
+          box(1.8, 2.4, 1.8, mat(0xe9d3a3), 11.5, 12.2, aqZ - 1, lg);
+          var jCap = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.6, 4),
+            mat(0x1f7a8c));
+          jCap.rotation.y = Math.PI / 4;
+          jCap.position.set(11.5, 14.7, aqZ - 1); jCap.castShadow = true;
+          lg.add(jCap);
+          // olive trees on the esplanade (trunk + silver-green crown)
+          [[-9, 3.5], [9, 3.5], [-9, -7.5], [9, -7.5]].forEach(function (pt) {
+            cyl(0.32, 0.45, 2.2, 7, mat(0x5d3d1e), pt[0], 3.4, pt[1], lg);
+            var crown = new THREE.Mesh(
+              new THREE.SphereGeometry(1.7, 12, 10), mat(0x6a8a4e));
+            crown.position.set(pt[0], 5.6, pt[1]);
+            crown.scale.y = 0.78; crown.castShadow = true; lg.add(crown);
           });
         }
         // palms + a few ambient figures (faceless, not presence)
