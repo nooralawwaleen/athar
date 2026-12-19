@@ -26,10 +26,26 @@ jobs:
           set -e
           mkdir -p app/www app/resources
           # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js home-d.js home-d.css pages-a-faithful.js pages-a-faithful.css hub-profile-a.js hub-profile-a.css dark-b.css fonts.css features-glass.js improvements-glass.js app-gate.js suggestions-glass.js liquid-glass.css profile-d.js profile-d.css; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js claims-plus.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js hub-onboarding.js content-pack.js books-reader.js audio-internal.js extras-search.js extras-settings.js extras-notify.js page-designs-a.js home-d.js home-d.css pages-a-faithful.js pages-a-faithful.css hub-profile-a.js hub-profile-a.css dark-b.css fonts.css features-glass.js improvements-glass.js app-gate.js suggestions-glass.js liquid-glass.css profile-d.js profile-d.css app-native.js app-native.css characters-c.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
           mkdir -p app/www/fonts && cp fonts/*.ttf app/www/fonts/ 2>/dev/null || true
+          # App/website separation: the repo index.html is the WEBSITE
+          # (no app script tags). Inject the app gate + characters C
+          # data into the BUNDLED copy only; classic scripts before
+          # </body> run before the deferred app.js, and app-gate.js
+          # loads the rest of the app layer in app mode only.
+          python3 - <<'ATHAR_INJECT'
+          path = "app/www/index.html"
+          html = open(path, encoding="utf-8").read()
+          assert "app-gate.js" not in html, "app gate already in index.html"
+          tags = ('<script src="app-gate.js"></script>\n'
+                  '<script src="characters-c.js"></script>\n')
+          assert "</body>" in html, "no </body> in bundled index.html"
+          html = html.replace("</body>", tags + "</body>", 1)
+          open(path, "w", encoding="utf-8").write(html)
+          print("APP GATE INJECTED into bundled index.html only")
+          ATHAR_INJECT
           # Bundle core content INSIDE the app (owner: size does not matter,
           # core content must work with no download). Downloaded at build
           # time from the same open sources, attribution file included.
@@ -209,6 +225,7 @@ jobs:
               "@capacitor/ios": "^6.2.0",
               "@capacitor/local-notifications": "^6.0.0",
               "@capacitor/app": "^6.0.0",
+              "@capacitor/haptics": "^6.0.0",
               "@capacitor/splash-screen": "^6.0.0",
               "@capacitor/status-bar": "^6.0.0"
             },
