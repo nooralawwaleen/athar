@@ -32,7 +32,8 @@
   } catch (e) {}
   document.documentElement.setAttribute("data-glass", glass);
   ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css",
-   "liquid-glass.css", "profile-d.css", "app-native.css", "app-quality.css"]
+   "liquid-glass.css", "profile-d.css", "app-native.css", "app-quality.css",
+   "app-rebuild.css", "app-final-c.css"]
     .forEach(function (href) {
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.href = href;
@@ -74,7 +75,7 @@
   ["app-shell.js", "hub-onboarding.js", "page-designs-a.js", "home-d.js",
    "pages-a-faithful.js", "hub-profile-a.js", "features-glass.js",
    "improvements-glass.js", "suggestions-glass.js", "profile-d.js",
-   "app-native.js", "app-quality.js"].forEach(function (src) {
+   "app-native.js", "app-quality.js", "app-rebuild.js", "app-final-c.js"].forEach(function (src) {
     var s = document.createElement("script");
     s.src = src;
     s.async = false;

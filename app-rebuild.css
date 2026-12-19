@@ -1,0 +1,322 @@
+/* ATHAR app rebuild layer — APP MODE ONLY (loaded last by app-gate.js).
+   Owner device verdict 2026-12-19: graphics weak, three searches,
+   night mode broken, mushaf not as approved, iPad sidebar huge and
+   floating over sheets, header buttons overlapping, player covering
+   content, rainbow glows = website feel. This layer rebuilds the
+   app screens as app screens: calm navy/white/gold identity (Home D),
+   clean OLED night (B), slim iPad sidebar, one search, premium icon
+   medallions, mushaf full page C + two-page spread in landscape.
+   Website never receives this file. */
+
+html.athar-app{
+  --rb-navy:#14264C; --rb-navy2:#1D3565; --rb-deep:#0B1730;
+  --rb-gold:#B98A2F; --rb-gold2:#E9CE8C; --rb-ink:#16233C;
+  --rb-muted:#5B6B87; --rb-line:rgba(20,38,76,.12);
+  --rb-bg:#F5F7FB; --rb-card:#FFFFFF;
+  --rb-side:88px;
+  --g-hero:linear-gradient(150deg,#1D3565,#0B1730);
+}
+/* ---- calm identity background: no rainbow mesh/glows ---- */
+html.athar-app body.app-mode{
+  background:linear-gradient(180deg,#FFFFFF 0,#F5F7FB 240px,#F5F7FB 100%)!important;
+  color:var(--rb-ink);
+}
+html.athar-app body.app-mode::before,
+html.athar-app body.app-mode::after{display:none!important;content:none!important}
+html[data-theme="dark"].athar-app body.app-mode{background:#000!important;color:#F2F5FA}
+
+/* ---- cards/tiles: solid app surfaces, glass amount still applies ---- */
+html.athar-app body.app-mode :is(.card,.hub-tile,.hpa-tile,.tile,.home-tile,.pt-row,.cp-card,.pd-stats,.pd-rows,.hd-hadith,.hd-articles){
+  background:var(--g-card)!important;
+  border:1px solid var(--rb-line)!important;
+  box-shadow:0 10px 28px rgba(20,38,76,.09),inset 0 1px 0 rgba(255,255,255,var(--g-shine))!important;
+  border-radius:24px!important;
+}
+html.athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile){
+  min-height:118px;padding:18px 14px!important;gap:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+}
+html.athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile) :is(b,strong,h3,h4){
+  font-size:17px!important;font-weight:800;color:var(--rb-ink);line-height:1.35}
+html.athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile) :is(small,p,.sub){
+  font-size:13px!important;color:var(--rb-muted)!important;line-height:1.55}
+/* premium icon medallion: navy disc, gold glyph — never a broken square */
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic),
+html.athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile)>.athar-ic:first-child,
+html.athar-app body.app-mode .rb-ic{
+  width:52px;height:52px;flex:none;border-radius:18px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep));
+  border:1px solid rgba(233,206,140,.55);
+  box-shadow:0 8px 18px rgba(11,23,48,.28),inset 0 1px 0 rgba(255,255,255,.25);
+  color:var(--rb-gold2)!important;font-size:24px;line-height:1;
+}
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic) .athar-ic{
+  width:27px;height:27px;display:inline-flex}
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic) svg,
+html.athar-app body.app-mode .rb-ic svg{width:27px;height:27px;display:block}
+html.athar-app body.app-mode .pd-row>.athar-ic:first-child{
+  width:40px;height:40px;border-radius:13px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep));
+  border:1px solid rgba(233,206,140,.55);color:var(--rb-gold2)!important}
+html.athar-app body.app-mode .pd-row>.athar-ic:first-child svg{width:21px;height:21px}
+/* any stray emoji-only icon slot gets the medallion too */
+html.athar-app body.app-mode :is(.tile-ic,.hub-ic,.ho-ic){color:var(--rb-gold2)!important}
+
+/* ---- section headers: tight, no giant gaps ---- */
+html.athar-app body.app-mode :is(.ho-group,.hpa-group){margin:22px auto 0!important}
+html.athar-app body.app-mode :is(.ho-group>h3,.hpa-group>h3,.hub-group-title){
+  font-size:20px!important;font-weight:800;color:var(--rb-ink);margin:0 2px 12px!important}
+html.athar-app body.app-mode section.page>h2:first-of-type{margin-top:6px!important}
+html.athar-app body.app-mode section.page>.sub{color:var(--rb-muted)!important}
+
+/* ---- search field: one, app-style ---- */
+html.athar-app body.app-mode :is(.hpa-search,.hub-search,.sc-search,.xs-search){
+  background:#fff!important;border:1px solid var(--rb-line)!important;
+  border-radius:18px!important;box-shadow:0 8px 22px rgba(20,38,76,.08)!important;
+  min-height:54px;
+}
+html.athar-app body.app-mode :is(.hpa-search,.hub-search) input{
+  background:transparent!important;border:0!important;color:var(--rb-ink)!important}
+
+/* ---- header buttons: side by side, >=44, never overlapping ---- */
+html.athar-app body.app-mode .hd-top-actions{
+  display:flex!important;align-items:center;gap:8px;margin-inline-start:auto}
+html.athar-app body.app-mode .hd-city-pill{
+  display:inline-flex!important;align-items:center;gap:6px;min-height:44px!important;
+  padding:6px 14px!important;border-radius:999px;font-weight:800;font-size:14px!important;
+  color:var(--rb-navy)!important;background:#fff!important;border:1px solid var(--rb-line)!important;
+  box-shadow:0 6px 16px rgba(20,38,76,.10)!important;white-space:nowrap}
+html.athar-app body.app-mode .hd-city-pill svg{width:17px;height:17px;color:var(--rb-gold)}
+html.athar-app body.app-mode :is(.hd-icon-btn,.athar-theme-btn,.app-topbar-profile){
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:none;border-radius:999px!important;display:inline-flex!important;
+  align-items:center;justify-content:center;
+  background:#fff!important;border:1px solid var(--rb-line)!important;
+  box-shadow:0 6px 16px rgba(20,38,76,.10)!important;color:var(--rb-navy)!important;
+  font-size:19px;line-height:1;padding:0!important}
+html.athar-app body.app-mode .app-topbar{gap:8px}
+html.athar-app body.app-mode .athar-theme-btn{margin-inline-start:auto}
+
+/* ---- iPad landscape: slim useful sidebar, content never under it ---- */
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.app-mode .bottom-nav{
+    width:var(--rb-side)!important;inset-inline:auto!important;
+    right:12px!important;left:auto!important;transform:none!important;
+    top:12px!important;bottom:12px!important;min-height:0!important;
+    flex-direction:column!important;justify-content:center;gap:6px;
+    padding:14px 8px!important;border-radius:28px!important;
+  }
+  html[dir="ltr"].athar-app body.app-mode .bottom-nav{left:12px!important;right:auto!important}
+  html.athar-app body.app-mode .bottom-nav a{min-height:66px!important;border-radius:20px!important;flex:none}
+  html.athar-app body.app-mode .bottom-nav a small{font-size:11.5px}
+  html.athar-app body.app-mode main{padding-inline-end:calc(var(--rb-side) + 28px)}
+  html[dir="ltr"].athar-app body.app-mode main{padding-inline-end:20px;padding-inline-start:calc(var(--rb-side) + 28px)}
+  html.athar-app body.app-mode :is(.app-topbar,.hd-topbar){
+    inset-inline-end:calc(var(--rb-side) + 24px)!important}
+  html.athar-app body.app-mode .hd-topbar{left:auto!important;transform:none!important;
+    inset-inline-start:20px!important;width:auto!important}
+  html.athar-app body.app-mode .section,
+  html.athar-app body.app-mode #home,
+  html.athar-app body.app-mode .hd-wrap{max-width:1120px!important;margin-inline:auto}
+  /* mushaf spread uses the full width incl. under sidebar zone edge */
+  html.athar-app body.app-mode.rb-mushaf main{padding-inline-end:calc(var(--rb-side) + 20px)}
+}
+/* iPad portrait: centered floating tab bar (existing) + roomier content */
+@media(min-width:768px) and (orientation:portrait){
+  html.athar-app body.app-mode .section,
+  html.athar-app body.app-mode .hd-wrap{max-width:920px!important;margin-inline:auto}
+}
+
+/* ---- sheets/dialogs: always above sidebar, centered, unclipped ---- */
+html.athar-app body.app-mode :is(.ho-overlay,.modal,.aq-sheet-back,.pd-sheet-backdrop,
+  .an-context-backdrop,.ai-overlay,.an-sheet-backdrop){
+  z-index:400!important;position:fixed!important;inset:0!important}
+html.athar-app body.app-mode :is(.ho-modal,.modal .modal-box,.aq-sheet,.an-sheet,.pd-sheet){
+  max-width:min(640px,calc(100vw - 32px))!important;box-sizing:border-box;
+  margin-inline:auto!important;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:768px){
+  html.athar-app body.app-mode :is(.ho-overlay,.modal,.aq-sheet-back){
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    padding:24px!important;box-sizing:border-box}
+  html.athar-app body.app-mode :is(.ho-overlay[hidden],.modal.hidden){display:none!important}
+}
+
+/* ---- mini player: floats above tab bar/sidebar, reserves scroll room ---- */
+html.athar-app body.app-mode .hf-player{
+  z-index:120!important;left:14px!important;right:14px!important;
+  bottom:calc(var(--an-tab-h) + 24px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep))!important;
+  border:1px solid rgba(233,206,140,.45);border-radius:22px!important;
+  box-shadow:0 18px 40px rgba(11,23,48,.38)!important;padding:10px 14px!important;
+  max-width:640px;margin-inline:auto}
+html.athar-app body.app-mode .hf-player button{
+  width:44px!important;height:44px!important;background:rgba(233,206,140,.18)!important;color:var(--rb-gold2)!important}
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.app-mode .hf-player{
+    right:calc(var(--rb-side) + 28px)!important;left:20px!important;bottom:20px!important}
+  html[dir="ltr"].athar-app body.app-mode .hf-player{
+    left:calc(var(--rb-side) + 28px)!important;right:20px!important}
+}
+html.athar-app body.rb-player-on main{
+  padding-bottom:calc(var(--an-tab-h) + 130px + env(safe-area-inset-bottom))!important}
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.rb-player-on main{padding-bottom:130px!important}
+}
+
+/* ---- night B: clean OLED, real contrast, no coloured glows ---- */
+html[data-theme="dark"].athar-app{
+  --rb-ink:#F2F5FA; --rb-muted:#A9B6CC; --rb-line:rgba(255,255,255,.14);
+  --g-card:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  --g-tile:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
+  --g-bar:linear-gradient(180deg,rgba(28,30,36,.72),rgba(8,8,10,.60));
+  --g-hero:linear-gradient(150deg,#16294F,#050B1C);
+}
+html[data-theme="dark"].athar-app body.app-mode :is(.card,.hub-tile,.hpa-tile,.tile,.home-tile,.pd-stats,.pd-rows,.hd-hadith,.hd-articles){
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html[data-theme="dark"].athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile) :is(b,strong,h3,h4){color:#F2F5FA}
+html[data-theme="dark"].athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile) :is(small,p,.sub),
+html[data-theme="dark"].athar-app body.app-mode section.page>.sub{color:#A9B6CC!important}
+html[data-theme="dark"].athar-app body.app-mode :is(.hpa-search,.hub-search,.sc-search,.xs-search){
+  background:#101216!important;border-color:rgba(255,255,255,.16)!important;box-shadow:none!important}
+html[data-theme="dark"].athar-app body.app-mode :is(.hpa-search,.hub-search) input{color:#F2F5FA!important}
+html[data-theme="dark"].athar-app body.app-mode :is(.hd-icon-btn,.athar-theme-btn,.app-topbar-profile,.hd-city-pill){
+  background:#14171E!important;border-color:rgba(255,255,255,.16)!important;color:#F2F5FA!important;box-shadow:none!important}
+html[data-theme="dark"].athar-app body.app-mode .bottom-nav{
+  background:var(--g-bar)!important;border-color:rgba(255,255,255,.16)!important}
+html[data-theme="dark"].athar-app body.app-mode section.page>h2:first-of-type,
+html[data-theme="dark"].athar-app body.app-mode :is(.ho-group>h3,.hpa-group>h3){color:#F2F5FA!important}
+html[data-theme="dark"].athar-app body.app-mode .hd-weekday{color:#F2F5FA!important}
+
+/* ---- profile: simple, no giant empty column ---- */
+html.athar-app body.app-mode #profile.pd-simple{max-width:1060px;margin-inline:auto}
+html.athar-app body.app-mode .pd-head{gap:16px;align-items:center}
+html.athar-app body.app-mode .pd-edit{margin-inline-start:auto;flex:none}
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.app-mode .pd-dash{
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+    grid-template-areas:"head head" "stats rows" "cta rows" "heat rows";
+    gap:16px;align-items:start}
+}
+
+/* ---- mushaf C: full page portrait; two-page spread landscape ---- */
+html.athar-app body.app-mode .qr-wrap{max-width:820px;margin-inline:auto}
+html.athar-app body.app-mode .paf-page{max-width:780px;margin-inline:auto}
+html.athar-app body.app-mode .paf-flow{text-align:justify}
+html.athar-app body.app-mode .paf-q-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:16px auto 8px;padding:8px 12px;border-radius:999px;max-width:520px;
+  background:var(--g-bar);border:1px solid var(--rb-line);
+  -webkit-backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat));
+  backdrop-filter:blur(var(--g-blur-bar)) saturate(var(--g-sat));
+  box-shadow:0 14px 34px rgba(20,38,76,.20)}
+html.athar-app body.app-mode .paf-q-bar button{min-width:44px;min-height:44px;border-radius:999px}
+@media(min-width:900px) and (orientation:landscape){
+  /* two-page spread: RTL columns read right page then left page,
+     centre spine, page frame fills the width */
+  html.athar-app body.app-mode .qr-wrap{max-width:1160px}
+  html.athar-app body.app-mode .paf-page{max-width:1160px;
+    background:linear-gradient(90deg,#F1E6CC 0,#FFFDF6 4%,#FFFDF6 47%,
+      #E7D9B8 49.6%,#C9B37E 50%,#E7D9B8 50.4%,#FFFDF6 53%,#FFFDF6 96%,#F1E6CC 100%)!important;
+    padding:36px 48px 50px!important}
+  html[data-theme="dark"].athar-app body.app-mode .paf-page{
+    background:linear-gradient(90deg,#0A0A0A 0,#000 47%,#1C1C1E 50%,#000 53%,#0A0A0A 100%)!important}
+  html.athar-app body.app-mode .paf-flow{
+    column-count:2;column-gap:72px;column-rule:1px solid rgba(185,138,47,.35)}
+  html.athar-app body.app-mode .paf-flow .qr-ayah{break-inside:avoid}
+  html.athar-app body.app-mode .qr-ayah-text{font-size:clamp(22px,2.4vw,29px)!important}
+}
+html.athar-app body.app-mode .paf-page,
+html.athar-app body.app-mode .qr-page{
+  background:#FFFDF6!important;border:1px solid rgba(185,138,47,.45)!important;
+  border-radius:10px!important;box-shadow:0 16px 44px rgba(20,38,76,.16)!important;
+  padding:34px 30px 44px!important;box-sizing:border-box}
+html[data-theme="dark"].athar-app body.app-mode :is(.paf-page,.qr-page){
+  background:#000!important;border-color:rgba(233,206,140,.35)!important}
+html.athar-app body.app-mode .qr-ayah-text{
+  font-size:clamp(24px,4.6vw,34px)!important;line-height:2.15!important}
+html.athar-app body.app-mode .paf-q-bar{
+  position:sticky;bottom:calc(var(--an-tab-h) + 20px);z-index:30;
+  transition:opacity .25s ease,transform .25s ease}
+html.athar-app body.app-mode.rb-tools-hidden .paf-q-bar{
+  opacity:0;pointer-events:none;transform:translateY(14px)}
+/* spread: JS clones the next page beside the current (RTL: current right) */
+html.athar-app body.app-mode .rb-spread{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;direction:rtl;
+  max-width:1180px;margin-inline:auto;align-items:stretch}
+html.athar-app body.app-mode .rb-spread>.rb-page{
+  background:#FFFDF6;border:1px solid rgba(185,138,47,.45);
+  padding:30px 34px 46px;box-sizing:border-box;position:relative;
+  box-shadow:0 16px 44px rgba(20,38,76,.16)}
+html.athar-app body.app-mode .rb-spread>.rb-page:first-child{
+  border-radius:4px 14px 14px 4px;border-inline-end:0;
+  background:linear-gradient(90deg,#F3EAD2,#FFFDF6 12%)}
+html.athar-app body.app-mode .rb-spread>.rb-page:last-child{
+  border-radius:14px 4px 4px 14px;
+  background:linear-gradient(270deg,#F3EAD2,#FFFDF6 12%)}
+html[data-theme="dark"].athar-app body.app-mode .rb-spread>.rb-page{background:#000}
+html.athar-app body.app-mode .rb-page .qr-ayah-text{font-size:clamp(21px,2.5vw,29px)!important}
+html.athar-app body.app-mode .rb-page-num{
+  position:absolute;bottom:14px;inset-inline:0;text-align:center;
+  font-family:"Scheherazade New",serif;color:var(--rb-gold);font-size:17px}
+html.athar-app body.app-mode .rb-surah-head{
+  text-align:center;font-family:"Scheherazade New",serif;font-size:27px;
+  color:var(--rb-navy);border:1px solid rgba(185,138,47,.6);border-radius:12px;
+  padding:8px 10px;margin:0 0 18px;background:rgba(233,206,140,.16)}
+html[data-theme="dark"].athar-app body.app-mode .rb-surah-head{color:var(--rb-gold2)}
+
+/* ---- qibla: calm card, big dial ---- */
+html.athar-app body.app-mode .qa-card{
+  background:var(--g-card)!important;border:1px solid var(--rb-line)!important;
+  border-radius:28px!important;box-shadow:0 14px 36px rgba(20,38,76,.12)!important;
+  max-width:720px;margin-inline:auto;padding:26px 22px!important}
+html[data-theme="dark"].athar-app body.app-mode .qa-card{border-color:rgba(255,255,255,.14)!important}
+
+/* ---- sadaqah/dedication card preview: app identity frame ---- */
+html.athar-app body.app-mode #msCanvas{
+  border-radius:22px;box-shadow:0 20px 48px rgba(11,23,48,.30);
+  max-width:min(520px,100%);height:auto}
+
+/* ---- rebuild pass 2: medallions must win over older tile styles ---- */
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic),
+html.athar-app body.app-mode :is(.hub-tile,.hpa-tile,.home-tile,.hd-tile)>.athar-ic:first-child{
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep))!important;
+  color:var(--rb-gold2)!important;border:1px solid rgba(233,206,140,.55)!important;
+  width:54px!important;height:54px!important;border-radius:19px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic) .athar-ic{
+  color:var(--rb-gold2)!important;width:28px;height:28px}
+/* top-bar actions grouped at the inline end, never centre/clipped */
+html.athar-app body.app-mode .app-topbar-profile{
+  position:fixed!important;top:calc(5px + env(safe-area-inset-top));
+  inset-inline-end:14px;z-index:97;margin:0!important}
+html.athar-app body.app-mode .athar-theme-btn{
+  position:fixed!important;top:calc(5px + env(safe-area-inset-top));
+  inset-inline-end:66px;z-index:97;margin:0!important}
+html.athar-app body.app-mode.an-on-home .app-topbar-profile{display:none!important}
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.app-mode .bottom-nav::before{
+    content:"✦";color:var(--rb-gold);font-size:22px;line-height:1;
+    margin-bottom:10px;text-align:center}
+  html.athar-app body.app-mode :is(.ho-group-grid,.hpa-group-grid){
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;
+    gap:14px!important}
+}
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic) svg{
+  stroke:var(--rb-gold2)!important;color:var(--rb-gold2)!important}
+html.athar-app body.app-mode.an-on-home .athar-theme-btn{display:none!important}
+@media(min-width:900px) and (orientation:landscape){
+  html.athar-app body.app-mode .qr-wrap{max-width:min(1160px,calc(100vw - var(--rb-side) - 72px))!important}
+  html.athar-app body.app-mode .paf-page{max-width:100%!important;width:100%}
+}
+/* qibla + dedication pages in app identity, not old emerald site */
+html.athar-app body.app-mode :is(.qa-card,.ms-card) :is(h2,h3,h4,label){color:var(--rb-navy)!important}
+html[data-theme="dark"].athar-app body.app-mode :is(.qa-card,.ms-card) :is(h2,h3,h4,label){color:#F5EFE0!important}
+html.athar-app body.app-mode .qa-bearing b,html.athar-app body.app-mode .qa-status{color:var(--rb-navy)!important}
+html.athar-app body.app-mode .ms-hero,html.athar-app body.app-mode .ms-ded-head{
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep))!important}
+html.athar-app body.app-mode .ms-chip.on,html.athar-app body.app-mode .qa-btn.primary{
+  background:linear-gradient(150deg,var(--rb-navy2),var(--rb-deep))!important;color:#F5EFE0!important}
+html.athar-app body.app-mode .pd-edit{margin-inline-start:18px!important}

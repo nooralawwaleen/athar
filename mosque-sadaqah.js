@@ -765,11 +765,11 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    /* خلفية زمردية متدرجة + توهج ذهبي علوي */
+    /* خلفية كحلية بهوية التطبيق + توهج ذهبي علوي */
     var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0D5C4C");
-    bg.addColorStop(0.55, "#07382F");
-    bg.addColorStop(1, "#04231E");
+    bg.addColorStop(0, "#1D3565");
+    bg.addColorStop(0.55, "#14264C");
+    bg.addColorStop(1, "#0B1730");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
     var glow = ctx.createRadialGradient(W / 2, 190, 40, W / 2, 190, 640);
@@ -864,7 +864,7 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = "#174F4A";
+    ctx.fillStyle = "#14264C";
     ctx.font = "700 46px Amiri, serif";
     var duaLines = wrapLines(ctx, dua.ar, W - 380);
     var lineH = duaLines.length > 3 ? 66 : 78;

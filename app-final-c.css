@@ -1,0 +1,390 @@
+/* ATHAR FINAL C — app mode only, loaded LAST. Identity C: light grey,
+   deep navy, ONE gold detail, white cards, thin navy icons, simple. */
+html.athar-app{--fc-bg:#f2f4f7;--fc-card:#fff;--fc-navy:#14264c;--fc-ink:#1b2a47;
+--fc-mut:#6b7890;--fc-line:#e2e7ef;--fc-gold:#b98a2f;--fc-soft:#eef1f6}
+html.athar-app body{background:var(--fc-bg)!important;color:var(--fc-ink);
+font-family:-apple-system,"SF Arabic",system-ui,sans-serif!important}
+html.athar-app main{background:var(--fc-bg)!important}
+html.athar-app main::before,html.athar-app main::after,
+html.athar-app body::before,html.athar-app body::after{background:none!important;box-shadow:none!important}
+/* generic cards/tiles: white, thin border, no navy medallions, no glow */
+html.athar-app .home-tile,html.athar-app .hub-tile,html.athar-app .hpa-tile,
+html.athar-app .tile,html.athar-app .card,html.athar-app .qr-card,
+html.athar-app .qr-surah,html.athar-app .qr-result{
+background:var(--fc-card)!important;border:1px solid var(--fc-line)!important;
+border-radius:18px!important;box-shadow:none!important;color:var(--fc-ink)!important}
+html.athar-app .athar-ic,html.athar-app .home-tile-ic,html.athar-app .hd-tile-ic,
+html.athar-app .hpa-tile-ic,html.athar-app .hub-tile-ic{
+background:var(--fc-soft)!important;color:var(--fc-navy)!important;
+border:0!important;box-shadow:none!important;border-radius:50%!important}
+html.athar-app .athar-ic svg,html.athar-app .home-tile-ic svg{stroke:var(--fc-navy)}
+html.athar-app h1,html.athar-app h2,html.athar-app h3{color:var(--fc-navy);
+font-family:-apple-system,"SF Arabic",system-ui,sans-serif!important}
+html.athar-app .section>p,html.athar-app .page-sub,html.athar-app small{color:var(--fc-mut)}
+/* sidebar / tab bar: slim white, active = light pill + gold dot */
+html.athar-app .bottom-nav{background:rgba(255,255,255,.96)!important;
+border:1px solid var(--fc-line)!important;box-shadow:0 4px 18px rgba(20,38,76,.06)!important;
+backdrop-filter:blur(14px)}
+html.athar-app .bottom-nav a{color:var(--fc-mut)!important}
+html.athar-app .bottom-nav a.active,html.athar-app .bottom-nav a[aria-current]{
+color:var(--fc-navy)!important;background:var(--fc-soft)!important;border-radius:14px}
+html.athar-app .bottom-nav a.active::after{content:"";display:block;width:5px;height:5px;
+border-radius:50%;background:var(--fc-gold);margin:2px auto 0}
+/* top app bar buttons: white circles */
+html.athar-app .app-topbar{background:transparent!important;box-shadow:none!important;border:0!important}
+html.athar-app .athar-theme-btn,html.athar-app .athar-theme-btn-top{
+background:#fff!important;border:1px solid var(--fc-line)!important;color:var(--fc-navy)!important;box-shadow:none!important}
+/* ---------- HOME = C exactly ---------- */
+html.athar-app .hd-brand,html.athar-app .hd-basmala,html.athar-app .hd-bottom-row,
+html.athar-app .hd-section-head{display:none!important}
+html.athar-app .hd-wrap{max-width:1060px;margin:0 auto;padding:10px 22px 30px}
+html.athar-app .hd-topbar{display:flex;justify-content:flex-end;min-height:48px}
+html.athar-app .hd-top-actions{display:flex;gap:10px;align-items:center}
+html.athar-app .hd-icon-btn{width:46px;height:46px;border-radius:50%;background:#fff;
+border:1px solid var(--fc-line);display:grid;place-items:center;color:var(--fc-navy)}
+html.athar-app .fc-greet{text-align:center;margin:-44px 0 18px}
+html.athar-app .fc-greet h1{font-size:34px;margin:0;font-weight:800}
+html.athar-app .fc-greet p{margin:4px 0 0;color:var(--fc-mut);font-size:15px}
+html.athar-app .hd-date-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:2px}
+html.athar-app .hd-weekday{font-size:15px;color:var(--fc-navy)}
+html.athar-app .hd-hijri{display:block;color:var(--fc-mut);font-size:13px}
+html.athar-app .hd-city-pill{display:inline-flex;gap:5px;align-items:center;color:var(--fc-mut);
+text-decoration:none;font-size:14px;background:none;border:0;padding:4px}
+html.athar-app .hd-prayer-card{display:flex;align-items:center;gap:18px;background:#fff!important;
+border:1px solid var(--fc-line);border-radius:22px;padding:26px 30px;margin:14px 0;
+text-decoration:none;color:var(--fc-navy);position:relative;box-shadow:none!important}
+html.athar-app .hd-prayer-info{flex:0 0 auto;text-align:right}
+html.athar-app .hd-prayer-label{color:var(--fc-mut);font-size:14px}
+html.athar-app .hd-prayer-label::after{content:"";display:block;width:34px;height:3px;
+background:var(--fc-gold);border-radius:2px;margin-top:6px}
+html.athar-app .hd-prayer-name{display:block;font-size:44px;font-weight:800;line-height:1.25}
+html.athar-app .hd-prayer-meta{color:var(--fc-mut);font-size:15px}
+html.athar-app .hd-remain-pill{display:none!important}
+html.athar-app .fc-count{flex:1;text-align:center}
+html.athar-app .fc-count b{font-size:56px;font-weight:800;letter-spacing:1px;color:var(--fc-navy);
+font-variant-numeric:tabular-nums}
+html.athar-app .fc-count .fc-units{display:flex;justify-content:center;gap:44px;color:var(--fc-mut);font-size:13px}
+html.athar-app .fc-count small{display:block;color:var(--fc-mut);margin-top:6px}
+html.athar-app .hd-ring{flex:0 0 auto;width:118px;height:118px;position:relative}
+html.athar-app .hd-ring svg{width:118px;height:118px;transform:rotate(-90deg)}
+html.athar-app .hd-ring-track{fill:none;stroke:var(--fc-soft);stroke-width:5}
+html.athar-app .hd-ring-arc{fill:none;stroke:var(--fc-navy);stroke-width:5;stroke-linecap:round}
+html.athar-app .hd-ring-txt{display:none!important}
+html.athar-app .hd-mosque{position:absolute;inset:0;margin:auto;width:64px;height:auto;opacity:.95}
+html.athar-app .hd-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 16px}
+html.athar-app .hd-strip-item{background:#fff;border:1px solid var(--fc-line);border-radius:16px;
+padding:14px 4px;text-align:center;text-decoration:none;color:var(--fc-navy);
+display:flex;flex-direction:column;align-items:center;gap:5px}
+html.athar-app .hd-strip-item b{font-variant-numeric:tabular-nums}
+html.athar-app .hd-strip-item.is-next{background:var(--fc-navy);color:#fff;border-color:var(--fc-navy)}
+html.athar-app .hd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+html.athar-app .hd-tile{background:#fff;border:1px solid var(--fc-line);border-radius:18px;
+padding:22px 12px;text-align:center;text-decoration:none;color:var(--fc-navy);
+display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+html.athar-app .hd-tile-ic{width:56px;height:56px;display:grid;place-items:center}
+html.athar-app .hd-tile-ic svg{width:28px;height:28px}
+html.athar-app .hd-tile strong{font-size:19px}
+html.athar-app .hd-tile small{font-size:13px}
+html.athar-app .hd-chev{position:absolute;inset-inline-end:12px;top:50%;width:16px;color:var(--fc-mut)}
+@media(max-width:700px){html.athar-app .hd-tiles{grid-template-columns:repeat(2,1fr)}
+html.athar-app .hd-strip{grid-template-columns:repeat(3,1fr)}
+html.athar-app .fc-count b{font-size:38px}html.athar-app .hd-prayer-name{font-size:32px}
+html.athar-app .hd-ring{width:84px;height:84px}html.athar-app .hd-ring svg{width:84px;height:84px}
+html.athar-app .hd-mosque{width:46px}html.athar-app .fc-greet h1{font-size:27px}}
+/* ---------- LEARN A / WORSHIP C: chips + list rows ---------- */
+html.athar-app .fc-chips{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+html.athar-app .fc-chip{border:1px solid var(--fc-line);background:#fff;color:var(--fc-navy);
+border-radius:999px;padding:10px 20px;font:inherit;font-weight:700;min-height:44px;cursor:pointer}
+html.athar-app .fc-chip.on{background:var(--fc-navy);color:#fff;border-color:var(--fc-navy)}
+html.athar-app .fc-chip.on::after{content:" •";color:var(--fc-gold)}
+html.athar-app .fc-list .home-tile,html.athar-app .fc-list .hub-tile{
+display:flex!important;flex-direction:row!important;align-items:center;gap:14px;
+text-align:right;padding:16px 18px!important;min-height:76px}
+html.athar-app .fc-list{display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important}
+@media(max-width:760px){html.athar-app .fc-list{grid-template-columns:1fr}}
+html.athar-app .fc-list .athar-ic,html.athar-app .fc-list .home-tile-ic{
+width:52px;height:52px;flex:0 0 auto;display:grid;place-items:center}
+html.athar-app .fc-list strong{font-size:18px;color:var(--fc-navy)}
+html.athar-app .fc-prog{height:5px;background:var(--fc-soft);border-radius:3px;margin-top:8px;overflow:hidden}
+html.athar-app .fc-prog i{display:block;height:100%;background:var(--fc-gold);border-radius:3px}
+/* wird checklist (worship C) */
+html.athar-app .fc-wird{background:#fff;border:1px solid var(--fc-line);border-radius:20px;
+padding:20px 22px;margin:14px 0}
+html.athar-app .fc-wird h3{margin:0 0 4px;font-size:21px}
+html.athar-app .fc-wird .fc-prog{height:8px;margin:12px 0 6px}
+html.athar-app .fc-wird-row{display:flex;align-items:center;gap:12px;padding:13px 2px;
+border-top:1px solid var(--fc-line);text-decoration:none;color:var(--fc-ink);min-height:52px}
+html.athar-app .fc-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--fc-line);
+display:grid;place-items:center;color:#fff;flex:0 0 auto;background:#fff;cursor:pointer;font-size:15px}
+html.athar-app .fc-wird-row.done .fc-check{background:var(--fc-navy);border-color:var(--fc-navy)}
+html.athar-app .fc-wird-row.done .fc-wird-t{color:var(--fc-mut);text-decoration:line-through}
+html.athar-app .fc-wird-row small{margin-inline-start:auto}
+/* ---------- PROFILE A ---------- */
+html.athar-app .pd-wrap,html.athar-app [data-page="profile"] .card{box-shadow:none!important}
+html.athar-app .pd-stats,html.athar-app .pd-list{background:#fff!important;
+border:1px solid var(--fc-line)!important;border-radius:18px!important;box-shadow:none!important}
+html.athar-app .pd-row-ic{background:var(--fc-soft)!important;color:var(--fc-navy)!important}
+/* ---------- MUSHAF natural printed ---------- */
+html.athar-app body.rb-mushaf main{background:#e9ebef!important}
+html.athar-app .paf-q-top,html.athar-app .qr-hint,html.athar-app .paf-surah-meta,
+html.athar-app .qr-attrib{display:none!important}
+html.athar-app .qr-wrap{max-width:none!important}
+html.athar-app .paf-page{background:#fff!important;border:0!important;border-radius:0!important;
+box-shadow:0 2px 22px rgba(20,38,76,.10);max-width:880px;margin:0 auto;
+padding:26px 44px 40px!important;position:relative}
+html.athar-app .paf-page::before,html.athar-app .paf-page::after{display:none!important}
+html.athar-app .fc-mtop{display:flex;justify-content:space-between;color:#333;
+font-size:14px;margin-bottom:12px;font-family:"Scheherazade New",serif}
+html.athar-app .paf-band{display:flex;align-items:stretch;border:2.5px solid #111;
+outline:1px solid #111;outline-offset:3px;background:#fff!important;margin:4px 0 16px}
+html.athar-app .paf-band-side{display:block!important;flex:1;min-width:40px;
+background:repeating-radial-gradient(circle at 50% 50%,#111 0 1.6px,transparent 1.7px 7px),
+repeating-linear-gradient(45deg,#111 0 1.2px,transparent 1.3px 9px),
+repeating-linear-gradient(-45deg,#111 0 1.2px,transparent 1.3px 9px);opacity:.9}
+html.athar-app .paf-band-mid{background:#fff;padding:6px 34px;border-inline:2px solid #111;
+border-radius:50% / 100%}
+html.athar-app .paf-band-mid h3{font-family:"Scheherazade New",serif!important;color:#111!important;
+font-size:34px!important;margin:0;line-height:1.5}
+html.athar-app .paf-band-rule{display:none!important}
+html.athar-app .fc-basmala{text-align:center;font-family:"Scheherazade New",serif;
+font-size:32px;color:#111;margin:6px 0 14px;line-height:1.9}
+html.athar-app .paf-flow{color:#111}
+html.athar-app .qr-ayah{display:inline!important;background:none!important;border:0!important;
+padding:0!important;margin:0!important;box-shadow:none!important;cursor:pointer}
+html.athar-app .qr-ayah-text{font-family:"Scheherazade New",serif!important;color:#111!important;
+font-size:clamp(25px,3.1vw,34px)!important;line-height:2.35!important;text-align:justify}
+html.athar-app .qr-ayah-meta{display:none!important}
+html.athar-app .qr-ayah-mark{color:#111!important;font-size:.72em;border:1.6px solid #111;
+border-radius:50%;padding:.05em .32em;margin:0 .18em;white-space:nowrap;
+font-family:"Scheherazade New",serif}
+html.athar-app .qr-ayah.fc-playing .qr-ayah-text{background:rgba(185,138,47,.20);
+border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+html.athar-app .fc-pagenum{text-align:center;color:#333;margin-top:20px;
+font-family:"Scheherazade New",serif;font-size:17px}
+@media(min-width:900px) and (orientation:landscape){
+html.athar-app .paf-page{max-width:1240px;padding:24px 40px 36px!important}
+html.athar-app .paf-flow{column-count:2;column-gap:64px;column-rule:1px solid #d8d8d8}
+html.athar-app .qr-ayah-text{font-size:29px!important}}
+/* player pill + hifz bar */
+html.athar-app .fc-player{position:fixed;z-index:400;bottom:calc(14px + env(safe-area-inset-bottom));
+inset-inline:0;margin:auto;width:min(680px,94vw);background:rgba(255,255,255,.97);
+border:1px solid var(--fc-line);border-radius:999px;box-shadow:0 10px 34px rgba(20,38,76,.16);
+display:flex;align-items:center;gap:6px;padding:8px 14px;direction:rtl;
+transition:transform .3s,opacity .3s}
+html.athar-app .fc-player.hide{transform:translateY(130%);opacity:0;pointer-events:none}
+html.athar-app .fc-pbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--fc-soft);
+color:var(--fc-navy);font-size:17px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center}
+html.athar-app .fc-pbtn.main{background:var(--fc-navy);color:#fff;width:54px;height:54px;font-size:20px}
+html.athar-app .fc-pbtn.on{background:var(--fc-gold);color:#fff}
+html.athar-app .fc-pinfo{flex:1;min-width:0;text-align:right}
+html.athar-app .fc-pinfo b{display:block;color:var(--fc-navy);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.athar-app .fc-pbar{height:4px;background:var(--fc-soft);border-radius:2px;margin-top:5px;overflow:hidden}
+html.athar-app .fc-pbar i{display:block;height:100%;width:0;background:var(--fc-gold)}
+html.athar-app .fc-reciter{border:1px solid var(--fc-line);border-radius:999px;background:#fff;
+color:var(--fc-navy);font:inherit;font-size:13px;padding:9px 8px;max-width:128px;min-height:44px}
+/* hifz hidden mode — exactly his screenshot */
+html.athar-app .fc-word{transition:opacity .25s}
+html.athar-app body.fc-hifz .fc-word{color:transparent!important;
+background:linear-gradient(#e3e3e3,#e3e3e3) left bottom/100% 1.5px no-repeat}
+html.athar-app body.fc-hifz .fc-word.revealed{color:#111!important;background:none}
+html.athar-app body.fc-hifz .fc-word.current{background:linear-gradient(var(--fc-gold),var(--fc-gold)) left bottom/100% 2.5px no-repeat}
+html.athar-app body.fc-hifz .fc-word.mistake.revealed{color:#b3261e!important;
+text-decoration:underline wavy #b3261e 1.5px;text-underline-offset:6px}
+html.athar-app body.fc-hifz .fc-word.peek{color:#111!important;background:rgba(185,138,47,.18)}
+html.athar-app .fc-htop{position:fixed;z-index:390;top:0;inset-inline:0;background:#f4f4f4;
+border-bottom:1px solid #ddd;display:none;align-items:center;gap:14px;padding:10px 16px;direction:rtl}
+html.athar-app body.fc-hifz .fc-htop{display:flex}
+html.athar-app .fc-htop .fc-hbox{flex:1;background:#e8e8e8;border:1px solid #ccc;border-radius:8px;
+padding:8px 14px;display:flex;justify-content:space-between;align-items:center;color:#222;font-size:14px}
+html.athar-app .fc-hbtn{background:none;border:0;font-size:22px;color:#111;cursor:pointer;
+min-width:46px;min-height:46px;display:grid;place-items:center}
+html.athar-app .fc-hbar{position:fixed;z-index:410;bottom:0;inset-inline:0;display:none;
+align-items:flex-end;justify-content:space-between;padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+direction:rtl;pointer-events:none}
+html.athar-app body.fc-hifz .fc-hbar{display:flex}
+html.athar-app body.fc-hifz .fc-player{display:none}
+html.athar-app .fc-hbar>*{pointer-events:auto}
+html.athar-app .fc-mic{width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;
+background:radial-gradient(circle at 50% 55%,#d8ff7a,#4be38a 55%,#2fd67c);
+box-shadow:0 0 34px rgba(75,227,138,.75);color:#fff;font-size:36px;display:grid;place-items:center}
+html.athar-app .fc-mic.listening{animation:fcPulse 1.2s infinite}
+@keyframes fcPulse{0%,100%{box-shadow:0 0 22px rgba(75,227,138,.6)}50%{box-shadow:0 0 52px rgba(75,227,138,1)}}
+html.athar-app .fc-hleft{display:flex;gap:10px;align-items:center;direction:ltr}
+html.athar-app .fc-hpill{background:#fff;border:1px solid #e0e0e0;border-radius:999px;
+min-height:52px;padding:8px 18px;font:inherit;font-weight:700;color:#111;cursor:pointer;
+display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+html.athar-app .fc-hpill.on{box-shadow:0 0 0 2px rgba(75,227,138,.55)}
+html.athar-app .fc-hlabel{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;
+background:#111;color:#fff;border-radius:8px;padding:7px 16px;font-size:15px;white-space:nowrap}
+html.athar-app .fc-hstatus{position:absolute;left:50%;transform:translateX(-50%);bottom:140px;
+background:rgba(255,255,255,.95);border:1px solid var(--fc-line);color:var(--fc-navy);
+border-radius:999px;padding:6px 16px;font-size:14px;white-space:nowrap;max-width:92vw;
+overflow:hidden;text-overflow:ellipsis}
+/* night OLED adapted to C */
+html[data-theme="dark"].athar-app body,html.athar-app body.dark{background:#000!important;color:#eef1f6}
+html[data-theme="dark"].athar-app .home-tile,html[data-theme="dark"].athar-app .hub-tile,
+html[data-theme="dark"].athar-app .hd-tile,html[data-theme="dark"].athar-app .hd-strip-item,
+html[data-theme="dark"].athar-app .hd-prayer-card,html[data-theme="dark"].athar-app .fc-wird,
+html[data-theme="dark"].athar-app .fc-chip{background:#0d0f13!important;border-color:#23262e!important;color:#eef1f6!important}
+html[data-theme="dark"].athar-app h1,html[data-theme="dark"].athar-app h2,
+html[data-theme="dark"].athar-app h3,html[data-theme="dark"].athar-app .fc-count b,
+html[data-theme="dark"].athar-app .hd-prayer-name{color:#fff!important}
+html[data-theme="dark"].athar-app .bottom-nav{background:rgba(8,9,12,.97)!important;border-color:#23262e!important}
+/* onboarding sheet centered above sidebar (error 1) */
+html.athar-app .ho-modal{z-index:600!important}
+/* specificity pass over earlier layers */
+html.athar-app body .hd-prayer-card{background:#fff!important;color:var(--fc-navy)!important}
+html.athar-app body .hd-prayer-name{color:var(--fc-navy)!important}
+html.athar-app body .hd-prayer-label{background:none!important;border:0!important;color:var(--fc-mut)!important;padding:0!important}
+html.athar-app body .fc-count b{color:var(--fc-navy)!important}
+html.athar-app body .hd-mosque{transform:none!important}
+html.athar-app body .hd-mosque *{fill:var(--fc-navy)}
+html.athar-app body .fc-greet{margin:56px 0 10px!important}
+html.athar-app body .athar-ic,html.athar-app body .home-tile-ic,html.athar-app body .hd-tile-ic{
+background:var(--fc-soft)!important;border-radius:50%!important;box-shadow:none!important}
+html.athar-app body .athar-ic svg *,html.athar-app body .home-tile-ic svg *,
+html.athar-app body .hd-tile-ic svg *{stroke:var(--fc-navy)!important;fill:none!important}
+html.athar-app body .fc-tile-txt{flex:1;min-width:0;display:block}
+html.athar-app body .fc-tile-txt strong{display:block}
+html.athar-app body .fc-tile-txt small{display:block;margin-top:3px;line-height:1.6}
+html.athar-app body .fc-list .home-tile,html.athar-app body .fc-list .hub-tile{overflow:hidden}
+html.athar-app body.app-mode .hd-prayer-card{background:#fff!important;background-image:none!important}
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic),
+html.athar-app body.app-mode :is(.home-tile-ic,.hub-tile-ic,.tile-ic,.hpa-tile-ic,.hd-tile-ic) .athar-ic,
+html.athar-app body.app-mode .athar-ic{background:var(--fc-soft)!important;background-image:none!important;
+border:0!important;box-shadow:none!important;border-radius:50%!important;color:var(--fc-navy)!important}
+html.athar-app body.app-mode .athar-ic svg,html.athar-app body.app-mode .hd-tile-ic svg{color:var(--fc-navy)!important}
+html.athar-app body.app-mode .bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff!important}
+html.athar-app body .fc-wird{grid-column:1/-1}
+html.athar-app body.app-mode :is(.hub-hero,.ho-hero,.names-hero,.daily-name){background:#fff!important;background-image:none!important;color:var(--fc-navy)!important;border:1px solid var(--fc-line)!important;box-shadow:none!important}
+html.athar-app body.app-mode .nd-daily{background:#fff!important;background-image:none!important;
+color:var(--fc-navy)!important;border:1px solid var(--fc-line)!important;box-shadow:none!important}
+html.athar-app body.app-mode .nd-daily *{color:var(--fc-navy)!important}
+html.athar-app body.app-mode .nd-daily .btn,html.athar-app body.app-mode .nd-daily button{
+background:var(--fc-soft)!important;border:1px solid var(--fc-line)!important}
+html.athar-app body.app-mode .paf-q-bar{display:none!important}
+html.athar-app body .fc-basmala{font-family:"Amiri Quran","Scheherazade New",serif}
+html.athar-app body.fc-hifz .bottom-nav{display:none!important}
+html.athar-app body .fc-hbar{direction:ltr}
+html.athar-app body .fc-hlabel,html.athar-app body .fc-hstatus{direction:rtl}
+@media(max-width:700px){
+html.athar-app body .hd-prayer-card{flex-wrap:wrap;padding:20px}
+html.athar-app body .hd-ring{display:none}
+html.athar-app body .fc-count{flex:1 1 100%;order:3;margin-top:8px}
+html.athar-app body .fc-count .fc-units{gap:52px}
+html.athar-app body .hd-prayer-info{flex:1}}
+
+/* ===== FIX PASS 2026-12-19 (screenshot flaws, app only) ===== */
+/* home: compact greeting + prayer card, mosque ring always present */
+html.athar-app body.app-mode .fc-greet{margin:8px 0 10px!important}
+html.athar-app body.app-mode .hd-prayer-card{padding:20px 26px!important;min-height:0!important}
+html.athar-app body.app-mode .hd-city-pill{white-space:nowrap}
+@media(max-width:700px){
+ html.athar-app body.app-mode .hd-prayer-card{flex-wrap:nowrap!important;gap:10px;padding:16px!important}
+ html.athar-app body.app-mode .hd-prayer-info{flex:0 1 auto!important;min-width:0}
+ html.athar-app body.app-mode .hd-prayer-name{font-size:clamp(23px,7vw,31px)!important;white-space:nowrap}
+ html.athar-app body.app-mode .hd-prayer-label{font-size:13px}
+ html.athar-app body.app-mode .hd-prayer-meta{font-size:13px;white-space:nowrap}
+ html.athar-app body.app-mode .fc-count{flex:1 1 auto!important;order:0!important;margin:0!important;min-width:0}
+ html.athar-app body.app-mode .fc-count b{font-size:clamp(27px,8.6vw,38px)!important;white-space:nowrap}
+ html.athar-app body.app-mode .fc-count .fc-units{gap:20px!important;font-size:11px}
+ html.athar-app body.app-mode .fc-count small{font-size:12px;margin-top:3px;white-space:nowrap}
+ html.athar-app body.app-mode .hd-ring{display:block!important;width:66px!important;height:66px!important;flex:none}
+ html.athar-app body.app-mode .hd-ring svg{width:66px!important;height:66px!important}
+ html.athar-app body.app-mode .hd-mosque{width:38px!important}
+ html.athar-app body.app-mode .fc-greet h1{font-size:26px}
+}
+@media(max-width:390px){
+ html.athar-app body.app-mode .hd-ring{width:54px!important;height:54px!important}
+ html.athar-app body.app-mode .hd-ring svg{width:54px!important;height:54px!important}
+ html.athar-app body.app-mode .hd-mosque{width:31px!important}
+ html.athar-app body.app-mode .fc-count .fc-units{gap:13px!important}
+}
+/* iPad landscape: slim grouped sidebar, header never under it, no stray buttons */
+@media(min-width:900px) and (orientation:landscape){
+ html.athar-app body.app-mode .bottom-nav{width:76px!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;height:auto!important;min-height:0!important;
+  justify-content:flex-start!important;padding:12px 6px!important;gap:4px!important;border-radius:24px!important}
+ html.athar-app body.app-mode .bottom-nav a{min-height:58px!important;border-radius:16px!important}
+ html.athar-app body.app-mode main{padding-inline-end:104px!important}
+ html.athar-app body.app-mode .hd-topbar{left:20px!important;right:112px!important;
+  width:auto!important;transform:none!important}
+ html.athar-app body.app-mode :is(.app-topbar-profile,.athar-theme-btn){display:none!important}
+}
+/* mushaf: immersion — no sidebar/tab bar/stray buttons, back only */
+html.athar-app body.app-mode.rb-mushaf .bottom-nav{display:none!important}
+html.athar-app body.app-mode.rb-mushaf :is(.app-topbar-profile,.athar-theme-btn){display:none!important}
+html.athar-app body.app-mode.rb-mushaf main{padding-bottom:132px!important}
+@media(min-width:900px) and (orientation:landscape){
+ html.athar-app body.app-mode.rb-mushaf main{padding-inline-end:20px!important}
+ html.athar-app body.app-mode .paf-page{max-width:1280px!important;padding:16px 36px 20px!important}
+ html.athar-app body.app-mode .fc-mtop{margin-bottom:6px}
+ html.athar-app body.app-mode .paf-band{margin:2px 0 8px}
+ html.athar-app body.app-mode .paf-band-mid h3{font-size:26px!important}
+ html.athar-app body.app-mode .fc-basmala{font-size:26px;margin:2px 0 6px;line-height:1.7}
+ /* sequential two-page spread: fill right page, then left, then next spread */
+ html.athar-app body.app-mode .paf-flow{column-count:2;column-gap:56px;
+  column-rule:1px solid #dddddd;column-fill:auto;height:calc(100dvh - 336px);min-height:330px;
+  overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scrollbar-width:thin}
+ html.athar-app body.app-mode .qr-ayah-text{font-size:25px!important;line-height:2.15!important}
+ html.athar-app body.app-mode .fc-pagenum{margin-top:8px}
+}
+/* basmala: bundled mushaf font only, no letter-spacing disconnect */
+html.athar-app body.app-mode .fc-basmala{font-family:"Scheherazade New",serif!important;
+ letter-spacing:0!important;text-align:center!important}
+/* player: reserve room, fits iPhone, never covers ayahs */
+html.athar-app body.app-mode.fc-player-on main{padding-bottom:150px!important}
+@media(max-width:700px){
+ html.athar-app body.app-mode .fc-player{gap:4px;padding:8px 10px;width:calc(100vw - 20px)}
+ html.athar-app body.app-mode .fc-pbtn{width:42px;height:42px}
+ html.athar-app body.app-mode .fc-pbtn.main{width:48px;height:48px}
+ html.athar-app body.app-mode .fc-player [data-act="prev"],
+ html.athar-app body.app-mode .fc-player [data-act="next"]{display:none}
+ html.athar-app body.app-mode .fc-reciter{max-width:94px;font-size:12px;padding:8px 4px}
+ html.athar-app body.app-mode .fc-pinfo b{font-size:13px}
+}
+/* hifz: clean top (no duplicated page meta), reserved bottom room */
+html.athar-app body.app-mode.fc-hifz .fc-mtop{display:none!important}
+html.athar-app body.app-mode.fc-hifz :is(.an-back,.app-topbar-profile,.athar-theme-btn){display:none!important}
+html.athar-app body.app-mode.fc-hifz .paf-page{padding-bottom:210px!important}
+html.athar-app body.app-mode.fc-hifz main{padding-top:74px!important}
+/* profile: edit beside name, no stretched empty gap on iPad */
+html.athar-app body.app-mode .pd-head-txt{flex:0 1 auto!important}
+html.athar-app body.app-mode .pd-edit{margin-inline-start:14px!important}
+html.athar-app body.app-mode .pd-dash{align-items:start!important;align-content:start!important}
+/* worship: compact name-of-day card */
+html.athar-app body.app-mode .nd-daily{padding:18px 22px!important}
+html.athar-app body.app-mode .nd-daily-name{font-size:44px!important;line-height:1.35!important}
+html.athar-app body.app-mode .fc-wird-row{min-height:50px;padding:11px 2px}
+@media(min-width:900px) and (orientation:landscape){
+ html.athar-app body.app-mode:not(.fc-mushaf-mode) .paf-flow{column-count:1;height:auto;
+  overflow:visible}
+}
+@media(max-width:700px){
+ html.athar-app body.app-mode .hd-prayer-card{display:grid!important;
+  grid-template-columns:1fr auto;grid-template-areas:"info ring" "count count";
+  align-items:center;gap:6px 12px;padding:16px 18px!important}
+ html.athar-app body.app-mode .hd-prayer-info{grid-area:info}
+ html.athar-app body.app-mode .hd-ring{grid-area:ring}
+ html.athar-app body.app-mode .fc-count{grid-area:count;text-align:center}
+ html.athar-app body.app-mode .fc-count b{font-size:40px!important}
+ html.athar-app body.app-mode .fc-count .fc-units{gap:46px!important}
+}
+@media(min-width:900px) and (orientation:landscape){
+ html.athar-app body.app-mode .fc-pagenum{margin-bottom:86px}
+}
+html.athar-app body.app-mode .fc-htop .fc-hmeta{white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;font-size:13.5px}
+@media(max-width:700px){
+ html.athar-app body.app-mode .hd-prayer-info{gap:2px!important;justify-content:flex-start!important}
+ html.athar-app body.app-mode .fc-count b{line-height:1.15!important}
+ html.athar-app body.app-mode .hd-prayer-name{line-height:1.3!important}
+}
+html.athar-app body.app-mode .hd-prayer-info{padding-bottom:0!important}
+@media(min-width:900px) and (orientation:landscape){
+ html.athar-app body.app-mode .pd-dash{grid-template-rows:auto auto auto 1fr!important}
+}
+@media(min-width:768px) and (orientation:portrait){
+ html.athar-app body.app-mode .pd-dash{grid-template-rows:auto auto 1fr!important}
+}
+html.athar-app body.app-mode :is(.pd-cta,.pd-stats){align-self:start!important}

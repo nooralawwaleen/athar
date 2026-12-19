@@ -589,7 +589,17 @@
   function onOrientation(ev) {
     var h = null;
     if (typeof ev.webkitCompassHeading === 'number' && !isNaN(ev.webkitCompassHeading)) {
-      h = ev.webkitCompassHeading; /* iOS: degrees clockwise from north */
+      /* iOS: degrees clockwise from north, referenced to the device's
+         natural portrait top edge. In landscape the screen top points
+         sideways, so compensate by the screen rotation angle (same
+         correction as the alpha path) or the dial is 90deg wrong. */
+      var sa = 0;
+      if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
+        sa = screen.orientation.angle;
+      } else if (typeof window.orientation === 'number') {
+        sa = window.orientation;
+      }
+      h = norm360(ev.webkitCompassHeading + sa);
       headingAbsolute = true;
     } else if (typeof ev.alpha === 'number' && !isNaN(ev.alpha)) {
       /* alpha is counter-clockwise from north; compensate screen rotation. */
