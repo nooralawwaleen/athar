@@ -25,7 +25,8 @@ jobs:
         run: |
           set -e
           mkdir -p app/www app/resources
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg og.jpg open-world.html prayer.js privacy.html quran.js site.webmanifest styles.css sw.js village3d.js; do
+          # Village/open-world intentionally NOT copied: village stays on the website only (owner decision).
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg notify.js og.jpg prayer.js privacy.html quran.js site.webmanifest styles.css sw.js app-shell.js sync.js ramadan.js names-duas.js stories-plus.js search-calendar.js qibla-adhan.js review-stats.js mosque-sadaqah.js audio-fajr.js theme-i18n.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
           # App icon + splash from the lantern logo (best effort)
@@ -40,6 +41,7 @@ jobs:
             "dependencies": {
               "@capacitor/core": "^6.2.0",
               "@capacitor/ios": "^6.2.0",
+              "@capacitor/local-notifications": "^6.0.0",
               "@capacitor/splash-screen": "^6.0.0",
               "@capacitor/status-bar": "^6.0.0"
             },
@@ -58,7 +60,8 @@ jobs:
             "ios": { "contentInset": "automatic", "backgroundColor": "#F7EED8" },
             "plugins": {
               "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#F7EED8", "showSpinner": false, "splashFullScreen": true, "splashImmersive": true },
-              "StatusBar": { "style": "LIGHT", "backgroundColor": "#052E2B" }
+              "StatusBar": { "style": "LIGHT", "backgroundColor": "#052E2B" },
+              "LocalNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
             }
           }
           JSON
@@ -69,6 +72,571 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription أَثَر يستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة" ios/App/App/Info.plist
           npx capacitor-assets generate --ios || true
           npx cap sync ios
+
+      - name: Add WidgetKit extension (best effort)
+        continue-on-error: true
+        run: |
+          # Best effort: any failure rolls project.pbxproj back and the
+          # unsigned IPA build proceeds without the widget.
+          set -e
+          cd app/ios/App
+          mkdir -p AtharWidget
+          cat > AtharWidget/AtharWidget.swift <<'ATHAR_SWIFT_EOF'
+          import SwiftUI
+          import WidgetKit
+
+          // ATHAR home-screen / lock-screen widget: next prayer + daily benefit.
+          // Data comes from AtharPrayerCalc (App Group override if the app ever
+          // writes it, otherwise on-device calculation for Dubai by default).
+
+          struct AtharEntry: TimelineEntry {
+              let date: Date
+              let prayerName: String
+              let prayerDate: Date
+              let placeName: String
+              let benefitText: String
+              let benefitSource: String
+          }
+
+          struct AtharProvider: TimelineProvider {
+              func placeholder(in context: Context) -> AtharEntry {
+                  entry(at: Date())
+              }
+
+              func getSnapshot(in context: Context, completion: @escaping (AtharEntry) -> Void) {
+                  completion(entry(at: Date()))
+              }
+
+              func getTimeline(in context: Context,
+                               completion: @escaping (Timeline<AtharEntry>) -> Void) {
+                  let now = Date()
+                  var entries: [AtharEntry] = [entry(at: now)]
+                  // One entry at each upcoming prayer time, so the widget rolls to
+                  // the following prayer on its own; reload after the last one.
+                  let upcoming = AtharPrayerCalc.prayers(from: now, days: 2)
+                      .filter { $0.date > now }
+                      .prefix(10)
+                  for prayer in upcoming {
+                      entries.append(entry(at: prayer.date.addingTimeInterval(60)))
+                  }
+                  completion(Timeline(entries: entries, policy: .atEnd))
+              }
+
+              private func entry(at date: Date) -> AtharEntry {
+                  let next = AtharPrayerCalc.nextPrayer(from: date)
+                  let benefit = AtharPrayerCalc.benefit(for: date)
+                  return AtharEntry(date: date,
+                                    prayerName: next.name,
+                                    prayerDate: next.date,
+                                    placeName: AtharPrayerCalc.placeName(),
+                                    benefitText: benefit.text,
+                                    benefitSource: benefit.source)
+              }
+          }
+
+          private extension Color {
+              static let atharDeep = Color(red: 0.02, green: 0.18, blue: 0.17)   // #052E2B
+              static let atharGold = Color(red: 0.78, green: 0.60, blue: 0.23)   // #C79A3B
+              static let atharCream = Color(red: 0.97, green: 0.93, blue: 0.85)  // #F7EED8
+          }
+
+          struct AtharWidgetView: View {
+              @Environment(\.widgetFamily) private var family
+              let entry: AtharEntry
+
+              var body: some View {
+                  content
+                      .environment(\.layoutDirection, .rightToLeft)
+              }
+
+              @ViewBuilder
+              private var content: some View {
+                  if family == .accessoryRectangular || family == .accessoryInline {
+                      lockScreen
+                  } else if #available(iOSApplicationExtension 17.0, *) {
+                      homeScreen.containerBackground(Color.atharDeep, for: .widget)
+                  } else {
+                      homeScreen.background(Color.atharDeep)
+                  }
+              }
+
+              private var lockScreen: some View {
+                  VStack(alignment: .leading, spacing: 2) {
+                      Text("أَثَر · الصلاة القادمة")
+                          .font(.caption2)
+                      Text("\(entry.prayerName) \(entry.prayerDate, style: .time)")
+                          .font(.headline)
+                      Text(entry.benefitText)
+                          .font(.caption2)
+                          .lineLimit(2)
+                  }
+              }
+
+              private var homeScreen: some View {
+                  VStack(alignment: .leading, spacing: 4) {
+                      HStack {
+                          Text("أَثَر")
+                              .font(.caption)
+                              .fontWeight(.bold)
+                              .foregroundColor(.atharGold)
+                          Spacer()
+                          Text(entry.placeName)
+                              .font(.caption2)
+                              .foregroundColor(.atharCream.opacity(0.75))
+                      }
+                      Text("الصلاة القادمة")
+                          .font(.caption2)
+                          .foregroundColor(.atharCream.opacity(0.75))
+                      HStack(alignment: .firstTextBaseline, spacing: 8) {
+                          Text(entry.prayerName)
+                              .font(.title2)
+                              .fontWeight(.bold)
+                              .foregroundColor(.atharCream)
+                          Text(entry.prayerDate, style: .time)
+                              .font(.headline)
+                              .foregroundColor(.atharGold)
+                      }
+                      Text(entry.prayerDate, style: .relative)
+                          .font(.caption)
+                          .foregroundColor(.atharCream.opacity(0.85))
+                      if family != .systemSmall {
+                          Divider().background(Color.atharGold.opacity(0.5))
+                          Text("فائدة اليوم")
+                              .font(.caption2)
+                              .fontWeight(.bold)
+                              .foregroundColor(.atharGold)
+                          Text("«\(entry.benefitText)»")
+                              .font(.footnote)
+                              .foregroundColor(.atharCream)
+                              .lineLimit(3)
+                          if !entry.benefitSource.isEmpty {
+                              Text(entry.benefitSource)
+                                  .font(.caption2)
+                                  .foregroundColor(.atharCream.opacity(0.7))
+                          }
+                      }
+                      Spacer(minLength: 0)
+                  }
+                  .padding(12)
+                  .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+              }
+          }
+
+          @main
+          struct AtharWidget: Widget {
+              let kind = "AtharWidget"
+
+              var body: some WidgetConfiguration {
+                  StaticConfiguration(kind: kind, provider: AtharProvider()) { entry in
+                      AtharWidgetView(entry: entry)
+                  }
+                  .configurationDisplayName("أَثَر — الصلاة القادمة")
+                  .description("الصلاة القادمة وفائدة اليوم من أَثَر.")
+                  .supportedFamilies([.systemSmall, .systemMedium,
+                                      .accessoryRectangular, .accessoryInline])
+              }
+          }
+          ATHAR_SWIFT_EOF
+          cat > AtharWidget/PrayerCalc.swift <<'ATHAR_CALC_EOF'
+          import Foundation
+
+          // ATHAR widget prayer calculation.
+          //
+          // Port of the pure calculation core in athar-site/prayer.js (NOAA solar
+          // equations, UAE/Gulf method by default: Fajr/Isha 18.2 degrees, offsets
+          // sunrise -3, dhuhr/asr/maghrib +3 minutes).
+          //
+          // The app does not currently write to the App Group (no Capacitor plugin
+          // for shared UserDefaults is bundled), so the widget computes on its own
+          // for Dubai by default. If a future app build writes these keys to
+          // UserDefaults(suiteName: "group.app.athar.noor"), the widget picks them up
+          // with no code change:
+          //   athar.lat              Double  latitude
+          //   athar.lng              Double  longitude
+          //   athar.tzOffsetMinutes  Int     minutes east of UTC (e.g. 240 for Dubai)
+          //   athar.placeName        String  display name, e.g. "العين"
+          //   athar.fajrAngle        Double  optional Fajr depression angle
+          //   athar.ishaAngle        Double  optional Isha depression angle
+          //   athar.hanafiAsr        Bool    optional, true = Hanafi Asr
+          //   athar.nextPrayerName   String  optional override, e.g. "المغرب"
+          //   athar.nextPrayerAt     Double  optional override, epoch seconds
+          //   athar.benefitText      String  optional daily-benefit override
+          //   athar.benefitSource    String  optional daily-benefit source override
+          // Note: a fixed tz offset cannot express DST; that is acceptable for the
+          // UAE default and a documented limit for DST regions until the app writes
+          // real values.
+
+          struct AtharPrayer {
+              let key: String
+              let name: String
+              let date: Date
+          }
+
+          enum AtharPrayerCalc {
+              static let appGroup = "group.app.athar.noor"
+
+              private static var shared: UserDefaults? {
+                  UserDefaults(suiteName: appGroup)
+              }
+
+              private struct Place {
+                  var lat: Double
+                  var lng: Double
+                  var tzOffsetMinutes: Int
+                  var name: String
+                  var fajrAngle: Double
+                  var ishaAngle: Double
+                  var hanafiAsr: Bool
+              }
+
+              private static func place() -> Place {
+                  var p = Place(lat: 25.2048, lng: 55.2708, tzOffsetMinutes: 240,
+                                name: "دبي", fajrAngle: 18.2, ishaAngle: 18.2,
+                                hanafiAsr: false)
+                  guard let d = shared else { return p }
+                  if d.object(forKey: "athar.lat") != nil { p.lat = d.double(forKey: "athar.lat") }
+                  if d.object(forKey: "athar.lng") != nil { p.lng = d.double(forKey: "athar.lng") }
+                  if d.object(forKey: "athar.tzOffsetMinutes") != nil {
+                      p.tzOffsetMinutes = d.integer(forKey: "athar.tzOffsetMinutes")
+                  }
+                  if let name = d.string(forKey: "athar.placeName"), !name.isEmpty { p.name = name }
+                  if d.object(forKey: "athar.fajrAngle") != nil { p.fajrAngle = d.double(forKey: "athar.fajrAngle") }
+                  if d.object(forKey: "athar.ishaAngle") != nil { p.ishaAngle = d.double(forKey: "athar.ishaAngle") }
+                  if d.object(forKey: "athar.hanafiAsr") != nil { p.hanafiAsr = d.bool(forKey: "athar.hanafiAsr") }
+                  return p
+              }
+
+              // MARK: - Solar math (mirrors prayer.js)
+
+              private static func rad(_ d: Double) -> Double { d * .pi / 180 }
+              private static func deg(_ r: Double) -> Double { r * 180 / .pi }
+              private static func norm360(_ d: Double) -> Double {
+                  let m = d.truncatingRemainder(dividingBy: 360)
+                  return m < 0 ? m + 360 : m
+              }
+
+              private static func sunPosition(jd: Double) -> (decl: Double, eqTime: Double) {
+                  let t = (jd - 2451545.0) / 36525
+                  let l0 = norm360(280.46646 + t * (36000.76983 + 0.0003032 * t))
+                  let m = 357.52911 + t * (35999.05029 - 0.0001537 * t)
+                  let e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t)
+                  let c = sin(rad(m)) * (1.914602 - t * (0.004817 + 0.000014 * t))
+                      + sin(rad(2 * m)) * (0.019993 - 0.000101 * t)
+                      + sin(rad(3 * m)) * 0.000289
+                  let lambda = l0 + c - 0.00569 - 0.00478 * sin(rad(125.04 - 1934.136 * t))
+                  let eps0 = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60
+                  let eps = eps0 + 0.00256 * cos(rad(125.04 - 1934.136 * t))
+                  let decl = deg(asin(sin(rad(eps)) * sin(rad(lambda))))
+                  let y = pow(tan(rad(eps / 2)), 2)
+                  let eqTime = 4 * deg(y * sin(rad(2 * l0)) - 2 * e * sin(rad(m))
+                      + 4 * e * y * sin(rad(m)) * cos(rad(2 * l0))
+                      - 0.5 * y * y * sin(rad(4 * l0)) - 1.25 * e * e * sin(rad(2 * m)))
+                  return (decl, eqTime)
+              }
+
+              /// Minutes from local midnight per prayer for one local date, or nil
+              /// where the sun never reaches that altitude (polar day/night).
+              private static func minutes(year: Int, month: Int, day: Int, place p: Place)
+                  -> [String: Double?] {
+                  var cal = Calendar(identifier: .gregorian)
+                  cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+                  let utcMidnight = cal.date(from: DateComponents(year: year, month: month, day: day))
+                      ?? Date()
+                  let dayStartJD = utcMidnight.timeIntervalSince1970 / 86400 + 2440587.5
+                  let tz = Double(p.tzOffsetMinutes)
+
+                  func sunAt(_ localMinutes: Double) -> (decl: Double, eqTime: Double) {
+                      sunPosition(jd: dayStartJD + (localMinutes - tz) / 1440)
+                  }
+                  func solarNoon(_ localMinutes: Double) -> Double {
+                      720 - 4 * p.lng - sunAt(localMinutes).eqTime + tz
+                  }
+                  func timeAtAltitude(_ altitude: Double, morning: Bool, guess: Double) -> Double? {
+                      var t = guess
+                      for _ in 0..<3 {
+                          let s = sunAt(t)
+                          let cosH = (sin(rad(altitude)) - sin(rad(p.lat)) * sin(rad(s.decl)))
+                              / (cos(rad(p.lat)) * cos(rad(s.decl)))
+                          if cosH < -1 || cosH > 1 { return nil }
+                          let h = deg(acos(cosH))
+                          t = solarNoon(t) + (morning ? -4 * h : 4 * h)
+                      }
+                      return t
+                  }
+                  func asrTime() -> Double? {
+                      let factor = p.hanafiAsr ? 2.0 : 1.0
+                      var t = 900.0
+                      for _ in 0..<3 {
+                          let decl = sunAt(t).decl
+                          let altitude = deg(atan(1 / (factor + tan(rad(abs(p.lat - decl))))))
+                          guard let next = timeAtAltitude(altitude, morning: false, guess: t) else {
+                              return nil
+                          }
+                          t = next
+                      }
+                      return t
+                  }
+
+                  let sunrise = timeAtAltitude(-0.833, morning: true, guess: 360)
+                  let sunset = timeAtAltitude(-0.833, morning: false, guess: 1080)
+                  var fajr = timeAtAltitude(-p.fajrAngle, morning: true, guess: 300)
+                  var isha = timeAtAltitude(-p.ishaAngle, morning: false, guess: 1140)
+
+                  // High-latitude fallback: angle-based portion of the night.
+                  if (fajr == nil || isha == nil), let sr = sunrise, let ss = sunset {
+                      let night = 1440 - (ss - sr)
+                      if fajr == nil { fajr = sr - (p.fajrAngle / 60) * night }
+                      if isha == nil { isha = ss + (p.ishaAngle / 60) * night }
+                  }
+
+                  // UAE/Gulf offsets, as in prayer.js METHODS.uae.
+                  func rounded(_ v: Double?, offset: Double) -> Double? {
+                      v.map { ($0 + offset).rounded() }
+                  }
+                  return [
+                      "fajr": rounded(fajr, offset: 0),
+                      "sunrise": rounded(sunrise, offset: -3),
+                      "dhuhr": rounded(solarNoon(720), offset: 3),
+                      "asr": rounded(asrTime(), offset: 3),
+                      "maghrib": rounded(sunset, offset: 3),
+                      "isha": rounded(isha, offset: 0),
+                  ]
+              }
+
+              private static let fard: [(key: String, name: String)] = [
+                  ("fajr", "الفجر"), ("dhuhr", "الظهر"), ("asr", "العصر"),
+                  ("maghrib", "المغرب"), ("isha", "العشاء"),
+              ]
+
+              /// Fard prayers for the local date containing `date`, plus the next
+              /// day's Fajr, as absolute Dates.
+              static func prayers(from date: Date, days: Int = 2) -> [AtharPrayer] {
+                  let p = place()
+                  var cal = Calendar(identifier: .gregorian)
+                  cal.timeZone = TimeZone(secondsFromGMT: p.tzOffsetMinutes * 60) ?? .current
+                  let start = cal.startOfDay(for: date)
+                  var out: [AtharPrayer] = []
+                  for d in 0..<days {
+                      guard let dayDate = cal.date(byAdding: .day, value: d, to: start) else { continue }
+                      let comps = cal.dateComponents([.year, .month, .day], from: dayDate)
+                      guard let y = comps.year, let mo = comps.month, let da = comps.day else { continue }
+                      let mins = minutes(year: y, month: mo, day: da, place: p)
+                      for f in fard {
+                          guard let m = mins[f.key] ?? nil else { continue }
+                          out.append(AtharPrayer(key: f.key, name: f.name,
+                                                 date: dayDate.addingTimeInterval(m * 60)))
+                      }
+                  }
+                  return out.sorted { $0.date < $1.date }
+              }
+
+              /// Next prayer after `date`. An unexpired App Group override wins.
+              static func nextPrayer(from date: Date) -> AtharPrayer {
+                  if let d = shared,
+                     let name = d.string(forKey: "athar.nextPrayerName"), !name.isEmpty,
+                     d.object(forKey: "athar.nextPrayerAt") != nil {
+                      let at = Date(timeIntervalSince1970: d.double(forKey: "athar.nextPrayerAt"))
+                      if at > date {
+                          return AtharPrayer(key: "custom", name: name, date: at)
+                      }
+                  }
+                  let upcoming = prayers(from: date, days: 2).filter { $0.date > date }
+                  if let first = upcoming.first { return first }
+                  // Polar fallback: never crash the widget.
+                  return AtharPrayer(key: "fajr", name: "الفجر",
+                                     date: date.addingTimeInterval(3600))
+              }
+
+              static func placeName() -> String { place().name }
+
+              static func benefit(for date: Date) -> AtharBenefit {
+                  if let d = shared,
+                     let text = d.string(forKey: "athar.benefitText"), !text.isEmpty {
+                      return AtharBenefit(text: text,
+                                          source: d.string(forKey: "athar.benefitSource") ?? "")
+                  }
+                  return AtharBenefits.benefit(for: date)
+              }
+          }
+          ATHAR_CALC_EOF
+          cat > AtharWidget/Benefits.swift <<'ATHAR_BENEFITS_EOF'
+          // Generated from athar-site/data.js ATHAR_DATA.benefits (text + source only).
+          // Rotation matches the site: benefits[floor(epochSeconds/86400) % 30].
+          // Regenerate if data.js benefits change; do not hand-edit entries.
+
+          struct AtharBenefit {
+              let text: String
+              let source: String
+          }
+
+          enum AtharBenefits {
+              static let all: [AtharBenefit] = [
+                  AtharBenefit(text: "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى", source: "صحيح البخاري 1؛ صحيح مسلم 1907"),
+                  AtharBenefit(text: "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه", source: "صحيح البخاري 13؛ صحيح مسلم 45"),
+                  AtharBenefit(text: "الدين النصيحة", source: "صحيح مسلم 55"),
+                  AtharBenefit(text: "الحلال بيّن والحرام بيّن، وبينهما أمور مشتبهات", source: "صحيح البخاري 52؛ صحيح مسلم 1599"),
+                  AtharBenefit(text: "من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "من حسن إسلام المرء تركه ما لا يعنيه", source: "سنن الترمذي"),
+                  AtharBenefit(text: "ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا", source: "صحيح البخاري 69؛ صحيح مسلم 1733"),
+                  AtharBenefit(text: "الطهور شطر الإيمان، والحمد لله تملأ الميزان", source: "صحيح مسلم 223"),
+                  AtharBenefit(text: "إن الدين يسر، ولن يشاد الدين أحد إلا غلبه", source: "صحيح البخاري 39"),
+                  AtharBenefit(text: "من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة", source: "صحيح مسلم 2699"),
+                  AtharBenefit(text: "كن في الدنيا كأنك غريب أو عابر سبيل", source: "صحيح البخاري"),
+                  AtharBenefit(text: "احفظ الله يحفظك، احفظ الله تجده تجاهك", source: "سنن الترمذي 2516"),
+                  AtharBenefit(text: "خيركم من تعلّم القرآن وعلّمه", source: "صحيح البخاري 5027"),
+                  AtharBenefit(text: "أحب الأعمال إلى الله أدومها وإن قلّ", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "تبسّمك في وجه أخيك صدقة", source: "سنن الترمذي"),
+                  AtharBenefit(text: "إماطة الأذى عن الطريق صدقة", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "سبعة يظلهم الله في ظله يوم لا ظل إلا ظله", source: "صحيح البخاري 660؛ صحيح مسلم 1031"),
+                  AtharBenefit(text: "الرجل على دين خليله، فلينظر أحدكم من يخالل", source: "سنن أبي داود؛ سنن الترمذي"),
+                  AtharBenefit(text: "اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن", source: "سنن الترمذي"),
+                  AtharBenefit(text: "إن من أحبكم إليّ وأقربكم مني مجلسًا يوم القيامة أحاسنكم أخلاقًا", source: "سنن الترمذي"),
+                  AtharBenefit(text: "لا تحاسدوا ولا تناجشوا ولا تباغضوا ولا تدابروا، وكونوا عباد الله إخوانًا", source: "صحيح مسلم"),
+                  AtharBenefit(text: "المسلم أخو المسلم: لا يظلمه ولا يسلمه", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه", source: "صحيح مسلم 804"),
+                  AtharBenefit(text: "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم", source: "صحيح البخاري 6406؛ صحيح مسلم 2694"),
+                  AtharBenefit(text: "والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة", source: "صحيح البخاري"),
+                  AtharBenefit(text: "لا حول ولا قوة إلا بالله كنز من كنوز الجنة", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "إن الله رفيق يحب الرفق في الأمر كله", source: "صحيح البخاري؛ صحيح مسلم"),
+                  AtharBenefit(text: "الحياء شعبة من الإيمان", source: "صحيح البخاري 9؛ صحيح مسلم 35"),
+                  AtharBenefit(text: "من غدا إلى المسجد أو راح أعدّ الله له في الجنة نزلًا كلما غدا أو راح", source: "صحيح البخاري؛ صحيح مسلم"),
+              ]
+
+              static func benefit(for date: Date) -> AtharBenefit {
+                  let dayIndex = Int(floor(date.timeIntervalSince1970 / 86400))
+                  let idx = ((dayIndex % all.count) + all.count) % all.count
+                  return all[idx]
+              }
+          }
+          ATHAR_BENEFITS_EOF
+          cat > AtharWidget/Info.plist <<'ATHAR_PLIST_EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>CFBundleDisplayName</key>
+          	<string>أَثَر</string>
+          	<key>CFBundleName</key>
+          	<string>$(PRODUCT_NAME)</string>
+          	<key>CFBundleIdentifier</key>
+          	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+          	<key>CFBundleShortVersionString</key>
+          	<string>$(MARKETING_VERSION)</string>
+          	<key>CFBundleVersion</key>
+          	<string>$(CURRENT_PROJECT_VERSION)</string>
+          	<key>CFBundlePackageType</key>
+          	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+          	<key>NSExtension</key>
+          	<dict>
+          		<key>NSExtensionPointIdentifier</key>
+          		<string>com.apple.widgetkit-extension</string>
+          	</dict>
+          </dict>
+          </plist>
+          ATHAR_PLIST_EOF
+          cat > AtharWidget/AtharWidget.entitlements <<'ATHAR_WENT_EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>com.apple.security.application-groups</key>
+          	<array>
+          		<string>group.app.athar.noor</string>
+          	</array>
+          </dict>
+          </plist>
+          ATHAR_WENT_EOF
+          cat > App/App.entitlements <<'ATHAR_AENT_EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>com.apple.security.application-groups</key>
+          	<array>
+          		<string>group.app.athar.noor</string>
+          	</array>
+          </dict>
+          </plist>
+          ATHAR_AENT_EOF
+          cat > /tmp/add-widget-target.rb <<'ATHAR_RUBY_EOF'
+          # Adds the AtharWidget WidgetKit extension target to the Capacitor-generated
+          # Xcode project. Best-effort CI step: the workflow backs up project.pbxproj,
+          # runs this, test-builds the widget target, and restores the backup if
+          # anything fails, so the unsigned IPA build never breaks because of the
+          # widget.
+          #
+          # Usage (from the repo root, after `npx cap add ios`):
+          #   gem install xcodeproj --no-document
+          #   ruby add-widget-target.rb app/ios/App/App.xcodeproj
+          # Expects the widget sources already copied to app/ios/App/AtharWidget/
+          # and App.entitlements at app/ios/App/App/App.entitlements.
+          #
+          # Signing note: the trial IPA is built unsigned. Whoever signs it for real
+          # needs the App Group group.app.athar.noor enabled on BOTH app IDs
+          # (app.athar.noor and app.athar.noor.widget) in their provisioning
+          # profiles, or signing/installing will fail on the entitlements.
+
+          require 'xcodeproj'
+
+          project_path = ARGV[0] or abort 'usage: add-widget-target.rb <App.xcodeproj>'
+          project = Xcodeproj::Project.open(project_path)
+
+          app_target = project.targets.find { |t| t.name == 'App' }
+          abort 'App target not found' unless app_target
+          abort 'AtharWidget target already exists' if project.targets.any? { |t| t.name == 'AtharWidget' }
+
+          widget = project.new_target(:app_extension, 'AtharWidget', :ios, '16.0')
+
+          group = project.main_group.new_group('AtharWidget', 'AtharWidget')
+          %w[AtharWidget.swift PrayerCalc.swift Benefits.swift].each do |file|
+            ref = group.new_file(file)
+            widget.source_build_phase.add_file_reference(ref)
+          end
+          group.new_file('Info.plist')
+          group.new_file('AtharWidget.entitlements')
+
+          widget.build_configurations.each do |config|
+            config.build_settings.merge!(
+              'PRODUCT_NAME' => '$(TARGET_NAME)',
+              'PRODUCT_BUNDLE_IDENTIFIER' => 'app.athar.noor.widget',
+              'INFOPLIST_FILE' => 'AtharWidget/Info.plist',
+              'GENERATE_INFOPLIST_FILE' => 'NO',
+              'CODE_SIGN_ENTITLEMENTS' => 'AtharWidget/AtharWidget.entitlements',
+              'SWIFT_VERSION' => '5.0',
+              'TARGETED_DEVICE_FAMILY' => '1,2',
+              'IPHONEOS_DEPLOYMENT_TARGET' => '16.0',
+              'MARKETING_VERSION' => '1.0',
+              'CURRENT_PROJECT_VERSION' => '1',
+              'SKIP_INSTALL' => 'YES',
+              'LD_RUNPATH_SEARCH_PATHS' =>
+                '$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks'
+            )
+          end
+
+          app_target.add_dependency(widget)
+          embed = app_target.new_copy_files_build_phase('Embed App Extensions')
+          embed.dst_subfolder_spec = '13' # PlugIns
+          build_file = embed.add_file_reference(widget.product_reference)
+          build_file.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+
+          app_target.build_configurations.each do |config|
+            config.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
+          end
+
+          project.save
+          puts 'AtharWidget target added'
+          ATHAR_RUBY_EOF
+          cp App.xcodeproj/project.pbxproj /tmp/project.pbxproj.bak
+          rollback() {
+            cp /tmp/project.pbxproj.bak App.xcodeproj/project.pbxproj
+            rm -rf AtharWidget App/App.entitlements
+            echo "::warning::Widget extension skipped; IPA will build without it."
+          }
+          gem install xcodeproj --no-document || sudo gem install xcodeproj --no-document
+          if ! ruby /tmp/add-widget-target.rb App.xcodeproj; then rollback; exit 1; fi
+          if ! xcodebuild -project App.xcodeproj -target AtharWidget -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CONFIGURATION_BUILD_DIR=/tmp/athar-widget-build build; then rollback; exit 1; fi
+          echo "AtharWidget extension added and test-built OK"
 
       - name: Build unsigned .app
         run: |
