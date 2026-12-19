@@ -25,7 +25,7 @@ jobs:
         run: |
           set -e
           mkdir -p app/www app/resources
-          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png icons.js index.html learn-plus.js noor-logo.jpg og.jpg open-world.html prayer.js privacy.html quran.js site.webmanifest styles.css sw.js village3d.js; do
+          for f in adhkar-plus.js analytics.js app.js apple-touch-icon.png atlas.js calendar-tools.js config.js data.js favicon.ico favicon.png hifz.js icons.js index.html learn-plus.js noor-logo.jpg og.jpg open-world.html prayer.js privacy.html quran.js site.webmanifest styles.css sw.js village3d.js; do
             if [ -f "$f" ]; then cp "$f" app/www/; fi
           done
           # App icon + splash from the lantern logo (best effort)
