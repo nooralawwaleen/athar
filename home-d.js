@@ -241,9 +241,9 @@
     '<svg class="hd-emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">' +
     '<polygon points="24,3 27.6,15.2 38.8,9.2 32.8,20.4 45,24 32.8,27.6 38.8,38.8 ' +
     '27.6,32.8 24,45 20.4,32.8 9.2,38.8 15.2,27.6 3,24 15.2,20.4 9.2,9.2 20.4,15.2" ' +
-    'stroke="#14264C" stroke-width="2.1" stroke-linejoin="round"/>' +
+    'stroke="#B98A2F" stroke-width="1.4" stroke-linejoin="round"/>' +
     '<path d="M24 14.5v2M20.8 18.8h6.4l.9 3.2-1.1 7h-6l-1.1-7zM21.4 32h5.2" ' +
-    'stroke="#B98A2F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    'stroke="#B98A2F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<path d="M24 21.8c1.1 1 1.1 2.5 0 3.5-1.1-1-1.1-2.5 0-3.5z" fill="#B98A2F"/></svg>';
   /* Complete navy mosque skyline, sitting fully inside the prayer card
      (reserved space below the countdown pill — never clipped/overlapping). */

@@ -34,7 +34,7 @@ body.app-mode.hd-on-home #home{
   background:rgba(251,251,249,.92);-webkit-backdrop-filter:blur(16px) saturate(1.4);
   backdrop-filter:blur(16px) saturate(1.4)}
 .hd-brand{display:flex;align-items:center;gap:9px;min-height:52px}
-.hd-emblem{width:44px;height:44px;flex:0 0 auto}
+.hd-emblem{width:36px;height:36px;flex:0 0 auto}
 .hd-brand-txt{display:flex;flex-direction:column;line-height:1.05}
 .hd-brand-txt strong{font-family:Amiri,serif;font-size:30px;font-weight:700;
   color:var(--hd-navy);line-height:1.3;padding-top:4px}

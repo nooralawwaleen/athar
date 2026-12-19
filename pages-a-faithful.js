@@ -359,6 +359,14 @@
         }
         node = next;
       }
+      /* full-page C: mushaf page number centred at page foot */
+      var firstPg = ayahs[0] && ayahs[0].getAttribute("data-page");
+      if (firstPg) {
+        var pgNum = el("p", "paf-page-num", firstPg);
+        pgNum.setAttribute("aria-label",
+          (isAr ? "صفحة " : "Page ") + firstPg);
+        page.appendChild(pgNum);
+      }
       var topFoot = wrap.querySelector(".qr-reader-foot");
       if (topFoot && page.compareDocumentPosition(topFoot) &
           Node.DOCUMENT_POSITION_PRECEDING) topFoot.style.display = "none";

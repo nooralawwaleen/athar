@@ -406,3 +406,87 @@ html[data-theme="dark"] .paf-hifz-details>summary{color:#F2E8CE}
   border-bottom:2px solid rgba(193,154,61,.65)}
 .paf-q-top>.qr-btn{align-self:center}
 @media(max-width:560px){.paf-surah-meta .qr-en{display:none}}
+
+/* ================= Quran full-page C (owner choice 2026-12-19) =================
+   Minimal full-screen page: white/navy/gold, continuous justified
+   Uthmani text filling the page, no cards, slim controls. */
+[data-page="quran"].paf-on{background:#fff;border-radius:0;
+  width:100vw;margin-inline:calc(50% - 50vw);max-width:none;
+  min-height:100dvh;padding:6px 8px 18px}
+.qr-wrap.paf-quran{max-width:680px;padding:0 2px}
+.paf-q-top{grid-template-columns:44px 1fr auto;margin:0 2px}
+.paf-q-brand{display:none}
+.paf-q-top>.qr-btn{width:40px;height:40px;min-height:40px;box-shadow:none;
+  border-color:#E7DFC9;background:transparent}
+.qr-wrap.paf-quran .qr-wird-pill{box-shadow:none;background:transparent;
+  border-color:#E7DFC9;font-size:12px;padding:4px 10px}
+.qr-wrap.paf-quran .qr-hint{display:none}
+.paf-page{background:#fff;border:1px solid #E3D7B8;border-radius:2px;
+  box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #EFE6CC;
+  padding:16px 20px 30px;margin:4px 0 10px;
+  min-height:calc(100dvh - 168px)}
+.paf-page::before,.paf-page::after{width:44px;height:44px;opacity:.55}
+.paf-surah-meta{color:#8A6414;font-size:12.5px;margin:0 0 2px}
+.qr-wrap.paf-quran .qr-reader-head{margin:0 0 4px}
+.paf-band{border:0;background:none;box-shadow:none;justify-content:center}
+.paf-band-side{display:none}
+.paf-band-mid{padding:2px 18px;background:none;clip-path:none}
+.qr-wrap.paf-quran .qr-reader-head h3{font-size:25px;line-height:1.6;
+  color:#14264C}
+.paf-band-rule{margin:6px 60px 10px}
+.paf-flow{text-align:justify;text-align-last:center}
+.qr-wrap.paf-quran .qr-ayah-text{color:#14264C;line-height:2.25;
+  font-size:calc(var(--qr-font-size,28px) * 1.08)}
+.qr-wrap.paf-quran .qr-ayah-mark{width:1.35em;height:1.35em;font-size:.52em;
+  background:#fff;box-shadow:none;border-color:#C9A85C;color:#8A6414}
+.paf-page-num{text-align:center;color:#8A6414;font-family:Amiri,serif;
+  font-size:17px;margin:18px 0 0}
+.paf-page-num::before,.paf-page-num::after{content:"—";color:#D8C48C;
+  margin:0 10px;font-size:13px;vertical-align:middle}
+.qr-wrap.paf-quran .qr-surah-sep{background:none;border:0;border-top:1px solid #E3D7B8;
+  border-bottom:1px solid #E3D7B8;border-radius:0;font-size:23px;color:#14264C}
+.paf-q-bar{bottom:calc(10px + env(safe-area-inset-bottom));padding:6px 10px;
+  gap:8px;box-shadow:0 6px 24px rgba(20,38,76,.14)}
+body.app-mode .paf-q-bar{bottom:calc(86px + env(safe-area-inset-bottom))}
+.paf-q-bar button,.paf-q-bar a{min-width:44px;min-height:44px}
+.paf-q-bar .paf-q-play{width:48px;height:48px;background:#14264C;color:#E9C766}
+.paf-hifz-details{border-radius:14px;box-shadow:none}
+@media(min-width:768px){
+  .qr-wrap.paf-quran{max-width:920px}
+  .paf-page{padding:34px 64px 44px;min-height:calc(100dvh - 190px)}
+  .qr-wrap.paf-quran .qr-ayah-text{line-height:2.45;
+    font-size:calc(var(--qr-font-size,28px) * 1.32)}
+  .qr-wrap.paf-quran .qr-reader-head h3{font-size:31px}
+  .paf-q-bar{bottom:16px}
+  body.app-mode .paf-q-bar{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(max-width:430px){
+  .paf-page{padding:14px 15px 26px}
+  .qr-wrap.paf-quran .qr-reader-head h3{font-size:23px}
+}
+/* Dark B: pure black page, white text, gold accents */
+html[data-theme="dark"] body [data-page="quran"].paf-on,
+[data-page="quran"].hf-theme-dark.paf-on{background:#000!important}
+html[data-theme="dark"] body .paf-page,
+[data-page="quran"].hf-theme-dark .paf-page{background:#000;
+  border-color:rgba(201,168,92,.45);
+  box-shadow:inset 0 0 0 4px #000,inset 0 0 0 5px rgba(201,168,92,.25)}
+html[data-theme="dark"] body .qr-wrap.paf-quran .qr-ayah-text,
+[data-page="quran"].hf-theme-dark .qr-wrap.paf-quran .qr-ayah-text{color:#fff}
+html[data-theme="dark"] body .qr-wrap.paf-quran .qr-reader-head h3,
+[data-page="quran"].hf-theme-dark .qr-wrap.paf-quran .qr-reader-head h3{color:#fff}
+html[data-theme="dark"] body .paf-surah-meta{color:#C9A85C}
+html[data-theme="dark"] body .qr-wrap.paf-quran .qr-ayah-mark{background:#000;
+  color:#E9C766;border-color:rgba(201,168,92,.7)}
+html[data-theme="dark"] body .paf-q-bar{background:rgba(10,10,10,.96);
+  border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] body .paf-q-bar button,
+html[data-theme="dark"] body .paf-q-bar a{background:#111;
+  border-color:rgba(255,255,255,.12);color:#fff}
+html[data-theme="dark"] body .paf-q-bar .paf-q-play{background:#E9C766;color:#2E2106}
+html[data-theme="dark"] body .paf-q-bar .paf-q-page{background:#111;color:#E9C766}
+html[data-theme="dark"] body .paf-hifz-details{background:#0a0a0a;
+  border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] body .qr-wrap.paf-quran .qr-ayah-meta,
+html[data-theme="dark"] body .qr-wrap.paf-quran .hf-extra{background:#0a0a0a;
+  border-color:rgba(255,255,255,.12);color:#fff}

@@ -55,8 +55,9 @@
     var brand = document.createElement('a');
     brand.className = 'app-topbar-brand';
     brand.href = '#/home';
-    var img = document.createElement('img');
-    img.src = 'noor-logo.jpg'; img.alt = ''; img.width = 34; img.height = 34;
+    var img = document.createElement('span');
+    img.className = 'app-topbar-emblem'; img.setAttribute('aria-hidden','true');
+    img.innerHTML = '<svg viewBox="0 0 48 48" fill="none"><polygon points="24,3 27.6,15.2 38.8,9.2 32.8,20.4 45,24 32.8,27.6 38.8,38.8 27.6,32.8 24,45 20.4,32.8 9.2,38.8 15.2,27.6 3,24 15.2,20.4 9.2,9.2 20.4,15.2" stroke="#B98A2F" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 14.5v2M20.8 18.8h6.4l.9 3.2-1.1 7h-6l-1.1-7zM21.4 32h5.2" stroke="#B98A2F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 21.8c1.1 1 1.1 2.5 0 3.5-1.1-1-1.1-2.5 0-3.5z" fill="#B98A2F"/></svg>';
     var name = document.createElement('strong');
     name.textContent = 'أَثَر';
     brand.appendChild(img); brand.appendChild(name);

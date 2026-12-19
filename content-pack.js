@@ -231,13 +231,30 @@
     });
   }
 
+  /* Bundled packs shipped inside the app (packs/*.json, downloaded at
+     build time from the same open sources with attribution) — core
+     content works with no download. Website has no packs/ -> 404 ->
+     falls through to downloaded packs / network as before. */
+  var bundledCache = {};
+  function readBundled(id) {
+    var file = id === "quran-full" ? "quran.json" : id + ".json";
+    if (bundledCache[file]) return bundledCache[file];
+    bundledCache[file] = fetch("packs/" + file).then(function (res) {
+      if (!res.ok) throw new Error("no bundled pack");
+      return res.json();
+    }).catch(function () { return null; });
+    return bundledCache[file];
+  }
   function readData(id) {
-    return idbReq(function (db) {
-      return db.transaction("data", "readonly").objectStore("data").get(id);
-    }).then(function (row) {
-      if (row && row.data != null) return row.data;
-      return readFromCache(id);
-    }).catch(function () { return readFromCache(id); });
+    return readBundled(id).then(function (bundled) {
+      if (bundled) return bundled;
+      return idbReq(function (db) {
+        return db.transaction("data", "readonly").objectStore("data").get(id);
+      }).then(function (row) {
+        if (row && row.data != null) return row.data;
+        return readFromCache(id);
+      }).catch(function () { return readFromCache(id); });
+    });
   }
   function readFromCache(id) {
     if (!window.caches) return Promise.resolve(null);
