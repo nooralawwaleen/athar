@@ -8,6 +8,19 @@ final class AtharTests: XCTestCase {
         XCTAssertEqual(bearing, 262.38, accuracy: 1.0)
     }
 
+    func testGlassAmountTitles() {
+        XCTAssertEqual(GlassAmount.allCases.count, 3)
+        XCTAssertEqual(GlassAmount.medium.title, "متوسط")
+    }
+
+    func testArabicIndicDigits() {
+        XCTAssertEqual(QuranStore.arabicIndic(604), "٦٠٤")
+    }
+
+    func testNormalizeStripsDiacritics() {
+        XCTAssertTrue(QuranStore.normalize("الْحَمْدُ لِلَّهِ").contains("الحمد"))
+    }
+
     func testPrayerDayHasAllTimesOrdered() {
         let calc = PrayerCalculator()
         var components = DateComponents()
