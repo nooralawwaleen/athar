@@ -16,10 +16,16 @@
   window.__ATHAR_APP_MODE = appMode;
   if (!appMode) return;
   document.documentElement.classList.add("athar-app");
-  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css", "liquid-glass.css", "profile-d.css"]
+  ["home-d.css", "pages-a-faithful.css", "hub-profile-a.css", "dark-b.css", "liquid-glass.css", "profile-d.css", "app-native.css"]
     .forEach(function (href) {
       var l = document.createElement("link");
       l.rel = "stylesheet"; l.href = href;
       document.head.appendChild(l);
     });
+  /* Native-feel controls (tab stacks, edge back, sheets, no games).
+     App only: the website never downloads this script. */
+  var s = document.createElement("script");
+  s.src = "app-native.js";
+  s.defer = true;
+  document.head.appendChild(s);
 })();

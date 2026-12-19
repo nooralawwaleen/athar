@@ -209,10 +209,34 @@
       (!d.numberOfAyahs || d.ayahs.length === d.numberOfAyahs);
   }
   function validJuz(d) { return d && Array.isArray(d.ayahs) && d.ayahs.length > 0; }
+  /* Bundled full-Quran pack surahs carry ayahs[] but no numberOfAyahs
+     field; derive the count from the ayahs themselves so the header
+     never prints undefined. */
+  function normalizeSurah(d) {
+    if (d && Array.isArray(d.ayahs) && !d.numberOfAyahs)
+      d.numberOfAyahs = d.ayahs.length;
+    return d;
+  }
 
   function loadSurahList() {
     var cached = lsGet(LS.surahs, null);
     if (validSurahList(cached)) return Promise.resolve(cached);
+    if (window.ATHAR_PACKS && ATHAR_PACKS.getQuran) {
+      return ATHAR_PACKS.getQuran().then(function (pack) {
+        var surahs = pack && (pack.surahs || (pack.data && pack.data.surahs));
+        var list = surahs ? surahs.map(function (x) {
+          var c = {}; for (var k in x) if (k !== "ayahs") c[k] = x[k];
+          if (!c.numberOfAyahs && Array.isArray(x.ayahs))
+            c.numberOfAyahs = x.ayahs.length;
+          return c;
+        }) : null;
+        if (validSurahList(list)) { cacheSet(LS.surahs, list); return list; }
+        throw new Error("no pack");
+      }).catch(function () { return loadSurahListNet(); });
+    }
+    return loadSurahListNet();
+  }
+  function loadSurahListNet() {
     return apiFetch("/surah").then(function (data) {
       if (!validSurahList(data)) throw new Error("bad surah list");
       cacheSet(LS.surahs, data);
@@ -221,9 +245,21 @@
   }
   function loadSurah(n) {
     var cached = lsGet(LS.surah(n), null);
-    if (validSurah(cached)) return Promise.resolve(cached);
+    if (validSurah(cached)) return Promise.resolve(normalizeSurah(cached));
+    if (window.ATHAR_PACKS && ATHAR_PACKS.getSurah) {
+      return ATHAR_PACKS.getSurah(n).then(function (data) {
+        if (validSurah(data)) {
+          normalizeSurah(data); cacheSet(LS.surah(n), data); return data;
+        }
+        throw new Error("no pack");
+      }).catch(function () { return loadSurahNet(n); });
+    }
+    return loadSurahNet(n);
+  }
+  function loadSurahNet(n) {
     return apiFetch("/surah/" + n + "/" + EDITION).then(function (data) {
       if (!validSurah(data)) throw new Error("bad surah");
+      normalizeSurah(data);
       cacheSet(LS.surah(n), data);
       return data;
     });
@@ -473,7 +509,7 @@
   }
   function attributionHTML() {
     return '<p class="qr-attrib">' + esc(t("attribution")) + " · " +
-      esc(t("editionNote")) + ' · <a href="https://alquran.cloud" target="_blank" rel="noopener">alquran.cloud</a></p>';
+      esc(t("editionNote")) + ' · <a href="https://alquran.cloud" target="_blank" rel="noopener">المصدر ↗</a></p>';
   }
   function loadingHTML() {
     return '<div class="qr-msg" aria-live="polite"><p>⏳ ' + esc(t("loading")) + "</p></div>";
@@ -557,7 +593,7 @@
         '<span class="qr-num">' + s.number + "</span>" +
         '<span class="qr-surah-names"><strong>' + esc(names.main) + "</strong>" +
         "<small>" + esc(names.sub) + "</small></span>" +
-        '<span class="qr-surah-meta">' + s.numberOfAyahs + " " + esc(t("ayahs")) +
+        '<span class="qr-surah-meta">' + (s.numberOfAyahs || (s.ayahs ? s.ayahs.length : "")) + " " + esc(t("ayahs")) +
         "<br>" + esc(revelationLabel(s.revelationType)) + "</span></a>";
     }).join("");
     return rows || '<p class="qr-empty">' + esc(t("noResults")) + "</p>";
@@ -716,7 +752,7 @@
         (data.englishNameTranslation ? " · " + esc(data.englishNameTranslation) : "") +
         '</div><div class="qr-meta">' + n + " · " +
         esc(revelationLabel(data.revelationType)) + " · " +
-        data.numberOfAyahs + " " + esc(t("ayahs")) +
+        (data.numberOfAyahs || data.ayahs.length) + " " + esc(t("ayahs")) +
         (first && lastAyah ? " · " + esc(t("juz")) + " " + first.juz +
           (lastAyah.juz !== first.juz ? "–" + lastAyah.juz : "") +
           " · " + esc(t("page")) + " " + first.page +

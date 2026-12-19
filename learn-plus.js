@@ -350,8 +350,8 @@
     hadithPage.innerHTML =
       '<div class="lp-wrap">' +
       '<h2>' + t('📖 الأحاديث النبوية', '📖 Prophetic Hadith') + '</h2>' +
-      '<p class="lp-sub">' + t('أحاديث موثقة بمصدرها ورقمها، تُجلب مباشرة من مصدر مفتوح. اختر مجموعة ثم ابحث داخلها.',
-        'Hadith with source and number, fetched live from an open source. Pick a collection, then search within it.') + '</p>' +
+      '<p class="lp-sub">' + t('أحاديث موثقة بمصدرها ورقمها، داخل التطبيق، وتُحفظ بحزم المحتوى للعمل دون اتصال. اختر مجموعة ثم ابحث داخلها.',
+        'Hadith with source and number, inside the app, saved in content packs for offline use. Pick a collection, then search within it.') + '</p>' +
       '<p class="lp-note">' + (hState.col.graded
         ? t('درجة كل حديث واسم من حكم عليه معروضان كما وردا في المصدر المفتوح (fawazahmed0 hadith-api) دون تغيير، وقد تختلف أحكام العلماء على الحديث الواحد فتُعرض كلها. النص كما ورد في المصدر.',
             'Each hadith\'s grade and grader are shown exactly as given by the open source (fawazahmed0 hadith-api); scholars may differ on one hadith, so all their grades are shown. Text is shown exactly as sourced.')
@@ -431,7 +431,19 @@
     var col = hState.col;
     if (hState.cache[col.id]) { hState.items = hState.cache[col.id]; hState.loading = false; renderHadithList(); return; }
     hState.loading = true; renderHadithList();
-    fetch(col.url).then(function (r) {
+    var packBase = col.id.replace(/-\d+$/, '');
+    var packSection = /-(\d+)$/.test(col.id) ? Number(col.id.match(/-(\d+)$/)[1]) : null;
+    var packPromise = (window.ATHAR_PACKS && ATHAR_PACKS.getHadith)
+      ? ATHAR_PACKS.getHadith(packBase).then(function (data) {
+          if (!data || !Array.isArray(data.hadiths) || !data.hadiths.length) throw new Error('no pack');
+          if (packSection == null) return data;
+          var filtered = data.hadiths.filter(function (h) { return h.reference && Number(h.reference.book) === packSection; });
+          if (!filtered.length) throw new Error('no section');
+          return { metadata: data.metadata, hadiths: filtered };
+        })
+      : Promise.reject(new Error('no packs'));
+    packPromise.catch(function () {
+      return fetch(col.url).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
@@ -445,6 +457,7 @@
       items.forEach(function (h) { h._section = sectionName; });
       hState.cache[col.id] = items;
       if (hState.col.id === col.id) { hState.items = items; hState.loading = false; renderHadithList(); }
+    });
     }).catch(function () {
       if (hState.col.id !== col.id) return;
       hState.loading = false; hState.items = [];
