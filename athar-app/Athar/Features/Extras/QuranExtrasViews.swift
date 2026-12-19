@@ -4,14 +4,14 @@ import AVFoundation
 
 // MARK: - Ayah detail: tafsir / translation / word-by-word / notes / highlight
 
-public struct AyahDetailView: View {
-    public let ayah: QuranAyah
+struct AyahDetailView: View {
+    let ayah: QuranAyah
     @StateObject private var content = AyahContentStore.shared
     @AppStorage(AtharSettingsKeys.tafsirOn) private var tafsirOn = false
     @AppStorage(AtharSettingsKeys.translationOn) private var translationOn = false
     @AppStorage(AtharSettingsKeys.wordByWordOn) private var wbwOn = false
     @State private var note: String = ""
-    public init(ayah: QuranAyah) { self.ayah = ayah }
+    init(ayah: QuranAyah) { self.ayah = ayah }
 
     public var body: some View {
         ScrollView {
