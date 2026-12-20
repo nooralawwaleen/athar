@@ -24,6 +24,10 @@ for d in picks:
         except Exception as e:
             print('terminate skipped',e,flush=True)
         print(screen,subprocess.run(['xcrun','simctl','launch',udid,'app.athar.noor','-atharScreen',screen],timeout=60).returncode,flush=True)
-        time.sleep(3)
-        subprocess.run(['xcrun','simctl','io',udid,'screenshot',f'screenshot-{name}-{screen}.png'],timeout=60)
+        time.sleep(6)
+        for attempt in range(3):
+            try:
+                subprocess.run(['xcrun','simctl','io',udid,'screenshot',f'screenshot-{name}-{screen}.png'],timeout=90); break
+            except Exception as e:
+                print('screenshot retry',screen,e,flush=True); time.sleep(5)
     subprocess.run(['xcrun','simctl','shutdown',udid],timeout=60)
