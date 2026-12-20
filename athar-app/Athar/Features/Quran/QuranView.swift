@@ -36,6 +36,7 @@ public struct QuranView: View {
     @State private var repeatAyah = false
     @State private var audioError: String?
     @AppStorage("athar.quran.reciter") private var reciterRaw = QuranReciter.alafasy.rawValue
+    @AppStorage("athar.quran.paper") private var paperRaw = MushafPaper.white.rawValue
 
     @State private var showIndex = false
     @State private var showSearch = false
@@ -509,7 +510,7 @@ private struct MushafPageView: View {
                 .padding(.bottom, 10)
         }
         .frame(width: size.width, height: size.height)
-        .background(Color.white)
+        .background((MushafPaper(rawValue: paperRaw) ?? .white).color)
         .clipShape(RoundedRectangle(cornerRadius: AtharTheme.radius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: AtharTheme.radius, style: .continuous)
