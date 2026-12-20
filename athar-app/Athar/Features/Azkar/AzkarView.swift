@@ -189,9 +189,8 @@ public struct AzkarView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AtharTheme.sectionSpacing) {
-                Text("الأذكار")
-                    .font(AtharFont.largeTitle)
-                    .foregroundStyle(AtharTheme.navy)
+                AtharPageHeader(title: "الأذكار",
+                               subtitle: "اضغط الذكر أو الزر الكبير بعد كل مرة تقوله")
 
                 categoryChips
                 progressCard
@@ -261,7 +260,7 @@ public struct AzkarView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(category == cat ? .white : AtharTheme.navy)
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, 14)
                             .background(category == cat ? AtharTheme.navy : Color.white)
                             .clipShape(Capsule())
                             .shadow(color: AtharTheme.cardShadow, radius: 8, x: 0, y: 3)
@@ -286,7 +285,20 @@ public struct AzkarView: View {
             }
             ProgressView(value: progress)
                 .tint(AtharTheme.gold)
-            Text("اضغط على الذكر بعد كل مرة تقوله لينقص العدّاد.")
+            Button { decrementFirstUnfinished() } label: {
+                Label(isComplete ? "أُنجزت كلها — تقبّل الله" : "اضغط للتسبيح",
+                      systemImage: isComplete ? "checkmark.seal.fill" : "hand.tap.fill")
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(isComplete ? AtharTheme.gold : AtharTheme.navy)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .disabled(isComplete)
+            .accessibilityLabel("عدّاد بلمسة واحدة")
+            Text("أو اضغط على أي ذكر نفسه لينقص عدّاده.")
                 .font(AtharFont.caption)
                 .foregroundStyle(AtharTheme.muted)
         }
@@ -366,6 +378,12 @@ public struct AzkarView: View {
             case .evening: eveningDoneDate = AtharStorage.dayKey()
             case .afterPrayer, .sleep, .waking: break
             }
+        }
+    }
+
+    private func decrementFirstUnfinished() {
+        if let item = visibleItems.first(where: { (remaining[$0.id] ?? $0.repeats) > 0 }) {
+            decrement(item)
         }
     }
 
