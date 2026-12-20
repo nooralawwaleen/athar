@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Network
 
 /// Glass amount (خفيف / متوسط / قوي) — Saidmuhsin request, medium default.
 enum GlassAmount: String, CaseIterable {
@@ -127,4 +128,74 @@ enum AtharHaptics {
     static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
     static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     static func selection() { UISelectionFeedbackGenerator().selectionChanged() }
+}
+
+
+// MARK: - Reorganization components (premium, never lost)
+
+/// Unified page header: title + one-line subtitle everywhere (5,10).
+struct AtharPageHeader: View {
+    let title: String
+    let subtitle: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(AtharFont.largeTitle).foregroundStyle(AtharTheme.navy)
+            Text(subtitle).font(AtharFont.caption).foregroundStyle(AtharTheme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Live connectivity badge (18). Content is embedded, so offline is fine.
+final class AtharConnectivity: ObservableObject {
+    @Published var isOnline = true
+    private let monitor = NWPathMonitor()
+    init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async { self?.isOnline = path.status == .satisfied }
+        }
+        monitor.start(queue: DispatchQueue(label: "athar.connectivity"))
+    }
+    deinit { monitor.cancel() }
+}
+
+struct OfflineBadge: View {
+    @StateObject private var connectivity = AtharConnectivity()
+    var body: some View {
+        Label(connectivity.isOnline ? "متصل · المحتوى مدمج أيضًا" : "بدون إنترنت · كل شيء يعمل",
+              systemImage: connectivity.isOnline ? "wifi" : "wifi.slash")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(AtharTheme.navy)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(AtharTheme.lavender.opacity(0.8))
+            .clipShape(Capsule())
+            .accessibilityLabel(connectivity.isOnline ? "متصل بالإنترنت" : "بدون إنترنت، المحتوى المدمج يعمل")
+    }
+}
+
+/// Daily progress ring (7), reused by Home.
+struct DailyProgressRing: View {
+    let done: Int
+    let total: Int
+    var body: some View {
+        let fraction = total == 0 ? 0 : Double(done) / Double(total)
+        ZStack {
+            Circle().stroke(AtharTheme.lavender, lineWidth: 10)
+            Circle().trim(from: 0, to: fraction)
+                .stroke(AtharTheme.gold, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.easeInOut(duration: 0.4), value: fraction)
+            VStack(spacing: 0) {
+                Text("\(Int(fraction * 100))٪")
+                    .font(.system(size: 17, weight: .bold).monospacedDigit())
+                    .foregroundStyle(AtharTheme.navy)
+                Text("\(done)/\(total)")
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(AtharTheme.muted)
+            }
+        }
+        .frame(width: 78, height: 78)
+        .accessibilityLabel("تقدم اليوم \(done) من \(total)")
+    }
 }
