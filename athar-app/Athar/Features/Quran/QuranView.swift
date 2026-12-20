@@ -173,7 +173,12 @@ public struct QuranView: View {
 
     private var pageArea: some View {
         GeometryReader { geometry in
+            // Two pages only on a genuinely wide landscape area. On a
+            // portrait phone the page area itself can be wider than it
+            // is tall (header + player eat the height), which wrongly
+            // showed two pages side by side.
             let landscape = geometry.size.width > geometry.size.height
+                && geometry.size.width >= 600
             Group {
                 if landscape {
                     // RTL: first child sits on the right = current page.
