@@ -19,7 +19,10 @@ for d in picks:
     subprocess.run(['xcrun','simctl','bootstatus',udid,'-b'],timeout=180)
     r=subprocess.run(['xcrun','simctl','install',udid,app],timeout=300); print('INSTALL',r.returncode,flush=True); assert r.returncode==0
     for screen in 'home quran prayer azkar more qibla tasbih onboarding'.split():
-        subprocess.run(['xcrun','simctl','terminate',udid,'app.athar.noor'],timeout=30)
+        try:
+            subprocess.run(['xcrun','simctl','terminate',udid,'app.athar.noor'],timeout=30)
+        except Exception as e:
+            print('terminate skipped',e,flush=True)
         print(screen,subprocess.run(['xcrun','simctl','launch',udid,'app.athar.noor','-atharScreen',screen],timeout=60).returncode,flush=True)
         time.sleep(3)
         subprocess.run(['xcrun','simctl','io',udid,'screenshot',f'screenshot-{name}-{screen}.png'],timeout=60)
