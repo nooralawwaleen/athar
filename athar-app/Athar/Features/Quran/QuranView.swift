@@ -510,7 +510,7 @@ private struct MushafPageView: View {
                 .padding(.bottom, 10)
         }
         .frame(width: size.width, height: size.height)
-        .background((MushafPaper(rawValue: paperRaw) ?? .white).color)
+        .background(MushafPaper.current.color)
         .clipShape(RoundedRectangle(cornerRadius: AtharTheme.radius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: AtharTheme.radius, style: .continuous)
