@@ -149,6 +149,64 @@ public struct MoreView: View {
                 ("أقرب مسجد", "building.2.fill", AnyView(NearbyMosquesView())),
                 ("أماكن حلال", "fork.knife", AnyView(HalalPlacesView())),
             ])
+            hubSection("المحتوى الكامل المدمج", [
+                ("الأذان المدمج", "speaker.wave.3.fill", AnyView(EmbeddedAdhanView())),
+                ("التلاوة المدمجة", "waveform", AnyView(EmbeddedRecitationView())),
+                ("تفاسير متعددة", "text.book.closed.fill", AnyView(MultiTafsirView())),
+                ("كتب الحديث الكاملة", "books.vertical.fill", AnyView(FullHadithView())),
+                ("قصص مصورة", "photo.on.rectangle.angled", AnyView(IllustratedStoriesView())),
+                ("الكتب الصوتية", "headphones", AnyView(AudiobooksView())),
+                ("بودكاست نور الأولين", "mic.fill", AnyView(NoorPodcastView())),
+                ("جدول الدروس", "graduationcap.fill", AnyView(ClassesScheduleView())),
+                ("مساجد محفوظة أوفلاين", "building.2.fill", AnyView(OfflineMosquesView())),
+            ])
+            hubSection("أوضاع وأدوات", [
+                ("بطاقة الصلاة الكبيرة", "clock.fill", AnyView(BigPrayerCardView())),
+                ("وضع التركيز", "scope", AnyView(FocusModeView())),
+                ("الصامت وقت الصلاة", "bell.slash.fill", AnyView(SilentPrayerModeView())),
+                ("وضع المسجد", "building.columns.fill", AnyView(MosqueModeView())),
+                ("وضع القيادة", "car.fill", AnyView(DrivingModeView())),
+                ("صوت كبار السن", "speaker.wave.3.fill", AnyView(ElderlyVoiceView())),
+                ("التنقل بالصوت", "mic.circle.fill", AnyView(VoiceNavigationView())),
+                ("نجوم الأطفال", "star.fill", AnyView(KidsStarsView())),
+                ("لوحة العائلة", "person.3.fill", AnyView(FamilyLeaderboardView())),
+                ("شارات الإنجاز", "trophy.fill", AnyView(BadgesView())),
+            ])
+            hubSection("حفظ وتجويد ومشاركة", [
+                ("خريطة أخطاء الحفظ", "square.grid.3x3.fill", AnyView(HifzHeatmapView())),
+                ("مدرب النطق", "waveform.and.mic", AnyView(PronunciationCoachView())),
+                ("مخارج الحروف", "mouth.fill", AnyView(TajweedDiagramView())),
+                ("ورق المصحف", "doc.richtext.fill", AnyView(MushafPaperView())),
+                ("خلفيات خط عربي", "photo.fill", AnyView(CalligraphyWallpapersView())),
+                ("مشاركة آية", "square.and.arrow.up.fill", AnyView(ShareAyahMediaView())),
+            ])
+            hubSection("يومك ومالك وأهلك", [
+                ("خطة اليوم", "checklist", AnyView(DailyPlanView())),
+                ("مدرب العادات", "repeat.circle.fill", AnyView(HabitCoachView())),
+                ("إنقاذ السلسلة", "flame.fill", AnyView(StreakRescueView())),
+                ("تذكير الصدقة", "heart.fill", AnyView(SadaqahReminderView())),
+                ("متتبع الديون", "doc.text.fill", AnyView(DebtTrackerView())),
+                ("قائمة الوصية", "list.clipboard.fill", AnyView(WillChecklistView())),
+                ("شجرة الميراث", "tree.fill", AnyView(InheritanceTreeView())),
+                ("سجل الصيام", "moon.fill", AnyView(FastingLogView())),
+                ("وجبات رمضان", "fork.knife", AnyView(RamadanMealsView())),
+                ("منبه السحور", "alarm.fill", AnyView(SuhoorAlarmView())),
+                ("متتبع التراويح", "moon.stars.fill", AnyView(TaraweehTrackerView())),
+                ("دليل العمرة أوفلاين", "building.columns.fill", AnyView(UmrahOfflineView())),
+                ("نصائح الحج والزحام", "person.2.fill", AnyView(HajjTipsView())),
+                ("بيتي في قرية أَثَر", "house.fill", AnyView(VillageHouseLinkView())),
+                ("النسخ الاحتياطي", "externaldrive.fill", AnyView(BackupPlusView())),
+                ("حزمة لقطات المتجر", "photo.on.rectangle.fill", AnyView(StorePackView())),
+            ])
+            hubSection("لغة وتاريخ", [
+                ("مسار تعلم العربية", "character.book.closed.fill", AnyView(ArabicPathView())),
+                ("مفردات القرآن", "rectangle.stack.fill", AnyView(VocabFlashcardsView())),
+                ("دروس النحو", "textformat.abc", AnyView(GrammarLessonsView())),
+                ("تدريب الخط", "pencil.and.outline", AnyView(CalligraphyPracticeView())),
+                ("خريطة التاريخ الإسلامي", "map.fill", AnyView(HistoryMapView())),
+                ("المتحف الافتراضي", "building.columns.fill", AnyView(VirtualMuseumView())),
+                ("تحدي الأسئلة", "questionmark.circle.fill", AnyView(QuizBattleView())),
+            ])
             hubSection("حسابي وإعدادات", [
                 ("ملفي الشخصي", "person.circle.fill", AnyView(ProfileView())),
                 ("المظهر والزجاج", "circle.lefthalf.filled", AnyView(AppearanceSettingsView())),
