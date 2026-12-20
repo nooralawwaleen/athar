@@ -24,6 +24,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Screenshots
+        timeout-minutes: 15
         continue-on-error: true
         working-directory: athar-app
         run: |
