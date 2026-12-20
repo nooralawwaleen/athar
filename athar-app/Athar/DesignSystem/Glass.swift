@@ -34,16 +34,22 @@ enum AtharSettingsKeys {
 struct GlassBackground: View {
     @State private var drift = false
     var body: some View {
-        ZStack {
-            AtharTheme.background
-            Circle().fill(AtharTheme.periwinkle.opacity(0.35)).frame(width: 420, height: 420)
-                .blur(radius: 70).offset(x: drift ? -140 : -90, y: -260)
-            Circle().fill(AtharTheme.gold.opacity(0.28)).frame(width: 340, height: 340)
-                .blur(radius: 80).offset(x: drift ? 170 : 120, y: 240)
-            Circle().fill(AtharTheme.navy.opacity(0.16)).frame(width: 380, height: 380)
-                .blur(radius: 90).offset(x: 60, y: drift ? 60 : -40)
-        }
-        .ignoresSafeArea()
+        // Orbs live in an overlay so their fixed 340–420pt frames can
+        // never widen the layout past a narrow phone screen (that was
+        // clipping every title on iPhone SE width).
+        AtharTheme.background
+            .overlay {
+                ZStack {
+                    Circle().fill(AtharTheme.periwinkle.opacity(0.35)).frame(width: 420, height: 420)
+                        .blur(radius: 70).offset(x: drift ? -140 : -90, y: -260)
+                    Circle().fill(AtharTheme.gold.opacity(0.28)).frame(width: 340, height: 340)
+                        .blur(radius: 80).offset(x: drift ? 170 : 120, y: 240)
+                    Circle().fill(AtharTheme.navy.opacity(0.16)).frame(width: 380, height: 380)
+                        .blur(radius: 90).offset(x: 60, y: drift ? 60 : -40)
+                }
+            }
+            .clipped()
+            .ignoresSafeArea()
         .onAppear { withAnimation(.easeInOut(duration: 9).repeatForever(autoreverses: true)) { drift = true } }
         .accessibilityHidden(true)
     }
