@@ -136,21 +136,42 @@ struct PillTabBar: View {
     }
 }
 
+/// Animated splash (107): swinging lantern, rising stars, gold glow.
 struct SplashView: View {
     @State private var glow = false
+    @State private var swing = false
+    @State private var rise = false
     var body: some View {
         ZStack {
             GlassBackground()
+            ForEach(0..<14, id: \.self) { index in
+                Image(systemName: "sparkle")
+                    .font(.system(size: CGFloat(10 + (index % 4) * 5)))
+                    .foregroundStyle(AtharTheme.gold.opacity(0.75))
+                    .offset(x: CGFloat((index * 53) % 300 - 150),
+                            y: rise ? CGFloat(-260 - (index % 5) * 30) : CGFloat(240 - (index % 5) * 24))
+                    .opacity(rise ? 0.15 : 0.9)
+            }
             VStack(spacing: 18) {
                 ZStack {
                     Circle().fill(AtharTheme.navy).frame(width: 128, height: 128)
-                        .shadow(color: AtharTheme.gold.opacity(glow ? 0.55 : 0.25), radius: glow ? 34 : 16)
-                    Image(systemName: "moon.stars.fill").font(.system(size: 52)).foregroundStyle(AtharTheme.gold)
+                        .shadow(color: AtharTheme.gold.opacity(glow ? 0.6 : 0.25), radius: glow ? 38 : 16)
+                    VStack(spacing: 2) {
+                        Rectangle().fill(AtharTheme.gold).frame(width: 3, height: 22)
+                        Image(systemName: "lamp.desk.fill").font(.system(size: 46)).foregroundStyle(AtharTheme.gold)
+                    }
+                    .rotationEffect(.degrees(swing ? 7 : -7), anchor: .top)
                 }
                 Text("أَثَر").font(.system(size: 44, weight: .bold)).foregroundStyle(AtharTheme.navy)
+                    .scaleEffect(glow ? 1.04 : 0.96)
                 Text("نورٌ يبقى أثره").font(AtharFont.body).foregroundStyle(AtharTheme.muted)
             }
         }
-        .onAppear { withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { glow = true } }
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { glow = true }
+            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) { swing = true }
+            withAnimation(.easeOut(duration: 1.6)) { rise = true }
+        }
+        .accessibilityLabel("أَثَر، نور يبقى أثره")
     }
 }
