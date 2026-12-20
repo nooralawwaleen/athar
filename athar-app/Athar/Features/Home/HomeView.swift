@@ -202,7 +202,7 @@ public struct HomeView: View {
                 .font(AtharFont.largeTitle)
                 .foregroundStyle(AtharTheme.navy)
             Text("السلام عليكم، \(greeting) — صلاتك ووردك وخطوتك التالية في مكان واحد")
-                .font(AtharFont.subheadline)
+                .font(AtharFont.body)
                 .foregroundStyle(AtharTheme.muted)
             Text(hijriText)
                 .font(AtharFont.headline)
