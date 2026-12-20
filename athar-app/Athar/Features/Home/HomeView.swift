@@ -89,7 +89,7 @@ private let homeWirdItems: [HomeWirdItem] = [
 ]
 
 private enum HomeSheet: String, Identifiable {
-    case qibla, tasbih, azkarMorning, azkarEvening, prayer
+    case qibla, tasbih, azkarMorning, azkarEvening, prayer, quran, search
     var id: String { rawValue }
 }
 
@@ -138,7 +138,10 @@ public struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AtharTheme.sectionSpacing) {
                 header
+                searchEntry
                 nextPrayerCard
+                smartNextCard
+                continueCard
                 todayTimesCard
                 wirdCard
                 azkarStatusRow
@@ -160,6 +163,8 @@ public struct HomeView: View {
                 case .azkarMorning: AzkarView(initialCategoryRaw: "morning")
                 case .azkarEvening: AzkarView(initialCategoryRaw: "evening")
                 case .prayer: PrayerView()
+                case .quran: QuranView()
+                case .search: NavigationStack { UnifiedSearchView() }
                 }
             }
             .environment(\.layoutDirection, .rightToLeft)
@@ -193,7 +198,10 @@ public struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("السلام عليكم، \(greeting)")
+            Text("يومك في أَثَر")
+                .font(AtharFont.largeTitle)
+                .foregroundStyle(AtharTheme.navy)
+            Text("السلام عليكم، \(greeting) — صلاتك ووردك وخطوتك التالية في مكان واحد")
                 .font(AtharFont.largeTitle)
                 .foregroundStyle(AtharTheme.navy)
             Text(hijriText)
@@ -202,11 +210,104 @@ public struct HomeView: View {
             Text(gregorianText)
                 .font(AtharFont.caption)
                 .foregroundStyle(AtharTheme.muted)
+            OfflineBadge()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: Next prayer + countdown
+
+    // MARK: One universal search (3) + smart next (11) + continue (8)
+
+    private var searchEntry: some View {
+        Button { sheet = .search } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(AtharTheme.navy)
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("ابحث في أَثَر كله").font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
+                    Text("آية، حديث، ذكر أو أداة — بحث واحد فقط").font(AtharFont.caption).foregroundStyle(AtharTheme.muted)
+                }
+                Spacer()
+                Image(systemName: "chevron.left").foregroundStyle(AtharTheme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16).glassCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("بحث شامل")
+    }
+
+    private var smartNext: (title: String, detail: String, icon: String, target: HomeSheet) {
+        let hour = Calendar.current.component(.hour, from: Date())
+        if hour < 12 && morningDoneDate != AtharStorage.dayKey() {
+            return ("خطوتك التالية: أذكار الصباح", "ابدأ يومك بحصن المسلم", "sun.max.fill", .azkarMorning)
+        }
+        if hour >= 15 && eveningDoneDate != AtharStorage.dayKey() {
+            return ("خطوتك التالية: أذكار المساء", "اختم نهارك بالذكر", "moon.fill", .azkarEvening)
+        }
+        if let undone = homeWirdItems.first(where: { !wirdDone.contains($0.id) }) {
+            let target: HomeSheet
+            switch undone.id {
+            case "fajr": target = .prayer
+            case "morningAdhkar": target = .azkarMorning
+            case "eveningAdhkar": target = .azkarEvening
+            case "witr": target = .tasbih
+            default: target = .quran
+            }
+            return ("خطوتك التالية: \(undone.title)", "من ورد اليوم — علّم عليه بعد إنجازه", undone.icon, target)
+        }
+        return ("أكملت ورد اليوم", "تقبّل الله — المسبحة جاهزة إن أردت المزيد", "checkmark.seal.fill", .tasbih)
+    }
+
+    private var smartNextCard: some View {
+        let next = smartNext
+        return Button { sheet = next.target } label: {
+            HStack(spacing: 14) {
+                Image(systemName: next.icon)
+                    .font(.system(size: 24)).foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(AtharTheme.gold).clipShape(Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(next.title).font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
+                        .multilineTextAlignment(.leading)
+                    Text(next.detail).font(AtharFont.caption).foregroundStyle(AtharTheme.muted)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "chevron.left").foregroundStyle(AtharTheme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18).glassCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var continueCard: some View {
+        let page = max(1, UserDefaults.standard.integer(forKey: "athar.quran.savedPage"))
+        return Button { sheet = .quran } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "book.fill")
+                    .font(.system(size: 24)).foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(AtharTheme.navy).clipShape(Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("أكمل من حيث وقفت").font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
+                    Text("المصحف · صفحة \(page) من 604").font(AtharFont.caption).foregroundStyle(AtharTheme.muted)
+                }
+                Spacer()
+                Text("متابعة").font(.system(size: 14, weight: .bold)).foregroundStyle(AtharTheme.gold)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18).glassCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Next prayer + countdown (12 big prayer card)
 
     private func nextPrayer(from now: Date) -> (prayer: Prayer, time: Date)? {
         let calc = PrayerCalculator()
@@ -324,18 +425,7 @@ public struct HomeView: View {
             : Double(done.count) / Double(homeWirdItems.count)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .stroke(AtharTheme.lavender, lineWidth: 9)
-                    Circle()
-                        .trim(from: 0, to: fraction)
-                        .stroke(AtharTheme.gold, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    Text("\(done.count) من \(homeWirdItems.count)")
-                        .font(.system(size: 15, weight: .bold).monospacedDigit())
-                        .foregroundStyle(AtharTheme.navy)
-                }
-                .frame(width: 72, height: 72)
+                DailyProgressRing(done: done.count, total: homeWirdItems.count)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("وِرد اليوم")
                         .font(AtharFont.headline)
@@ -418,7 +508,7 @@ public struct HomeView: View {
                 Image(systemName: icon)
                     .font(.system(size: 24))
                     .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 62, height: 62)
                     .background(AtharTheme.navy)
                     .clipShape(Circle())
                 Text(title)
@@ -426,7 +516,8 @@ public struct HomeView: View {
                     .foregroundStyle(AtharTheme.navy)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, 18)
+            .frame(minHeight: 118)
             .atharCard()
         }
         .buttonStyle(.plain)
