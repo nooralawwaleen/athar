@@ -251,11 +251,10 @@
     <div class="village-acc-body">
       <div id="villageClaimOwned" class="hidden"></div>
       <div id="villageClaimFields">
-      <p data-i18n="village_claim_p">علّق «بيتي + علم بلدك» على مقطع القرية عند @nooralawwaleen فينحجز رقم بيتك ويظهر في التعداد الجاي. كودك الخاص لمرة واحدة للملكية والتعديل وفتح العالم المفتوح بس.</p>
+      <p data-i18n="village_claim_p">اكتب يوزرك واختر علم بلدك وابنِ بيتك مباشرة — بيت واحد لكل جهاز/حساب، وأنت وحدك تعدّل على بيتك.</p>
       <p class="village-first100-line" id="villageFirst100"></p>
       <form id="villageClaimForm" class="village-form village-claim-form">
         <input id="villageClaimInput" type="text" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username" aria-label="Instagram username">
-        <input id="villageCodeInput" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="village_code_ph" placeholder="كودك الخاص 🔑" aria-label="Your personal code">
         <select id="villageCountrySelect" class="village-country" aria-label="Country flag"></select>
         <button class="btn gold big" type="submit" id="villageClaimBtn" data-i18n="village_claim_btn">ابنِ بيتي 🏠</button>
       </form>
@@ -404,5 +403,7 @@
 <script defer src="extras-search.js"></script>
 <script defer src="extras-settings.js"></script>
 <script defer src="extras-notify.js"></script>
+<script src="app-gate.js"></script>
+<script src="characters-c.js"></script>
 </body>
 </html>
