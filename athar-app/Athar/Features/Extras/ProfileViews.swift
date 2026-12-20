@@ -526,6 +526,7 @@ public struct BackupView: View {
             switch result {
             case .success:
                 note = "حُفظت النسخة الاحتياطية."
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "athar.backup.lastExport")
             case .failure:
                 note = "أُلغي الحفظ أو تعذّر."
             }

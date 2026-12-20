@@ -2,6 +2,7 @@ import SwiftUI
 import MapKit
 import CoreSpotlight
 import UniformTypeIdentifiers
+import UserNotifications
 
 // MARK: - Appearance & accessibility settings (glass, font, grandparent, English)
 
@@ -34,6 +35,11 @@ public struct AppearanceSettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("حجم الخط: \(Int(fontScale * 100))٪").font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
                     Slider(value: $fontScale, in: 0.85...1.5, step: 0.05).tint(AtharTheme.gold)
+                    Text("معاينة الخط: بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+                        .font(.system(size: 17 * fontScale, weight: .semibold))
+                        .foregroundStyle(AtharTheme.navy)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14).glassCard()
                     Toggle("وضع كبار السن (خط وأزرار أكبر)", isOn: $grandparent).tint(AtharTheme.gold)
                     Toggle("English interface (واجهة إنجليزية)", isOn: $englishUI).tint(AtharTheme.gold)
                     Text("تغيير اللغة يطبق على عناوين الواجهة الرئيسية، والمحتوى الديني يبقى بالعربية مع الترجمة الاختيارية.")
@@ -236,5 +242,65 @@ enum SpotlightIndexer {
             return CSSearchableItem(uniqueIdentifier: "ayah-\(ayah.global)", domainIdentifier: "app.athar.noor", attributeSet: attrs)
         }
         CSSearchableIndex.default().indexSearchableItems(items) { _ in }
+    }
+}
+
+
+// MARK: - Notifications center (21)
+
+public struct NotificationsCenterView: View {
+    @State private var pending: [UNNotificationRequest] = []
+    @State private var authorized: Bool? = nil
+    public init() {}
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                GlassHeader(title: "مركز الإشعارات",
+                            subtitle: "كل تنبيهاتك القادمة في مكان واحد")
+                if authorized == false {
+                    Label("إذن التنبيهات غير مفعّل — فعّله من إعدادات النظام لتصلك المواقيت والأذكار.",
+                          systemImage: "bell.slash.fill")
+                        .font(AtharFont.caption).foregroundStyle(AtharTheme.navy)
+                        .padding(14).glassCard()
+                }
+                if pending.isEmpty {
+                    Text("لا تنبيهات مجدولة الآن. فعّل تنبيهات الصلاة أو الأذكار وستظهر هنا.")
+                        .font(AtharFont.body).foregroundStyle(AtharTheme.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(18).glassCard()
+                } else {
+                    Text("مجدولة: \(pending.count)")
+                        .font(AtharFont.headline).foregroundStyle(AtharTheme.navy)
+                    ForEach(pending, id: \.identifier) { request in
+                        HStack(spacing: 12) {
+                            Image(systemName: "bell.fill")
+                                .foregroundStyle(.white)
+                                .frame(width: 44, height: 44)
+                                .background(AtharTheme.navy).clipShape(Circle())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(request.content.title.isEmpty ? "تنبيه أَثَر" : request.content.title)
+                                    .font(AtharFont.body).foregroundStyle(AtharTheme.navy)
+                                Text(request.content.body)
+                                    .font(AtharFont.caption).foregroundStyle(AtharTheme.muted)
+                                    .lineLimit(2)
+                            }
+                            Spacer()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14).glassCard()
+                    }
+                }
+            }
+            .padding(AtharTheme.pagePadding).padding(.bottom, 80)
+        }
+        .background(GlassBackground())
+        .navigationTitle("الإشعارات").navigationBarTitleDisplayMode(.inline)
+        .task {
+            let center = UNUserNotificationCenter.current()
+            let settings = await center.notificationSettings()
+            authorized = settings.authorizationStatus == .authorized
+                || settings.authorizationStatus == .provisional
+            pending = await center.pendingNotificationRequests()
+        }
     }
 }

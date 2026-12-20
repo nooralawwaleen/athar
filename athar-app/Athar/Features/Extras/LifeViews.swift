@@ -513,9 +513,19 @@ public struct VillageHouseLinkView: View {
 }
 
 public struct BackupPlusView: View {
+    @AppStorage("athar.backup.lastExport") private var lastExport: Double = 0
     public init() {}
+    private var statusText: String {
+        guard lastExport > 0 else { return "لم تُصدَّر نسخة بعد — صدّر واحدة الآن واحفظها خارج الجهاز." }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ar")
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return "آخر نسخة مُصدَّرة: \(f.string(from: Date(timeIntervalSince1970: lastExport)))"
+    }
     public var body: some View {
         ExtrasScaffold(title: "النسخ الاحتياطي", subtitle: "صدّر بياناتك واستوردها، واحفظ نسخة خارج الجهاز.") {
+            Athar150Row(icon: "checkmark.shield.fill", title: "حالة النسخ الاحتياطي", detail: statusText)
             NavigationLink { BackupView() } label: {
                 Athar150Row(icon: "externaldrive.fill", title: "تصدير واستيراد", detail: "ملف نسخة احتياطية من إعداداتك وتقدمك.")
             }
