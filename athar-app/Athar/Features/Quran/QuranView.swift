@@ -143,9 +143,16 @@ public struct QuranView: View {
                     .foregroundStyle(AtharTheme.muted)
             }
             Spacer()
-            headerButton(icon: "list.bullet", label: "الفهرس") { showIndex = true }
-            headerButton(icon: "magnifyingglass", label: "البحث") { showSearch = true }
-            headerButton(icon: "bookmark", label: "العلامات") { showBookmarks = true }
+            HStack(spacing: 4) {
+                headerButton(icon: "list.bullet", label: "الفهرس") { showIndex = true }
+                headerButton(icon: "magnifyingglass", label: "البحث") { showSearch = true }
+                headerButton(icon: "bookmark", label: "العلامات") { showBookmarks = true }
+            }
+            .padding(5)
+            .background(.ultraThinMaterial)
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
+            .shadow(color: AtharTheme.cardShadow, radius: 10, x: 0, y: 4)
         }
     }
 
