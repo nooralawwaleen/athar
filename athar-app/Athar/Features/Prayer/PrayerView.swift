@@ -163,9 +163,8 @@ public struct PrayerView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("الصلاة")
-                .font(AtharFont.largeTitle)
-                .foregroundStyle(AtharTheme.navy)
+            AtharPageHeader(title: "الصلاة",
+                           subtitle: "مواقيتك وقبلتك ومتابعة صلواتك")
             Text(locationLabel)
                 .font(AtharFont.caption)
                 .foregroundStyle(AtharTheme.muted)
