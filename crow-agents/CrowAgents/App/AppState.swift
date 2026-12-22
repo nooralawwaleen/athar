@@ -53,6 +53,11 @@ final class AppState: ObservableObject {
             if arg.hasSuffix("-ar") {
                 language = .ar
                 arg = String(arg.dropLast(3))
+            } else {
+                // Screenshot runs share one simulator install, so a prior
+                // menu-ar run would otherwise leak Arabic into every later
+                // shot. English is the base language: force it unless -ar.
+                language = .en
             }
             if arg.hasSuffix("-aim") {
                 screenshotAim = true
