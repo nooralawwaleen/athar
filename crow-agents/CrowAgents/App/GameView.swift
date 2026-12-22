@@ -9,8 +9,13 @@ struct SceneRepresentable: UIViewRepresentable {
         view.scene = engine.scene
         view.delegate = engine
         view.allowsCameraControl = false
+        #if targetEnvironment(simulator)
+        view.antialiasingMode = .none
+        view.preferredFramesPerSecond = 30
+        #else
         view.antialiasingMode = .multisampling4X
         view.preferredFramesPerSecond = 60
+        #endif
         view.backgroundColor = .black
         view.isPlaying = true
         view.rendersContinuously = true

@@ -12,8 +12,13 @@ struct MenuSceneView: UIViewRepresentable {
         let view = SCNView()
         view.scene = MenuSceneBuilder.build()
         view.allowsCameraControl = false
+        #if targetEnvironment(simulator)
+        view.antialiasingMode = .none
+        view.preferredFramesPerSecond = 30
+        #else
         view.antialiasingMode = .multisampling4X
         view.preferredFramesPerSecond = 60
+        #endif
         view.backgroundColor = UIColor(red: 0.42, green: 0.70, blue: 0.95, alpha: 1)
         view.isPlaying = true
         view.rendersContinuously = true
@@ -67,7 +72,11 @@ enum MenuSceneBuilder {
         sun.light?.intensity = 1150
         sun.light?.castsShadow = true
         sun.light?.shadowRadius = 2.5
+        #if targetEnvironment(simulator)
+        sun.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
+        #else
         sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+        #endif
         sun.light?.orthographicScale = 22
         sun.light?.zNear = 1
         sun.light?.zFar = 80
@@ -384,9 +393,11 @@ enum MenuSceneBuilder {
         camera.camera?.fieldOfView = 46
         camera.camera?.zNear = 0.1
         camera.camera?.zFar = 160
+        #if !targetEnvironment(simulator)
         camera.camera?.wantsHDR = true
-        camera.camera?.exposureOffset = 0.15
         camera.camera?.bloomIntensity = 0.25
+        #endif
+        camera.camera?.exposureOffset = 0.15
         camera.camera?.bloomThreshold = 0.85
         camera.camera?.vignettingIntensity = 0.35
         camera.camera?.vignettingPower = 0.6
