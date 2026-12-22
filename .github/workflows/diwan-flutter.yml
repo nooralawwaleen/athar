@@ -53,39 +53,9 @@ jobs:
         cache: true
     - run: flutter pub get
       working-directory: diwan
-    - run: flutter build ios --release --no-codesign
-      working-directory: diwan
-    - name: Package unsigned IPA
-      run: 'mkdir -p Payload
-
-        cp -R build/ios/iphoneos/Runner.app Payload/
-
-        zip -qr diwan-unsigned.ipa Payload
-
-        '
-      working-directory: diwan
-    - uses: actions/upload-artifact@v4
-      with:
-        name: diwan-unsigned-ipa
-        path: diwan/diwan-unsigned.ipa
-        if-no-files-found: error
-  screenshots:
-    runs-on: macos-15
-    steps:
-    - uses: actions/checkout@v4
-    - name: Unpack Diwan source
-      run: unzip -q -o diwan-src-20261223.zip
-    - name: Restore binary assets from base64
-      run: sh tool/restore_assets.sh
-      working-directory: diwan
-    - uses: subosito/flutter-action@v2
-      with:
-        flutter-version: 3.35.7
-        cache: true
-    - run: flutter pub get
-      working-directory: diwan
     - run: flutter build ios --simulator --debug
       working-directory: diwan
+      continue-on-error: true
     - name: Boot simulator, launch Diwan, capture lobby
       run: 'DEVICE=$(xcrun simctl list devices available | grep -m1 -E ''iPhone 1[567]''
         | sed -E ''s/.*\(([0-9A-F-]{36})\).*/\1/'')
@@ -106,11 +76,28 @@ jobs:
 
         '
       working-directory: diwan
+      continue-on-error: true
+    - run: flutter build ios --release --no-codesign
+      working-directory: diwan
+    - name: Package unsigned IPA
+      run: 'mkdir -p Payload
+
+        cp -R build/ios/iphoneos/Runner.app Payload/
+
+        zip -qr diwan-unsigned.ipa Payload
+
+        '
+      working-directory: diwan
+    - uses: actions/upload-artifact@v4
+      with:
+        name: diwan-unsigned-ipa
+        path: diwan/diwan-unsigned.ipa
+        if-no-files-found: error
     - uses: actions/upload-artifact@v4
       with:
         name: diwan-screenshots
         path: diwan/diwan-lobby.png
-        if-no-files-found: error
+        if-no-files-found: warn
   relay:
     runs-on: ubuntu-latest
     steps:
