@@ -1246,7 +1246,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             e.parts.wingR.eulerAngles.z = 0.15 + flap
         } else {
             // Folded, with a faint idle settle / occasional wing shuffle.
-            let shuffle = (e.state == .idle && sinf(elapsed * 0.43 + Float(e.id) * 3.1) > 0.965) ? 0.22 : 0
+            let shuffle: Float = (e.state == .idle && sinf(elapsed * 0.43 + Float(e.id) * 3.1) > 0.965) ? 0.22 : 0
             e.parts.wingL.eulerAngles.z = -0.34 - shuffle
             e.parts.wingR.eulerAngles.z = 0.34 + shuffle
         }
