@@ -167,6 +167,27 @@ enum Art {
                     c.fillEllipse(in: CGRect(x: x, y: y, width: r, height: r))
                 }
             }
+            // Large soft tonal patches so big surfaces don't read flat.
+            for _ in 0..<26 {
+                let col = rng.chance(0.5) ? speckA : speckB
+                col.withAlphaComponent(CGFloat(rng.range(0.05, 0.13))).setFill()
+                let w = CGFloat(rng.range(60, 190))
+                c.fillEllipse(in: CGRect(x: CGFloat(rng.range(-40, 470)),
+                                         y: CGFloat(rng.range(-40, 470)),
+                                         width: w, height: w * CGFloat(rng.range(0.5, 0.9))))
+            }
+            // Hairline cracks / seams.
+            UIColor.black.withAlphaComponent(0.16).setStroke()
+            c.setLineWidth(1.4)
+            for _ in 0..<14 {
+                var x = CGFloat(rng.range(0, 512)), y = CGFloat(rng.range(0, 512))
+                c.move(to: CGPoint(x: x, y: y))
+                for _ in 0..<5 {
+                    x += CGFloat(rng.range(-46, 46)); y += CGFloat(rng.range(-46, 46))
+                    c.addLine(to: CGPoint(x: x, y: y))
+                }
+                c.strokePath()
+            }
             if tiles {
                 UIColor.black.withAlphaComponent(0.28).setStroke()
                 c.setLineWidth(3)
@@ -177,6 +198,68 @@ enum Art {
                     i += 128
                 }
                 c.strokePath()
+            }
+        }
+    }
+
+    /// Painted sign / poster texture with Arabic text.
+    static func signImage(text: String, bg: UIColor, fg: UIColor) -> UIImage {
+        let size = CGSize(width: 512, height: 192)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            bg.setFill(); c.fill(CGRect(origin: .zero, size: size))
+            fg.withAlphaComponent(0.9).setStroke(); c.setLineWidth(10)
+            c.stroke(CGRect(x: 14, y: 14, width: size.width - 28, height: size.height - 28))
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: UIFont.boldSystemFont(ofSize: 74),
+                .foregroundColor: fg]
+            let str = text as NSString
+            let ts = str.size(withAttributes: attrs)
+            str.draw(at: CGPoint(x: (size.width - ts.width) / 2,
+                                 y: (size.height - ts.height) / 2), withAttributes: attrs)
+        }
+    }
+
+    /// Lit-window facade texture for distant buildings / train sides.
+    static func windowImage(base: UIColor, lit: UIColor, seed: UInt64) -> UIImage {
+        var rng = SeededRNG(seed: seed)
+        let size = CGSize(width: 256, height: 384)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            base.setFill(); c.fill(CGRect(origin: .zero, size: size))
+            for row in 0..<12 {
+                for col in 0..<6 {
+                    let on = rng.chance(0.42)
+                    (on ? lit.withAlphaComponent(CGFloat(rng.range(0.55, 1)))
+                        : UIColor.black.withAlphaComponent(0.35)).setFill()
+                    c.fill(CGRect(x: 14 + col * 40, y: 16 + row * 30, width: 24, height: 17))
+                }
+            }
+        }
+    }
+
+    /// Puffy cloud sprite (cluster of soft ellipses).
+    static func cloudImage(seed: UInt64) -> UIImage {
+        var rng = SeededRNG(seed: seed)
+        let size = CGSize(width: 256, height: 128)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { ctx in
+            let c = ctx.cgContext
+            for _ in 0..<16 {
+                let w = CGFloat(rng.range(46, 110))
+                let x = CGFloat(rng.range(20, 200)), y = CGFloat(rng.range(38, 78))
+                let colors = [UIColor(white: 1, alpha: 0.55).cgColor,
+                              UIColor(white: 1, alpha: 0).cgColor] as CFArray
+                if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                      colors: colors, locations: [0, 1]) {
+                    c.saveGState()
+                    c.translateBy(x: x, y: y); c.scaleBy(x: 1, y: 0.45)
+                    c.drawRadialGradient(g, startCenter: .zero, startRadius: 2,
+                                         endCenter: .zero, endRadius: w / 2, options: [])
+                    c.restoreGState()
+                }
             }
         }
     }

@@ -49,6 +49,15 @@ enum MapBuilder {
         sun.position = SCNVector3(18, 26, 10)
         scene.rootNode.addChildNode(sun)
 
+        // Cool sky fill from the opposite side so shadow sides keep shape.
+        let fill = SCNNode()
+        fill.light = SCNLight()
+        fill.light?.type = .directional
+        fill.light?.color = ambientColor
+        fill.light?.intensity = ambientIntensity * 0.55
+        fill.eulerAngles = SCNVector3(-0.6, sunEuler.y + Float.pi, 0)
+        scene.rootNode.addChildNode(fill)
+
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
@@ -133,38 +142,91 @@ enum MapBuilder {
         }
     }
 
+
+    /// Drifting cloud billboards + a soft sun glow disc.
+    private static func skyDecor(scene: SCNScene, rng: inout SeededRNG,
+                                 sunPos: SCNVector3, sunColor: UIColor, cloudAlpha: CGFloat) {
+        let sun = SCNNode(geometry: SCNSphere(radius: 4.2))
+        sun.position = sunPos
+        let sm = SCNMaterial()
+        sm.diffuse.contents = sunColor
+        sm.emission.contents = sunColor
+        sm.lightingModel = .constant
+        sun.geometry?.materials = [sm]
+        sun.castsShadow = false
+        scene.rootNode.addChildNode(sun)
+        for i in 0..<9 {
+            let w = CGFloat(rng.range(26, 48))
+            let plane = SCNPlane(width: w, height: w * 0.42)
+            let m = SCNMaterial()
+            m.diffuse.contents = Art.cloudImage(seed: UInt64(100 + i * 7))
+            m.diffuse.contents = (m.diffuse.contents as? UIImage)
+            m.transparency = cloudAlpha
+            m.lightingModel = .constant
+            m.isDoubleSided = true
+            m.writesToDepthBuffer = false
+            plane.materials = [m]
+            let node = SCNNode(geometry: plane)
+            let angle = rng.range(0, Float.pi * 2)
+            let dist = rng.range(78, 105)
+            node.position = SCNVector3(sinf(angle) * dist, rng.range(24, 42), cosf(angle) * dist)
+            node.constraints = [SCNBillboardConstraint()]
+            node.castsShadow = false
+            let drift = SCNAction.moveBy(x: CGFloat(rng.range(4, 9)), y: 0, z: 0,
+                                         duration: TimeInterval(rng.range(26, 44)))
+            drift.timingMode = .easeInEaseOut
+            node.runAction(SCNAction.repeatForever(SCNAction.sequence([drift, drift.reversed()])))
+            scene.rootNode.addChildNode(node)
+        }
+    }
+
+    private static func emissiveSphere(scene: SCNScene, pos: SCNVector3, radius: Float,
+                                       color: UIColor) {
+        let node = SCNNode(geometry: SCNSphere(radius: CGFloat(radius)))
+        node.position = pos
+        let m = SCNMaterial()
+        m.diffuse.contents = color
+        m.emission.contents = color
+        m.lightingModel = .constant
+        node.geometry?.materials = [m]
+        node.castsShadow = false
+        scene.rootNode.addChildNode(node)
+    }
+
     // MARK: - Rooftop at sunset
 
     private static func buildRooftop(scene: SCNScene, data: inout MapData, rng: inout SeededRNG) {
         data.halfWidth = 21; data.halfDepth = 15
         scene.background.contents = Art.skyImage(
-            top: UIColor(red: 0.16, green: 0.14, blue: 0.38, alpha: 1),
-            middle: UIColor(red: 0.85, green: 0.42, blue: 0.3, alpha: 1),
-            bottom: UIColor(red: 0.98, green: 0.72, blue: 0.42, alpha: 1))
-        scene.fogColor = UIColor(red: 0.9, green: 0.55, blue: 0.4, alpha: 1)
+            top: UIColor(red: 0.13, green: 0.44, blue: 0.86, alpha: 1),
+            middle: UIColor(red: 0.38, green: 0.68, blue: 0.96, alpha: 1),
+            bottom: UIColor(red: 0.8, green: 0.9, blue: 0.98, alpha: 1))
+        scene.fogColor = UIColor(red: 0.72, green: 0.85, blue: 0.96, alpha: 1)
         scene.fogStartDistance = 45
         scene.fogEndDistance = 110
         addLights(scene: scene,
-                  sunColor: UIColor(red: 1, green: 0.72, blue: 0.48, alpha: 1), sunIntensity: 1150,
-                  ambientColor: UIColor(red: 0.45, green: 0.4, blue: 0.62, alpha: 1), ambientIntensity: 420,
-                  sunEuler: SCNVector3(-0.85, 0.7, 0))
+                  sunColor: UIColor(red: 1, green: 0.94, blue: 0.82, alpha: 1), sunIntensity: 1250,
+                  ambientColor: UIColor(red: 0.62, green: 0.76, blue: 0.95, alpha: 1), ambientIntensity: 560,
+                  sunEuler: SCNVector3(-0.95, 0.65, 0))
 
+        skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(-52, 46, -70),
+                 sunColor: UIColor(red: 1, green: 0.95, blue: 0.78, alpha: 1), cloudAlpha: 0.92)
         ground(scene: scene, width: 90, length: 70,
-               image: Art.groundImage(base: UIColor(red: 0.36, green: 0.33, blue: 0.34, alpha: 1),
-                                      speckA: UIColor(red: 0.45, green: 0.42, blue: 0.42, alpha: 1),
-                                      speckB: UIColor(red: 0.26, green: 0.24, blue: 0.26, alpha: 1),
+               image: Art.groundImage(base: UIColor(red: 0.62, green: 0.6, blue: 0.58, alpha: 1),
+                                      speckA: UIColor(red: 0.74, green: 0.71, blue: 0.68, alpha: 1),
+                                      speckB: UIColor(red: 0.47, green: 0.45, blue: 0.44, alpha: 1),
                                       seed: 11, tiles: true),
                repeatX: 10, repeatY: 8)
 
         // Parapet walls (arena boundary).
-        let parapet = UIColor(red: 0.48, green: 0.4, blue: 0.38, alpha: 1)
+        let parapet = UIColor(red: 0.66, green: 0.62, blue: 0.58, alpha: 1)
         box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, -15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false)
         box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, 15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false)
         box(scene: scene, data: &data, pos: SCNVector3(-21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false)
         box(scene: scene, data: &data, pos: SCNVector3(21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false)
 
         // Distant city skyline silhouettes.
-        let cityMat = UIColor(red: 0.2, green: 0.16, blue: 0.3, alpha: 1)
+        let cityMat = UIColor(red: 0.45, green: 0.58, blue: 0.72, alpha: 1)
         for i in 0..<26 {
             let angle = Float(i) / 26 * Float.pi * 2
             let dist = rng.range(52, 78)
@@ -172,12 +234,18 @@ enum MapBuilder {
             let b = SCNNode(geometry: SCNBox(width: CGFloat(rng.range(5, 10)), height: CGFloat(h),
                                              length: CGFloat(rng.range(5, 10)), chamferRadius: 0))
             b.position = SCNVector3(sinf(angle) * dist, h / 2 - 3, cosf(angle) * dist)
-            b.geometry?.materials = [Art.material(cityMat, roughness: 1)]
+            let facade = Art.texturedMaterial(
+                image: Art.windowImage(base: cityMat,
+                                       lit: UIColor(red: 0.85, green: 0.93, blue: 1, alpha: 1),
+                                       seed: UInt64(300 + i)), repeatX: 1, repeatY: 1)
+            facade.emission.contents = facade.diffuse.contents
+            facade.emission.intensity = 0.22
+            b.geometry?.materials = [facade]
             scene.rootNode.addChildNode(b)
         }
 
         // AC units with fan grilles.
-        let acColor = UIColor(red: 0.62, green: 0.65, blue: 0.68, alpha: 1)
+        let acColor = UIColor(red: 0.82, green: 0.83, blue: 0.84, alpha: 1)
         let acSpots: [SCNVector3] = [SCNVector3(-13, 0, -8), SCNVector3(11, 0, -9),
                                      SCNVector3(-6, 0, 7), SCNVector3(15, 0, 6), SCNVector3(2, 0, -3)]
         for spot in acSpots {
@@ -187,6 +255,14 @@ enum MapBuilder {
             fan.position = SCNVector3(spot.x, 1.54, spot.z)
             fan.geometry?.materials = [Art.material(UIColor(white: 0.22, alpha: 1), roughness: 0.6, metalness: 0.4)]
             scene.rootNode.addChildNode(fan)
+            for ringR in [Float(0.2), Float(0.4), Float(0.58)] {
+                let grille = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(ringR), pipeRadius: 0.016))
+                grille.position = SCNVector3(spot.x, 1.6, spot.z)
+                grille.eulerAngles.x = Float.pi / 2
+                grille.geometry?.materials = [Art.material(UIColor(white: 0.32, alpha: 1),
+                                                           roughness: 0.5, metalness: 0.5)]
+                scene.rootNode.addChildNode(grille)
+            }
         }
 
         // Water tank on legs.
@@ -198,11 +274,11 @@ enum MapBuilder {
             }
         }
         cylinder(scene: scene, data: &data, pos: SCNVector3(tankPos.x, 3.4, tankPos.z),
-                 radius: 1.7, height: 2.4, color: UIColor(red: 0.55, green: 0.6, blue: 0.66, alpha: 1),
-                 roughness: 0.45, metalness: 0.4)
+                 radius: 1.7, height: 2.4, color: UIColor(red: 0.58, green: 0.4, blue: 0.24, alpha: 1),
+                 roughness: 0.85, metalness: 0)
         let tankRoof = SCNNode(geometry: SCNCone(topRadius: 0.1, bottomRadius: 1.85, height: 0.8))
         tankRoof.position = SCNVector3(tankPos.x, 5.0, tankPos.z)
-        tankRoof.geometry?.materials = [Art.material(UIColor(red: 0.4, green: 0.3, blue: 0.28, alpha: 1))]
+        tankRoof.geometry?.materials = [Art.material(UIColor(red: 0.45, green: 0.42, blue: 0.44, alpha: 1), roughness: 0.5, metalness: 0.4)]
         scene.rootNode.addChildNode(tankRoof)
         data.props.append(Prop(position: tankPos, radius: 1.7, height: 4.6, blocksSight: true))
 
@@ -242,6 +318,51 @@ enum MapBuilder {
         box(scene: scene, data: &data, pos: SCNVector3(0, 0.95, 10.95), size: SCNVector3(1.0, 1.9, 0.12),
             color: UIColor(red: 0.2, green: 0.16, blue: 0.14, alpha: 1), collide: false)
 
+
+        // Pipes, vent stacks, puddles, painted marking, string lights.
+        let pipeMat = UIColor(red: 0.45, green: 0.47, blue: 0.5, alpha: 1)
+        for (x, z, len, yaw) in [(Float(-8), Float(-13.8), Float(16), Float(0)),
+                                 (Float(12), Float(13.8), Float(14), Float(0)),
+                                 (Float(-20.2), Float(0), Float(20), Float(1.5708))] {
+            let pipe = cylinder(scene: scene, data: &data, pos: SCNVector3(x, 0.32, z),
+                                radius: 0.17, height: len, color: pipeMat,
+                                roughness: 0.4, collide: false, blocksSight: false, metalness: 0.6)
+            pipe.eulerAngles.z = Float.pi / 2
+            pipe.eulerAngles.y = yaw
+        }
+        for spot in [SCNVector3(-11, 0, -2), SCNVector3(8, 0, 7), SCNVector3(18, 0, -9)] {
+            cylinder(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.65, spot.z),
+                     radius: 0.34, height: 1.3, color: pipeMat, roughness: 0.45, metalness: 0.55)
+            let cap = SCNNode(geometry: SCNCone(topRadius: 0.06, bottomRadius: 0.5, height: 0.4))
+            cap.position = SCNVector3(spot.x, 1.5, spot.z)
+            cap.geometry?.materials = [Art.material(UIColor(red: 0.5, green: 0.32, blue: 0.26, alpha: 1),
+                                                   roughness: 0.6, metalness: 0.3)]
+            scene.rootNode.addChildNode(cap)
+        }
+        for spot in [SCNVector3(-4, 0, -9), SCNVector3(12, 0, 3), SCNVector3(-16, 0, 12)] {
+            let puddle = SCNNode(geometry: SCNCylinder(radius: 1.15, height: 0.025))
+            puddle.position = SCNVector3(spot.x, 0.015, spot.z)
+            puddle.scale = SCNVector3(1.35, 1, 0.8)
+            puddle.geometry?.materials = [Art.material(UIColor(red: 0.55, green: 0.42, blue: 0.5, alpha: 1),
+                                                       roughness: 0.05, metalness: 0.75)]
+            puddle.castsShadow = false
+            scene.rootNode.addChildNode(puddle)
+        }
+        let ring = SCNNode(geometry: SCNTorus(ringRadius: 2.3, pipeRadius: 0.07))
+        ring.position = SCNVector3(5, 0.03, -8)
+        ring.eulerAngles.x = Float.pi / 2
+        ring.scale = SCNVector3(1, 1, 0.25)
+        ring.geometry?.materials = [Art.material(UIColor(red: 0.92, green: 0.75, blue: 0.25, alpha: 1),
+                                                 roughness: 0.8)]
+        ring.castsShadow = false
+        scene.rootNode.addChildNode(ring)
+        for i in 0...12 {
+            let t = Float(i) / 12
+            emissiveSphere(scene: scene,
+                           pos: SCNVector3(-19 + t * 38, 2.5 - sinf(t * Float.pi) * 0.55, 14.6),
+                           radius: 0.09, color: UIColor(red: 1, green: 0.72, blue: 0.35, alpha: 1))
+        }
+
         data.breadcrumbs = [SCNVector3(-5, 0, -6), SCNVector3(7, 0, -6), SCNVector3(0, 0, 3),
                             SCNVector3(-14, 0, 4), SCNVector3(14, 0, 0), SCNVector3(4, 0, 11),
                             SCNVector3(-9, 0, -12), SCNVector3(18, 0, 9)]
@@ -263,6 +384,8 @@ enum MapBuilder {
                   ambientColor: UIColor(red: 0.6, green: 0.75, blue: 0.9, alpha: 1), ambientIntensity: 480,
                   sunEuler: SCNVector3(-1.0, 0.45, 0))
 
+        skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(52, 44, -68),
+                 sunColor: UIColor(red: 1, green: 0.95, blue: 0.78, alpha: 1), cloudAlpha: 0.9)
         ground(scene: scene, width: 100, length: 80,
                image: Art.groundImage(base: UIColor(red: 0.24, green: 0.52, blue: 0.22, alpha: 1),
                                       speckA: UIColor(red: 0.35, green: 0.65, blue: 0.28, alpha: 1),
@@ -391,6 +514,32 @@ enum MapBuilder {
             }
         }
 
+
+        // Rounded hedge tops, path edging stones, extra shrubs, birdbath.
+        for i in 0..<15 {
+            let x = -20 + Float(i) * 2.85
+            sphere(scene: scene, pos: SCNVector3(x, 1.45, -15.8), radius: 0.85,
+                   color: hedge, scale: SCNVector3(1.5, 0.62, 0.8))
+            sphere(scene: scene, pos: SCNVector3(x + 1.4, 1.45, 15.8), radius: 0.85,
+                   color: hedge, scale: SCNVector3(1.5, 0.62, 0.8))
+        }
+        for i in 0..<18 {
+            let x = -20.5 + Float(i) * 2.4
+            sphere(scene: scene, pos: SCNVector3(x, 0.14, 1.95), radius: 0.24,
+                   color: stone, scale: SCNVector3(1.2, 0.55, 0.9))
+            sphere(scene: scene, pos: SCNVector3(x, 0.14, -1.95), radius: 0.24,
+                   color: stone, scale: SCNVector3(1.2, 0.55, 0.9))
+        }
+        for spot in [SCNVector3(-15, 0, 3), SCNVector3(15, 0, -11), SCNVector3(6, 0, 12)] {
+            sphere(scene: scene, pos: SCNVector3(spot.x, 0.6, spot.z), radius: 1.0,
+                   color: leafB, scale: SCNVector3(1.3, 0.72, 1.1))
+            data.props.append(Prop(position: spot, radius: 1.1, height: 1.15, blocksSight: true))
+        }
+        cylinder(scene: scene, data: &data, pos: SCNVector3(-8.5, 0.5, -7.5),
+                 radius: 0.16, height: 1.0, color: stone)
+        cylinder(scene: scene, data: &data, pos: SCNVector3(-8.5, 1.05, -7.5),
+                 radius: 0.62, height: 0.16, color: stone, collide: false)
+
         data.breadcrumbs = [SCNVector3(-4.5, 0, 0), SCNVector3(4.5, 0, 0), SCNVector3(0, 0, 5),
                             SCNVector3(0, 0, -5), SCNVector3(-12, 0, 2), SCNVector3(12, 0, -2),
                             SCNVector3(-8, 0, -8), SCNVector3(8, 0, 9)]
@@ -412,6 +561,8 @@ enum MapBuilder {
                   ambientColor: UIColor(red: 0.42, green: 0.46, blue: 0.62, alpha: 1), ambientIntensity: 460,
                   sunEuler: SCNVector3(-0.9, -0.6, 0))
 
+        skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(-58, 20, -66),
+                 sunColor: UIColor(red: 1, green: 0.7, blue: 0.45, alpha: 1), cloudAlpha: 0.55)
         ground(scene: scene, width: 100, length: 76,
                image: Art.groundImage(base: UIColor(red: 0.42, green: 0.42, blue: 0.45, alpha: 1),
                                       speckA: UIColor(red: 0.52, green: 0.52, blue: 0.55, alpha: 1),
@@ -535,6 +686,57 @@ enum MapBuilder {
                              size: SCNVector3(0.42, 0.05, 0.04), color: .black,
                              collide: false, blocksSight: false)
         minuteHand.eulerAngles.z = 0.0
+
+
+        // Posters with Arabic signs, hanging lamps, train doors, floor arrows.
+        let posters: [(String, Float, UIColor)] = [
+            ("القطار القادم", -14, UIColor(red: 0.12, green: 0.3, blue: 0.5, alpha: 1)),
+            ("قهوة الغربان", -4.5, UIColor(red: 0.55, green: 0.28, blue: 0.14, alpha: 1)),
+            ("رحلات يومية", 5, UIColor(red: 0.16, green: 0.42, blue: 0.34, alpha: 1)),
+            ("انتبه للرصيف", 14.5, UIColor(red: 0.6, green: 0.45, blue: 0.12, alpha: 1))]
+        for (text, x, bg) in posters {
+            let poster = SCNNode(geometry: SCNPlane(width: 3.4, height: 1.28))
+            poster.position = SCNVector3(x, 3.4, 14.93)
+            poster.eulerAngles.y = Float.pi
+            let pm = SCNMaterial()
+            pm.diffuse.contents = Art.signImage(text: text, bg: bg, fg: .white)
+            pm.emission.contents = pm.diffuse.contents
+            pm.emission.intensity = 0.35
+            pm.lightingModel = .physicallyBased
+            poster.geometry?.materials = [pm]
+            scene.rootNode.addChildNode(poster)
+        }
+        for lx in [Float(-12), Float(0), Float(12)] {
+            cylinder(scene: scene, data: &data, pos: SCNVector3(lx, 5.0, -2),
+                     radius: 0.03, height: 1.1, color: UIColor(white: 0.2, alpha: 1),
+                     collide: false, blocksSight: false)
+            emissiveSphere(scene: scene, pos: SCNVector3(lx, 4.4, -2), radius: 0.24,
+                           color: UIColor(red: 1, green: 0.85, blue: 0.58, alpha: 1))
+            let lamp = SCNNode()
+            lamp.light = SCNLight()
+            lamp.light?.type = .omni
+            lamp.light?.color = UIColor(red: 1, green: 0.82, blue: 0.55, alpha: 1)
+            lamp.light?.intensity = 260
+            lamp.light?.attenuationStartDistance = 1
+            lamp.light?.attenuationEndDistance = 13
+            lamp.position = SCNVector3(lx, 4.3, -2)
+            scene.rootNode.addChildNode(lamp)
+        }
+        for car in 0..<3 {
+            let cx = Float(car - 1) * 14.5
+            for dx in [Float(-4.6), Float(4.6)] {
+                box(scene: scene, data: &data, pos: SCNVector3(cx + dx, 1.85, -18.03),
+                    size: SCNVector3(1.5, 2.7, 0.09),
+                    color: UIColor(red: 0.75, green: 0.78, blue: 0.8, alpha: 1),
+                    roughness: 0.3, collide: false, blocksSight: false, metalness: 0.55)
+            }
+            for wx in [Float(-5), Float(5)] {
+                let wheel = cylinder(scene: scene, data: &data, pos: SCNVector3(cx + wx, 0.55, -18.4),
+                                     radius: 0.5, height: 0.22, color: UIColor(white: 0.12, alpha: 1),
+                                     collide: false, blocksSight: false)
+                wheel.eulerAngles.x = Float.pi / 2
+            }
+        }
 
         data.breadcrumbs = [SCNVector3(-8, 0, -3), SCNVector3(8, 0, -3), SCNVector3(0, 0, 7),
                             SCNVector3(-15, 0, 5), SCNVector3(15, 0, 1), SCNVector3(-4, 0, -11),

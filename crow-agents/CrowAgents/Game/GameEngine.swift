@@ -86,9 +86,20 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private var joyY: Float = 0   // forward positive
     private var aiming = false
     private var cameraYaw: Float = Float.pi
-    private var cameraPitch: Float = 0.42
+    private var cameraPitch: Float = 0.34
     private var cameraPos = SCNVector3(0, 5, 17)
-    private var currentFOV: CGFloat = 62
+    private var currentFOV: CGFloat = 60
+    // Smoothed orbit: drags set target angles + velocity (inertia), the
+    // rendered angles spring toward them so motion never jitters.
+    private var targetYaw: Float = Float.pi
+    private var targetPitch: Float = 0.34
+    private var yawVelocity: Float = 0
+    private var pitchVelocity: Float = 0
+    private var lastDragAt: Float = -100
+    private var smoothedLook = SCNVector3(0, 1, 0)
+    private var aimBlend: Float = 0
+    private var playerVel = SCNVector3(0, 0, 0)
+    var screenshotAim = false
 
     // Round state
     private var paused = false
@@ -121,16 +132,18 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private var agentAimDuration: Float { max(0.55, 0.85 - difficulty * 0.05) }
     private var suspicionGainScale: Float { 1 + difficulty * 0.12 }
 
-    init(mapKind: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool) {
+    init(mapKind: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false) {
         self.mapKind = mapKind
         self.round = round
         self.scoreValue = carryScore
         self.screenshotMode = screenshotMode
+        self.screenshotAim = screenshotAim
         self.rng = SeededRNG(seed: seed)
         super.init()
         score = carryScore
         setupScene()
         spawnCrows()
+        if screenshotMode { stageScreenshot() }
         if screenshotMode {
             suspicionValue = 32
             scoreValue = carryScore + 900
@@ -146,7 +159,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private func setupScene() {
         map = MapBuilder.build(mapKind, into: scene, rng: &rng)
         cameraNode.camera = SCNCamera()
-        cameraNode.camera?.fieldOfView = 62
+        cameraNode.camera?.fieldOfView = 60
         cameraNode.camera?.zNear = 0.1
         cameraNode.camera?.zFar = 220
         scene.rootNode.addChildNode(cameraNode)
@@ -223,6 +236,42 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             taken.append(e.pos)
         }
         cameraYaw = player.heading
+        targetYaw = cameraYaw
+        updateCamera(dt: 1, snap: true)
+    }
+
+    /// Deterministic close-up staging for CI screenshots: player posed in
+    /// a small flock near a breadcrumb spot, camera at gameplay distance
+    /// (or over-shoulder aim framing when screenshotAim is set).
+    private func stageScreenshot() {
+        let spot = map.breadcrumbs.first ?? SCNVector3(0, 0, 0)
+        player.parts.root.position = SCNVector3(spot.x, 0, spot.z + 1.2)
+        player.heading = Float.pi + 0.5
+        player.parts.root.eulerAngles.y = player.heading
+        player.peckAnim = 0.3
+        // Gather nearby civilians around the player so the flock reads.
+        var placed = 0
+        for e in entities where e.kind == .civilian && placed < 9 {
+            let a = Float(placed) * 0.85 + 0.4
+            let r: Float = 1.6 + Float(placed % 3) * 0.9
+            e.parts.root.position = resolveCollisions(SCNVector3(
+                player.pos.x + sinf(a) * r, 0, player.pos.z + cosf(a) * r))
+            e.heading = a + 2.2
+            e.parts.root.eulerAngles.y = e.heading
+            e.state = .idle
+            e.peckAnim = placed % 2 == 0 ? 0.35 : 0
+            placed += 1
+        }
+        cameraYaw = player.heading
+        targetYaw = cameraYaw
+        cameraPitch = screenshotAim ? 0.3 : 0.4
+        targetPitch = cameraPitch
+        if screenshotAim {
+            aiming = true
+            aimBlend = 1
+            player.parts.gun.isHidden = false
+            DispatchQueue.main.async { [weak self] in self?.isAiming = true }
+        }
         updateCamera(dt: 1, snap: true)
     }
 
@@ -235,8 +284,15 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
 
     func rotateCamera(dx: Float, dy: Float) {
         guard !paused else { return }
-        cameraYaw -= dx * 0.0052 * cameraSensitivity
-        cameraPitch = clampf(cameraPitch + dy * 0.0042 * cameraSensitivity, 0.08, 1.15)
+        let dYaw = -dx * 0.0046 * cameraSensitivity
+        let dPitch = dy * 0.0036 * cameraSensitivity
+        targetYaw += dYaw
+        targetPitch = clampf(targetPitch + dPitch, -0.02, 1.02)
+        // Remember flick velocity for inertia after release (per second,
+        // assuming ~60 drag events/sec while the finger moves).
+        yawVelocity = yawVelocity * 0.6 + dYaw * 60 * 0.4
+        pitchVelocity = pitchVelocity * 0.6 + dPitch * 60 * 0.4
+        lastDragAt = elapsed
     }
 
     func toggleAim() {
@@ -353,8 +409,8 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private func cameraForward() -> SCNVector3 {
         // Match the actual look(at:) direction used by updateCamera so the
         // fallback ray and miss tracer line up with the crosshair.
-        let lookTarget = player.pos + SCNVector3(0, 1.05, 0)
-            + headingDirection(cameraYaw) * (aiming ? 3.2 : 1.1)
+        let lookTarget = player.pos + SCNVector3(0, 1.07, 0)
+            + headingDirection(cameraYaw) * (aiming ? 7.5 : 1.6)
         return (lookTarget - cameraPos).normalized
     }
 
@@ -662,7 +718,11 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         // Screenshot mode: hold the deterministic spawn frame (seed 42, HUD
         // values and banner set in init) so CI captures are stable whenever
         // the shutter fires. SceneKit still renders and animates particles.
-        if screenshotMode { return }
+        if screenshotMode {
+            for e in entities { animate(e, dt: dt) }
+            updateCamera(dt: dt, snap: false)
+            return
+        }
 
         if !finished {
             elapsed += dt
@@ -726,28 +786,38 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     // MARK: - Player
 
     private func updatePlayer(dt: Float) {
-        guard player.alive else { playerSpeed = 0; return }
+        guard player.alive else { playerSpeed = 0; playerVel = SCNVector3(0, 0, 0); return }
         let mag = sqrtf(joyX * joyX + joyY * joyY)
-        playerRunning = mag > 0.84
-        if mag > 0.08 {
+        playerRunning = mag > 0.86 && !aiming
+        var desiredVel = SCNVector3(0, 0, 0)
+        if mag > 0.1 {
             let forward = headingDirection(cameraYaw)
             let right = SCNVector3(-cosf(cameraYaw), 0, sinf(cameraYaw))
-            var dir = forward * joyY + right * joyX
-            dir = dir.normalized
-            let maxSpeed: Float = aiming ? 1.7 : 3.9
-            playerSpeed = maxSpeed * min(mag, 1)
-            let targetHeading = atan2f(dir.x, dir.z)
-            player.heading = angleLerp(player.heading, targetHeading, dt * 10)
-            var newPos = player.pos + dir * (playerSpeed * dt)
-            newPos = resolveCollisions(newPos)
-            player.parts.root.position = newPos
-            player.animPhase += dt * playerSpeed * 3.4
-        } else {
-            playerSpeed = 0
+            let dir = (forward * joyY + right * joyX).normalized
+            // Analog curve: gentle walk at small deflection, full stride
+            // (run) only near the rim.
+            let analog = powf(min(mag, 1), 1.35)
+            let maxSpeed: Float = aiming ? 1.75 : 4.05
+            desiredVel = dir * (maxSpeed * analog)
+            if !aiming {
+                let targetHeading = atan2f(dir.x, dir.z)
+                // Turn faster when slow (responsive), a touch slower at run.
+                let turnRate: Float = playerSpeed > 3 ? 7.5 : 11
+                player.heading = angleLerp(player.heading, targetHeading,
+                                           1 - expf(-turnRate * dt))
+            }
+        }
+        // Acceleration / deceleration smoothing — no sliding starts or stops.
+        let accel: Float = desiredVel.horizontalLength > playerVel.horizontalLength ? 14 : 18
+        let blend = 1 - expf(-accel * dt)
+        playerVel = playerVel + (desiredVel - playerVel) * blend
+        playerSpeed = playerVel.horizontalLength
+        if playerSpeed > 0.02 {
+            player.parts.root.position = resolveCollisions(player.pos + playerVel * dt)
+            player.animPhase += dt * (2.2 + playerSpeed * 2.6)
         }
         if aiming {
-            // Face where the crosshair points, even while strafing/still.
-            player.heading = angleLerp(player.heading, cameraYaw, dt * 12)
+            player.heading = angleLerp(player.heading, cameraYaw, 1 - expf(-13 * dt))
         }
         player.parts.root.eulerAngles.y = player.heading
         updateHop(player, dt: dt)
@@ -1106,15 +1176,38 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             return
         }
         let walking = e.speed > 0.15
-        let bob = walking ? abs(sinf(e.animPhase * 2)) * 0.045 : 0
+        let bob = walking ? abs(sinf(e.animPhase * 2)) * 0.04 : 0
         root.position.y = e.hopY + bob
-        root.eulerAngles.z = walking ? sinf(e.animPhase * 2) * 0.08 : 0
-        root.eulerAngles.x = e.hopY > 0.05 ? -0.22 : (walking ? 0.05 : 0)
+        root.eulerAngles.z = walking ? sinf(e.animPhase * 2) * 0.07 : 0
+        root.eulerAngles.x = e.hopY > 0.05 ? -0.2 : (walking ? 0.045 : 0)
+        // Breathing + strut pitch on the body group.
+        let breathe = sinf(elapsed * 2.1 + Float(e.id) * 1.3) * 0.008
+        e.parts.body.position.y = 0.52 + breathe + (walking ? abs(sinf(e.animPhase * 2)) * 0.02 : 0)
+        e.parts.body.eulerAngles.x = walking ? sinf(e.animPhase * 2) * 0.05 : breathe * 2
+        // Stepping legs, opposite phase; tucked while airborne.
+        if e.hopY > 0.04 {
+            e.parts.legL.eulerAngles.x = 0.55
+            e.parts.legR.eulerAngles.x = 0.4
+        } else if walking {
+            let swing = min(e.speed / 2.2, 1) * 0.62
+            e.parts.legL.eulerAngles.x = sinf(e.animPhase * 2) * swing
+            e.parts.legR.eulerAngles.x = sinf(e.animPhase * 2 + Float.pi) * swing
+        } else {
+            e.parts.legL.eulerAngles.x *= 0.8
+            e.parts.legR.eulerAngles.x *= 0.8
+        }
 
-        // Head: forward-back bob while walking (classic crow strut).
+        // Head: forward-back thrust while walking (classic crow strut),
+        // idle look-around glances when standing.
         let head = e.parts.head
-        head.position.z = 0.34 + (walking ? sinf(e.animPhase * 2) * 0.055 : 0)
-        head.position.y = 0.78 + (walking ? cosf(e.animPhase * 2) * 0.02 : 0)
+        head.position.z = 0.38 + (walking ? sinf(e.animPhase * 2) * 0.05 : 0)
+        head.position.y = 0.34 + (walking ? cosf(e.animPhase * 2) * 0.018 : 0)
+        if !walking && e.state == .idle {
+            let glance = sinf(elapsed * 0.55 + Float(e.id) * 2.39)
+            head.eulerAngles.y = glance > 0.55 ? 0.65 : (glance < -0.55 ? -0.65 : head.eulerAngles.y * 0.9)
+        } else if e.state != .stare {
+            head.eulerAngles.y *= 0.88
+        }
 
         if e.peckAnim > 0 {
             e.peckAnim -= dt
@@ -1140,46 +1233,112 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         // Wings: folded, or flapping when hopping / fleeing.
         let flapping = e.hopY > 0.04 || e.flapTimer > 0
         if flapping {
-            let flap = sinf(elapsed * 30 + Float(e.id)) * 0.95
+            let flap = sinf(elapsed * 26 + Float(e.id)) * 1.0
             e.parts.wingL.eulerAngles.z = -0.15 - flap
             e.parts.wingR.eulerAngles.z = 0.15 + flap
         } else {
-            e.parts.wingL.eulerAngles.z = -0.28
-            e.parts.wingR.eulerAngles.z = 0.28
+            // Folded, with a faint idle settle / occasional wing shuffle.
+            let shuffle = (e.state == .idle && sinf(elapsed * 0.43 + Float(e.id) * 3.1) > 0.965) ? 0.22 : 0
+            e.parts.wingL.eulerAngles.z = -0.34 - shuffle
+            e.parts.wingR.eulerAngles.z = 0.34 + shuffle
         }
 
         // Tail flick.
-        e.parts.tail.eulerAngles.x = -0.32 + (walking ? sinf(e.animPhase * 2 + 1) * 0.08 : sinf(elapsed * 1.3 + Float(e.id)) * 0.04)
+        e.parts.tail.eulerAngles.x = -0.3 + (walking ? sinf(e.animPhase * 2 + 1) * 0.08 : sinf(elapsed * 1.3 + Float(e.id)) * 0.04)
     }
 
     // MARK: - Camera
 
     private func updateCamera(dt: Float, snap: Bool) {
-        let targetDist: Float = aiming ? 3.4 : 7.2
+        // Inertia: after the finger lifts, the orbit glides and settles.
+        if !snap && elapsed - lastDragAt > 0.05 {
+            targetYaw += yawVelocity * dt
+            targetPitch = clampf(targetPitch + pitchVelocity * dt, -0.02, 1.02)
+            let decay = expf(-3.2 * dt)
+            yawVelocity *= decay
+            pitchVelocity *= decay
+        }
+        // Gentle auto-recenter behind movement when not recently dragged.
+        if !snap && !aiming && playerSpeed > 1.6 && elapsed - lastDragAt > 2.2 {
+            targetYaw = angleLerp(targetYaw, player.heading, 1 - expf(-0.55 * dt))
+        }
+        if snap {
+            cameraYaw = targetYaw
+            cameraPitch = targetPitch
+        } else {
+            let k = 1 - expf(-11 * dt)
+            cameraYaw = angleLerp(cameraYaw, targetYaw, k)
+            cameraPitch += (targetPitch - cameraPitch) * k
+        }
+        aimBlend += ((aiming ? 1 : 0) - aimBlend) * (snap ? 1 : 1 - expf(-9 * dt))
+
+        let dist = 5.0 + (3.0 - 5.0) * aimBlend
         let forward = headingDirection(cameraYaw)
-        let horizontal = targetDist * cosf(cameraPitch)
-        let height = 1.5 + targetDist * sinf(cameraPitch)
-        var desired = player.pos - forward * horizontal + SCNVector3(0, height, 0)
-        desired.y = max(desired.y, 0.7)
-        // Keep the camera inside the arena shell: at spawn the unclamped
-        // position sits behind the station wall (z 15.4, height 6.4) and
-        // the whole view is blocked. The station canopy (y 5.6) likewise
-        // caps how high the camera may rise there.
-        desired.x = clampf(desired.x, -map.halfWidth - 0.6, map.halfWidth + 0.6)
-        desired.z = clampf(desired.z, -map.halfDepth - 0.6, map.halfDepth + 0.6)
+        let right = SCNVector3(-cosf(cameraYaw), 0, sinf(cameraYaw))
+        // Over-shoulder offset while aiming; centred otherwise.
+        let shoulder = right * (0.85 * aimBlend)
+        let pivot = player.pos + SCNVector3(0, 0.95, 0) + shoulder
+        let horizontal = dist * cosf(cameraPitch)
+        let height = dist * sinf(cameraPitch)
+        var desired = pivot - forward * horizontal + SCNVector3(0, height, 0)
+
+        // Collision pull-in: shorten the boom before walls/props so the
+        // camera never clips inside geometry.
+        desired = collideCamera(from: pivot, to: desired)
+        desired.y = max(desired.y, 0.55)
         if mapKind == .station { desired.y = min(desired.y, 5.15) }
+
         if snap {
             cameraPos = desired
         } else {
-            let t = clampf(dt * 7, 0, 1)
-            cameraPos = cameraPos + (desired - cameraPos) * t
+            // Spring-damped follow: fast enough to track, soft enough to
+            // swallow footstep bob and small direction changes.
+            let k = 1 - expf(-8.5 * dt)
+            cameraPos = cameraPos + (desired - cameraPos) * k
         }
         cameraNode.position = cameraPos
-        let lookTarget = player.pos + SCNVector3(0, 1.05, 0) + forward * (aiming ? 3.2 : 1.1)
-        cameraNode.look(at: lookTarget)
 
-        let targetFOV: CGFloat = aiming ? 38 : 62
-        currentFOV += (targetFOV - currentFOV) * CGFloat(clampf(dt * 8, 0, 1))
+        // Player framed lower-centre: look slightly ahead/above the crow.
+        let lookAhead = 1.6 + (7.5 - 1.6) * aimBlend
+        let lookTarget = pivot + forward * lookAhead + SCNVector3(0, 0.12, 0)
+        if snap {
+            smoothedLook = lookTarget
+        } else {
+            let k = 1 - expf(-14 * dt)
+            smoothedLook = smoothedLook + (lookTarget - smoothedLook) * k
+        }
+        cameraNode.look(at: smoothedLook)
+
+        let targetFOV: CGFloat = 60 + (42 - 60) * CGFloat(aimBlend)
+        currentFOV += (targetFOV - currentFOV) * CGFloat(snap ? 1 : 1 - expf(-9 * dt))
         cameraNode.camera?.fieldOfView = currentFOV
+    }
+
+    /// Ray from the pivot toward the desired camera spot; stop short of
+    /// the first prop / arena wall so the view is never inside geometry.
+    private func collideCamera(from pivot: SCNVector3, to desired: SCNVector3) -> SCNVector3 {
+        let delta = desired - pivot
+        let len = delta.length
+        guard len > 0.01 else { return desired }
+        let dir = delta * (1 / len)
+        var allowed = len
+        for prop in map.props where prop.height > 0.8 {
+            let toProp = SCNVector3(prop.position.x - pivot.x, 0, prop.position.z - pivot.z)
+            let flatDir = SCNVector3(dir.x, 0, dir.z)
+            let flatLen = flatDir.length
+            if flatLen < 0.01 { continue }
+            let tca = toProp.dot(flatDir * (1 / flatLen)) / flatLen
+            if tca < 0.3 || tca > allowed { continue }
+            let closest = pivot + dir * tca
+            let dx = closest.x - prop.position.x, dz = closest.z - prop.position.z
+            if dx * dx + dz * dz < (prop.radius + 0.35) * (prop.radius + 0.35)
+                && closest.y < prop.height + 0.3 {
+                allowed = max(1.15, tca - 0.45)
+            }
+        }
+        var result = pivot + dir * allowed
+        result.x = clampf(result.x, -map.halfWidth - 0.4, map.halfWidth + 0.4)
+        result.z = clampf(result.z, -map.halfDepth - 0.4, map.halfDepth + 0.4)
+        return result
     }
 }
