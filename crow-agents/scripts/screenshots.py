@@ -93,7 +93,7 @@ def maybe_rotate(path):
         w, h = dims.get('pixelWidth', 0), dims.get('pixelHeight', 0)
         log('SHOT', path, w, 'x', h, os.path.getsize(path))
         if h > w:
-            run(['sips', '-r', '90', path], 60)
+            run(['sips', '-r', '270', path], 60)
     except Exception as e:
         log('rotate check failed', path, e)
 
@@ -107,20 +107,26 @@ for kind in ('iPhone', 'iPad'):
     safe = name.replace(' ', '-').replace('(', '').replace(')', '')
     count = 0
     for screen in SCREENS:
-        run(['xcrun', 'simctl', 'terminate', udid, BUNDLE], 30)
-        r = run(['xcrun', 'simctl', 'launch', udid, BUNDLE,
-                 '-crowScreen', screen], 60)
-        if r is None or r.returncode != 0:
-            continue
-        time.sleep(9 if screen not in ('menu', 'menu-ar', 'maps', 'settings') else 6)
         path = f'screenshot-{safe}-{screen}.png'
-        for attempt in range(3):
+        # r36 produced black frames (scene not yet rendered / app died to
+        # the home screen) that were accepted as-is. A real frame of this
+        # game is >300 KB; anything smaller is black/HUD-only, so relaunch
+        # and reshoot instead of publishing it.
+        for shot_try in range(3):
+            run(['xcrun', 'simctl', 'terminate', udid, BUNDLE], 30)
+            r = run(['xcrun', 'simctl', 'launch', udid, BUNDLE,
+                     '-crowScreen', screen], 60)
+            if r is None or r.returncode != 0:
+                continue
+            time.sleep(13 if screen not in ('menu', 'menu-ar', 'maps', 'settings') else 10)
             r = run(['xcrun', 'simctl', 'io', udid, 'screenshot', path], 90)
             if (r is not None and r.returncode == 0 and os.path.exists(path)
-                    and os.path.getsize(path) > 10000):
+                    and os.path.getsize(path) > 300000):
                 maybe_rotate(path)
                 count += 1
                 break
+            log('RETRY-SHOT', screen, shot_try,
+                os.path.getsize(path) if os.path.exists(path) else -1)
             time.sleep(4)
     ok[kind] = count
     run(['xcrun', 'simctl', 'shutdown', udid], 60)
