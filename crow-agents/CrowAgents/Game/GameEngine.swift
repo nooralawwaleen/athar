@@ -368,7 +368,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             ]
             let results = view.hitTest(center, options: options)
             for result in results {
-                if result.distance > 34 { break }
+                if result.worldCoordinates.distance(to: cameraPos) > 34 { break }
                 var node: SCNNode? = result.node
                 var owner: CrowEntity?
                 var isCrumb = false
@@ -1022,7 +1022,8 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         let desired = atan2f(to.x, to.z)
         e.heading = angleLerp(e.heading, desired, dt * 5)
         e.speed = speed
-        let step = headingDirection(e.heading) * (speed * dt)
+        let stepDistance = speed * dt
+        let step = SCNVector3(sinf(e.heading) * stepDistance, 0, cosf(e.heading) * stepDistance)
         e.parts.root.position = resolveCollisions(e.pos + step)
         e.animPhase += dt * speed * 3.6
         e.parts.root.eulerAngles.y = e.heading
