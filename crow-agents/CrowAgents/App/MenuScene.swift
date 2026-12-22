@@ -2,7 +2,7 @@ import SwiftUI
 import SceneKit
 
 /// Live animated menu background matching the user's chosen concept
-/// «سطح نهاري مشمس»: sunny daytime city rooftop, blue sky with drifting
+/// "Sunny daytime rooftop": sunny daytime city rooftop, blue sky with drifting
 /// white clouds, pastel skyline, AC units / water tank / antennas, and a
 /// large flock of identical crows pecking and wandering — one of them
 /// subtly wearing sunglasses, hidden in the flock. Purely decorative —

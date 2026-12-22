@@ -42,11 +42,12 @@ struct GameView: View {
     @State private var paused = false
     @State private var lastDrag: CGSize = .zero
 
-    init(map: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false) {
+    init(map: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false, language: GameLanguage = .en) {
         self.map = map
         _engine = StateObject(wrappedValue: GameEngine(mapKind: map, round: round,
                                                        carryScore: carryScore, seed: seed,
-                                                       screenshotMode: screenshotMode, screenshotAim: screenshotAim))
+                                                       screenshotMode: screenshotMode, screenshotAim: screenshotAim,
+                                                       language: language))
     }
 
     var body: some View {
@@ -197,7 +198,7 @@ struct GameView: View {
                                         .frame(width: 13, height: 10)
                                 }
                             }
-                            Text(engine.exposed ? "منكشف!" : "\(engine.suspicion)")
+                            Text(engine.exposed ? app.strings.exposed : "\(engine.suspicion)")
                                 .font(.caption.bold()).foregroundColor(suspicionColor)
                         }
                     }
@@ -205,7 +206,7 @@ struct GameView: View {
                 HStack(spacing: 12) {
                     HStack(spacing: 4) {
                         Image(systemName: "bird.fill").foregroundColor(.orange)
-                        Text("عملاء: \(engine.agentsLeft)")
+                        Text(app.strings.agentsLeft(engine.agentsLeft))
                     }
                     HStack(spacing: 4) {
                         Image(systemName: "star.fill").foregroundColor(.yellow)
@@ -219,7 +220,7 @@ struct GameView: View {
                         }
                     }
                     if engine.isReloading {
-                        Text("تعبئة…").foregroundColor(.orange)
+                        Text(app.strings.reloading).foregroundColor(.orange)
                     }
                 }
                 .font(.subheadline.bold()).foregroundColor(.white)
@@ -276,18 +277,18 @@ struct GameView: View {
                         Spacer()
                         VStack(spacing: isPad ? 14 : 10) {
                             HStack(spacing: isPad ? 14 : 10) {
-                                controlButton(icon: "arrow.clockwise", label: "تعبئة", size: btn) {
+                                controlButton(icon: "arrow.clockwise", label: app.strings.reload, size: btn) {
                                     engine.reloadAction()
                                 }
-                                controlButton(icon: "wind", label: "رفرفة", size: btn) {
+                                controlButton(icon: "wind", label: app.strings.flutter, size: btn) {
                                     engine.flapAction()
                                 }
                             }
                             HStack(spacing: isPad ? 14 : 10) {
-                                controlButton(icon: "speaker.wave.2.fill", label: "نعيق", size: btn) {
+                                controlButton(icon: "speaker.wave.2.fill", label: app.strings.caw, size: btn) {
                                     engine.cawAction()
                                 }
-                                controlButton(icon: "arrow.down.to.line", label: "نقر", size: btn) {
+                                controlButton(icon: "arrow.down.to.line", label: app.strings.peck, size: btn) {
                                     engine.peckAction()
                                 }
                             }
@@ -298,7 +299,7 @@ struct GameView: View {
                                 } label: {
                                     VStack(spacing: 2) {
                                         Image(systemName: "scope").font(.title3.bold())
-                                        Text("تصويب").font(.caption.bold())
+                                        Text(app.strings.aim).font(.caption.bold())
                                     }
                                     .foregroundColor(engine.isAiming ? .black : .white)
                                     .frame(width: aimBtn, height: aimBtn)
@@ -313,7 +314,7 @@ struct GameView: View {
                                 } label: {
                                     VStack(spacing: 2) {
                                         Image(systemName: "target").font(.title.bold())
-                                        Text("إطلاق").font(.caption.bold())
+                                        Text(app.strings.fire).font(.caption.bold())
                                     }
                                     .foregroundColor(.white)
                                     .frame(width: fireBtn, height: fireBtn)
@@ -363,15 +364,15 @@ struct GameView: View {
             VStack(spacing: 14) {
                 Image(systemName: "pause.circle.fill")
                     .font(.system(size: 52)).foregroundColor(.orange)
-                Text("إيقاف مؤقت").font(.title.bold()).foregroundColor(.white)
-                CrowButton(title: "استئناف", icon: "play.fill", prominent: true) {
+                Text(app.strings.paused).font(.title.bold()).foregroundColor(.white)
+                CrowButton(title: app.strings.resume, icon: "play.fill", prominent: true) {
                     paused = false
                     engine.setPaused(false)
                 }
-                CrowButton(title: "إعادة الجولة", icon: "arrow.counterclockwise") {
+                CrowButton(title: app.strings.restartRound, icon: "arrow.counterclockwise") {
                     app.restartRound(map: map)
                 }
-                CrowButton(title: "القائمة الرئيسية", icon: "house.fill") {
+                CrowButton(title: app.strings.mainMenu, icon: "house.fill") {
                     app.backToMenu(score: engine.score)
                 }
             }
@@ -389,34 +390,33 @@ struct GameView: View {
                 Image(systemName: engine.won ? "trophy.fill" : "bird.fill")
                     .font(.system(size: 56))
                     .foregroundColor(engine.won ? .yellow : .gray)
-                Text(engine.won ? "آخر عميل واقف!" : "سقط العميل…")
+                Text(engine.won ? app.strings.lastAgentStanding : app.strings.agentDown)
                     .font(.largeTitle.bold()).foregroundColor(.white)
-                Text(engine.won ? "قضيت على العملاء السبعة وبقيت متخفيًا حتى النهاية"
-                                : "انكشف أمرك وسط السرب. حاول التخفي أكثر في الجولة القادمة")
+                Text(engine.won ? app.strings.wonBody : app.strings.lostBody)
                     .font(.subheadline).foregroundColor(.white.opacity(0.85))
                     .multilineTextAlignment(.center)
 
                 HStack(spacing: 12) {
-                    statBox(title: "النقاط", value: "\(engine.score)")
-                    statBox(title: "قتلات", value: "\(engine.kills)")
-                    statBox(title: "الدقة", value: "\(engine.accuracyPercent)٪")
-                    statBox(title: "الوقت", value: timeString)
+                    statBox(title: app.strings.score, value: "\(engine.score)")
+                    statBox(title: app.strings.kills, value: "\(engine.kills)")
+                    statBox(title: app.strings.accuracy, value: "\(engine.accuracyPercent)%")
+                    statBox(title: app.strings.time, value: timeString)
                 }
 
                 if engine.won {
-                    CrowButton(title: "الجولة التالية (أصعب)", icon: "forward.fill", prominent: true) {
+                    CrowButton(title: app.strings.nextRoundHarder, icon: "forward.fill", prominent: true) {
                         app.nextRound(map: map, score: engine.score)
                     }
                 } else {
-                    CrowButton(title: "حاول مجددًا", icon: "arrow.counterclockwise", prominent: true) {
+                    CrowButton(title: app.strings.tryAgain, icon: "arrow.counterclockwise", prominent: true) {
                         app.restartRound(map: map)
                     }
                 }
-                CrowButton(title: "تغيير الخريطة", icon: "map.fill") {
+                CrowButton(title: app.strings.changeMap, icon: "map.fill") {
                     app.carryScore = engine.score
                     app.screen = .maps
                 }
-                CrowButton(title: "القائمة الرئيسية", icon: "house.fill") {
+                CrowButton(title: app.strings.mainMenu, icon: "house.fill") {
                     app.backToMenu(score: engine.score)
                 }
             }

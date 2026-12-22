@@ -17,6 +17,12 @@ final class AppState: ObservableObject {
     @Published var currentSeed: UInt64 = 1
     @Published var screenshotMode: Bool = false
     @Published var screenshotAim: Bool = false
+    /// English is the base language; Arabic is a player option.
+    @Published var language: GameLanguage = GameLanguage(
+        rawValue: UserDefaults.standard.string(forKey: "gameLanguage") ?? "en") ?? .en {
+        didSet { UserDefaults.standard.set(language.rawValue, forKey: "gameLanguage") }
+    }
+    var strings: L { L(language) }
 
     // Persisted settings (UserDefaults keys, same storage @AppStorage uses;
     // computed accessors so changes also publish to SwiftUI).
@@ -44,6 +50,10 @@ final class AppState: ObservableObject {
             screenshotMode = true
             currentSeed = 42
             var arg = args[idx + 1]
+            if arg.hasSuffix("-ar") {
+                language = .ar
+                arg = String(arg.dropLast(3))
+            }
             if arg.hasSuffix("-aim") {
                 screenshotAim = true
                 arg = String(arg.dropLast(4))

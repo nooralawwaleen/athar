@@ -21,11 +21,12 @@ struct ContentView: View {
                          carryScore: app.carryScore,
                          seed: app.currentSeed,
                          screenshotMode: app.screenshotMode,
-                         screenshotAim: app.screenshotAim)
+                         screenshotAim: app.screenshotAim,
+                         language: app.language)
                     .id(app.gameSession)
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, app.language.isRTL ? .rightToLeft : .leftToRight)
     }
 }
 
@@ -64,7 +65,7 @@ struct BackBar: View {
             Button {
                 app.screen = .menu
             } label: {
-                Image(systemName: "chevron.right")
+                Image(systemName: app.language.isRTL ? "chevron.right" : "chevron.left")
                     .font(.headline)
                     .foregroundColor(.white)
                     .frame(width: 42, height: 42)
@@ -130,16 +131,16 @@ struct MenuView: View {
                     .allowsHitTesting(false)
 
                 VStack(spacing: 0) {
-                    // Title block (leading = right in RTL).
+                    // Title block (leading side; flips with language).
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("عملاء الغراب")
+                            Text(app.strings.title)
                                 .font(.system(size: titleSize, weight: .black, design: .rounded))
                                 .foregroundColor(.white)
                                 .shadow(color: .black.opacity(0.65), radius: 6, y: 3)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
-                            Text("اختبئ بين السرب… واكشف العملاء")
+                            Text(app.strings.subtitle)
                                 .font(compact ? .headline : .title3.bold())
                                 .foregroundColor(Color(red: 1.0, green: 0.78, blue: 0.45))
                                 .shadow(color: .black.opacity(0.7), radius: 4, y: 2)
@@ -148,7 +149,7 @@ struct MenuView: View {
                         }
                         Spacer()
                         if app.carryScore != 0 || app.round > 1 {
-                            Text("الجولة \(app.round) • النقاط \(app.carryScore)")
+                            Text(app.strings.roundScore(round: app.round, score: app.carryScore))
                                 .font(.caption.bold())
                                 .foregroundColor(.orange)
                                 .padding(.horizontal, 14).padding(.vertical, 7)
@@ -166,7 +167,7 @@ struct MenuView: View {
                         Button { app.screen = .maps } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: "play.fill")
-                                Text("العب").font(.title2.bold())
+                                Text(app.strings.play).font(.title2.bold())
                             }
                             .foregroundColor(.black)
                             .frame(width: playW, height: compact ? 62 : 72)
@@ -181,13 +182,13 @@ struct MenuView: View {
                         }
                         .buttonStyle(.plain)
 
-                        menuButton(title: "الخرائط", icon: "map.fill", width: sideW, compact: compact) {
+                        menuButton(title: app.strings.maps, icon: "map.fill", width: sideW, compact: compact) {
                             app.screen = .maps
                         }
-                        menuButton(title: "الإعدادات", icon: "gearshape.fill", width: sideW, compact: compact) {
+                        menuButton(title: app.strings.settings, icon: "gearshape.fill", width: sideW, compact: compact) {
                             app.screen = .settings
                         }
-                        menuButton(title: "كيف تلعب", icon: "questionmark.circle.fill", width: sideW, compact: compact) {
+                        menuButton(title: app.strings.howToPlay, icon: "questionmark.circle.fill", width: sideW, compact: compact) {
                             app.screen = .howTo
                         }
                         Spacer(minLength: 0)
@@ -208,7 +209,7 @@ struct MenuView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                Text(title).font(compact ? .headline : .title3.bold()).lineLimit(1)
+                Text(title).font(compact ? .headline : .title3.bold()).lineLimit(1).minimumScaleFactor(0.65)
             }
             .foregroundColor(.white)
             .frame(width: width, height: compact ? 62 : 72)
@@ -235,21 +236,16 @@ struct HowToRow: Identifiable {
 struct HowToView: View {
     @EnvironmentObject var app: AppState
 
-    private let rows: [HowToRow] = [
-        HowToRow(icon: "bird.fill", title: "أنت عميل متخفٍّ", body: "أنت غراب بنظارة وشنب، وسبعة عملاء آخرين مختبئون وسط سرب من الغربان العادية. اقضِ عليهم قبل أن يقضوا عليك."),
-        HowToRow(icon: "eye.fill", title: "راقب الأخطاء المريبة", body: "العميل يحدّق بك، يميل رأسه مرارًا، يمشي بخط مستقيم طويل دون نقر، أو يقف جامدًا. الغراب العادي ينقر الفتات ويتمايل."),
-        HowToRow(icon: "gauge.with.dots.needle.50percent", title: "عدّاد الشبهة", body: "الركض والرفرفة والتصويب العلني وإطلاق النار يرفع شبهتك. انقر الفتات وامشِ ببطء وسط السرب واختبئ خلف العناصر لتنخفض. عند ١٠٠ تنكشف ويطاردك الجميع."),
-        HowToRow(icon: "scope", title: "التصويب والإطلاق", body: "فعّل التصويب للتقريب وعلامة التصويب، ثم أطلق. قتل العميل +٣٠٠ مع مكافأة تخفٍّ، وقتل البريء ‎-٢٠٠ وشبهة مشتعلة."),
-        HowToRow(icon: "shield.fill", title: "اكسر خط النظر", body: "إذا صوّب عليك عميل، اهرب أو اختبئ خلف مكيف أو شجرة أو عمود قبل أن يطلق."),
-        HowToRow(icon: "gamecontroller.fill", title: "التحكم", body: "العصا اليسرى للحركة، اسحب الشاشة لتدوير الكاميرا، والأزرار اليمنى للإطلاق والتصويب والنقر والنعيق والرفرفة وإعادة التعبئة.")
-    ]
+    private var rows: [HowToRow] {
+        app.strings.howToRows.map { HowToRow(icon: $0.icon, title: $0.title, body: $0.body) }
+    }
 
     var body: some View {
         ZStack {
             HeroBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    BackBar(title: "كيف تلعب")
+                    BackBar(title: app.strings.howToPlay)
                     ForEach(rows) { row in
                         HStack(alignment: .top, spacing: 14) {
                             Image(systemName: row.icon)
@@ -268,7 +264,7 @@ struct HowToView: View {
                         .background(Color.black.opacity(0.26))
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
-                    CrowButton(title: "اختر الخريطة", icon: "map.fill", prominent: true) {
+                    CrowButton(title: app.strings.chooseMap, icon: "map.fill", prominent: true) {
                         app.screen = .maps
                     }
                     .frame(maxWidth: .infinity)
@@ -299,7 +295,7 @@ struct MapSelectView: View {
             HeroBackground()
             ScrollView {
                 VStack(spacing: 16) {
-                    BackBar(title: "اختر ساحة المهمة")
+                    BackBar(title: app.strings.chooseMissionArea)
                     ForEach(MapKind.allCases) { map in
                         Button {
                             app.startGame(map: map)
@@ -312,20 +308,20 @@ struct MapSelectView: View {
                                     .background(Color.black.opacity(0.3))
                                     .clipShape(RoundedRectangle(cornerRadius: 18))
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(map.title)
+                                    Text(app.strings.mapTitle(map))
                                         .font(.title3.bold())
                                         .foregroundColor(.white)
-                                    Text(map.subtitle)
+                                    Text(app.strings.mapSubtitle(map))
                                         .font(.subheadline)
                                         .foregroundColor(.white.opacity(0.85))
                                         .multilineTextAlignment(.leading)
                                         .fixedSize(horizontal: false, vertical: true)
-                                    Text("٨ عملاء • سرب من ٣٦ غرابًا")
+                                    Text(app.strings.agentsFlock)
                                         .font(.caption.bold())
                                         .foregroundColor(.orange)
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.left")
+                                Image(systemName: app.language.isRTL ? "chevron.left" : "chevron.right")
                                     .foregroundColor(.white.opacity(0.7))
                             }
                             .padding(16)
@@ -338,7 +334,7 @@ struct MapSelectView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    Text("الجولة \(app.round) — كل جولة تالية أصعب: العملاء أدقّ وأسرع شبهة")
+                    Text(app.strings.roundDifficulty(round: app.round))
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.65))
                 }
@@ -360,19 +356,28 @@ struct SettingsView: View {
             HeroBackground()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    BackBar(title: "الإعدادات")
+                    BackBar(title: app.strings.settings)
 
-                    settingCard(icon: "camera.rotate.fill", title: "حساسية الكاميرا") {
+                    settingCard(icon: "globe", title: app.strings.language) {
+                        Picker(app.strings.language, selection: $app.language) {
+                            ForEach(GameLanguage.allCases) { lang in
+                                Text(lang.pickerName).tag(lang)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    settingCard(icon: "camera.rotate.fill", title: app.strings.cameraSensitivity) {
                         HStack {
-                            Text("بطيئة").font(.caption).foregroundColor(.white.opacity(0.7))
+                            Text(app.strings.slow).font(.caption).foregroundColor(.white.opacity(0.7))
                             Slider(value: $app.cameraSensitivity, in: 0.4...2.0)
                                 .tint(.orange)
-                            Text("سريعة").font(.caption).foregroundColor(.white.opacity(0.7))
+                            Text(app.strings.fast).font(.caption).foregroundColor(.white.opacity(0.7))
                         }
                     }
 
-                    settingCard(icon: "speaker.wave.2.fill", title: "الصوت") {
-                        Toggle("تشغيل الأصوات", isOn: $app.soundEnabled)
+                    settingCard(icon: "speaker.wave.2.fill", title: app.strings.sound) {
+                        Toggle(app.strings.enableSounds, isOn: $app.soundEnabled)
                             .foregroundColor(.white)
                             .tint(.orange)
                         if app.soundEnabled {
@@ -385,13 +390,13 @@ struct SettingsView: View {
                         }
                     }
 
-                    settingCard(icon: "iphone.radiowaves.left.and.right", title: "الاهتزاز") {
-                        Toggle("اهتزاز عند الإطلاق والإصابة", isOn: $app.hapticsEnabled)
+                    settingCard(icon: "iphone.radiowaves.left.and.right", title: app.strings.haptics) {
+                        Toggle(app.strings.hapticsToggle, isOn: $app.hapticsEnabled)
                             .foregroundColor(.white)
                             .tint(.orange)
                     }
 
-                    Text("تُحفظ الإعدادات تلقائيًا على جهازك.")
+                    Text(app.strings.settingsSaved)
                         .font(.caption)
                         .foregroundColor(.white.opacity(0.6))
                 }
