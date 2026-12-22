@@ -17,12 +17,12 @@ struct MapData {
 
 enum MapBuilder {
 
-    static func build(_ kind: MapKind, into scene: SCNScene, rng: inout SeededRNG) -> MapData {
+    static func build(_ kind: MapKind, into scene: SCNScene, rng: inout SeededRNG, language: GameLanguage = .en) -> MapData {
         var data = MapData()
         switch kind {
         case .rooftop: buildRooftop(scene: scene, data: &data, rng: &rng)
         case .garden: buildGarden(scene: scene, data: &data, rng: &rng)
-        case .station: buildStation(scene: scene, data: &data, rng: &rng)
+        case .station: buildStation(scene: scene, data: &data, rng: &rng, language: language)
         }
         addBreadcrumbVisuals(scene: scene, data: data, rng: &rng)
         return data
@@ -547,7 +547,7 @@ enum MapBuilder {
 
     // MARK: - Train station
 
-    private static func buildStation(scene: SCNScene, data: inout MapData, rng: inout SeededRNG) {
+    private static func buildStation(scene: SCNScene, data: inout MapData, rng: inout SeededRNG, language: GameLanguage) {
         data.halfWidth = 21; data.halfDepth = 14
         scene.background.contents = Art.skyImage(
             top: UIColor(red: 0.1, green: 0.13, blue: 0.26, alpha: 1),
@@ -688,12 +688,13 @@ enum MapBuilder {
         minuteHand.eulerAngles.z = 0.0
 
 
-        // Posters with Arabic signs, hanging lamps, train doors, floor arrows.
+        // Posters with localized signs, hanging lamps, train doors, floor arrows.
+        let posterTexts = L(language).posters
         let posters: [(String, Float, UIColor)] = [
-            ("القطار القادم", -14, UIColor(red: 0.12, green: 0.3, blue: 0.5, alpha: 1)),
-            ("قهوة الغربان", -4.5, UIColor(red: 0.55, green: 0.28, blue: 0.14, alpha: 1)),
-            ("رحلات يومية", 5, UIColor(red: 0.16, green: 0.42, blue: 0.34, alpha: 1)),
-            ("انتبه للرصيف", 14.5, UIColor(red: 0.6, green: 0.45, blue: 0.12, alpha: 1))]
+            (posterTexts[0], -14, UIColor(red: 0.12, green: 0.3, blue: 0.5, alpha: 1)),
+            (posterTexts[1], -4.5, UIColor(red: 0.55, green: 0.28, blue: 0.14, alpha: 1)),
+            (posterTexts[2], 5, UIColor(red: 0.16, green: 0.42, blue: 0.34, alpha: 1)),
+            (posterTexts[3], 14.5, UIColor(red: 0.6, green: 0.45, blue: 0.12, alpha: 1))]
         for (text, x, bg) in posters {
             let poster = SCNNode(geometry: SCNPlane(width: 3.4, height: 1.28))
             poster.position = SCNVector3(x, 3.4, 14.93)

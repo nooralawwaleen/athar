@@ -52,6 +52,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     @Published var health: Int = 100
     @Published var suspicion: Int = 0
     @Published var message: String = ""
+    let strings: L
     @Published var elapsedSeconds: Int = 0
     @Published var isAiming: Bool = false
     @Published var damageFlash: Bool = false
@@ -132,12 +133,13 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private var agentAimDuration: Float { max(0.55, 0.85 - difficulty * 0.05) }
     private var suspicionGainScale: Float { 1 + difficulty * 0.12 }
 
-    init(mapKind: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false) {
+    init(mapKind: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false, language: GameLanguage = .en) {
         self.mapKind = mapKind
         self.round = round
         self.scoreValue = carryScore
         self.screenshotMode = screenshotMode
         self.screenshotAim = screenshotAim
+        self.strings = L(language)
         self.rng = SeededRNG(seed: seed)
         super.init()
         score = carryScore
@@ -147,9 +149,9 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         if screenshotMode {
             suspicionValue = 32
             scoreValue = carryScore + 900
-            setMessage("تخفَّ وسط السرب… واصطد العملاء السبعة")
+            setMessage(strings.msgScreenshot)
         } else {
-            setMessage("سبعة عملاء مختبئون وسط السرب. لا تنكشف!")
+            setMessage(strings.msgStart)
         }
         publishHUD()
     }
@@ -157,7 +159,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     // MARK: - Setup
 
     private func setupScene() {
-        map = MapBuilder.build(mapKind, into: scene, rng: &rng)
+        map = MapBuilder.build(mapKind, into: scene, rng: &rng, language: strings.lang)
         cameraNode.camera = SCNCamera()
         cameraNode.camera?.fieldOfView = 60
         cameraNode.camera?.zNear = 0.1
@@ -317,7 +319,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         if nearBreadcrumbs(player.pos, radius: 2.2) {
             suspicionValue = max(0, suspicionValue - 7)
             scoreValue += 5
-            setMessage("تنقر الفتات كأي غراب… الشبهة تنخفض")
+            setMessage(strings.msgPeck)
         }
         publishHUD()
     }
@@ -397,7 +399,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             kill(victim, byPlayer: true)
         } else {
             suspicionValue = min(100, suspicionValue + 6)
-            setMessage("أخطأت! كل العيون عليك الآن")
+            setMessage(strings.msgMiss)
         }
         alertOnGunshot(origin: player.pos, shooter: player)
         if ammoValue == 0 { startReload() }
@@ -541,18 +543,18 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
                 var gained = 300
                 if suspicionValue < 50 {
                     gained += Int((50 - suspicionValue) * 4)
-                    setMessage("عميل سقط بتخفٍّ ممتاز! +\(gained)")
+                    setMessage(strings.msgStealthKill(gained))
                 } else {
-                    setMessage("عميل سقط! +\(gained)")
+                    setMessage(strings.msgKill(gained))
                 }
                 scoreValue += gained
             } else {
                 scoreValue -= 200
                 suspicionValue = min(100, suspicionValue + 32)
-                setMessage("قتلت غرابًا بريئًا! ‎-200 والشبهة تشتعل")
+                setMessage(strings.msgInnocent)
             }
         } else if victim.kind == .agent {
-            setMessage("سقط عميل!")
+            setMessage(strings.msgAgentDown)
         }
         // Nearby crows scatter.
         for e in entities where e.alive && e.id != victim.id {
@@ -603,7 +605,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             finished = true
             scoreValue += 500 + Int(healthValue) * 2
             sound.play(.win)
-            setMessage("أنت آخر عميل واقف. فزت!")
+            setMessage(strings.msgWon)
             DispatchQueue.main.async { [weak self] in
                 self?.won = true
                 self?.gameOver = true
@@ -629,7 +631,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             burst.addParticleSystem(CrowFactory.featherBurst())
             scene.rootNode.addChildNode(burst)
             sound.play(.lose)
-            setMessage("سقطت… انكشف أمرك")
+            setMessage(strings.msgLost)
             DispatchQueue.main.async { [weak self] in
                 self?.won = false
                 self?.gameOver = true
@@ -883,7 +885,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
 
         if suspicionValue >= 100 && !announcedExposure {
             announcedExposure = true
-            setMessage("انكشفت تمامًا! كل العملاء يطاردونك")
+            setMessage(strings.msgFullyExposed)
             sound.play(.caw)
             for e in entities where e.kind == .agent && e.alive { reveal(e) }
         }
@@ -901,7 +903,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             e.parts.disguise.isHidden = false
             e.parts.gun.isHidden = false
         }
-        setMessage("عميل انكشف ويطاردك!")
+        setMessage(strings.msgAgentHunting)
         sound.play(.caw, gain: 0.7)
     }
 
@@ -1040,7 +1042,7 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
             damagePlayer(34)
         } else {
             spawnDust(at: targetPoint)
-            setMessage("طلقة مرت بجانبك! اختبئ خلف عنصر")
+            setMessage(strings.msgNearMiss)
         }
     }
 

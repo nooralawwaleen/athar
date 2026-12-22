@@ -41,20 +41,7 @@ enum MapKind: String, CaseIterable, Identifiable {
     case garden
     case station
     var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .rooftop: return "سطح المبنى"
-        case .garden: return "الحديقة"
-        case .station: return "محطة القطار"
-        }
-    }
-    var subtitle: String {
-        switch self {
-        case .rooftop: return "غروب دافئ فوق المدينة، مكيفات وخزان ماء تختبئ خلفها"
-        case .garden: return "عشب وأشجار ونافورة، سرب يتجمع حول الفتات"
-        case .station: return "رصيف وقطار وأعمدة، حقائب ولافتات للتمويه"
-        }
-    }
+    // Localized title/subtitle live in Strings.swift (L.mapTitle/mapSubtitle).
     var iconName: String {
         switch self {
         case .rooftop: return "building.2.fill"
