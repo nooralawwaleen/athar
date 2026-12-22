@@ -1,0 +1,69 @@
+name: Build Crow Agents
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crow-agents/**"
+      - ".github/workflows/build-crow-agents.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-crow-agents
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: crow-agents
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate icon and hero art
+        run: swift scripts/make-icon.swift
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build simulator app
+        run: |
+          xcodebuild -project CrowAgents.xcodeproj -scheme CrowAgents \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Screenshots
+        timeout-minutes: 15
+        continue-on-error: true
+        run: |
+          python3 scripts/screenshots.py
+          ls -la screenshot-*.png || true
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild -project CrowAgents.xcodeproj -scheme CrowAgents \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO build
+          APP=$(find build-device -name 'CrowAgents.app' -path '*iphoneos*' | head -1)
+          echo "APP=$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry crow-agents-unsigned.ipa Payload
+          ls -la crow-agents-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crow-agents
+          path: |
+            crow-agents/crow-agents-unsigned.ipa
+            crow-agents/screenshot-*.png
+          if-no-files-found: warn
+      - name: Publish release with IPA and screenshots
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="crow-agents-v1.0.0-r${{ github.run_number }}.${{ github.run_attempt }}"
+          shopt -s nullglob
+          FILES=(crow-agents-unsigned.ipa screenshot-*.png)
+          ls -la "${FILES[@]}"
+          gh release create "$TAG" "${FILES[@]}" \
+            --title "عملاء الغراب Crow Agents $TAG" \
+            --notes "Unsigned IPA (sign with your own certificate/store) + simulator screenshots. Build ${{ github.run_number }} attempt ${{ github.run_attempt }}, commit ${{ github.sha }}."
+          echo "RELEASE_TAG=$TAG"
