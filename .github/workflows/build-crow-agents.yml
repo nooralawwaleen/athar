@@ -60,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="crow-agents-v1.1.1-r${{ github.run_number }}.${{ github.run_attempt }}"
+          TAG="crow-agents-v1.2.0-r${{ github.run_number }}.${{ github.run_attempt }}"
           shopt -s nullglob
           FILES=(crow-agents-unsigned.ipa screenshot-*.png screenshot-log.txt)
           ls -la "${FILES[@]}"
