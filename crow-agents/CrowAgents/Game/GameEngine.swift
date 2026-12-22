@@ -164,9 +164,11 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         cameraNode.camera?.fieldOfView = 60
         cameraNode.camera?.zNear = 0.1
         cameraNode.camera?.zFar = 220
+        #if !targetEnvironment(simulator)
         cameraNode.camera?.wantsHDR = true
-        cameraNode.camera?.exposureOffset = 0.15
         cameraNode.camera?.bloomIntensity = 0.25
+        #endif
+        cameraNode.camera?.exposureOffset = 0.15
         cameraNode.camera?.bloomThreshold = 0.85
         cameraNode.camera?.vignettingIntensity = 0.35
         cameraNode.camera?.vignettingPower = 0.6
@@ -264,8 +266,8 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         var placed = 0
         for e in entities where e.kind == .civilian {
             if placed < 7 {
-                    let a = Float(placed) * 0.9 + 0.4
-                    let r: Float = 3.0 + Float(placed % 3) * 1.4
+                let a = Float(placed) * 0.9 + 0.4
+                let r: Float = 3.0 + Float(placed % 3) * 1.4
                 e.parts.root.position = resolveCollisions(SCNVector3(
                     player.pos.x + sinf(a) * r, 0, player.pos.z + cosf(a) * r))
                 e.heading = a + 2.2

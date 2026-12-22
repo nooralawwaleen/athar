@@ -40,7 +40,11 @@ enum MapBuilder {
         sun.light?.intensity = sunIntensity
         sun.light?.castsShadow = true
         sun.light?.shadowRadius = 4
+        #if targetEnvironment(simulator)
+        sun.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
+        #else
         sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+        #endif
         sun.light?.orthographicScale = 30
         sun.light?.zNear = 1
         sun.light?.zFar = 90
