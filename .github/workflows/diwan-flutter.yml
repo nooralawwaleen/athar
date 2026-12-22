@@ -39,7 +39,7 @@ jobs:
         path: diwan/build/app/outputs/flutter-apk/app-release.apk
         if-no-files-found: error
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@v4
     - name: Unpack Diwan source
