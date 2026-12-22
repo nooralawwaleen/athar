@@ -56,7 +56,7 @@ enum CrowFactory {
 
         // Main teardrop: broad breast tapering to the tail.
         let torso = SCNNode(geometry: SCNSphere(radius: 0.34))
-        torso.geometry?.segmentCount = 28
+        (torso.geometry as? SCNSphere)?.segmentCount = 28
         torso.scale = SCNVector3(0.8, 0.86, 1.28)
         torso.position = SCNVector3(0, 0.04, -0.02)
         torso.eulerAngles.x = 0.16
@@ -65,7 +65,7 @@ enum CrowFactory {
 
         // Raised violet breast at the front.
         let breast = SCNNode(geometry: SCNSphere(radius: 0.25))
-        breast.geometry?.segmentCount = 24
+        (breast.geometry as? SCNSphere)?.segmentCount = 24
         breast.scale = SCNVector3(0.78, 0.98, 0.92)
         breast.position = SCNVector3(0, -0.01, 0.24)
         breast.geometry?.materials = [breastMat]
@@ -73,7 +73,7 @@ enum CrowFactory {
 
         // Back saddle: slightly flattened, catches sky light.
         let saddle = SCNNode(geometry: SCNSphere(radius: 0.3))
-        saddle.geometry?.segmentCount = 24
+        (saddle.geometry as? SCNSphere)?.segmentCount = 24
         saddle.scale = SCNVector3(0.74, 0.62, 1.18)
         saddle.position = SCNVector3(0, 0.17, -0.08)
         saddle.eulerAngles.x = 0.2
@@ -82,7 +82,7 @@ enum CrowFactory {
 
         // Neck ruff bridging body and head.
         let neck = SCNNode(geometry: SCNSphere(radius: 0.19))
-        neck.geometry?.segmentCount = 20
+        (neck.geometry as? SCNSphere)?.segmentCount = 20
         neck.scale = SCNVector3(0.85, 1.05, 0.95)
         neck.position = SCNVector3(0, 0.24, 0.34)
         neck.geometry?.materials = [feather]
@@ -92,14 +92,14 @@ enum CrowFactory {
         p.head.position = SCNVector3(0, 0.34, 0.38)
         p.body.addChildNode(p.head)
         let skull = SCNNode(geometry: SCNSphere(radius: 0.185))
-        skull.geometry?.segmentCount = 24
+        (skull.geometry as? SCNSphere)?.segmentCount = 24
         skull.scale = SCNVector3(0.88, 0.94, 1.08)
         skull.position = SCNVector3(0, 0.07, 0.05)
         skull.geometry?.materials = [feather]
         p.head.addChildNode(skull)
         // Crown, slightly domed.
         let crown = SCNNode(geometry: SCNSphere(radius: 0.15))
-        crown.geometry?.segmentCount = 20
+        (crown.geometry as? SCNSphere)?.segmentCount = 20
         crown.scale = SCNVector3(0.85, 0.7, 1.0)
         crown.position = SCNVector3(0, 0.16, 0.0)
         crown.geometry?.materials = [wingFeather]
@@ -171,7 +171,7 @@ enum CrowFactory {
             pivot.position = SCNVector3(side * 0.2, 0.2, 0.14)
             // Shoulder covert (rounded cap).
             let covert = SCNNode(geometry: SCNSphere(radius: 0.17))
-            covert.geometry?.segmentCount = 18
+            (covert.geometry as? SCNSphere)?.segmentCount = 18
             covert.scale = SCNVector3(0.55, 0.75, 1.35)
             covert.position = SCNVector3(side * 0.05, 0.0, -0.05)
             covert.eulerAngles.x = 0.25
