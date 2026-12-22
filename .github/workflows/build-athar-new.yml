@@ -1,0 +1,68 @@
+name: Build Athar New
+on:
+  push:
+    paths:
+      - "athar-new-20261223.zip"
+      - ".github/workflows/build-athar-new.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack uploaded Athar source
+        run: |
+          set -euo pipefail
+          rm -rf athar-new-src && mkdir athar-new-src
+          unzip -q athar-new-20261223.zip -d athar-new-src
+          ls athar-new-src/Athar
+      - name: Portable tests
+        working-directory: athar-new-src/Athar
+        run: swift test 2>&1 | tee ../../swift-test.log
+      - name: Build simulator app
+        working-directory: athar-new-src/Athar
+        run: |
+          set -o pipefail
+          xcodebuild -project Athar.xcodeproj -scheme Athar -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../sim-build.log
+      - name: Screenshots all tabs
+        timeout-minutes: 15
+        working-directory: athar-new-src/Athar
+        run: python3 scripts/screenshots.py 2>&1 | tee ../../screenshots.log
+      - name: Build unsigned IPA
+        working-directory: athar-new-src/Athar
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xcodebuild -project Athar.xcodeproj -scheme Athar -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../device-build.log
+          APP=$(find build-device -name 'Athar.app' -path '*iphoneos*' | head -1)
+          test -n "$APP"
+          echo "APP=$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+          ls -la "$APP"
+          find "$APP" -maxdepth 2 -type f | sort
+          rm -rf Payload athar-new-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          rm -rf Payload/Athar.app/PlugIns
+          zip -qry athar-new-unsigned.ipa Payload
+          ls -la athar-new-unsigned.ipa
+          unzip -l athar-new-unsigned.ipa | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athar-new
+          path: |
+            athar-new-src/Athar/athar-new-unsigned.ipa
+            athar-new-src/Athar/screenshot-*.png
+            swift-test.log
+            sim-build.log
+            screenshots.log
+            device-build.log
+          if-no-files-found: warn
