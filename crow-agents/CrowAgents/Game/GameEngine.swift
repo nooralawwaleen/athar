@@ -257,17 +257,32 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         player.heading = Float.pi + 0.5
         player.parts.root.eulerAngles.y = player.heading
         player.peckAnim = 0.3
-        // Gather nearby civilians around the player so the flock reads.
+        // Gather a few civilians around the player so the flock reads,
+        // spread wide enough not to bury the player/camera in a black
+        // pile (r36 shots), and move every other civilian well away from
+        // the staging spot instead of leaving the breadcrumb cluster there.
         var placed = 0
-        for e in entities where e.kind == .civilian && placed < 9 {
-            let a = Float(placed) * 0.85 + 0.4
-            let r: Float = 1.6 + Float(placed % 3) * 0.9
-            e.parts.root.position = resolveCollisions(SCNVector3(
-                player.pos.x + sinf(a) * r, 0, player.pos.z + cosf(a) * r))
-            e.heading = a + 2.2
+        for e in entities where e.kind == .civilian {
+            if placed < 7 {
+                    let a = Float(placed) * 0.9 + 0.4
+                    let r: Float = 3.0 + Float(placed % 3) * 1.4
+                e.parts.root.position = resolveCollisions(SCNVector3(
+                    player.pos.x + sinf(a) * r, 0, player.pos.z + cosf(a) * r))
+                e.heading = a + 2.2
+                e.peckAnim = placed % 2 == 0 ? 0.35 : 0
+            } else {
+                let a = Float(placed) * 2.4
+                let r: Float = 9 + Float(placed % 5) * 1.8
+                var p = SCNVector3(player.pos.x + sinf(a) * r, 0,
+                                   player.pos.z + cosf(a) * r)
+                p.x = clampf(p.x, -map.halfWidth + 1, map.halfWidth - 1)
+                p.z = clampf(p.z, -map.halfDepth + 1, map.halfDepth - 1)
+                e.parts.root.position = resolveCollisions(p)
+                e.heading = a
+                e.peckAnim = 0
+            }
             e.parts.root.eulerAngles.y = e.heading
             e.state = .idle
-            e.peckAnim = placed % 2 == 0 ? 0.35 : 0
             placed += 1
         }
         cameraYaw = player.heading
