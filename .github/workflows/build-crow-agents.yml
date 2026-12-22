@@ -35,7 +35,7 @@ jobs:
         continue-on-error: true
         run: |
           python3 scripts/screenshots.py
-          ls -la screenshot-*.png || true
+          ls -la screenshot-*.png screenshot-log.txt || true
       - name: Build unsigned IPA
         run: |
           xcodebuild -project CrowAgents.xcodeproj -scheme CrowAgents \
@@ -54,14 +54,15 @@ jobs:
           path: |
             crow-agents/crow-agents-unsigned.ipa
             crow-agents/screenshot-*.png
+            crow-agents/screenshot-log.txt
           if-no-files-found: warn
       - name: Publish release with IPA and screenshots
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="crow-agents-v1.0.0-r${{ github.run_number }}.${{ github.run_attempt }}"
+          TAG="crow-agents-v1.0.1-r${{ github.run_number }}.${{ github.run_attempt }}"
           shopt -s nullglob
-          FILES=(crow-agents-unsigned.ipa screenshot-*.png)
+          FILES=(crow-agents-unsigned.ipa screenshot-*.png screenshot-log.txt)
           ls -la "${FILES[@]}"
           gh release create "$TAG" "${FILES[@]}" \
             --title "عملاء الغراب Crow Agents $TAG" \
