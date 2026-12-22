@@ -51,6 +51,7 @@ struct CrowButton: View {
                 .stroke(Color.white.opacity(prominent ? 0 : 0.25), lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -68,6 +69,7 @@ struct BackBar: View {
                     .frame(width: 42, height: 42)
                     .background(Color.white.opacity(0.14))
                     .clipShape(Circle())
+                    .contentShape(Circle())
             }
             Text(title).font(.title2.bold()).foregroundColor(.white)
             Spacer()
@@ -90,12 +92,14 @@ struct HeroBackground: View {
                            startPoint: .top, endPoint: .bottom)
         }
         .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 
 // MARK: - Main menu
-// Chosen design «عميل الليل» (landscape): full-screen key art with the
-// baked-in buttons made tappable via invisible zones matching the artwork.
+// Native menu over a live animated SceneKit background (MenuScene.swift).
+// v1 used baked key art + invisible tap zones: Color.clear zones had no
+// hit area and the 16:9 art cropped on iPad 4:3, so no button worked.
 
 struct MenuView: View {
     @EnvironmentObject var app: AppState
@@ -104,68 +108,117 @@ struct MenuView: View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
+            // Compact (iPhone landscape ~393pt tall) vs regular (iPad).
+            let compact = h < 500
+            let titleSize: CGFloat = compact ? 46 : 64
+            let playW: CGFloat = compact ? 210 : 250
+            let sideW: CGFloat = max(118, min(168, (w - playW - 120) / 3))
+
             ZStack {
-                Color.black
-                Image("MenuArt")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: w, height: h)
-                    .clipped()
+                MenuSceneView()
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                // Readability gradients (never block touches).
+                LinearGradient(colors: [Color.black.opacity(0.26), Color.clear],
+                               startPoint: .top, endPoint: .center)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                LinearGradient(colors: [Color.clear, Color.black.opacity(0.34)],
+                               startPoint: .center, endPoint: .bottom)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
 
-                // «العب» baked button, bottom-left of the artwork
-                tapZone(width: w * 0.22, height: h * 0.14,
-                        x: w * 0.125, y: h * 0.905) { app.screen = .maps }
-                // «الخرائط» baked button
-                tapZone(width: w * 0.135, height: h * 0.10,
-                        x: w * 0.307, y: h * 0.925) { app.screen = .maps }
-                // «الإعدادات» baked button
-                tapZone(width: w * 0.145, height: h * 0.10,
-                        x: w * 0.457, y: h * 0.925) { app.screen = .settings }
-
-                VStack {
-                    HStack {
+                VStack(spacing: 0) {
+                    // Title block (leading = right in RTL).
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("عملاء الغراب")
+                                .font(.system(size: titleSize, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .shadow(color: .black.opacity(0.65), radius: 6, y: 3)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            Text("اختبئ بين السرب… واكشف العملاء")
+                                .font(compact ? .headline : .title3.bold())
+                                .foregroundColor(Color(red: 1.0, green: 0.78, blue: 0.45))
+                                .shadow(color: .black.opacity(0.7), radius: 4, y: 2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
                         Spacer()
-                        Button {
-                            app.screen = .howTo
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "questionmark.circle.fill")
-                                Text("كيف تلعب").font(.subheadline.bold())
+                        if app.carryScore != 0 || app.round > 1 {
+                            Text("الجولة \(app.round) • النقاط \(app.carryScore)")
+                                .font(.caption.bold())
+                                .foregroundColor(.orange)
+                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .background(Color.black.opacity(0.34))
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(Color.orange.opacity(0.5), lineWidth: 1))
+                        }
+                    }
+
+                    Spacer()
+
+                    // Real native buttons — always hit-testable, sized to
+                    // fit both iPhone 19.5:9 and iPad 4:3 landscape.
+                    HStack(spacing: 14) {
+                        Button { app.screen = .maps } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "play.fill")
+                                Text("العب").font(.title2.bold())
                             }
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Color.black.opacity(0.45))
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1))
+                            .foregroundColor(.black)
+                            .frame(width: playW, height: compact ? 62 : 72)
+                            .background(LinearGradient(colors: [Color(red: 1.0, green: 0.62, blue: 0.12),
+                                                                Color(red: 0.96, green: 0.42, blue: 0.08)],
+                                                       startPoint: .top, endPoint: .bottom))
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .stroke(Color.white.opacity(0.55), lineWidth: 1.5))
+                            .shadow(color: .black.opacity(0.5), radius: 8, y: 4)
+                            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         }
                         .buttonStyle(.plain)
-                    }
-                    Spacer()
-                    if app.carryScore != 0 || app.round > 1 {
-                        Text("الجولة \(app.round) • النقاط \(app.carryScore)")
-                            .font(.caption.bold())
-                            .foregroundColor(.orange)
-                            .padding(.horizontal, 14).padding(.vertical, 6)
-                            .background(Color.black.opacity(0.55))
-                            .clipShape(Capsule())
+
+                        menuButton(title: "الخرائط", icon: "map.fill", width: sideW, compact: compact) {
+                            app.screen = .maps
+                        }
+                        menuButton(title: "الإعدادات", icon: "gearshape.fill", width: sideW, compact: compact) {
+                            app.screen = .settings
+                        }
+                        menuButton(title: "كيف تلعب", icon: "questionmark.circle.fill", width: sideW, compact: compact) {
+                            app.screen = .howTo
+                        }
+                        Spacer(minLength: 0)
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
+                .padding(.horizontal, compact ? 28 : 40)
+                .padding(.top, compact ? 18 : 30)
+                .padding(.bottom, compact ? 20 : 32)
+                .frame(width: w, height: h)
             }
             .frame(width: w, height: h)
         }
         .ignoresSafeArea()
     }
 
-    private func tapZone(width: CGFloat, height: CGFloat,
-                         x: CGFloat, y: CGFloat,
-                         action: @escaping () -> Void) -> some View {
+    private func menuButton(title: String, icon: String, width: CGFloat,
+                            compact: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Color.clear.frame(width: width, height: height)
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                Text(title).font(compact ? .headline : .title3.bold()).lineLimit(1)
+            }
+            .foregroundColor(.white)
+            .frame(width: width, height: compact ? 62 : 72)
+            .background(Color(red: 0.05, green: 0.10, blue: 0.20).opacity(0.82))
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.white.opacity(0.35), lineWidth: 1.2))
+            .shadow(color: .black.opacity(0.45), radius: 6, y: 3)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
-        .position(x: x, y: y)
     }
 }
 
@@ -211,7 +264,7 @@ struct HowToView: View {
                             }
                         }
                         .padding(14)
-                        .background(Color.black.opacity(0.42))
+                        .background(Color.black.opacity(0.26))
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                     }
                     CrowButton(title: "اختر الخريطة", icon: "map.fill", prominent: true) {
@@ -220,6 +273,8 @@ struct HowToView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .padding(20)
+                .frame(maxWidth: 920)
+                .frame(maxWidth: .infinity)
             }
         }
     }
@@ -287,6 +342,8 @@ struct MapSelectView: View {
                         .foregroundColor(.white.opacity(0.65))
                 }
                 .padding(20)
+                .frame(maxWidth: 920)
+                .frame(maxWidth: .infinity)
             }
         }
     }
@@ -338,6 +395,8 @@ struct SettingsView: View {
                         .foregroundColor(.white.opacity(0.6))
                 }
                 .padding(20)
+                .frame(maxWidth: 920)
+                .frame(maxWidth: .infinity)
             }
         }
     }

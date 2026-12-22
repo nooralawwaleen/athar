@@ -283,7 +283,9 @@ struct GameView: View {
             .background(Color.black.opacity(0.5))
             .clipShape(Circle())
             .overlay(Circle().stroke(Color.white.opacity(0.3), lineWidth: 1))
+            .contentShape(Circle())
         }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Overlays
@@ -291,7 +293,8 @@ struct GameView: View {
     private var pauseOverlay: some View {
         ZStack {
             Color.black.opacity(0.62).ignoresSafeArea()
-            VStack(spacing: 16) {
+            ScrollView {
+            VStack(spacing: 14) {
                 Image(systemName: "pause.circle.fill")
                     .font(.system(size: 52)).foregroundColor(.orange)
                 Text("إيقاف مؤقت").font(.title.bold()).foregroundColor(.white)
@@ -306,14 +309,17 @@ struct GameView: View {
                     app.backToMenu(score: engine.score)
                 }
             }
-            .padding(28)
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            }
         }
     }
 
     private var endOverlay: some View {
         ZStack {
             Color.black.opacity(0.66).ignoresSafeArea()
-            VStack(spacing: 16) {
+            ScrollView {
+            VStack(spacing: 12) {
                 Image(systemName: engine.won ? "trophy.fill" : "bird.fill")
                     .font(.system(size: 56))
                     .foregroundColor(engine.won ? .yellow : .gray)
@@ -348,7 +354,9 @@ struct GameView: View {
                     app.backToMenu(score: engine.score)
                 }
             }
-            .padding(28)
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            }
         }
     }
 
