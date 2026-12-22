@@ -27,10 +27,7 @@ enum MenuSceneBuilder {
 
     static func build() -> SCNScene {
         let scene = SCNScene()
-        scene.background.contents = Art.skyImage(
-            top: UIColor(red: 0.13, green: 0.44, blue: 0.86, alpha: 1),
-            middle: UIColor(red: 0.38, green: 0.68, blue: 0.96, alpha: 1),
-            bottom: UIColor(red: 0.78, green: 0.89, blue: 0.98, alpha: 1))
+        Art.applySky(scene)
         scene.fogColor = UIColor(red: 0.72, green: 0.85, blue: 0.96, alpha: 1)
         scene.fogStartDistance = 45
         scene.fogEndDistance = 115
@@ -51,11 +48,12 @@ enum MenuSceneBuilder {
     // MARK: helpers
 
     private static func box(_ scene: SCNScene, pos: SCNVector3, size: SCNVector3,
-                            color: UIColor, roughness: CGFloat = 0.9) -> SCNNode {
+                            color: UIColor, roughness: CGFloat = 0.9,
+                            mat: SCNMaterial? = nil) -> SCNNode {
         let node = SCNNode(geometry: SCNBox(width: CGFloat(size.x), height: CGFloat(size.y),
                                             length: CGFloat(size.z), chamferRadius: 0.02))
         node.position = pos
-        node.geometry?.materials = [Art.material(color, roughness: roughness)]
+        node.geometry?.materials = [mat ?? Art.material(color, roughness: roughness)]
         scene.rootNode.addChildNode(node)
         return node
     }
@@ -69,7 +67,7 @@ enum MenuSceneBuilder {
         sun.light?.intensity = 1150
         sun.light?.castsShadow = true
         sun.light?.shadowRadius = 2.5
-        sun.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
+        sun.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
         sun.light?.orthographicScale = 22
         sun.light?.zNear = 1
         sun.light?.zFar = 80
@@ -155,7 +153,10 @@ enum MenuSceneBuilder {
             let h = rng.range(5, 17)
             let z = rng.range(-40, -30)
             box(scene, pos: SCNVector3(x + w / 2, h / 2 - 2.5, z),
-                size: SCNVector3(w, h, 4), color: palettes[idx % palettes.count])
+                size: SCNVector3(w, h, 4), color: palettes[idx % palettes.count],
+                mat: Art.texMaterial("tex-facade", repeatX: 1, repeatY: max(1, h / 7),
+                                     roughness: 0.35, metalness: 0.25,
+                                     tint: palettes[idx % palettes.count]))
             idx += 1
             // Reflective daytime windows on the camera-facing side.
             let cols = max(2, Int(w / 1.1))
@@ -179,7 +180,8 @@ enum MenuSceneBuilder {
     private static func addRooftop(_ scene: SCNScene) {
         // Sunlit concrete roof slab the flock stands on.
         box(scene, pos: SCNVector3(0, -0.6, 2), size: SCNVector3(64, 1.2, 30),
-            color: UIColor(red: 0.74, green: 0.70, blue: 0.62, alpha: 1))
+            color: UIColor(red: 0.74, green: 0.70, blue: 0.62, alpha: 1),
+            mat: Art.texMaterial("tex-concrete", repeatX: 12, repeatY: 6, roughness: 0.94))
         // Parapet at the back edge.
         box(scene, pos: SCNVector3(0, 0.55, -9.5), size: SCNVector3(64, 1.1, 0.7),
             color: UIColor(red: 0.82, green: 0.76, blue: 0.66, alpha: 1))
@@ -189,7 +191,8 @@ enum MenuSceneBuilder {
         let units: [(Float, Float, Float)] = [(-9.5, -5.5, 3.2), (11.5, -6.5, 2.6), (4.5, -6.8, 2.2), (-14.5, -2.0, 2.4)]
         for (ux, uz, uw) in units {
             box(scene, pos: SCNVector3(ux, 0.8, uz), size: SCNVector3(uw, 1.6, 2.2),
-                color: ac, roughness: 0.5)
+                color: ac, roughness: 0.45,
+                mat: Art.texMaterial("tex-metal", roughness: 0.42, metalness: 0.55))
             let disc = SCNNode(geometry: SCNCylinder(radius: CGFloat(uw) * 0.30, height: 0.08))
             disc.position = SCNVector3(ux, 1.64, uz)
             disc.geometry?.materials = [Art.material(fan, roughness: 0.6)]
@@ -197,9 +200,9 @@ enum MenuSceneBuilder {
         }
         // Wooden crates.
         let wood = UIColor(red: 0.62, green: 0.45, blue: 0.28, alpha: 1)
-        box(scene, pos: SCNVector3(-5.5, 0.55, -2.5), size: SCNVector3(1.5, 1.1, 1.5), color: wood)
-        box(scene, pos: SCNVector3(6.8, 0.45, -1.5), size: SCNVector3(1.2, 0.9, 1.2), color: wood)
-        box(scene, pos: SCNVector3(-5.4, 1.55, -2.6), size: SCNVector3(1.1, 0.9, 1.1), color: wood)
+        box(scene, pos: SCNVector3(-5.5, 0.55, -2.5), size: SCNVector3(1.5, 1.1, 1.5), color: wood, mat: Art.texMaterial("tex-wood", roughness: 0.85))
+        box(scene, pos: SCNVector3(6.8, 0.45, -1.5), size: SCNVector3(1.2, 0.9, 1.2), color: wood, mat: Art.texMaterial("tex-wood", roughness: 0.85))
+        box(scene, pos: SCNVector3(-5.4, 1.55, -2.6), size: SCNVector3(1.1, 0.9, 1.1), color: wood, mat: Art.texMaterial("tex-wood", roughness: 0.85))
         // Scattered crumbs the flock pecks at.
         var rng = SeededRNG(seed: 5)
         let crumb = UIColor(red: 0.92, green: 0.78, blue: 0.45, alpha: 1)
@@ -225,8 +228,7 @@ enum MenuSceneBuilder {
         }
         let tank = SCNNode(geometry: SCNCylinder(radius: 1.9, height: 2.6))
         tank.position = SCNVector3(base.x, 3.9, base.z)
-        tank.geometry?.materials = [Art.material(UIColor(red: 0.72, green: 0.55, blue: 0.38, alpha: 1),
-                                                 roughness: 0.6)]
+        tank.geometry?.materials = [Art.texMaterial("tex-wood", repeatX: 4, repeatY: 1, roughness: 0.8)]
         scene.rootNode.addChildNode(tank)
         let roof = SCNNode(geometry: SCNCone(topRadius: 0.15, bottomRadius: 2.1, height: 1.0))
         roof.position = SCNVector3(base.x, 5.7, base.z)
@@ -382,6 +384,12 @@ enum MenuSceneBuilder {
         camera.camera?.fieldOfView = 46
         camera.camera?.zNear = 0.1
         camera.camera?.zFar = 160
+        camera.camera?.wantsHDR = true
+        camera.camera?.exposureOffset = 0.15
+        camera.camera?.bloomIntensity = 0.25
+        camera.camera?.bloomThreshold = 0.85
+        camera.camera?.vignettingIntensity = 0.35
+        camera.camera?.vignettingPower = 0.6
         camera.position = SCNVector3(-1.2, 5.4, 21.5)
         let target = SCNNode()
         target.position = SCNVector3(1.2, 4.6, -6)
