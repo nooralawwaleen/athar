@@ -33,11 +33,13 @@ enum CrowFactory {
                             green: 0.055,
                             blue: 0.125 + CGFloat(tintSeed) * 0.055,
                             alpha: 1)
-        let feather = Art.material(sheen, roughness: 0.34, metalness: 0.32)
+        let feather = Art.texMaterial("tex-feathers", repeatX: 2, repeatY: 2,
+                                      roughness: 0.34, metalness: 0.32, tint: UIColor(red: 0.55 + CGFloat(tintSeed) * 0.2, green: 0.55, blue: 0.85, alpha: 1))
         feather.specular.contents = UIColor(red: 0.5, green: 0.45, blue: 0.95, alpha: 1)
         feather.fresnelExponent = 1.6
-        let wingFeather = Art.material(UIColor(red: 0.04, green: 0.04, blue: 0.09, alpha: 1),
-                                       roughness: 0.42, metalness: 0.3)
+        let wingFeather = Art.texMaterial("tex-feathers", repeatX: 3, repeatY: 1,
+                                          roughness: 0.42, metalness: 0.3,
+                                          tint: UIColor(red: 0.35, green: 0.35, blue: 0.55, alpha: 1))
         wingFeather.specular.contents = UIColor(red: 0.35, green: 0.5, blue: 0.9, alpha: 1)
         wingFeather.fresnelExponent = 1.8
         let breastMat = Art.material(UIColor(red: 0.09, green: 0.065, blue: 0.19, alpha: 1),
@@ -183,7 +185,7 @@ enum CrowFactory {
             blade.geometry?.materials = [wingFeather]
             pivot.addChildNode(blade)
             // Primary tips fanning past the tail base.
-            for i in 0..<3 {
+            for i in 0..<5 {
                 let tip = SCNNode(geometry: SCNBox(width: 0.075, height: 0.022, length: 0.42, chamferRadius: 0.008))
                 tip.position = SCNVector3(side * (0.1 + Float(i) * 0.055), -0.07 - Float(i) * 0.012,
                                           -0.66 - Float(i) * 0.035)
@@ -199,7 +201,7 @@ enum CrowFactory {
 
         // Tail: wedge-shaped fan of graduated feathers, angled up.
         p.tail.position = SCNVector3(0, 0.1, -0.42)
-        for i in -3...3 {
+        for i in -4...4 {
             let len: Float = 0.58 - abs(Float(i)) * 0.045
             let f = SCNNode(geometry: SCNBox(width: 0.082, height: 0.02, length: CGFloat(len), chamferRadius: 0.008))
             f.position = SCNVector3(Float(i) * 0.062, Float(abs(i)) * -0.006, -len / 2)

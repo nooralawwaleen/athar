@@ -111,10 +111,45 @@ enum Art {
         m.diffuse.contents = image
         m.diffuse.wrapS = .repeat
         m.diffuse.wrapT = .repeat
+        m.diffuse.mipFilter = .linear
         m.diffuse.contentsTransform = SCNMatrix4MakeScale(repeatX, repeatY, 1)
         m.roughness.contents = roughness
         m.lightingModel = .physicallyBased
         return m
+    }
+
+    // Real generated textures bundled in Assets.xcassets (v1.2.0).
+    private static var textureCache: [String: UIImage] = [:]
+    static func texture(_ name: String) -> UIImage? {
+        if let hit = textureCache[name] { return hit }
+        let img = UIImage(named: name)
+        if let img { textureCache[name] = img }
+        return img
+    }
+
+    /// PBR material from a bundled texture, tinted, tiled, mipmapped.
+    /// Falls back to flat colour if the asset is missing (never crashes).
+    static func texMaterial(_ name: String, repeatX: Float = 1, repeatY: Float = 1,
+                            roughness: CGFloat = 0.9, metalness: CGFloat = 0,
+                            tint: UIColor = .white) -> SCNMaterial {
+        guard let img = texture(name) else { return material(tint, roughness: roughness, metalness: metalness) }
+        let m = texturedMaterial(image: img, repeatX: repeatX, repeatY: repeatY, roughness: roughness)
+        m.metalness.contents = metalness
+        m.diffuse.intensity = 1
+        if tint != .white { m.multiply.contents = tint }
+        return m
+    }
+
+    /// Photographic sky panorama as scene background (falls back to gradient).
+    static func applySky(_ scene: SCNScene) {
+        if let sky = texture("tex-sky") {
+            scene.background.contents = sky
+        } else {
+            scene.background.contents = skyImage(
+                top: UIColor(red: 0.13, green: 0.44, blue: 0.86, alpha: 1),
+                middle: UIColor(red: 0.38, green: 0.68, blue: 0.96, alpha: 1),
+                bottom: UIColor(red: 0.8, green: 0.9, blue: 0.98, alpha: 1))
+        }
     }
 
     /// Vertical gradient sky image used as scene background.

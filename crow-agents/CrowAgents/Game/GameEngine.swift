@@ -164,6 +164,12 @@ final class GameEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         cameraNode.camera?.fieldOfView = 60
         cameraNode.camera?.zNear = 0.1
         cameraNode.camera?.zFar = 220
+        cameraNode.camera?.wantsHDR = true
+        cameraNode.camera?.exposureOffset = 0.15
+        cameraNode.camera?.bloomIntensity = 0.25
+        cameraNode.camera?.bloomThreshold = 0.85
+        cameraNode.camera?.vignettingIntensity = 0.35
+        cameraNode.camera?.vignettingPower = 0.6
         scene.rootNode.addChildNode(cameraNode)
 
         flashLight.light = SCNLight()

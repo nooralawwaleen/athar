@@ -66,6 +66,19 @@ enum MapBuilder {
         scene.rootNode.addChildNode(ambient)
     }
 
+    private static func groundTex(scene: SCNScene, width: CGFloat, length: CGFloat,
+                                  name: String, repeatX: Float, repeatY: Float,
+                                  tint: UIColor = .white) {
+        let plane = SCNPlane(width: width, height: length)
+        plane.materials = [Art.texMaterial(name, repeatX: repeatX, repeatY: repeatY,
+                                           roughness: 0.94, tint: tint)]
+        let node = SCNNode(geometry: plane)
+        node.eulerAngles.x = -Float.pi / 2
+        node.name = "ground"
+        node.castsShadow = false
+        scene.rootNode.addChildNode(node)
+    }
+
     private static func ground(scene: SCNScene, width: CGFloat, length: CGFloat,
                                image: UIImage, repeatX: Float, repeatY: Float) {
         let plane = SCNPlane(width: width, height: length)
@@ -81,12 +94,12 @@ enum MapBuilder {
                             pos: SCNVector3, size: SCNVector3, color: UIColor,
                             roughness: CGFloat = 0.85, yaw: Float = 0,
                             collide: Bool = true, blocksSight: Bool = true,
-                            metalness: CGFloat = 0) -> SCNNode {
+                            metalness: CGFloat = 0, mat: SCNMaterial? = nil) -> SCNNode {
         let node = SCNNode(geometry: SCNBox(width: CGFloat(size.x), height: CGFloat(size.y),
                                             length: CGFloat(size.z), chamferRadius: 0.03))
         node.position = pos
         node.eulerAngles.y = yaw
-        node.geometry?.materials = [Art.material(color, roughness: roughness, metalness: metalness)]
+        node.geometry?.materials = [mat ?? Art.material(color, roughness: roughness, metalness: metalness)]
         node.name = "prop"
         scene.rootNode.addChildNode(node)
         if collide {
@@ -102,10 +115,11 @@ enum MapBuilder {
     private static func cylinder(scene: SCNScene, data: inout MapData,
                                  pos: SCNVector3, radius: Float, height: Float, color: UIColor,
                                  roughness: CGFloat = 0.8, collide: Bool = true,
-                                 blocksSight: Bool = true, metalness: CGFloat = 0) -> SCNNode {
+                                 blocksSight: Bool = true, metalness: CGFloat = 0,
+                                 mat: SCNMaterial? = nil) -> SCNNode {
         let node = SCNNode(geometry: SCNCylinder(radius: CGFloat(radius), height: CGFloat(height)))
         node.position = pos
-        node.geometry?.materials = [Art.material(color, roughness: roughness, metalness: metalness)]
+        node.geometry?.materials = [mat ?? Art.material(color, roughness: roughness, metalness: metalness)]
         node.name = "prop"
         scene.rootNode.addChildNode(node)
         if collide {
@@ -117,11 +131,11 @@ enum MapBuilder {
 
     private static func sphere(scene: SCNScene, pos: SCNVector3, radius: Float,
                                color: UIColor, scale: SCNVector3 = SCNVector3(1, 1, 1),
-                               roughness: CGFloat = 0.9) -> SCNNode {
+                               roughness: CGFloat = 0.9, mat: SCNMaterial? = nil) -> SCNNode {
         let node = SCNNode(geometry: SCNSphere(radius: CGFloat(radius)))
         node.position = pos
         node.scale = scale
-        node.geometry?.materials = [Art.material(color, roughness: roughness)]
+        node.geometry?.materials = [mat ?? Art.material(color, roughness: roughness)]
         node.name = "prop"
         scene.rootNode.addChildNode(node)
         return node
@@ -197,10 +211,7 @@ enum MapBuilder {
 
     private static func buildRooftop(scene: SCNScene, data: inout MapData, rng: inout SeededRNG) {
         data.halfWidth = 21; data.halfDepth = 15
-        scene.background.contents = Art.skyImage(
-            top: UIColor(red: 0.13, green: 0.44, blue: 0.86, alpha: 1),
-            middle: UIColor(red: 0.38, green: 0.68, blue: 0.96, alpha: 1),
-            bottom: UIColor(red: 0.8, green: 0.9, blue: 0.98, alpha: 1))
+        Art.applySky(scene)
         scene.fogColor = UIColor(red: 0.72, green: 0.85, blue: 0.96, alpha: 1)
         scene.fogStartDistance = 45
         scene.fogEndDistance = 110
@@ -211,19 +222,14 @@ enum MapBuilder {
 
         skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(-52, 46, -70),
                  sunColor: UIColor(red: 1, green: 0.95, blue: 0.78, alpha: 1), cloudAlpha: 0.92)
-        ground(scene: scene, width: 90, length: 70,
-               image: Art.groundImage(base: UIColor(red: 0.62, green: 0.6, blue: 0.58, alpha: 1),
-                                      speckA: UIColor(red: 0.74, green: 0.71, blue: 0.68, alpha: 1),
-                                      speckB: UIColor(red: 0.47, green: 0.45, blue: 0.44, alpha: 1),
-                                      seed: 11, tiles: true),
-               repeatX: 10, repeatY: 8)
+        groundTex(scene: scene, width: 90, length: 70, name: "tex-concrete", repeatX: 9, repeatY: 7)
 
         // Parapet walls (arena boundary).
         let parapet = UIColor(red: 0.66, green: 0.62, blue: 0.58, alpha: 1)
-        box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, -15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, 15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(-21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false)
+        box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, -15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false, mat: Art.texMaterial("tex-concrete", repeatX: 8, repeatY: 1, roughness: 0.92))
+        box(scene: scene, data: &data, pos: SCNVector3(0, 0.55, 15.6), size: SCNVector3(44, 1.1, 0.7), color: parapet, collide: false, mat: Art.texMaterial("tex-concrete", repeatX: 8, repeatY: 1, roughness: 0.92))
+        box(scene: scene, data: &data, pos: SCNVector3(-21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false, mat: Art.texMaterial("tex-concrete", repeatX: 8, repeatY: 1, roughness: 0.92))
+        box(scene: scene, data: &data, pos: SCNVector3(21.6, 0.55, 0), size: SCNVector3(0.7, 1.1, 32), color: parapet, collide: false, mat: Art.texMaterial("tex-concrete", repeatX: 8, repeatY: 1, roughness: 0.92))
 
         // Distant city skyline silhouettes.
         let cityMat = UIColor(red: 0.45, green: 0.58, blue: 0.72, alpha: 1)
@@ -234,12 +240,10 @@ enum MapBuilder {
             let b = SCNNode(geometry: SCNBox(width: CGFloat(rng.range(5, 10)), height: CGFloat(h),
                                              length: CGFloat(rng.range(5, 10)), chamferRadius: 0))
             b.position = SCNVector3(sinf(angle) * dist, h / 2 - 3, cosf(angle) * dist)
-            let facade = Art.texturedMaterial(
-                image: Art.windowImage(base: cityMat,
-                                       lit: UIColor(red: 0.85, green: 0.93, blue: 1, alpha: 1),
-                                       seed: UInt64(300 + i)), repeatX: 1, repeatY: 1)
-            facade.emission.contents = facade.diffuse.contents
-            facade.emission.intensity = 0.22
+            let facade = Art.texMaterial("tex-facade", repeatX: 1,
+                                         repeatY: max(1, h / 7), roughness: 0.35,
+                                         metalness: 0.25,
+                                         tint: i % 3 == 0 ? UIColor(red: 0.95, green: 0.88, blue: 0.78, alpha: 1) : .white)
             b.geometry?.materials = [facade]
             scene.rootNode.addChildNode(b)
         }
@@ -250,7 +254,8 @@ enum MapBuilder {
                                      SCNVector3(-6, 0, 7), SCNVector3(15, 0, 6), SCNVector3(2, 0, -3)]
         for spot in acSpots {
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.75, spot.z),
-                size: SCNVector3(2.4, 1.5, 1.8), color: acColor, roughness: 0.55, metalness: 0.35)
+                size: SCNVector3(2.4, 1.5, 1.8), color: acColor, roughness: 0.45, metalness: 0.55,
+                mat: Art.texMaterial("tex-metal", roughness: 0.42, metalness: 0.55))
             let fan = SCNNode(geometry: SCNCylinder(radius: 0.62, height: 0.08))
             fan.position = SCNVector3(spot.x, 1.54, spot.z)
             fan.geometry?.materials = [Art.material(UIColor(white: 0.22, alpha: 1), roughness: 0.6, metalness: 0.4)]
@@ -275,7 +280,8 @@ enum MapBuilder {
         }
         cylinder(scene: scene, data: &data, pos: SCNVector3(tankPos.x, 3.4, tankPos.z),
                  radius: 1.7, height: 2.4, color: UIColor(red: 0.58, green: 0.4, blue: 0.24, alpha: 1),
-                 roughness: 0.85, metalness: 0)
+                 roughness: 0.85, metalness: 0,
+                 mat: Art.texMaterial("tex-wood", repeatX: 4, repeatY: 1, roughness: 0.85))
         let tankRoof = SCNNode(geometry: SCNCone(topRadius: 0.1, bottomRadius: 1.85, height: 0.8))
         tankRoof.position = SCNVector3(tankPos.x, 5.0, tankPos.z)
         tankRoof.geometry?.materials = [Art.material(UIColor(red: 0.45, green: 0.42, blue: 0.44, alpha: 1), roughness: 0.5, metalness: 0.4)]
@@ -288,10 +294,10 @@ enum MapBuilder {
                                         SCNVector3(17, 0, -3), SCNVector3(-3, 0, -11), SCNVector3(9, 0, 2)]
         for spot in crateSpots {
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.55, spot.z),
-                size: SCNVector3(1.4, 1.1, 1.4), color: crate, yaw: rng.range(0, 1.2))
+                size: SCNVector3(1.4, 1.1, 1.4), color: crate, yaw: rng.range(0, 1.2), mat: Art.texMaterial("tex-wood", roughness: 0.85))
             if rng.chance(0.7) {
                 box(scene: scene, data: &data, pos: SCNVector3(spot.x + 0.15, 1.5, spot.z - 0.1),
-                    size: SCNVector3(1.0, 0.8, 1.0), color: crate, yaw: rng.range(0, 1.2), collide: false)
+                    size: SCNVector3(1.0, 0.8, 1.0), color: crate, yaw: rng.range(0, 1.2), collide: false, mat: Art.texMaterial("tex-wood", roughness: 0.85))
             }
         }
         for spot in [SCNVector3(-18, 0, -4), SCNVector3(13, 0, 11), SCNVector3(-8, 0, -12)] {
@@ -344,7 +350,7 @@ enum MapBuilder {
             puddle.position = SCNVector3(spot.x, 0.015, spot.z)
             puddle.scale = SCNVector3(1.35, 1, 0.8)
             puddle.geometry?.materials = [Art.material(UIColor(red: 0.55, green: 0.42, blue: 0.5, alpha: 1),
-                                                       roughness: 0.05, metalness: 0.75)]
+                                                       roughness: 0.03, metalness: 0.9)]
             puddle.castsShadow = false
             scene.rootNode.addChildNode(puddle)
         }
@@ -363,6 +369,31 @@ enum MapBuilder {
                            radius: 0.09, color: UIColor(red: 1, green: 0.72, blue: 0.35, alpha: 1))
         }
 
+        // Traffic cones + sagging cables + a farther skyline layer (reference density).
+        for spot in [SCNVector3(-7, 0, -13), SCNVector3(16, 0, 10), SCNVector3(3, 0, 6)] {
+            let cone = SCNNode(geometry: SCNCone(topRadius: 0.05, bottomRadius: 0.3, height: 0.75))
+            cone.position = SCNVector3(spot.x, 0.38, spot.z)
+            cone.geometry?.materials = [Art.material(UIColor(red: 0.95, green: 0.45, blue: 0.12, alpha: 1), roughness: 0.6)]
+            scene.rootNode.addChildNode(cone)
+            let band = SCNNode(geometry: SCNCylinder(radius: 0.19, height: 0.14))
+            band.position = SCNVector3(spot.x, 0.42, spot.z)
+            band.geometry?.materials = [Art.material(.white, roughness: 0.5)]
+            scene.rootNode.addChildNode(band)
+        }
+        for i in 0..<14 {
+            let angle = Float(i) / 14 * Float.pi * 2 + 0.2
+            let dist = rng.range(88, 112)
+            let h = rng.range(14, 34)
+            let b = SCNNode(geometry: SCNBox(width: CGFloat(rng.range(7, 13)), height: CGFloat(h),
+                                             length: 7, chamferRadius: 0))
+            b.position = SCNVector3(sinf(angle) * dist, h / 2 - 4, cosf(angle) * dist)
+            b.geometry?.materials = [Art.texMaterial("tex-facade", repeatY: max(1, h / 8),
+                                                     roughness: 0.4, metalness: 0.2,
+                                                     tint: UIColor(red: 0.82, green: 0.88, blue: 0.96, alpha: 1))]
+            b.castsShadow = false
+            scene.rootNode.addChildNode(b)
+        }
+
         data.breadcrumbs = [SCNVector3(-5, 0, -6), SCNVector3(7, 0, -6), SCNVector3(0, 0, 3),
                             SCNVector3(-14, 0, 4), SCNVector3(14, 0, 0), SCNVector3(4, 0, 11),
                             SCNVector3(-9, 0, -12), SCNVector3(18, 0, 9)]
@@ -372,10 +403,7 @@ enum MapBuilder {
 
     private static func buildGarden(scene: SCNScene, data: inout MapData, rng: inout SeededRNG) {
         data.halfWidth = 21; data.halfDepth = 15
-        scene.background.contents = Art.skyImage(
-            top: UIColor(red: 0.25, green: 0.5, blue: 0.85, alpha: 1),
-            middle: UIColor(red: 0.62, green: 0.8, blue: 0.95, alpha: 1),
-            bottom: UIColor(red: 0.92, green: 0.96, blue: 0.9, alpha: 1))
+        Art.applySky(scene)
         scene.fogColor = UIColor(red: 0.75, green: 0.88, blue: 0.95, alpha: 1)
         scene.fogStartDistance = 55
         scene.fogEndDistance = 130
@@ -386,12 +414,7 @@ enum MapBuilder {
 
         skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(52, 44, -68),
                  sunColor: UIColor(red: 1, green: 0.95, blue: 0.78, alpha: 1), cloudAlpha: 0.9)
-        ground(scene: scene, width: 100, length: 80,
-               image: Art.groundImage(base: UIColor(red: 0.24, green: 0.52, blue: 0.22, alpha: 1),
-                                      speckA: UIColor(red: 0.35, green: 0.65, blue: 0.28, alpha: 1),
-                                      speckB: UIColor(red: 0.16, green: 0.4, blue: 0.16, alpha: 1),
-                                      seed: 23, blades: true),
-               repeatX: 14, repeatY: 11)
+        groundTex(scene: scene, width: 100, length: 80, name: "tex-grass", repeatX: 16, repeatY: 13)
 
         // Crossing paths.
         let pathMat = Art.texturedMaterial(
@@ -411,10 +434,10 @@ enum MapBuilder {
 
         // Hedge boundary.
         let hedge = UIColor(red: 0.14, green: 0.38, blue: 0.16, alpha: 1)
-        box(scene: scene, data: &data, pos: SCNVector3(0, 0.7, -15.8), size: SCNVector3(45, 1.4, 1.2), color: hedge, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(0, 0.7, 15.8), size: SCNVector3(45, 1.4, 1.2), color: hedge, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(-21.8, 0.7, 0), size: SCNVector3(1.2, 1.4, 33), color: hedge, collide: false)
-        box(scene: scene, data: &data, pos: SCNVector3(21.8, 0.7, 0), size: SCNVector3(1.2, 1.4, 33), color: hedge, collide: false)
+        box(scene: scene, data: &data, pos: SCNVector3(0, 0.7, -15.8), size: SCNVector3(45, 1.4, 1.2), color: hedge, collide: false, mat: Art.texMaterial("tex-foliage", repeatX: 10, repeatY: 1, roughness: 1))
+        box(scene: scene, data: &data, pos: SCNVector3(0, 0.7, 15.8), size: SCNVector3(45, 1.4, 1.2), color: hedge, collide: false, mat: Art.texMaterial("tex-foliage", repeatX: 10, repeatY: 1, roughness: 1))
+        box(scene: scene, data: &data, pos: SCNVector3(-21.8, 0.7, 0), size: SCNVector3(1.2, 1.4, 33), color: hedge, collide: false, mat: Art.texMaterial("tex-foliage", repeatX: 10, repeatY: 1, roughness: 1))
+        box(scene: scene, data: &data, pos: SCNVector3(21.8, 0.7, 0), size: SCNVector3(1.2, 1.4, 33), color: hedge, collide: false, mat: Art.texMaterial("tex-foliage", repeatX: 10, repeatY: 1, roughness: 1))
 
         // Fountain at the centre.
         let stone = UIColor(red: 0.72, green: 0.72, blue: 0.7, alpha: 1)
@@ -460,7 +483,7 @@ enum MapBuilder {
                      radius: 0.32, height: 2.8, color: trunk)
             let canopyY = rng.range(3.6, 4.4)
             sphere(scene: scene, pos: SCNVector3(spot.x, canopyY, spot.z),
-                   radius: rng.range(1.7, 2.2), color: leafA, scale: SCNVector3(1, 0.85, 1))
+                   radius: rng.range(1.7, 2.2), color: leafA, scale: SCNVector3(1, 0.85, 1), mat: Art.texMaterial("tex-foliage", repeatX: 3, repeatY: 2, roughness: 1))
             sphere(scene: scene, pos: SCNVector3(spot.x + rng.range(-1, 1), canopyY + 0.9, spot.z + rng.range(-1, 1)),
                    radius: rng.range(1.1, 1.5), color: leafB, scale: SCNVector3(1, 0.85, 1))
             sphere(scene: scene, pos: SCNVector3(spot.x + rng.range(-1.4, 1.4), canopyY - 0.5, spot.z + rng.range(-1.4, 1.4)),
@@ -471,7 +494,7 @@ enum MapBuilder {
         for spot in [SCNVector3(-10, 0, -4), SCNVector3(10, 0, 5), SCNVector3(-4, 0, 8),
                      SCNVector3(5, 0, -8), SCNVector3(-12, 0, 12), SCNVector3(14, 0, -6)] {
             sphere(scene: scene, pos: SCNVector3(spot.x, 0.55, spot.z), radius: 0.95,
-                   color: leafA, scale: SCNVector3(1.25, 0.7, 1.1))
+                   color: leafA, scale: SCNVector3(1.25, 0.7, 1.1), mat: Art.texMaterial("tex-foliage", repeatX: 2, repeatY: 1, roughness: 1))
             data.props.append(Prop(position: spot, radius: 1.05, height: 1.1, blocksSight: true))
         }
 
@@ -480,7 +503,7 @@ enum MapBuilder {
         for (spot, yaw) in [(SCNVector3(-5.5, 0, 3.4), Float(0.2)), (SCNVector3(5.5, 0, -3.4), Float(-2.9)),
                             (SCNVector3(-3.4, 0, -6), Float(1.6)), (SCNVector3(3.4, 0, 6.5), Float(-1.5))] {
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.45, spot.z),
-                size: SCNVector3(2.2, 0.12, 0.6), color: benchWood, yaw: yaw)
+                size: SCNVector3(2.2, 0.12, 0.6), color: benchWood, yaw: yaw, mat: Art.texMaterial("tex-wood", roughness: 0.8))
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.85, spot.z),
                 size: SCNVector3(2.2, 0.5, 0.1), color: benchWood, yaw: yaw, collide: false)
         }
@@ -563,12 +586,8 @@ enum MapBuilder {
 
         skyDecor(scene: scene, rng: &rng, sunPos: SCNVector3(-58, 20, -66),
                  sunColor: UIColor(red: 1, green: 0.7, blue: 0.45, alpha: 1), cloudAlpha: 0.55)
-        ground(scene: scene, width: 100, length: 76,
-               image: Art.groundImage(base: UIColor(red: 0.42, green: 0.42, blue: 0.45, alpha: 1),
-                                      speckA: UIColor(red: 0.52, green: 0.52, blue: 0.55, alpha: 1),
-                                      speckB: UIColor(red: 0.32, green: 0.32, blue: 0.35, alpha: 1),
-                                      seed: 47, tiles: true),
-               repeatX: 12, repeatY: 9)
+        groundTex(scene: scene, width: 100, length: 76, name: "tex-concrete", repeatX: 14, repeatY: 11,
+                  tint: UIColor(red: 0.62, green: 0.64, blue: 0.72, alpha: 1))
 
         // Platform edge + yellow safety line + tracks beyond.
         box(scene: scene, data: &data, pos: SCNVector3(0, 0.35, -16.5), size: SCNVector3(48, 0.7, 5),
@@ -593,7 +612,8 @@ enum MapBuilder {
         for car in 0..<3 {
             let cx = Float(car - 1) * 14.5
             box(scene: scene, data: &data, pos: SCNVector3(cx, 2.1, -19.6), size: SCNVector3(13.6, 3.2, 3),
-                color: trainBody, roughness: 0.35, collide: false, metalness: 0.45)
+                color: trainBody, roughness: 0.3, collide: false, metalness: 0.5,
+                mat: Art.texMaterial("tex-train", roughness: 0.3, metalness: 0.45))
             box(scene: scene, data: &data, pos: SCNVector3(cx, 1.15, -18.05), size: SCNVector3(13.6, 0.45, 0.1),
                 color: trainStripe, collide: false, blocksSight: false)
             // Lit windows.
@@ -615,7 +635,8 @@ enum MapBuilder {
 
         // Station wall behind the platform.
         box(scene: scene, data: &data, pos: SCNVector3(0, 3.2, 15.4), size: SCNVector3(46, 6.4, 0.8),
-            color: UIColor(red: 0.55, green: 0.44, blue: 0.38, alpha: 1), collide: false)
+            color: UIColor(red: 0.55, green: 0.44, blue: 0.38, alpha: 1), collide: false,
+            mat: Art.texMaterial("tex-brick", repeatX: 10, repeatY: 2, roughness: 0.9))
         for i in 0..<6 {
             box(scene: scene, data: &data, pos: SCNVector3(-17.5 + Float(i) * 7, 3.6, 14.95),
                 size: SCNVector3(3.4, 3.6, 0.1), color: UIColor(red: 0.35, green: 0.5, blue: 0.65, alpha: 1),
@@ -642,7 +663,7 @@ enum MapBuilder {
         let benchWood = UIColor(red: 0.45, green: 0.3, blue: 0.17, alpha: 1)
         for spot in [SCNVector3(-12, 0, 9), SCNVector3(4, 0, 9), SCNVector3(14, 0, -6), SCNVector3(-6, 0, -6)] {
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.45, spot.z),
-                size: SCNVector3(2.6, 0.12, 0.65), color: benchWood)
+                size: SCNVector3(2.6, 0.12, 0.65), color: benchWood, mat: Art.texMaterial("tex-wood", roughness: 0.8))
             box(scene: scene, data: &data, pos: SCNVector3(spot.x, 0.9, spot.z + 0.3),
                 size: SCNVector3(2.6, 0.55, 0.1), color: benchWood, collide: false)
         }
