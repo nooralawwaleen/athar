@@ -97,8 +97,48 @@ def maybe_rotate(path):
     except Exception as e:
         log('rotate check failed', path, e)
 
+def app_alive(udid):
+    # r40: iPad menu shots were the HOME SCREEN (app had exited) but
+    # >300 KB, so the size check accepted them. Verify the process is
+    # still running; if the probe itself fails, do not reject the shot.
+    try:
+        r = subprocess.run(['xcrun', 'simctl', 'spawn', udid,
+                            'launchctl', 'list'],
+                           timeout=30, capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout:
+            alive = BUNDLE in r.stdout
+            log('ALIVE', alive)
+            return alive
+    except Exception as e:
+        log('alive check failed', e)
+    return True
+
+def frame_average(path):
+    # Mean brightness via a sips BMP conversion (stdlib only). A black
+    # HUD-only frame averages ~1; real frames average well above 20.
+    bmp = path + '.bmp'
+    try:
+        subprocess.run(['sips', '-s', 'format', 'bmp', path, '--out', bmp],
+                       timeout=60, capture_output=True)
+        data = open(bmp, 'rb').read()
+        offset = int.from_bytes(data[10:14], 'little')
+        pixels = data[offset:]
+        if not pixels:
+            return -1
+        step = max(1, len(pixels) // 200000)
+        sample = pixels[::step]
+        return sum(sample) / len(sample)
+    except Exception as e:
+        log('average check failed', path, e)
+        return -1
+    finally:
+        if os.path.exists(bmp):
+            os.remove(bmp)
+
 ok = {}
-for kind in ('iPhone', 'iPad'):
+# iPad first: it is the slow/fragile form factor (r40 timed out on it
+# after iPhone consumed most of the step budget).
+for kind in ('iPad', 'iPhone'):
     udid, name = ensure_device(kind)
     if not udid:
         log('NO DEVICE', kind)
@@ -106,27 +146,34 @@ for kind in ('iPhone', 'iPad'):
         continue
     safe = name.replace(' ', '-').replace('(', '').replace(')', '')
     count = 0
-    for screen in SCREENS:
+    screens = (['menu', 'menu-ar', 'rooftop', 'garden', 'station',
+                'rooftop-aim', 'garden-aim', 'maps', 'settings']
+               if kind == 'iPad' else SCREENS)
+    for screen in screens:
         path = f'screenshot-{safe}-{screen}.png'
         # r36 produced black frames (scene not yet rendered / app died to
         # the home screen) that were accepted as-is. A real frame of this
         # game is >300 KB; anything smaller is black/HUD-only, so relaunch
         # and reshoot instead of publishing it.
-        for shot_try in range(3):
+        for shot_try in range(4):
             run(['xcrun', 'simctl', 'terminate', udid, BUNDLE], 30)
             r = run(['xcrun', 'simctl', 'launch', udid, BUNDLE,
                      '-crowScreen', screen], 60)
             if r is None or r.returncode != 0:
                 continue
-            time.sleep(13 if screen not in ('menu', 'menu-ar', 'maps', 'settings') else 10)
+            base_wait = 16 if kind == 'iPad' else 13
+            time.sleep(base_wait if screen not in ('menu', 'menu-ar', 'maps', 'settings')
+                       else base_wait - 3)
             r = run(['xcrun', 'simctl', 'io', udid, 'screenshot', path], 90)
-            if (r is not None and r.returncode == 0 and os.path.exists(path)
-                    and os.path.getsize(path) > 300000):
+            size = os.path.getsize(path) if os.path.exists(path) else -1
+            avg = frame_average(path) if size > 300000 else -1
+            log('FRAME', screen, shot_try, size, 'avg', round(avg, 1))
+            if (r is not None and r.returncode == 0 and size > 300000
+                    and (avg < 0 or avg > 20) and app_alive(udid)):
                 maybe_rotate(path)
                 count += 1
                 break
-            log('RETRY-SHOT', screen, shot_try,
-                os.path.getsize(path) if os.path.exists(path) else -1)
+            log('RETRY-SHOT', screen, shot_try, size)
             time.sleep(4)
     ok[kind] = count
     run(['xcrun', 'simctl', 'shutdown', udid], 60)
