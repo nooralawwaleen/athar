@@ -16,6 +16,7 @@ final class AppState: ObservableObject {
     @Published var gameSession: Int = 0
     @Published var currentSeed: UInt64 = 1
     @Published var screenshotMode: Bool = false
+    @Published var screenshotAim: Bool = false
 
     // Persisted settings (UserDefaults keys, same storage @AppStorage uses;
     // computed accessors so changes also publish to SwiftUI).
@@ -42,7 +43,12 @@ final class AppState: ObservableObject {
         if let idx = args.firstIndex(of: "-crowScreen"), idx + 1 < args.count {
             screenshotMode = true
             currentSeed = 42
-            switch args[idx + 1] {
+            var arg = args[idx + 1]
+            if arg.hasSuffix("-aim") {
+                screenshotAim = true
+                arg = String(arg.dropLast(4))
+            }
+            switch arg {
             case "menu": screen = .menu
             case "maps": screen = .maps
             case "settings": screen = .settings

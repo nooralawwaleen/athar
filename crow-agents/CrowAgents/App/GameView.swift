@@ -21,6 +21,20 @@ struct SceneRepresentable: UIViewRepresentable {
     func updateUIView(_ uiView: SCNView, context: Context) {}
 }
 
+/// Pressed feedback for every control: scale + dim, so a tap always reads.
+struct ControlButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
+func controlHaptic(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
+    UIImpactFeedbackGenerator(style: style).impactOccurred()
+}
+
 struct GameView: View {
     let map: MapKind
     @EnvironmentObject var app: AppState
@@ -28,11 +42,11 @@ struct GameView: View {
     @State private var paused = false
     @State private var lastDrag: CGSize = .zero
 
-    init(map: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool) {
+    init(map: MapKind, round: Int, carryScore: Int, seed: UInt64, screenshotMode: Bool, screenshotAim: Bool = false) {
         self.map = map
         _engine = StateObject(wrappedValue: GameEngine(mapKind: map, round: round,
                                                        carryScore: carryScore, seed: seed,
-                                                       screenshotMode: screenshotMode))
+                                                       screenshotMode: screenshotMode, screenshotAim: screenshotAim))
     }
 
     var body: some View {
@@ -89,28 +103,33 @@ struct GameView: View {
             .padding(.horizontal, 14)
             .padding(.top, 8)
             .allowsHitTesting(false)
+            .environment(\.layoutDirection, .leftToRight)
 
-            // Pause button (top corner, hit-testable).
+            // Pause button top-right like the reference mockup.
             VStack {
                 HStack {
                     Spacer()
                     Button {
-                        paused = true
-                        engine.setPaused(true)
-                    } label: {
-                        Image(systemName: "pause.fill")
-                            .foregroundColor(.white)
-                            .frame(width: 44, height: 44)
-                            .background(Color.black.opacity(0.45))
-                            .clipShape(Circle())
-                    }
+                    controlHaptic()
+                    paused = true
+                    engine.setPaused(true)
+                } label: {
+                    Image(systemName: "pause.fill")
+                        .font(.body.bold())
+                        .foregroundColor(.white)
+                        .frame(width: 48, height: 48)
+                        .background(Color.black.opacity(0.5))
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                        .contentShape(Circle())
+                }
+                    .buttonStyle(ControlButtonStyle())
                 }
                 Spacer()
             }
-            .padding(.horizontal, 14)
-            // Below the HUD boxes (~102pt tall incl. top padding); at 54 the
-            // button overlapped the health/suspicion box in RTL layout.
-            .padding(.top, 110)
+            .padding(.top, 10)
+            .padding(.trailing, 14)
+            .environment(\.layoutDirection, .leftToRight)
 
             controls
                 .environment(\.layoutDirection, .leftToRight)
@@ -145,66 +164,88 @@ struct GameView: View {
 
     private var hudTop: some View {
         HStack(alignment: .top, spacing: 10) {
+            // Reference layout: crow badge + green health bar, segmented
+            // suspicion meter under it, agents/score/ammo row below.
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: "bird.fill").foregroundColor(.orange)
-                    Text("عملاء متبقون: \(engine.agentsLeft)")
-                        .font(.subheadline.bold()).foregroundColor(.white)
+                HStack(spacing: 8) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 9)
+                            .fill(Color.black.opacity(0.55))
+                            .frame(width: 44, height: 44)
+                        Image(systemName: "bird.fill")
+                            .font(.title3).foregroundColor(.white)
+                    }
+                    VStack(alignment: .leading, spacing: 5) {
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.black.opacity(0.55)).frame(width: 168, height: 17)
+                            Capsule().fill(engine.health > 34
+                                           ? Color(red: 0.25, green: 0.9, blue: 0.3)
+                                           : Color.red)
+                                .frame(width: CGFloat(max(engine.health, 0)) * 1.62, height: 13)
+                                .padding(.leading, 3)
+                        }
+                        HStack(spacing: 5) {
+                            Image(systemName: engine.exposed
+                                  ? "eye.trianglebadge.exclamationmark.fill" : "eye.fill")
+                                .font(.caption.bold()).foregroundColor(suspicionColor)
+                            HStack(spacing: 2) {
+                                ForEach(0..<10, id: \.self) { i in
+                                    RoundedRectangle(cornerRadius: 2)
+                                        .fill(i * 10 < engine.suspicion
+                                              ? suspicionColor
+                                              : Color.white.opacity(0.22))
+                                        .frame(width: 13, height: 10)
+                                }
+                            }
+                            Text(engine.exposed ? "منكشف!" : "\(engine.suspicion)")
+                                .font(.caption.bold()).foregroundColor(suspicionColor)
+                        }
+                    }
                 }
-                HStack(spacing: 6) {
-                    Image(systemName: "star.fill").foregroundColor(.yellow)
-                    Text("\(engine.score)")
-                        .font(.subheadline.bold()).foregroundColor(.white)
-                    Image(systemName: "timer").foregroundColor(.white.opacity(0.8))
-                    Text(timeString)
-                        .font(.subheadline.monospacedDigit()).foregroundColor(.white)
-                }
-                // Ammo pips.
-                HStack(spacing: 4) {
-                    ForEach(0..<6, id: \.self) { i in
-                        Capsule()
-                            .fill(i < engine.ammo ? Color.orange : Color.white.opacity(0.22))
-                            .frame(width: 9, height: 20)
+                HStack(spacing: 12) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "bird.fill").foregroundColor(.orange)
+                        Text("عملاء: \(engine.agentsLeft)")
+                    }
+                    HStack(spacing: 4) {
+                        Image(systemName: "star.fill").foregroundColor(.yellow)
+                        Text("\(engine.score)")
+                    }
+                    HStack(spacing: 3) {
+                        ForEach(0..<6, id: \.self) { i in
+                            Capsule()
+                                .fill(i < engine.ammo ? Color.orange : Color.white.opacity(0.25))
+                                .frame(width: 7, height: 16)
+                        }
                     }
                     if engine.isReloading {
-                        Text("إعادة تعبئة…")
-                            .font(.caption.bold()).foregroundColor(.orange)
+                        Text("تعبئة…").foregroundColor(.orange)
                     }
                 }
+                .font(.subheadline.bold()).foregroundColor(.white)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Color.black.opacity(0.45))
+                .clipShape(Capsule())
             }
-            .padding(11)
-            .background(Color.black.opacity(0.45))
-            .clipShape(RoundedRectangle(cornerRadius: 15))
+            .padding(10)
+            .background(Color.black.opacity(0.38))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.white.opacity(0.25), lineWidth: 1))
 
             Spacer()
 
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: "heart.fill").foregroundColor(.red)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.2)).frame(width: 104, height: 11)
-                        Capsule().fill(engine.health > 34 ? Color.green : Color.red)
-                            .frame(width: CGFloat(max(engine.health, 0)) * 1.04, height: 11)
-                    }
-                    Text("\(engine.health)").font(.caption.bold()).foregroundColor(.white)
+            // Timer badge top-centre.
+            ZStack {
+                Circle().fill(Color.black.opacity(0.55)).frame(width: 74, height: 74)
+                Circle().stroke(Color.white.opacity(0.75), lineWidth: 4).frame(width: 66, height: 66)
+                VStack(spacing: 1) {
+                    Image(systemName: "hourglass").font(.caption.bold())
+                    Text(timeString).font(.subheadline.bold().monospacedDigit())
                 }
-                HStack(spacing: 6) {
-                    Image(systemName: engine.exposed ? "eye.trianglebadge.exclamationmark.fill" : "eye.fill")
-                        .foregroundColor(suspicionColor)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.2)).frame(width: 104, height: 11)
-                        Capsule().fill(suspicionColor)
-                            .frame(width: CGFloat(engine.suspicion) * 1.04, height: 11)
-                    }
-                    Text(engine.exposed ? "منكشف!" : "\(engine.suspicion)")
-                        .font(.caption.bold()).foregroundColor(suspicionColor)
-                }
-                Text(engine.exposed ? "كل العملاء يطاردونك" : "عدّاد الشبهة")
-                    .font(.caption2).foregroundColor(.white.opacity(0.75))
+                .foregroundColor(.white)
             }
-            .padding(11)
-            .background(Color.black.opacity(0.45))
-            .clipShape(RoundedRectangle(cornerRadius: 15))
+            .padding(.trailing, 64)
         }
     }
 
@@ -216,76 +257,101 @@ struct GameView: View {
     // MARK: - Controls (conventional LTR layout)
 
     private var controls: some View {
-        VStack {
-            Spacer()
-            HStack(alignment: .bottom) {
-                JoystickView { x, y in
+        GeometryReader { geo in
+            let isPad = geo.size.width > 900 || geo.size.height > 600
+            let btn: CGFloat = isPad ? 76 : 62
+            let aimBtn: CGFloat = isPad ? 88 : 72
+            let fireBtn: CGFloat = isPad ? 116 : 96
+            ZStack {
+                // Floating joystick: origin lands where the left thumb does.
+                FloatingJoystick(isPad: isPad) { x, y in
                     engine.setJoystick(x: x, y: y)
                 }
-                .padding(.leading, 18)
-                .padding(.bottom, 22)
+                .frame(width: geo.size.width * 0.44, height: geo.size.height * 0.72)
+                .position(x: geo.size.width * 0.22, y: geo.size.height * 0.64)
 
-                Spacer()
-
-                VStack(spacing: 10) {
-                    HStack(spacing: 10) {
-                        controlButton(icon: "arrow.clockwise", label: "تعبئة") { engine.reloadAction() }
-                        controlButton(icon: "wind", label: "رفرفة") { engine.flapAction() }
-                    }
-                    HStack(spacing: 10) {
-                        controlButton(icon: "speaker.wave.2.fill", label: "نعيق") { engine.cawAction() }
-                        controlButton(icon: "arrow.down.to.line", label: "نقر") { engine.peckAction() }
-                    }
-                    HStack(alignment: .bottom, spacing: 12) {
-                        Button {
-                            engine.toggleAim()
-                        } label: {
-                            VStack(spacing: 2) {
-                                Image(systemName: "scope").font(.title3)
-                                Text("تصويب").font(.caption2.bold())
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        VStack(spacing: isPad ? 14 : 10) {
+                            HStack(spacing: isPad ? 14 : 10) {
+                                controlButton(icon: "arrow.clockwise", label: "تعبئة", size: btn) {
+                                    engine.reloadAction()
+                                }
+                                controlButton(icon: "wind", label: "رفرفة", size: btn) {
+                                    engine.flapAction()
+                                }
                             }
-                            .foregroundColor(engine.isAiming ? .black : .white)
-                            .frame(width: 66, height: 66)
-                            .background(engine.isAiming ? Color.orange : Color.black.opacity(0.5))
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
-                        }
-                        Button {
-                            engine.shoot()
-                        } label: {
-                            VStack(spacing: 2) {
-                                Image(systemName: "target").font(.title)
-                                Text("إطلاق").font(.caption.bold())
+                            HStack(spacing: isPad ? 14 : 10) {
+                                controlButton(icon: "speaker.wave.2.fill", label: "نعيق", size: btn) {
+                                    engine.cawAction()
+                                }
+                                controlButton(icon: "arrow.down.to.line", label: "نقر", size: btn) {
+                                    engine.peckAction()
+                                }
                             }
-                            .foregroundColor(.white)
-                            .frame(width: 92, height: 92)
-                            .background(Color.red.opacity(0.88))
-                            .clipShape(Circle())
-                            .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 2))
-                            .shadow(color: .black.opacity(0.45), radius: 8, y: 4)
+                            HStack(alignment: .bottom, spacing: isPad ? 16 : 12) {
+                                Button {
+                                    controlHaptic(.medium)
+                                    engine.toggleAim()
+                                } label: {
+                                    VStack(spacing: 2) {
+                                        Image(systemName: "scope").font(.title3.bold())
+                                        Text("تصويب").font(.caption.bold())
+                                    }
+                                    .foregroundColor(engine.isAiming ? .black : .white)
+                                    .frame(width: aimBtn, height: aimBtn)
+                                    .background(engine.isAiming ? Color.orange : Color.black.opacity(0.52))
+                                    .clipShape(Circle())
+                                    .overlay(Circle().stroke(Color.white.opacity(0.4), lineWidth: 1.5))
+                                    .contentShape(Circle())
+                                }
+                                .buttonStyle(ControlButtonStyle())
+                                Button {
+                                    engine.shoot()
+                                } label: {
+                                    VStack(spacing: 2) {
+                                        Image(systemName: "target").font(.title.bold())
+                                        Text("إطلاق").font(.caption.bold())
+                                    }
+                                    .foregroundColor(.white)
+                                    .frame(width: fireBtn, height: fireBtn)
+                                    .background(Color.black.opacity(0.45))
+                                    .clipShape(Circle())
+                                    .overlay(Circle().stroke(Color(red: 0.45, green: 0.8, blue: 1).opacity(0.95), lineWidth: 3))
+                                    .shadow(color: .black.opacity(0.45), radius: 8, y: 4)
+                                    .contentShape(Circle())
+                                }
+                                .buttonStyle(ControlButtonStyle())
+                            }
                         }
+                        .padding(.trailing, isPad ? 30 : 18)
+                        .padding(.bottom, isPad ? 30 : 20)
                     }
                 }
-                .padding(.trailing, 18)
-                .padding(.bottom, 20)
             }
         }
     }
 
-    private func controlButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func controlButton(icon: String, label: String, size: CGFloat,
+                               action: @escaping () -> Void) -> some View {
+        Button {
+            controlHaptic()
+            action()
+        } label: {
             VStack(spacing: 2) {
-                Image(systemName: icon).font(.body)
-                Text(label).font(.caption2.bold())
+                Image(systemName: icon).font(.title3)
+                Text(label).font(.caption.bold())
             }
             .foregroundColor(.white)
-            .frame(width: 58, height: 58)
-            .background(Color.black.opacity(0.5))
+            .frame(width: size, height: size)
+            .background(Color.black.opacity(0.42))
             .clipShape(Circle())
-            .overlay(Circle().stroke(Color.white.opacity(0.3), lineWidth: 1))
+            .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.2))
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ControlButtonStyle())
     }
 
     // MARK: - Overlays
@@ -392,47 +458,104 @@ struct Crosshair: View {
     }
 }
 
-struct JoystickView: View {
+/// Dynamic-origin joystick: touch anywhere in the left zone and the stick
+/// base appears under the thumb; drag gives analog input with a deadzone,
+/// the knob clamps to the rim and the base follows if the thumb pushes
+/// past it, so direction never saturates awkwardly.
+struct FloatingJoystick: View {
+    let isPad: Bool
     let onChange: (Float, Float) -> Void
+    @State private var origin: CGPoint? = nil
     @State private var knob: CGSize = .zero
-    private let radius: CGFloat = 52
+    @State private var engaged = false
+
+    private var radius: CGFloat { isPad ? 74 : 60 }
+    private var knobSize: CGFloat { isPad ? 66 : 56 }
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(Color.black.opacity(0.38))
-                .frame(width: radius * 2, height: radius * 2)
-                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5))
-            Image(systemName: "bird.fill")
-                .foregroundColor(.white.opacity(0.35))
-                .offset(y: -radius + 16)
-            Circle()
-                .fill(Color.white.opacity(0.85))
-                .frame(width: 52, height: 52)
-                .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 1))
-                .offset(knob)
-                .shadow(color: .black.opacity(0.4), radius: 5, y: 3)
-        }
-        .contentShape(Circle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    // Absolute position from the stick centre, so touching
-                    // near the rim deflects fully instead of by drag delta.
-                    var dx = value.location.x - radius
-                    var dy = value.location.y - radius
-                    let dist = sqrt(dx * dx + dy * dy)
-                    if dist > radius {
-                        dx *= radius / dist
-                        dy *= radius / dist
+        GeometryReader { geo in
+            ZStack {
+                if let origin = origin {
+                    Circle()
+                        .fill(Color.black.opacity(0.34))
+                        .frame(width: radius * 2, height: radius * 2)
+                        .overlay(Circle().stroke(Color.white.opacity(0.45), lineWidth: 1.5))
+                        .position(origin)
+                    // Direction ticks.
+                    ForEach(0..<4, id: \.self) { i in
+                        Image(systemName: "chevron.up")
+                            .font(.caption.bold())
+                            .foregroundColor(.white.opacity(0.5))
+                            .rotationEffect(.degrees(Double(i) * 90))
+                            .position(x: origin.x + CGFloat(sinf(Float(i) * 1.5708)) * (radius - 13),
+                                      y: origin.y - CGFloat(cosf(Float(i) * 1.5708)) * (radius - 13))
                     }
-                    knob = CGSize(width: dx, height: dy)
-                    onChange(Float(dx / radius), Float(-dy / radius))
+                    Circle()
+                        .fill(RadialGradient(colors: [.white, Color(white: 0.78)],
+                                             center: .topLeading, startRadius: 4, endRadius: knobSize))
+                        .frame(width: knobSize, height: knobSize)
+                        .overlay(Circle().stroke(Color.black.opacity(0.3), lineWidth: 1))
+                        .overlay(Image(systemName: "bird.fill")
+                            .foregroundColor(.black.opacity(0.45)))
+                        .position(x: origin.x + knob.width, y: origin.y + knob.height)
+                        .shadow(color: .black.opacity(0.45), radius: 6, y: 3)
+                } else {
+                    // Idle hint where the stick will appear.
+                    Circle()
+                        .fill(Color.black.opacity(0.22))
+                        .frame(width: radius * 2, height: radius * 2)
+                        .overlay(Circle().stroke(Color.white.opacity(0.28),
+                                                 style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .overlay(Image(systemName: "bird.fill")
+                            .font(.title2)
+                            .foregroundColor(.white.opacity(0.4)))
+                        .position(x: radius + 26, y: geo.size.height - radius - 30)
                 }
-                .onEnded { _ in
-                    knob = .zero
-                    onChange(0, 0)
-                }
-        )
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if origin == nil {
+                            origin = value.startLocation
+                            knob = .zero
+                        }
+                        guard var base = origin else { return }
+                        var dx = value.location.x - base.x
+                        var dy = value.location.y - base.y
+                        let dist = sqrt(dx * dx + dy * dy)
+                        if dist > radius {
+                            // Base chases the thumb past the rim.
+                            let excess = dist - radius
+                            base.x += dx / dist * excess
+                            base.y += dy / dist * excess
+                            origin = base
+                            dx = value.location.x - base.x
+                            dy = value.location.y - base.y
+                        }
+                        knob = CGSize(width: dx, height: dy)
+                        var nx = Float(dx / radius)
+                        var ny = Float(-dy / radius)
+                        let mag = sqrtf(nx * nx + ny * ny)
+                        if mag < 0.14 {
+                            nx = 0; ny = 0
+                            if engaged { engaged = false }
+                        } else {
+                            if !engaged { engaged = true; controlHaptic() }
+                            // Rescale past the deadzone for fine low-speed control.
+                            let scaled = min((mag - 0.14) / 0.86, 1)
+                            nx = nx / mag * scaled
+                            ny = ny / mag * scaled
+                        }
+                        onChange(nx, ny)
+                    }
+                    .onEnded { _ in
+                        origin = nil
+                        knob = .zero
+                        engaged = false
+                        onChange(0, 0)
+                    }
+            )
+        }
     }
 }

@@ -20,7 +20,8 @@ struct ContentView: View {
                          round: app.round,
                          carryScore: app.carryScore,
                          seed: app.currentSeed,
-                         screenshotMode: app.screenshotMode)
+                         screenshotMode: app.screenshotMode,
+                         screenshotAim: app.screenshotAim)
                     .id(app.gameSession)
             }
         }
