@@ -1,7 +1,7 @@
 import json, subprocess, os, time, glob, sys
 
 BUNDLE = 'app.crowagents.game'
-SCREENS = 'menu maps settings rooftop garden station rooftop-aim garden-aim'.split()
+SCREENS = 'menu menu-ar maps settings rooftop garden station rooftop-aim garden-aim'.split()
 LOG = open('screenshot-log.txt', 'w')
 
 def log(*a):
@@ -112,7 +112,7 @@ for kind in ('iPhone', 'iPad'):
                  '-crowScreen', screen], 60)
         if r is None or r.returncode != 0:
             continue
-        time.sleep(9 if screen not in ('menu', 'maps', 'settings') else 6)
+        time.sleep(9 if screen not in ('menu', 'menu-ar', 'maps', 'settings') else 6)
         path = f'screenshot-{safe}-{screen}.png'
         for attempt in range(3):
             r = run(['xcrun', 'simctl', 'io', udid, 'screenshot', path], 90)

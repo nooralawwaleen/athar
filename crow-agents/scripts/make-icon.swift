@@ -164,7 +164,7 @@ func flockCrow(_ ctx: CGContext, cx: CGFloat, cy: CGFloat, s: CGFloat, flip: Boo
 }
 
 // MARK: - App icon 1024x1024
-// The chosen icon «عميل الليل على السطح» ships as a real PNG in the asset
+// The chosen icon ("night agent on the rooftop") ships as a real PNG in the asset
 // catalog and must never be overwritten. Only generate a procedural
 // fallback when the PNG is missing (e.g. a text-only snapshot push).
 let iconPath = "CrowAgents/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
