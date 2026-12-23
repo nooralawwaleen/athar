@@ -81,6 +81,11 @@ struct BackBar: View {
 
 struct HeroBackground: View {
     var body: some View {
+        // Constrain + clip: scaledToFill otherwise reports a size larger
+        // than the screen and pushes sibling content off-screen in the
+        // ZStack (r50 iPhone maps/settings started below mid-screen,
+        // lower cards unreachable with no ScrollView).
+        GeometryReader { geo in
         ZStack {
             LinearGradient(colors: [Color(red: 0.1, green: 0.08, blue: 0.28),
                                     Color(red: 0.55, green: 0.22, blue: 0.16),
@@ -92,6 +97,9 @@ struct HeroBackground: View {
                 .opacity(0.92)
             LinearGradient(colors: [Color.black.opacity(0.25), Color.clear, Color.black.opacity(0.82)],
                            startPoint: .top, endPoint: .bottom)
+        }
+        .frame(width: geo.size.width, height: geo.size.height)
+        .clipped()
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
@@ -307,7 +315,7 @@ struct MapSelectView: View {
             let compact = geo.size.height < 500
             ZStack {
                 HeroBackground()
-                VStack(spacing: compact ? 10 : 16) {
+                VStack(spacing: compact ? 8 : 16) {
                     BackBar(title: app.strings.chooseMissionArea)
                     ForEach(MapKind.allCases) { map in
                         Button {
@@ -315,9 +323,9 @@ struct MapSelectView: View {
                         } label: {
                             HStack(spacing: 16) {
                                 Image(systemName: map.iconName)
-                                    .font(.system(size: compact ? 26 : 34))
+                                    .font(.system(size: compact ? 22 : 34))
                                     .foregroundColor(.white)
-                                    .frame(width: compact ? 54 : 72, height: compact ? 54 : 72)
+                                    .frame(width: compact ? 44 : 72, height: compact ? 44 : 72)
                                     .background(Color.black.opacity(0.3))
                                     .clipShape(RoundedRectangle(cornerRadius: 18))
                                 VStack(alignment: .leading, spacing: 3) {
@@ -328,7 +336,7 @@ struct MapSelectView: View {
                                         .font(compact ? .caption : .subheadline)
                                         .foregroundColor(.white.opacity(0.85))
                                         .multilineTextAlignment(.leading)
-                                        .lineLimit(2)
+                                        .lineLimit(compact ? 1 : 2)
                                     Text(app.strings.agentsFlock)
                                         .font(.caption.bold())
                                         .foregroundColor(.orange)
@@ -337,7 +345,7 @@ struct MapSelectView: View {
                                 Image(systemName: app.language.isRTL ? "chevron.left" : "chevron.right")
                                     .foregroundColor(.white.opacity(0.7))
                             }
-                            .padding(compact ? 12 : 16)
+                            .padding(compact ? 10 : 16)
                             .background(LinearGradient(colors: gradient(for: map),
                                                        startPoint: .topLeading, endPoint: .bottomTrailing)
                                 .opacity(0.92))
@@ -354,7 +362,7 @@ struct MapSelectView: View {
                 }
                 .padding(compact ? 14 : 20)
                 .frame(maxWidth: 920)
-                .frame(width: geo.size.width, height: geo.size.height)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
         }
         .ignoresSafeArea()
@@ -377,7 +385,7 @@ struct SettingsView: View {
                     BackBar(title: app.strings.settings)
                     HStack(alignment: .top, spacing: 14) {
                         VStack(spacing: compact ? 10 : 14) {
-                            settingCard(icon: "globe", title: app.strings.language) {
+                            settingCard(compact: compact, icon: "globe", title: app.strings.language) {
                                 Picker(app.strings.language, selection: $app.language) {
                                     ForEach(GameLanguage.allCases) { lang in
                                         Text(lang.pickerName).tag(lang)
@@ -385,7 +393,7 @@ struct SettingsView: View {
                                 }
                                 .pickerStyle(.segmented)
                             }
-                            settingCard(icon: "camera.rotate.fill", title: app.strings.cameraSensitivity) {
+                            settingCard(compact: compact, icon: "camera.rotate.fill", title: app.strings.cameraSensitivity) {
                                 HStack {
                                     Text(app.strings.slow).font(.caption).foregroundColor(.white.opacity(0.7))
                                     Slider(value: $app.cameraSensitivity, in: 0.4...2.0)
@@ -395,7 +403,7 @@ struct SettingsView: View {
                             }
                         }
                         VStack(spacing: compact ? 10 : 14) {
-                            settingCard(icon: "speaker.wave.2.fill", title: app.strings.sound) {
+                            settingCard(compact: compact, icon: "speaker.wave.2.fill", title: app.strings.sound) {
                                 Toggle(app.strings.enableSounds, isOn: $app.soundEnabled)
                                     .foregroundColor(.white)
                                     .tint(.orange)
@@ -408,7 +416,7 @@ struct SettingsView: View {
                                     }
                                 }
                             }
-                            settingCard(icon: "iphone.radiowaves.left.and.right", title: app.strings.haptics) {
+                            settingCard(compact: compact, icon: "iphone.radiowaves.left.and.right", title: app.strings.haptics) {
                                 Toggle(app.strings.hapticsToggle, isOn: $app.hapticsEnabled)
                                     .foregroundColor(.white)
                                     .tint(.orange)
@@ -423,23 +431,23 @@ struct SettingsView: View {
                 }
                 .padding(compact ? 14 : 20)
                 .frame(maxWidth: 980)
-                .frame(width: geo.size.width, height: geo.size.height)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
         }
         .ignoresSafeArea()
     }
 
     @ViewBuilder
-    private func settingCard<Content: View>(icon: String, title: String,
+    private func settingCard<Content: View>(compact: Bool, icon: String, title: String,
                                             @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: compact ? 8 : 12) {
             HStack(spacing: 10) {
                 Image(systemName: icon).foregroundColor(.orange)
                 Text(title).font(.headline).foregroundColor(.white)
             }
             content()
         }
-        .padding(16)
+        .padding(compact ? 12 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.black.opacity(0.45))
         .clipShape(RoundedRectangle(cornerRadius: 18))
