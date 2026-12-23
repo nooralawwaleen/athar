@@ -165,8 +165,12 @@ for kind in ('iPad', 'iPhone'):
         # game is >300 KB; anything smaller is black/HUD-only, so relaunch
         # and reshoot instead of publishing it.
         for shot_try in range(4):
-            run(['xcrun', 'simctl', 'terminate', udid, BUNDLE], 30)
-            r = run(['xcrun', 'simctl', 'launch', udid, BUNDLE,
+            # r50: terminate timed out and launch returned the SAME pid,
+            # so iPhone menu-ar shot the still-running English menu.
+            # --terminate-running-process forces a fresh process/args.
+            run(['xcrun', 'simctl', 'terminate', udid, BUNDLE], 15)
+            r = run(['xcrun', 'simctl', 'launch',
+                     '--terminate-running-process', udid, BUNDLE,
                      '-crowScreen', screen], 60)
             if r is None or r.returncode != 0:
                 continue
