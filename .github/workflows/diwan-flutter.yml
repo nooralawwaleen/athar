@@ -39,7 +39,7 @@ jobs:
         path: diwan/build/app/outputs/flutter-apk/app-release.apk
         if-no-files-found: error
   ios:
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     steps:
     - uses: actions/checkout@v4
     - name: Unpack Diwan source
@@ -90,14 +90,22 @@ jobs:
       working-directory: diwan
     - uses: actions/upload-artifact@v4
       with:
-        name: diwan-unsigned-ipa
+        name: diwan-unsigned-ipa-${{ matrix.runner }}
         path: diwan/diwan-unsigned.ipa
         if-no-files-found: error
     - uses: actions/upload-artifact@v4
       with:
-        name: diwan-screenshots
+        name: diwan-screenshots-${{ matrix.runner }}
         path: diwan/diwan-lobby.png
         if-no-files-found: warn
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+        - macos-15
+        - macos-26
+        - macos-15-intel
+        - macos-26-intel
   relay:
     runs-on: ubuntu-latest
     steps:
