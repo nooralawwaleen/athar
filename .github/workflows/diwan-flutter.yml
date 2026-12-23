@@ -31,6 +31,15 @@ jobs:
       working-directory: diwan
     - run: flutter test
       working-directory: diwan
+    - name: Render pool golden screenshots
+      run: flutter test --dart-define=GOLDEN=true --update-goldens test/pool_golden_test.dart
+      working-directory: diwan
+      continue-on-error: true
+    - uses: actions/upload-artifact@v4
+      with:
+        name: diwan-goldens
+        path: diwan/test/goldens/*.png
+        if-no-files-found: warn
     - run: flutter build apk
       working-directory: diwan
     - uses: actions/upload-artifact@v4
