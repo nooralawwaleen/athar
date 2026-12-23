@@ -33,9 +33,9 @@ jobs:
         timeout-minutes: 25
         working-directory: athar-new-src/Athar
         run: |
-        set -o pipefail
-        python3 scripts/screenshots.py 2>&1 | tee ../../screenshots.log
-        ls -la screenshot-*.png
+          set -o pipefail
+          python3 scripts/screenshots.py 2>&1 | tee ../../screenshots.log
+          ls -la screenshot-*.png
       - name: Build unsigned IPA
         working-directory: athar-new-src/Athar
         run: |
