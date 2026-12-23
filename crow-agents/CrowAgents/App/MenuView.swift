@@ -250,6 +250,125 @@ struct HowToView: View {
     }
 
     var body: some View {
+        ZStack {
+            HeroBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    BackBar(title: app.strings.howToPlay)
+                    ForEach(rows) { row in
+                        HStack(alignment: .top, spacing: 14) {
+                            Image(systemName: row.icon)
+                                .font(.title3)
+                                .foregroundColor(.orange)
+                                .frame(width: 44, height: 44)
+                                .background(Color.white.opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(row.title).font(.headline).foregroundColor(.white)
+                                Text(row.body).font(.subheadline).foregroundColor(.white.opacity(0.82))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(14)
+                        .background(Color.black.opacity(0.26))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                    }
+                    CrowButton(title: app.strings.chooseMap, icon: "map.fill", prominent: true) {
+                        app.screen = .maps
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(20)
+                .frame(maxWidth: 920)
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+// MARK: - Map select
+// No ScrollView: in landscape the scroll view started scrolled past the
+// back bar + first card (r45 screenshots). Three compact cards fit both
+// iPhone (~393pt tall) and iPad landscape without scrolling.
+
+struct MapSelectView: View {
+    @EnvironmentObject var app: AppState
+
+    private func gradient(for map: MapKind) -> [Color] {
+        switch map {
+        case .rooftop: return [Color(red: 0.85, green: 0.42, blue: 0.25), Color(red: 0.25, green: 0.16, blue: 0.45)]
+        case .garden: return [Color(red: 0.25, green: 0.62, blue: 0.3), Color(red: 0.12, green: 0.35, blue: 0.55)]
+        case .station: return [Color(red: 0.2, green: 0.35, blue: 0.6), Color(red: 0.12, green: 0.12, blue: 0.28)]
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let compact = geo.size.height < 500
+            ZStack {
+                HeroBackground()
+                VStack(spacing: compact ? 10 : 16) {
+                    BackBar(title: app.strings.chooseMissionArea)
+                    ForEach(MapKind.allCases) { map in
+                        Button {
+                            app.startGame(map: map)
+                        } label: {
+                            HStack(spacing: 16) {
+                                Image(systemName: map.iconName)
+                                    .font(.system(size: compact ? 26 : 34))
+                                    .foregroundColor(.white)
+                                    .frame(width: compact ? 54 : 72, height: compact ? 54 : 72)
+                                    .background(Color.black.opacity(0.3))
+                                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(app.strings.mapTitle(map))
+                                        .font(compact ? .headline : .title3.bold())
+                                        .foregroundColor(.white)
+                                    Text(app.strings.mapSubtitle(map))
+                                        .font(compact ? .caption : .subheadline)
+                                        .foregroundColor(.white.opacity(0.85))
+                                        .multilineTextAlignment(.leading)
+                                        .lineLimit(2)
+                                    Text(app.strings.agentsFlock)
+                                        .font(.caption.bold())
+                                        .foregroundColor(.orange)
+                                }
+                                Spacer()
+                                Image(systemName: app.language.isRTL ? "chevron.left" : "chevron.right")
+                                    .foregroundColor(.white.opacity(0.7))
+                            }
+                            .padding(compact ? 12 : 16)
+                            .background(LinearGradient(colors: gradient(for: map),
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                                .opacity(0.92))
+                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .stroke(Color.white.opacity(0.22), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Text(app.strings.roundDifficulty(round: app.round))
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.65))
+                    Spacer(minLength: 0)
+                }
+                .padding(compact ? 14 : 20)
+                .frame(maxWidth: 920)
+                .frame(width: geo.size.width, height: geo.size.height)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+// MARK: - Settings
+// Two columns, no ScrollView: landscape scroll started past the language
+// picker (r45 screenshots).
+
+struct SettingsView: View {
+    @EnvironmentObject var app: AppState
+
+    var body: some View {
         GeometryReader { geo in
             let compact = geo.size.height < 500
             ZStack {
