@@ -144,6 +144,42 @@ def frame_average(path):
         if os.path.exists(bmp):
             os.remove(bmp)
 
+def frame_detail(path):
+    # Stddev of brightness in the centre band. r53 iPhone menu shot the
+    # bare sky-gradient fallback (SceneKit first frame not yet presented
+    # after 19s on a cold simulator): bright (avg 159) but smooth
+    # (centre stdev ~10) vs a real menu scene (stdev ~47, buildings and
+    # flock). Brightness alone cannot tell them apart.
+    bmp = path + '.bmp'
+    try:
+        subprocess.run(['sips', '-s', 'format', 'bmp', path, '--out', bmp],
+                       timeout=60, capture_output=True)
+        data = open(bmp, 'rb').read()
+        offset = int.from_bytes(data[10:14], 'little')
+        width = int.from_bytes(data[18:22], 'little', signed=True)
+        height = abs(int.from_bytes(data[22:26], 'little', signed=True))
+        bpp = int.from_bytes(data[28:30], 'little') // 8
+        if bpp < 3 or width <= 0 or height <= 0:
+            return -1
+        row = width * bpp
+        vals = []
+        for y in range(height // 3, 2 * height // 3, 7):
+            base = offset + y * row
+            for x in range(width // 4, 3 * width // 4, 7):
+                i = base + x * bpp
+                if i + 2 < len(data):
+                    vals.append((data[i] + data[i + 1] + data[i + 2]) / 3)
+        if len(vals) < 100:
+            return -1
+        mean = sum(vals) / len(vals)
+        return (sum((v - mean) ** 2 for v in vals) / len(vals)) ** 0.5
+    except Exception as e:
+        log('detail check failed', path, e)
+        return -1
+    finally:
+        if os.path.exists(bmp):
+            os.remove(bmp)
+
 ok = {}
 # iPad first: it is the slow/fragile form factor (r40 timed out on it
 # after iPhone consumed most of the step budget).
@@ -183,9 +219,15 @@ for kind in ('iPad', 'iPhone'):
             r = run(['xcrun', 'simctl', 'io', udid, 'screenshot', path], 90)
             size = os.path.getsize(path) if os.path.exists(path) else -1
             avg = frame_average(path) if size > 300000 else -1
-            log('FRAME', screen, shot_try, size, 'avg', round(avg, 1))
+            detail = (frame_detail(path)
+                      if size > 300000 and screen in ('menu', 'menu-ar')
+                      else -1)
+            log('FRAME', screen, shot_try, size, 'avg', round(avg, 1),
+                'detail', round(detail, 1))
             if (r is not None and r.returncode == 0 and size > 300000
-                    and (avg < 0 or avg > 35) and app_alive(udid)):
+                    and (avg < 0 or avg > 35)
+                    and (detail < 0 or detail > 20)
+                    and app_alive(udid)):
                 maybe_rotate(path)
                 count += 1
                 break
