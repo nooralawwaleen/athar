@@ -10,7 +10,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Unpack uploaded Athar source
@@ -30,9 +30,12 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ../../sim-build.log
       - name: Screenshots all tabs
-        timeout-minutes: 15
+        timeout-minutes: 25
         working-directory: athar-new-src/Athar
-        run: python3 scripts/screenshots.py 2>&1 | tee ../../screenshots.log
+        run: |
+        set -o pipefail
+        python3 scripts/screenshots.py 2>&1 | tee ../../screenshots.log
+        ls -la screenshot-*.png
       - name: Build unsigned IPA
         working-directory: athar-new-src/Athar
         run: |
