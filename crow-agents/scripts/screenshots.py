@@ -125,9 +125,18 @@ def frame_average(path):
         pixels = data[offset:]
         if not pixels:
             return -1
-        step = max(1, len(pixels) // 200000)
-        sample = pixels[::step]
-        return sum(sample) / len(sample)
+        # BMP is 32bpp BGRA: sampling raw bytes includes alpha=255 and
+        # inflates a black frame to ~73 (r45 black iPhone menu passed).
+        # Average only the B,G,R channels.
+        bpp = int.from_bytes(data[28:30], 'little') // 8
+        if bpp < 3:
+            bpp = 3
+        total = 0; count = 0
+        step = max(1, (len(pixels) // bpp) // 60000)
+        for i in range(0, len(pixels) - bpp + 1, bpp * step):
+            total += pixels[i] + pixels[i + 1] + pixels[i + 2]
+            count += 3
+        return total / count if count else -1
     except Exception as e:
         log('average check failed', path, e)
         return -1
@@ -162,14 +171,17 @@ for kind in ('iPad', 'iPhone'):
             if r is None or r.returncode != 0:
                 continue
             base_wait = 16 if kind == 'iPad' else 13
-            time.sleep(base_wait if screen not in ('menu', 'menu-ar', 'maps', 'settings')
+            # Menu SceneKit can present late on a loaded runner (r45
+            # iPhone menu was black at 10s); give it the longest wait.
+            time.sleep(base_wait + 6 if screen in ('menu', 'menu-ar')
+                       else base_wait if screen not in ('maps', 'settings')
                        else base_wait - 3)
             r = run(['xcrun', 'simctl', 'io', udid, 'screenshot', path], 90)
             size = os.path.getsize(path) if os.path.exists(path) else -1
             avg = frame_average(path) if size > 300000 else -1
             log('FRAME', screen, shot_try, size, 'avg', round(avg, 1))
             if (r is not None and r.returncode == 0 and size > 300000
-                    and (avg < 0 or avg > 20) and app_alive(udid)):
+                    and (avg < 0 or avg > 35) and app_alive(udid)):
                 maybe_rotate(path)
                 count += 1
                 break
