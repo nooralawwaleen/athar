@@ -117,6 +117,15 @@ struct MenuView: View {
             let sideW: CGFloat = max(118, min(168, (w - playW - 120) / 3))
 
             ZStack {
+                // Sunny-sky fallback: if SceneKit is slow to present its
+                // first frame (seen black on iPhone simulator, r45), the
+                // menu still reads as daytime, never a black void.
+                LinearGradient(colors: [Color(red: 0.35, green: 0.62, blue: 0.94),
+                                        Color(red: 0.72, green: 0.85, blue: 0.97),
+                                        Color(red: 0.93, green: 0.85, blue: 0.70)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
                 MenuSceneView()
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
@@ -241,170 +250,64 @@ struct HowToView: View {
     }
 
     var body: some View {
-        ZStack {
-            HeroBackground()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    BackBar(title: app.strings.howToPlay)
-                    ForEach(rows) { row in
-                        HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: row.icon)
-                                .font(.title3)
-                                .foregroundColor(.orange)
-                                .frame(width: 44, height: 44)
-                                .background(Color.white.opacity(0.12))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(row.title).font(.headline).foregroundColor(.white)
-                                Text(row.body).font(.subheadline).foregroundColor(.white.opacity(0.82))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .padding(14)
-                        .background(Color.black.opacity(0.26))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                    }
-                    CrowButton(title: app.strings.chooseMap, icon: "map.fill", prominent: true) {
-                        app.screen = .maps
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .padding(20)
-                .frame(maxWidth: 920)
-                .frame(maxWidth: .infinity)
-            }
-        }
-    }
-}
-
-// MARK: - Map select
-
-struct MapSelectView: View {
-    @EnvironmentObject var app: AppState
-
-    private func gradient(for map: MapKind) -> [Color] {
-        switch map {
-        case .rooftop: return [Color(red: 0.85, green: 0.42, blue: 0.25), Color(red: 0.25, green: 0.16, blue: 0.45)]
-        case .garden: return [Color(red: 0.25, green: 0.62, blue: 0.3), Color(red: 0.12, green: 0.35, blue: 0.55)]
-        case .station: return [Color(red: 0.2, green: 0.35, blue: 0.6), Color(red: 0.12, green: 0.12, blue: 0.28)]
-        }
-    }
-
-    var body: some View {
-        ZStack {
-            HeroBackground()
-            ScrollView {
-                VStack(spacing: 16) {
-                    BackBar(title: app.strings.chooseMissionArea)
-                    ForEach(MapKind.allCases) { map in
-                        Button {
-                            app.startGame(map: map)
-                        } label: {
-                            HStack(spacing: 16) {
-                                Image(systemName: map.iconName)
-                                    .font(.system(size: 34))
-                                    .foregroundColor(.white)
-                                    .frame(width: 72, height: 72)
-                                    .background(Color.black.opacity(0.3))
-                                    .clipShape(RoundedRectangle(cornerRadius: 18))
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(app.strings.mapTitle(map))
-                                        .font(.title3.bold())
-                                        .foregroundColor(.white)
-                                    Text(app.strings.mapSubtitle(map))
-                                        .font(.subheadline)
-                                        .foregroundColor(.white.opacity(0.85))
-                                        .multilineTextAlignment(.leading)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Text(app.strings.agentsFlock)
-                                        .font(.caption.bold())
-                                        .foregroundColor(.orange)
-                                }
-                                Spacer()
-                                Image(systemName: app.language.isRTL ? "chevron.left" : "chevron.right")
-                                    .foregroundColor(.white.opacity(0.7))
-                            }
-                            .padding(16)
-                            .background(LinearGradient(colors: gradient(for: map),
-                                                       startPoint: .topLeading, endPoint: .bottomTrailing)
-                                .opacity(0.92))
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .stroke(Color.white.opacity(0.22), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Text(app.strings.roundDifficulty(round: app.round))
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.65))
-                }
-                .padding(20)
-                .frame(maxWidth: 920)
-                .frame(maxWidth: .infinity)
-            }
-        }
-    }
-}
-
-// MARK: - Settings
-
-struct SettingsView: View {
-    @EnvironmentObject var app: AppState
-
-    var body: some View {
-        ZStack {
-            HeroBackground()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+        GeometryReader { geo in
+            let compact = geo.size.height < 500
+            ZStack {
+                HeroBackground()
+                VStack(alignment: .leading, spacing: compact ? 10 : 16) {
                     BackBar(title: app.strings.settings)
-
-                    settingCard(icon: "globe", title: app.strings.language) {
-                        Picker(app.strings.language, selection: $app.language) {
-                            ForEach(GameLanguage.allCases) { lang in
-                                Text(lang.pickerName).tag(lang)
+                    HStack(alignment: .top, spacing: 14) {
+                        VStack(spacing: compact ? 10 : 14) {
+                            settingCard(icon: "globe", title: app.strings.language) {
+                                Picker(app.strings.language, selection: $app.language) {
+                                    ForEach(GameLanguage.allCases) { lang in
+                                        Text(lang.pickerName).tag(lang)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
+                            }
+                            settingCard(icon: "camera.rotate.fill", title: app.strings.cameraSensitivity) {
+                                HStack {
+                                    Text(app.strings.slow).font(.caption).foregroundColor(.white.opacity(0.7))
+                                    Slider(value: $app.cameraSensitivity, in: 0.4...2.0)
+                                        .tint(.orange)
+                                    Text(app.strings.fast).font(.caption).foregroundColor(.white.opacity(0.7))
+                                }
                             }
                         }
-                        .pickerStyle(.segmented)
-                    }
-
-                    settingCard(icon: "camera.rotate.fill", title: app.strings.cameraSensitivity) {
-                        HStack {
-                            Text(app.strings.slow).font(.caption).foregroundColor(.white.opacity(0.7))
-                            Slider(value: $app.cameraSensitivity, in: 0.4...2.0)
-                                .tint(.orange)
-                            Text(app.strings.fast).font(.caption).foregroundColor(.white.opacity(0.7))
-                        }
-                    }
-
-                    settingCard(icon: "speaker.wave.2.fill", title: app.strings.sound) {
-                        Toggle(app.strings.enableSounds, isOn: $app.soundEnabled)
-                            .foregroundColor(.white)
-                            .tint(.orange)
-                        if app.soundEnabled {
-                            HStack {
-                                Image(systemName: "speaker.fill").foregroundColor(.white.opacity(0.7))
-                                Slider(value: $app.soundVolume, in: 0...1)
+                        VStack(spacing: compact ? 10 : 14) {
+                            settingCard(icon: "speaker.wave.2.fill", title: app.strings.sound) {
+                                Toggle(app.strings.enableSounds, isOn: $app.soundEnabled)
+                                    .foregroundColor(.white)
                                     .tint(.orange)
-                                Image(systemName: "speaker.wave.3.fill").foregroundColor(.white.opacity(0.7))
+                                if app.soundEnabled {
+                                    HStack {
+                                        Image(systemName: "speaker.fill").foregroundColor(.white.opacity(0.7))
+                                        Slider(value: $app.soundVolume, in: 0...1)
+                                            .tint(.orange)
+                                        Image(systemName: "speaker.wave.3.fill").foregroundColor(.white.opacity(0.7))
+                                    }
+                                }
                             }
+                            settingCard(icon: "iphone.radiowaves.left.and.right", title: app.strings.haptics) {
+                                Toggle(app.strings.hapticsToggle, isOn: $app.hapticsEnabled)
+                                    .foregroundColor(.white)
+                                    .tint(.orange)
+                            }
+                            Text(app.strings.settingsSaved)
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.6))
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-
-                    settingCard(icon: "iphone.radiowaves.left.and.right", title: app.strings.haptics) {
-                        Toggle(app.strings.hapticsToggle, isOn: $app.hapticsEnabled)
-                            .foregroundColor(.white)
-                            .tint(.orange)
-                    }
-
-                    Text(app.strings.settingsSaved)
-                        .font(.caption)
-                        .foregroundColor(.white.opacity(0.6))
+                    Spacer(minLength: 0)
                 }
-                .padding(20)
-                .frame(maxWidth: 920)
-                .frame(maxWidth: .infinity)
+                .padding(compact ? 14 : 20)
+                .frame(maxWidth: 980)
+                .frame(width: geo.size.width, height: geo.size.height)
             }
         }
+        .ignoresSafeArea()
     }
 
     @ViewBuilder
