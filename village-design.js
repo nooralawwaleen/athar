@@ -28,7 +28,7 @@
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
   function populate() {
     grid.replaceChildren();
-    const targets = [...rail.querySelectorAll('button[data-landmark]'),
+    const targets = [...rail.querySelectorAll('button[data-quarter],button[data-landmark]'),
       document.getElementById('villageTour')];
     for (const target of targets) {
       if (!target) continue;
