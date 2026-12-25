@@ -1,0 +1,65 @@
+/* ATHAR visual system: preserve routes, visibility and functional state. */
+:root{--ar-emerald:#182c42;--ar-emerald2:#417b80;--ar-gold:#c6a46c;--ar-paper:#ffffff;--ar-shadow:0 8px 26px #182c4212;--ar-radius:20px}
+body{font-size:16px;line-height:1.75;background-image:radial-gradient(ellipse at 50% 0,#c6a46c14,transparent 65%);background-attachment:fixed}
+header.nav{padding:12px clamp(12px,3vw,42px);gap:12px;border-bottom:2px solid #c6a46c66;box-shadow:0 4px 20px #182c4210}
+header.nav .brand{letter-spacing:.02em}header.nav nav a{padding:8px 12px;border-radius:10px;font-weight:700}header.nav nav a:hover,header.nav nav a[aria-current=page]{background:#c6a46c20}
+main>.page.section{max-width:1240px;padding:clamp(20px,4vw,48px) clamp(14px,3vw,32px)}
+main>.page.section>h2{font-size:clamp(27px,4vw,42px);line-height:1.35;position:relative;padding-bottom:14px;margin-bottom:12px}
+main>.page.section>h2:after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:76px;height:3px;border-radius:3px;background:linear-gradient(90deg,#c6a46c,#c6a46c)}
+main .card,main .home-tile,main .hub-tiles>a,main .badge-item,main .stat{border-radius:var(--ar-radius);box-shadow:var(--ar-shadow);border-color:#c6a46c40}
+main .home-tile,main .hub-tiles>a{min-height:110px;padding:18px;transition:transform .18s ease,box-shadow .18s ease}
+main .home-tile:hover,main .hub-tiles>a:hover{transform:translateY(-2px);box-shadow:0 10px 24px #182c4220}
+main .grid{gap:18px}main .card{padding:clamp(14px,2.5vw,24px)}
+main .btn,main .option,main .tab{min-height:44px;border-radius:12px}
+main .btn.gold{background:linear-gradient(135deg,#182c42,#417b80);color:#ffffff;border:1px solid #c6a46c}
+main .tab.active{background:#182c42;color:#ffffff;border-color:#c6a46c}
+main .option{transition:border-color .15s ease}main .option:hover{border-color:#c6a46c}
+main .progress-bar{height:10px}main .progress-bar i{background:linear-gradient(90deg,#417b80,#c6a46c)}
+main #home .aw-world{position:relative;background-image:radial-gradient(ellipse at 90% 0,#c6a46c20,transparent 55%);border:1px solid #c6a46c;box-shadow:0 14px 36px #182c4226}
+main #home .aw-world h2{font-size:clamp(24px,4vw,38px);line-height:1.35}
+main .aw-world .aw-grid>div{padding:12px;border:1px solid #c6a46c44;border-radius:14px;background:#ffffff06}
+main #learn .hub-tiles>a,main #play .hub-tiles>a,main #worship .hub-tiles>a{border-inline-start:4px solid #c6a46c}
+main #investigations .card,main #library .card,main #path .card{border-top:3px solid #c6a46c77}
+main #games .tabs,main #adhkar .tabs{gap:8px}
+main #atlas .card,main #profile .card,main #leaders .card{border-inline-start:3px solid #417b8066}
+main #village .village-landmarks{gap:8px}main #village .village-landmarks button{min-height:44px}
+main #verify input,main #reel input,main #verify textarea,main #reel textarea{border-radius:12px;padding:12px;max-width:100%}
+footer{border-top:1px solid #c6a46c66;padding:32px 16px}
+.bottom-nav{border-top:1px solid #c6a46c77;box-shadow:0 -6px 24px #182c4214}.bottom-nav a{min-height:48px}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #c6a46c;outline-offset:3px}
+@media(max-width:760px){main>.page.section{padding:20px 14px}main .grid{grid-template-columns:minmax(0,1fr)}main .home-tile,main .hub-tiles>a{padding:12px;min-height:88px}header.nav{padding:8px 12px}main .card{margin-top:12px}main .aw-world .aw-grid>div{padding:9px}main .tabs{gap:6px}main .tab{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){main .home-tile,main .hub-tiles>a,main .option{transition:none}main .home-tile:hover,main .hub-tiles>a:hover{transform:none}}
+
+/* Modern civilization palette — light theme surfaces, retain dark theme rules. */
+:root{--ar-emerald:#182c42;--ar-emerald2:#417b80;--ar-gold:#c6a46c;--ar-paper:#fff}
+body{background-image:none}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]){background-color:#f8f7f4}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) header.nav{background:#fffffff5;color:#182c42}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) header.nav .brand,html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) header.nav nav a{color:#182c42}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) main :is(.card,.home-tile,.hub-tiles>a,.stat,.badge-item,.option,.order-item){background:#fff;border-color:#dce3e6;color:#182c42}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) main .option.correct{background:#e0f1eb;color:#174c40}
+html:not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not([data-theme="dark"]) main .option.wrong{background:#fae8e6;color:#8c342c}
+main #home .aw-world{background:#182c42;color:#fff;border-color:#417b80;background-image:radial-gradient(ellipse at 90% 0,#417b8055,transparent 65%)}
+main .aw-world small{color:#dce8ec}main .aw-world [aria-pressed=true]{background:#c6a46c;color:#182c42}
+main .aw-world .aw-grid>div{background:#ffffff08;border-color:#ffffff26}
+main .aw-world button,main .aw-world a{border-color:#ffffff40}
+main .aw-world .aw-meter span{background:#c6a46c}
+
+/* Shared semantic tokens for legacy and new sections. */
+html:not([data-theme=dark]){--cream:#f8f7f4;--beige:#e8edef;--teal:#417b80;--teal2:#32646a;--olive:#416c60;--brown:#435466;--gold:#795b2d;--gold2:#c6a46c;--gold-soft:#e4d4b8;--ink:#182c42;--line:#dce3e6;--navy:#f8f7f4;--navy2:#fff;--ivory:#182c42}
+html[data-theme=dark]{--cream:#111e2d;--beige:#25394b;--teal:#83b8bc;--teal2:#417b80;--olive:#91b7a3;--brown:#b6c5d3;--gold:#e0c18c;--gold2:#c6a46c;--gold-soft:#e4d4b8;--ink:#edf2f6;--line:#34495c;--navy:#111e2d;--navy2:#1b2d40;--ivory:#edf2f6}
+html[data-theme=dark] body{background:#111e2d;color:#edf2f6}
+html[data-theme=dark] :is(header.nav,.bottom-nav,.modal-box){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html[data-theme=dark] main :is(.card,.home-tile,.hub-tiles>a,.stat,.badge-item,.option,.order-item){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html[data-theme=dark] main .option.correct{background:#254c45;color:#d8f4e5}
+html[data-theme=dark] main .option.wrong{background:#50353e;color:#ffe2df}
+html:not([data-theme=dark]) :is(.hero,.feedback,.save-banner,.book-cta,.tomorrow,.modal-box,.bottom-nav){background:#fff;color:#182c42;border-color:#dce3e6}
+html[data-theme=dark] :is(.hero,.feedback,.save-banner,.book-cta,.tomorrow){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html:not([data-theme=dark]) :is(.modal-box input,.steps li){background:#f8f7f4;color:#182c42;border-color:#dce3e6}
+html[data-theme=dark] :is(.modal-box input,.steps li){background:#111e2d;color:#edf2f6;border-color:#34495c}
+main .btn.gold{background:#182c42;color:#fff}
+html[data-theme=dark] main .btn.gold{background:#32646a;color:#fff}
+main .aw-world :is(input,select,textarea){background:#25394b;color:#fff;border:1px solid #78939f;border-radius:10px;padding:8px}
+main .aw-world a{color:#e4d4b8}
+main .aw-world button:focus-visible{outline-color:#e4d4b8}
+@media(max-width:760px){body{background-attachment:scroll}main :is(.card,.aw-world){box-shadow:0 4px 14px #182c4210}}
