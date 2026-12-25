@@ -1,0 +1,50 @@
+#lanternStart,#lanternGame{--ink:#113b37;--sun:#ffda86;font-family:Tajawal,system-ui,sans-serif}
+#lanternStart{display:flex;align-items:center;gap:12px;position:relative;width:100%;max-width:520px;margin:10px 0 0;padding:6px 12px;border:1px solid #ddbd78;border-radius:16px;cursor:pointer;color:#ffeec7;background:linear-gradient(105deg,#131e36,#164751);text-align:start;box-shadow:inset 0 0 22px #182544}
+#lanternStart strong{display:block;font:700 22px/1.25 Amiri,serif;color:#ffdf95}
+#lanternStart small{font-size:13px;color:#fff4dd}
+#lanternStart b{margin-inline-start:auto;border-radius:11px;padding:5px 11px;color:#33200d;background:#ffda86;font-size:14px}
+#lanternStart svg{width:45px;height:51px;flex:none}
+body.lantern-lit #village .village-simple-head{background:linear-gradient(0deg,#091f35 2%,#102542c9 65%,#28314c38),url(athar-panorama.webp) 50% 45% /cover}
+body.lantern-lit #lanternStart svg{filter:drop-shadow(0 0 7px #ffc754)}
+#lanternGame{border:1px solid #ffd587;border-radius:24px;color:var(--ink);padding:0;background:#fff8e9;width:min(540px,95vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 25px 80px #06132370;line-height:1.55}
+#lanternGame::backdrop{background:#041927cf}
+#lanternGame button,#lanternGame a{appearance:none;border:1px solid #d8bf8d;color:#133c37;background:#fffdf6;border-radius:13px;min-height:46px;padding:7px 12px;font:700 16px/1.35 Tajawal,system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;touch-action:manipulation}
+#lanternGame button:hover,#lanternStart:hover{filter:brightness(.97);box-shadow:0 0 0 2px #cf923d}
+#lanternGame button:focus-visible,#lanternStart:focus-visible{outline:3px solid #00aec2;outline-offset:-3px}
+#lanternGame .l-sky{position:relative;background:#102038;overflow:hidden;color:#fff3c3}
+#lanternGame .l-sky>svg{display:block;width:100%;height:auto;max-height:24dvh}
+#lanternGame .l-close{position:absolute;inset-inline-end:9px;top:9px;background:#102439eb;color:#fff4cc;min-width:44px;font-size:24px;z-index:2}
+#lanternGame .l-body{padding:14px 21px 20px;text-align:center}
+#lanternGame h2{font:700 clamp(24px,6vw,32px)/1.35 Amiri,serif;color:#123f3b;margin:6px 0}
+#lanternGame p{color:#3e5048;font-size:16px;line-height:1.6;margin:7px 0 12px}
+#lanternGame .l-main{background:#104b42;color:#fff2c9;width:100%;margin-top:10px;border:1px solid #104b42;min-height:49px}
+#lanternGame .l-flex{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
+#lanternGame .l-flex>button{flex:1 1 auto}
+#lanternGame .l-road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;gap:3px;background:linear-gradient(#c3a96c,#c3a96c) center 18px/80% 2px no-repeat}
+#lanternGame .l-road button{display:flex;flex-direction:column;padding:0 0 4px;font-size:12px;border:0;background:transparent}
+#lanternGame .l-road button:disabled{cursor:default;color:#70634e;opacity:1}
+#lanternGame .l-road span{display:grid;place-items:center;width:36px;height:36px;border:1px solid #b69652;color:#7e632a;background:#f9e9c7;border-radius:50%;font-size:16px}
+#lanternGame .l-road .got span,#lanternGame .chosen{background:#104b42;color:#fff1ba}
+#lanternGame .l-road [aria-current=step] span{background:#ffce70;color:#35250e;box-shadow:0 0 0 3px #edbd6255}
+#lanternGame .l-meta{font-size:13px;color:#735124;margin-top:9px;font-weight:700;display:block}
+#lanternGame .l-slab{border:1px solid #dfc696;background:#f9efd6;border-radius:16px;padding:13px;margin:11px 0 5px}
+#lanternGame .l-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#lanternGame .l-tiles button{font-size:23px;min-height:51px}
+#lanternGame .l-meter{position:relative;overflow:hidden;width:42%;height:95px;isolation:isolate;align-items:flex-start;border-radius:8px 8px 30px 30px}
+#lanternGame .l-meter i{position:absolute;bottom:0;left:0;right:0;background:#75d3cb;z-index:-1;border-top:3px solid #238880}
+#lanternGame .l-dark{background:#20374a;color:#f5e2ae}
+#lanternGame .l-lit{background:#ffdc72;color:#633e13;box-shadow:inset 0 0 14px #ffb221}
+#lanternGame .l-result{min-height:26px;font-weight:700;font-size:15px;color:#8d4317;margin-top:6px}
+#lanternGame .l-turn{font-size:32px;display:inline-block;line-height:1}
+#lanternGame .l-card{width:100%;height:auto;border-radius:16px;margin-top:10px;display:block}
+#lanternGame .l-glow{animation:lglow 2.7s ease-in-out infinite alternate;transform-origin:center}
+@keyframes lglow{from{opacity:.56}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#lanternGame .l-glow{animation:none}}
+@media(max-width:390px){#lanternGame .l-body{padding:12px}#lanternGame .l-road button{font-size:11px}#lanternGame button{font-size:14px;padding:7px}#lanternStart{gap:7px;padding:7px}#lanternStart b{padding:6px}}
+#lanternGame .l-meter{background:#ebfaf6;border:3px solid #37877c;border-top:5px double #37877c;box-shadow:inset 0 -8px 18px #20534c15}
+#lanternGame .l-sky{min-height:61px}
+#lanternGame .mark::before{content:attr(data-symbol);font:normal 23px/1 serif}
+#lanternGame .l-road span.mark{display:contents}
+#lanternGame .l-jar{font-size:15px}
+#lanternGame .l-lit,#lanternGame .l-dark{min-width:40px;padding:6px}
+@media(max-width:360px){#lanternGame .l-lit,#lanternGame .l-dark{font-size:13px;gap:2px;min-width:34px;padding:4px}}
