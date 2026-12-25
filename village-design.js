@@ -39,6 +39,7 @@
     ['ما اسم العالم المعروف بكتاب الجبر والمقابلة؟','Who wrote the famous book on algebra?',['الخوارزمي','ابن بطوطة','ابن خلدون'],['Al-Khwarizmi','Ibn Battuta','Ibn Khaldun'],0]
   ];
   let volatileDay = '';
+  let activeJourney = 'daily';
   function renderDaily() {
     const en = english();
     const day = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -195,7 +196,26 @@
       card.append(name,bar,label,button);projectGrid.append(card);refresh();
     });
     projects.append(projectGrid);treasure.append(projects);
-    daily.append(h,p,choices,status,treasure,note);
+    const hubTitle=document.createElement('h3');hubTitle.textContent=en?'My Athar journey':'رحلتي في أَثَر';
+    const navigation=document.createElement('nav');navigation.className='v-journey-nav';navigation.setAttribute('aria-label',hubTitle.textContent);
+    const sections=[
+      ['daily','تحدي اليوم','Daily quest',[h,p,choices,status,claim]],
+      ['collection','مقتنياتي','Collection',[collection]],
+      ['library','بيت الحكمة','Library',[library]],
+      ['career','مهنتي','Profession',[career]],
+      ['atlas','الرحلات','Journeys',[atlas]],
+      ['projects','المشاريع','Projects',[projects]]
+    ];
+    const panels=[];
+    function activate(id){activeJourney=id;panels.forEach(([key,button,content])=>{button.setAttribute('aria-pressed',String(key===id));content.hidden=key!==id;});}
+    const hub=document.createElement('div');hub.className='v-journey-panels';
+    sections.forEach(([id,ar,eng,nodes])=>{
+      const button=document.createElement('button');button.type='button';button.textContent=en?eng:ar;button.onclick=()=>activate(id);navigation.append(button);
+      const content=document.createElement('section');content.className='v-journey-panel';content.setAttribute('aria-label',button.textContent);content.append(...nodes);
+      nodes.forEach(node=>{if(node.tagName==='DETAILS')node.open=true;});
+      panels.push([id,button,content]);hub.append(content);
+    });
+    daily.append(hubTitle,navigation,hub,note);activate(activeJourney);
   }
   renderDaily();
   new MutationObserver(renderDaily).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
@@ -266,7 +286,7 @@
     const noteRoom=document.createElement('small'); noteRoom.textContent=english()?'Room preview — decorations are saved on this device, not your account.':'معاينة الغرفة — الزينة محفوظة على هذا الجهاز، وليست على حسابك.';
     const roomKey='athar.roomDecor.v1';
     let decor={};
-    try {decor=JSON.parse(localStorage.getItem(roomKey)||'{}')||{};}catch(e){}
+    try {const raw=JSON.parse(localStorage.getItem(roomKey)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))decor=raw;}catch(e){}
     const options=[
       ['rug','السجادة','Rug',[['red','أحمر','Red'],['teal','أخضر','Teal'],['gold','ذهبي','Gold']]],
       ['lamp','الفانوس','Lantern',[['on','مضاء','Lit'],['off','مطفأ','Unlit']]],
