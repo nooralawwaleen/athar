@@ -1728,6 +1728,11 @@
           var a2 = g + off;
           var gx = Math.cos(a2) * rx, gz = Math.sin(a2) * rz;
           cyl(1.25, 1.45, 4.4, 10, mat(0xc98a4a), gx, 2.2, gz);
+          // Decorative tower bands, kept within the gate tower footprint.
+          cyl(1.31, 1.31, 0.15, 10, mat(0xe0bd78), gx, 3.95, gz);
+          cyl(1.39, 1.39, 0.13, 10, mat(0x8d6239), gx, 1.15, gz);
+          var finial = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xc9a34d));
+          finial.position.set(gx, 5.82, gz); scene.add(finial);
           var cap = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.3, 10),
             mat(0x14665a));
           cap.position.set(gx, 5.05, gz); cap.castShadow = true;
