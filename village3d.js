@@ -2227,6 +2227,8 @@
       var neck = box(0.85 * s, 0.3 * s, 0.32 * s, hideM, 0.92 * s, 1.62 * s, 0, g);
       neck.rotation.z = 0.72;
       box(0.52 * s, 0.3 * s, 0.3 * s, hideM, 1.32 * s, 1.98 * s, 0, g);
+      box(0.58*s,0.08*s,0.76*s,mat(0xd9b45e),-0.08*s,2.02*s,0,g);
+      box(0.09*s,0.25*s,0.35*s,darkM,1.46*s,1.98*s,0,g);
       var legs = [];
       [[0.55, 0.2], [0.55, -0.2], [-0.55, 0.2], [-0.55, -0.2]].forEach(function (lp) {
         var leg = cyl(0.07 * s, 0.055 * s, 0.95 * s, 6, hideM,
@@ -2326,6 +2328,7 @@
       [-0.75,0.75].forEach(function(z){
         var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.16,12),timber);
         wheel.rotation.x=Math.PI/2;wheel.position.set(0,0.55,z);cart.add(wheel);
+        var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.22,8),mat(0xc49a58));hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);cart.add(hub);
       });
       cart.userData.legs=[];scene.add(cart);caravan.push(cart);
       // golden guest tent at the plaza edge + label
@@ -3063,7 +3066,7 @@
       var head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 9, 8),
         new THREE.MeshLambertMaterial({ color: 0xb87a4e }), walkers.length);
       var cap = new THREE.InstancedMesh(
-        new THREE.ConeGeometry(0.2, 0.24, 8),
+        new THREE.CylinderGeometry(0.13, 0.2, 0.19, 10),
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length);
       var arm = new THREE.InstancedMesh(shared.boxGeo,
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length * 2);
@@ -3968,7 +3971,7 @@
       if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow;
       if (shared.doorLampMat) shared.doorLampMat.emissiveIntensity = dn.lampGlow;
       if (phase2LampMat) phase2LampMat.emissiveIntensity = dn.lampGlow * 1.5;
-      if (phase2GlowMat) phase2GlowMat.opacity = dn.night * 0.5;
+      if (phase2GlowMat) phase2GlowMat.opacity = dn.night * 0.58;
       nightLights.forEach(function (pl) {
         pl.intensity = dn.night * (dn.mood === "isha" ? 1.7
           : dn.mood === "maghrib" ? 1.45 : 1.15); });
@@ -4804,7 +4807,7 @@
         houseGroup.add(m); return m;
       }
       var body = inst(shared.boxGeo, shared.mats.mud, n);
-      var plinth = inst(shared.boxGeo, mat(0xa98a68), n);
+      var plinth = inst(shared.boxGeo, mat(0xb59a78, {roughness:0.96}), n);
       var slab = inst(shared.boxGeo, mat(0xffffff), n);
       var parapet = inst(shared.boxGeo, mat(0xffffff), n * 4);
       var upper = inst(shared.boxGeo, shared.mats.mud, n);
@@ -4818,7 +4821,7 @@
       var doorLamp = inst(shared.boxGeo,
         mat(0xffd98a, { emissive: 0xffd98a, emissiveIntensity: dn.lampGlow }), n * 2, false);
       shared.doorLampMat = doorLamp.material;
-      var lampCap = inst(shared.boxGeo, mat(0xa8741f), n * 2, false);
+      var lampCap = inst(shared.boxGeo, mat(0xb58b42, {roughness:0.55}), n * 2, false);
       var stepStone = inst(shared.boxGeo, mat(0xd9c49a), n * 3, false);
       var pot = inst(shared.boxGeo, mat(0xffffff), n * 2, false);
       var signBoard = inst(shared.boxGeo, mat(0x5d3d1e), n, false);
@@ -5370,7 +5373,7 @@
       if (!renderer) return;
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
-        QUALITY_TIERS[qualityTier].pr, w < 600 ? 1.5 : Infinity));
+        QUALITY_TIERS[qualityTier].pr, w < 400 ? 1.25 : w < 600 ? 1.5 : Infinity));
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
