@@ -4392,10 +4392,17 @@
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
       box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xa87c42), 0, 0.48 * s, 0, g);
       if (!ghost) {
-        ["#a85424", "#8f4520", "#b98a4c", "#7a4a26"].forEach(function (c, i) {
+        var goodsPalettes = [
+          [0xa85424, 0x8f4520, 0xb98a4c, 0x7a4a26],
+          [0xb84b32, 0xd9a441, 0x78934a, 0xc77832],
+          [0x345c83, 0x177e70, 0xb3402e, 0xd4b18a]
+        ];
+        var kind = Math.floor(hashStr("goods" + x + ":" + z) * goodsPalettes.length) % goodsPalettes.length;
+        goodsPalettes[kind].forEach(function (c, i) {
           var goods = new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 10, 8),
-            mat(parseInt(c.slice(1), 16)));
+            mat(c));
           goods.position.set((-0.66 + i * 0.44) * s, 1.05 * s, 0.28 * s);
+          if (kind === 2) goods.scale.set(1.15, 0.55, 1.1);
           goods.castShadow = true; g.add(goods);
         });
       }
@@ -4405,9 +4412,16 @@
       });
       for (var aw2 = 0; aw2 < 6; aw2++) {
         var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 0.09 * s, 1.8 * s),
-          ghost ? ghostMat : mat(aw2 % 2 ? 0xf2e7d0 : 0xb3402e, { side: THREE.DoubleSide }));
+          ghost ? ghostMat : mat(aw2 % 2 ? colorB : colorA, { side: THREE.DoubleSide }));
         stripe.position.set(-1.05 * s + aw2 * 0.42 * s, 1.95 * s, 0);
         stripe.rotation.x = 0.16; stripe.castShadow = !ghost; g.add(stripe);
+      }
+      if (!ghost) {
+        // Woven canopy valance and wooden counter trim, within existing footprint.
+        box(2.5 * s, 0.15 * s, 0.055 * s, mat(colorA),
+          0, 1.83 * s, 0.9 * s, g);
+        box(2.05 * s, 0.09 * s, 0.08 * s, shared.mats.brown,
+          0, 0.95 * s, 0.64 * s, g);
       }
       scene.add(g); return g;
     }
@@ -4687,9 +4701,9 @@
       // Open-world identity (2026-12-16): saturated mud walls
       // (MUD d29a58/c78a4a/dda763/bf7f42/d8a55e in the texture,
       // light warm tints here), accent band + merlons, stepped dome.
-      var MUD = [0xf2d492, 0xe8bc72, 0xf7e3ae, 0xe0a85e, 0xf0d8a0, 0xdca868];
+      var MUD = [0xe8c58c, 0xd8aa70, 0xf5e3bc, 0xc78d62, 0xe9d4a6, 0xd4b18a];
       var MUDROOF = [0x9a7448, 0x8a653a, 0xa87f4c, 0x7a5630];
-      var ACCENTS = [0x177e70, 0xb3402e, 0xc98f2e, 0x2e5f8a, 0x7a4a6b, 0x14665a];
+      var ACCENTS = [0x176b61, 0x9c4937, 0xb98a42, 0x345c83, 0x72566d, 0x47734e];
       function pickHex(list, key) {
         return list[Math.floor(hashStr(key) * list.length) % list.length];
       }
@@ -4832,7 +4846,7 @@
           place(plinth, i, 0, 0.06, 0, tw * 1.12, 0.12, td * 1.12);
           place(tent, i, 0, tentH / 2 + 0.1, 0, tw, tentH, td);
           tent.setColorAt(i, color.setHex(big ? 0xd9962e :
-            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][i % 4]));
+            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][Math.floor(hashStr(house.username + "#tent") * 4) % 4]));
           place(tentCap, i, 0, tentH * 0.82 + 0.1, 0,
             tw * 0.4, tentH * 0.38, td * 0.4);
           tentCap.setColorAt(i, color.setHex(accent));
@@ -4841,8 +4855,9 @@
           dummy.rotation.set(-0.52, 0, 0);
           dummy.scale.set(1.92, 2.88, 1); dummy.updateMatrix();
           door.setMatrixAt(i, dummy.matrix);
-          door.setColorAt(i, color.setHex(0x5d3d1e));
+          door.setColorAt(i, color.setHex(({brown:0x5e3a1e,teal:0x174f4a,olive:0x4c5e28,maroon:0x6e2434})[hs.door] || 0x5d3d1e));
           place(carpet, i, 0, 0.04, td / 2 + 0.55, 2.4, 0.08, 1.1);
+          carpet.setColorAt(i, color.setHex(accent));
           [-2.4, 2.4].forEach(function (lx, lI) {
             place(doorLamp, i * 2 + lI, lx, 2.4, td / 2 + 1.12, 0.72, 1.12, 0.72);
             place(lampCap, i * 2 + lI, lx, 3.2, td / 2 + 1.12, 1.04, 0.32, 1.04);
@@ -5295,18 +5310,23 @@
       windGust = reducedMotion ? 0 :
         Math.max(0, Math.sin(t * 0.45) * 0.6 + Math.sin(t * 1.7) * 0.4);
       palms.forEach(function (p) {
-        p.crown.rotation.z = Math.sin(t * 0.9 + p.phase) *
+        p.crown.rotation.z = reducedMotion ? 0 : Math.sin(t * 0.9 + p.phase) *
           (0.045 + windGust * 0.06);
-        p.crown.rotation.x = Math.cos(t * 0.7 + p.phase) * 0.03;
+        p.crown.rotation.x = reducedMotion ? 0 : Math.cos(t * 0.7 + p.phase) * 0.03;
       });
       flags.forEach(function (f) {
-        f.mesh.rotation.y = Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
+        f.mesh.rotation.y = reducedMotion ? 0 : Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
           (0.38 + windGust * 0.3);
-        f.mesh.rotation.z = Math.sin(t * 3.4 + f.phase) *
+        f.mesh.rotation.z = reducedMotion ? 0 : Math.sin(t * 3.4 + f.phase) *
           (0.07 + windGust * 0.08);
-        f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.06;
-        f.mesh.scale.x = 1 + Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust);
+        f.mesh.position.y = f.baseY + (reducedMotion ? 0 : Math.sin(t * 2.2 + f.phase) * 0.06);
+        f.mesh.scale.x = 1 + (reducedMotion ? 0 : Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust));
       });
+      // Gentle shared lantern shimmer, no new lights or draw calls.
+      var lanternWave = reducedMotion ? 1 : 1 + (dn.night || 0) *
+        (0.045 * Math.sin(t * 2.1) + 0.025 * Math.sin(t * 4.3));
+      if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow * lanternWave;
+      if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow * lanternWave;
       // tent canvas breathing in the wind (chunk-level, cheap)
       if (!reducedMotion) {
         var wave = 1 + Math.sin(t * 2.1) * 0.006 * (1 + windGust * 1.6);
