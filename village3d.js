@@ -1444,6 +1444,27 @@
           transparent: true, opacity: 0.9, depthWrite: false }));
       monDisc.rotation.x = -Math.PI / 2; monDisc.position.set(0, 0.17, 2.73);
       monDisc.receiveShadow = true; scene.add(monDisc);
+      // Flat geometric paving around the monument; no collision or plot changes.
+      var pavingMat = new THREE.MeshStandardMaterial({ color: 0x9d7544, roughness: 0.95,
+        polygonOffset: true, polygonOffsetFactor: -5 });
+      var pavingGold = new THREE.MeshStandardMaterial({ color: 0xd9b879, roughness: 0.85,
+        polygonOffset: true, polygonOffsetFactor: -5 });
+      for (var pi = 0; pi < 16; pi++) {
+        var pa = pi * Math.PI / 8;
+        var tile = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.38), pi % 2 ? pavingMat : pavingGold);
+        tile.rotation.set(-Math.PI / 2, 0, pa + Math.PI / 4);
+        tile.position.set(Math.cos(pa) * 3.32, 0.215, 2.73 + Math.sin(pa) * 3.32);
+        tile.receiveShadow = true; scene.add(tile);
+      }
+      // Matching inlaid borders along the long sides of the existing plaza.
+      [-2.42, 2.42].forEach(function (offset) {
+        [-1, 1].forEach(function (side) {
+          var border = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.12), pavingGold);
+          border.rotation.x = -Math.PI / 2;
+          border.position.set(side * 4.2, 0.19, 2.73 + offset);
+          border.receiveShadow = true; scene.add(border);
+        });
+      });
       [[-4.4, 0.6], [4.4, 0.6], [-4.4, 4.9], [4.4, 4.9]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
