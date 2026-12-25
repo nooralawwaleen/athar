@@ -239,5 +239,25 @@
     room.append(roomTitle,scene,controls,noteRoom);preview.after(room);
   }
   if (sheet) { new MutationObserver(housePreview).observe(sheet,{childList:true,subtree:true}); housePreview(); }
+  // Private visit journal: no messages or gifts are sent to other accounts.
+  function neighborJournal(){
+    if(!sheet || !sheet.classList.contains('house-sheet') || sheet.classList.contains('hidden'))return;
+    const head=sheet.querySelector('.house-head');
+    const user=head?.querySelector('.house-user');
+    if(!user || sheet.querySelector('.v-neighbor-journal'))return;
+    const name=user.textContent.trim().replace(/^@/,'');
+    if(!name)return;
+    const en=english(),key='athar.visitJournal.v1';
+    const box=document.createElement('section');box.className='v-neighbor-journal';
+    const title=document.createElement('strong');title.textContent=en?'Village visit journal':'سجل زيارات القرية';
+    const btn=document.createElement('button');btn.type='button';
+    const status=document.createElement('small');status.setAttribute('role','status');
+    let visits=[];try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))visits=raw.filter(v=>typeof v==='string').slice(0,200);}catch(e){}
+    function refresh(){btn.disabled=visits.includes(name);btn.textContent=btn.disabled?(en?'Visit recorded':'تم تسجيل الزيارة'):(en?'Record this visit':'سجّل هذه الزيارة');status.textContent=(en?'Houses recorded on this device: ':'البيوت المسجلة على هذا الجهاز: ')+visits.length;}
+    btn.onclick=()=>{if(visits.includes(name))return;const next=[name,...visits].slice(0,200);try{localStorage.setItem(key,JSON.stringify(next));}catch(e){status.textContent=en?'Storage unavailable.':'تعذر الحفظ على الجهاز.';return;}visits=next;refresh();};
+    const note=document.createElement('small');note.textContent=en?'Private journal; no notification is sent to the owner.':'سجل خاص بك؛ لا يُرسل إشعار لصاحب البيت.';
+    box.append(title,btn,status,note);head.after(box);refresh();
+  }
+  if(sheet){new MutationObserver(neighborJournal).observe(sheet,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});neighborJournal();}
   window.addEventListener('hashchange', () => { if (panel.open) panel.close(); });
 })();
