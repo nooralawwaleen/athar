@@ -14,6 +14,7 @@
       doc_desc: "اكتشف التاريخ، حلّ اللغز، واترك أثرًا. تحقيقات وألعاب في التاريخ الإسلامي من نور الأولين.",
       nav_home: "الرئيسية", nav_inv: "التحقيقات", nav_games: "الألعاب", nav_lib: "المكتبة",
       nav_leaders: "المتصدرون", nav_profile: "ملفي", lang_btn: "EN",
+      nav_adventure: "مغامرة", nav_adventures: "المغامرات", nav_my_house: "بيتي",
       eyebrow: "نور الأولين يقدّم", hero_badge: "قصص الصحابة موثقة بالمصادر | بلا موسيقى",
       hero_h1: "هل أنت مستعد لاكتشاف<br>ما وراء الروايات؟",
       tagline: "تعلّم في 3 دقائق، طبّق اليوم، وشارك الأجر",
@@ -585,6 +586,7 @@
       doc_desc: "Discover history, solve the mystery, and leave your Athar. Source-backed investigations and games in Islamic history from Noor al-Awwaleen.",
       nav_home: "Home", nav_inv: "Investigations", nav_games: "Games", nav_lib: "Library",
       nav_leaders: "Leaderboard", nav_profile: "My Profile", lang_btn: "عربي",
+      nav_adventure: "Adventure", nav_adventures: "Adventures", nav_my_house: "My House",
       eyebrow: "Noor al-Awwaleen presents", hero_badge: "Sahaba stories, sourced | No music",
       hero_h1: "Are you ready to discover<br>what lies behind the narrations?",
       tagline: "Learn in 3 minutes, apply it today, and share the reward",
@@ -11580,7 +11582,8 @@ claimVillageHouse($("#villageClaimInput").value);
     path: "nav_path", verify: "nav_verify", reel: "nav_reel", village: "nav_village", atlas: "nav_atlas",
     learn: "nav_learn", play: "nav_play", worship: "nav_worship", adhkar: "nav_adhkar",
     prayer: "nav_worship", quran: "nav_worship", "adhkar-plus": "nav_worship",
-    hijri: "nav_worship", tools: "nav_worship", hadith: "nav_learn", lessons: "nav_learn" };
+    hijri: "nav_worship", tools: "nav_worship", hadith: "nav_learn", lessons: "nav_learn",
+    adventure: "nav_adventure", adventures: "nav_adventures", "my-house": "nav_my_house" };
   // Sub-pages light up their hub in the nav (bottom nav stays 5 items).
   var NAV_PARENT = { investigations: "learn", library: "learn", atlas: "learn",
     path: "learn", verify: "learn", games: "play", leaders: "play", adhkar: "worship",
@@ -11648,7 +11651,8 @@ claimVillageHouse($("#villageClaimInput").value);
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = (r.page === "home" ? "" : t(PAGE_TITLES[r.page]) + " · ") + t("doc_title");
+    var pageTitle = PAGE_TITLES[r.page] ? t(PAGE_TITLES[r.page]) : "";
+    document.title = (r.page === "home" || !pageTitle ? "" : pageTitle + " · ") + t("doc_title");
     if (r.page === "investigations") {
       if (r.sub) { if (!playState || playState.id !== r.sub) playInvestigation(r.sub); }
       else if (playState) showInvGrid();

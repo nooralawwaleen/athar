@@ -6,7 +6,9 @@ body.aa-open{overflow:hidden}
 .aa-wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}
 .aa-card{background:rgba(255,248,230,.06);border:1px solid rgba(201,162,39,.45);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .aa-card h2{margin:.2em 0 .4em;color:#f2c94c}
-.aa-card h3{line-height:1.7}
+.aa-card h3{line-height:1.7;color:#f5eedd}
+.aa-overlay h1,.aa-overlay h3,.aa-overlay h4{color:#f5eedd}
+.aa-result h3{color:#f2c94c}
 .aa-icon{width:40px;height:40px;color:#f2c94c}
 .aa-note{opacity:.85;font-size:.92em;line-height:1.8}
 .aa-notice{background:rgba(46,125,91,.35);border:1px solid #2e7d5b;border-radius:12px;padding:10px 14px}
