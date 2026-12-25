@@ -7,7 +7,7 @@
    Note: in the Capacitor app this SW may not run at all; there the
    hifz.js Cache-API download is the offline path, and it shares the
    cache names below so both layers see the same stored audio. */
-var CACHE = "athar-v2026-12-25-village-ui";
+var CACHE = "athar-v2026-12-25-phase2-world";
 var AUDIO_CACHE = "athar-quran-audio"; /* shared with hifz.js */
 var TEXT_CACHE = "athar-quran-text";   /* shared with hifz.js */
 var KEEP = [CACHE, AUDIO_CACHE, TEXT_CACHE];

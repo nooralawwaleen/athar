@@ -49,6 +49,32 @@
     return out;
   }
   function smooth(k) { return k * k * (3 - 2 * k); }
+  // Phase-2 ten-level house ladder (2026-12-25): same thresholds as
+  // athar-adventures STAGES10, monotonic over the old 5-stage ladder
+  // (old index -> new stage 1/2/3/5/7), founders keep >= stage 3,
+  // reserved = tent, Beit al-Noor = golden palace. Display only:
+  // nothing stored is changed, nobody is ever downgraded.
+  var STAGE10_DAYS = [0, 1, 4, 7, 10, 16, 25, 40, 60, 90];
+  var STAGE10_AR = ["خيمة صغيرة","بيت طيني","بيت بفانوس","بيت بحديقة",
+    "دار بطابقين","دار بنافورة","منزل أندلسي","قصر صغير","قصر بحدائق",
+    "قصر أَثَر الذهبي"];
+  function stage10ForHouse(house) {
+    if (!house) return 1;
+    if (house.username === "nooralawwaleen") return 10;
+    if (house.reserved) return 1;
+    var days = Number(house.participation_days) || 0;
+    var stage = 1;
+    STAGE10_DAYS.forEach(function (need, i) {
+      if (days >= need) stage = Math.max(stage, i + 1); });
+    var plot = Number(house.plot_index) || 0;
+    if (plot >= 1 && plot <= 23) stage = Math.max(stage, 3);
+    var tier = Math.max(0, Math.min(4, Number(house.style_tier) || 0));
+    if (tier >= 1) stage = Math.max(stage, 6);
+    if (tier >= 2) stage = Math.max(stage, 7);
+    if (tier >= 3) stage = Math.max(stage, 8);
+    if (tier >= 4) stage = Math.max(stage, 9);
+    return Math.min(10, stage);
+  }
   // mode: "auto" (visitor local time) | "day" | "sunset" | "night".
   // input: Date, or fractional local hour (for tests).
   function dayNightAt(input, mode) {
@@ -862,6 +888,8 @@
     try { reducedMotion = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     var ring = null, palms = [], birds = [], clouds = [], flags = [];
+    var phase2Jets = [], phase2Boats = [], phase2LampMat = null,
+        phase2GlowMat = null;
     // Adaptive quality tiers (demo): drop pixel ratio / shadow size
     // automatically if fps stays low, so the village never lags.
     var QUALITY_TIERS = [{ pr: 1.5, shadow: 2048 }, { pr: 1.2, shadow: 1024 }, { pr: 1, shadow: 1024 }];
@@ -1566,6 +1594,7 @@
       buildAtlasQuarters(M);
       buildAreaSigns();
       buildVenues(M);
+      buildPhase2World(M);
       // Centre stays uncluttered (owner 02:45): district signs live
       // at the outer corners only, not inside the wall.
       opts.districts.forEach(function (d) { d._sign = null; });
@@ -3873,6 +3902,8 @@
       if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow;
       if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow;
       if (shared.doorLampMat) shared.doorLampMat.emissiveIntensity = dn.lampGlow;
+      if (phase2LampMat) phase2LampMat.emissiveIntensity = dn.lampGlow * 1.5;
+      if (phase2GlowMat) phase2GlowMat.opacity = dn.night * 0.5;
       nightLights.forEach(function (pl) {
         pl.intensity = dn.night * (dn.mood === "isha" ? 1.7
           : dn.mood === "maghrib" ? 1.45 : 1.15); });
@@ -4022,6 +4053,230 @@
         return true;
       });
       canopies.count = treeSpots.length * 2;
+    }
+
+    // ===== Phase 2 living world (2026-12-25) =====
+    // Stone-paved centre roads, street lanterns that glow at night,
+    // mosque ablution fountain + sahn palms, souq arcade + hanging
+    // lanterns + goods, a real library building (Bayt al-Hikma hall
+    // with book stacks) west of the plaza, garden squares with
+    // hedges/flowers, river boats + bridge lanterns. All instanced
+    // or a few dozen meshes; nothing sits on tents/streets/river
+    // except cobbles ON the existing centre streets themselves.
+    function buildPhase2World(M) {
+      var g = new THREE.Group(); scene.add(g);
+      var dummy = new THREE.Object3D(), col = new THREE.Color();
+      phase2LampMat = mat(0xffd98a, { emissive: 0xffb84d,
+        emissiveIntensity: dn.lampGlow * 1.5 });
+      phase2GlowMat = new THREE.MeshBasicMaterial({ color: 0xffc46b,
+        transparent: true, opacity: dn.night * 0.5, depthWrite: false,
+        blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      // --- cobbled stone roads over the centre axis streets ---
+      var cobbleSpots = [];
+      function cobbleLine(x0, z0, x1, z1, halfW) {
+        var len = Math.hypot(x1 - x0, z1 - z0), steps = Math.floor(len / 0.62);
+        for (var i = 0; i <= steps; i++) {
+          var k = steps ? i / steps : 0;
+          for (var side = -1; side <= 1; side++) {
+            var jitter = (hashStr("cob" + x0 + z0 + i + side) - 0.5) * 0.16;
+            cobbleSpots.push([x0 + (x1 - x0) * k +
+              (z1 - z0) / (len || 1) * side * halfW + jitter,
+              z0 + (z1 - z0) * k - (x1 - x0) / (len || 1) * side * halfW]);
+          }
+        }
+      }
+      cobbleLine(0, -12.6, 0, 11.6, 0.78);          // mosque->plaza->palace
+      cobbleLine(-19, 2.73, 19, 2.73, 0.78);        // well->plaza->souq
+      cobbleLine(-4.6, 0.3, 4.6, 0.3, 0.5);
+      cobbleLine(-4.6, 5.16, 4.6, 5.16, 0.5);
+      var cobbles = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.37, 0.41, 0.11, 7),
+        new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
+        cobbleSpots.length);
+      cobbles.receiveShadow = true; cobbles.frustumCulled = false;
+      cobbleSpots.forEach(function (pt, i) {
+        dummy.position.set(pt[0], 0.17, pt[1]);
+        dummy.rotation.set(0, hashStr("cobrot" + i) * 3.14, 0);
+        var sc = 0.85 + hashStr("cobsc" + i) * 0.4;
+        dummy.scale.set(sc, 1, sc * (0.8 + hashStr("cobd" + i) * 0.35));
+        dummy.updateMatrix(); cobbles.setMatrixAt(i, dummy.matrix);
+        cobbles.setColorAt(i, col.setHex(
+          [0x9a8a6e, 0x8a7a5e, 0xa89878, 0x7d6e54, 0x948264][i % 5]));
+      });
+      cobbles.instanceMatrix.needsUpdate = true;
+      if (cobbles.instanceColor) cobbles.instanceColor.needsUpdate = true;
+      g.add(cobbles);
+      // --- street lanterns along both axes (glow halos at night) ---
+      var lampSpots = [];
+      for (var lz = -11; lz <= 11; lz += 3.7) {
+        if (Math.abs(lz - 2.73) < 1.6) continue;
+        lampSpots.push([-1.75, lz], [1.75, lz + 1.85]);
+      }
+      for (var lx = -17.5; lx <= 17.5; lx += 3.9) {
+        if (Math.abs(lx) < 5.4) continue;
+        lampSpots.push([lx, 0.95], [lx + 1.95, 4.5]);
+      }
+      var poleMat = mat(0x4a3016), capMat = mat(0xa8741f);
+      lampSpots.forEach(function (pt) {
+        cyl(0.055, 0.075, 2.15, 7, poleMat, pt[0], 1.07, pt[1], g);
+        var head = box(0.46, 0.62, 0.46, phase2LampMat, pt[0], 2.38, pt[1], g);
+        head.castShadow = false;
+        box(0.52, 0.1, 0.52, capMat, pt[0], 2.7, pt[1], g);
+        var halo = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18),
+          phase2GlowMat);
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.set(pt[0], 0.24, pt[1]); halo.renderOrder = 5;
+        g.add(halo);
+      });
+      // --- mosque: ablution fountain in the sahn + palms + banners ---
+      var mp = to3D({ x: 1200, y: 690 });
+      var abl = new THREE.Group(); abl.position.set(mp.x, 0, mp.z + 3.5); g.add(abl);
+      cyl(1.05, 1.2, 0.5, 18, mat(0xd9c49a), 0, 0.42, 0, abl);
+      cyl(0.92, 0.92, 0.12, 18, mat(0x2e8aa0, { roughness: 0.15 }), 0, 0.66, 0, abl);
+      cyl(0.14, 0.2, 1.05, 10, mat(0x177e70), 0, 0.95, 0, abl);
+      var jet = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.95, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xbfe8f2, transparent: true,
+          opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+      jet.position.y = 1.85; abl.add(jet); phase2Jets.push(jet);
+      [[-3.9, 1.2], [3.9, 1.2], [-3.9, 5.6], [3.9, 5.6]].forEach(function (pt) {
+        buildPalm(mp.x + pt[0], mp.z + pt[1], 0.95); });
+      // --- souq arcade: arched colonnade + hanging lanterns + goods ---
+      var souq = new THREE.Group(); souq.position.set(19.5, 0, 2.73); g.add(souq);
+      var arcadeMat = mat(0xe8dcc3), trimMat = mat(0x177e70);
+      [-4.6, 4.6].forEach(function (az) {
+        for (var ai = -3; ai <= 3; ai++) {
+          box(0.34, 2.5, 0.34, arcadeMat, ai * 1.85, 1.25, az, souq);
+          box(0.48, 0.2, 0.48, trimMat, ai * 1.85, 2.58, az, souq);
+          if (ai < 3) {
+            var archTop = new THREE.Mesh(
+              new THREE.TorusGeometry(0.92, 0.13, 7, 14, Math.PI), arcadeMat);
+            archTop.position.set(ai * 1.85 + 0.92, 2.68, az);
+            archTop.castShadow = true; souq.add(archTop);
+            var hang = box(0.3, 0.42, 0.3, phase2LampMat,
+              ai * 1.85 + 0.92, 2.95, az, souq);
+            hang.castShadow = false;
+          }
+        }
+        box(13.4, 0.3, 0.6, trimMat, 0, 3.85, az, souq);
+        box(13.4, 0.12, 0.72, capMat, 0, 3.62, az, souq);
+      });
+      // goods: spice pyramids + cloth bolts between the stalls
+      var spiceCols = [0xc96a1e, 0xb3402e, 0xd9a441, 0x7a8a35, 0x8a4a6b];
+      for (var gi2 = 0; gi2 < 10; gi2++) {
+        var gx = -5.4 + gi2 * 1.2, gz = gi2 % 2 ? -3.1 : 3.1;
+        cyl(0.42, 0.5, 0.34, 10, mat(0xa87c42), gx, 0.32, gz, souq);
+        var pyr = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.55, 12),
+          mat(spiceCols[gi2 % 5]));
+        pyr.position.set(gx, 0.76, gz); pyr.castShadow = true; souq.add(pyr);
+      }
+      // --- library: Bayt al-Hikma hall west of the plaza ---
+      var lib = new THREE.Group(); lib.position.set(-14.2, 0, -3.8); g.add(lib);
+      box(6.4, 0.24, 5.0, mat(0xa68a63), 0, 0.12, 0, lib);
+      box(5.6, 2.7, 4.2, mat(0xf2e7d0), 0, 1.58, 0, lib);
+      box(6.0, 0.3, 4.6, mat(0x2e5f8a), 0, 3.08, 0, lib);
+      box(6.06, 0.12, 4.66, capMat, 0, 2.86, 0, lib);
+      var libDome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.55, 22, 13, 0, Math.PI * 2, 0, Math.PI / 2),
+        mat(0x2e5f8a, { roughness: 0.5 }));
+      libDome.position.y = 3.22; libDome.scale.y = 1.05;
+      libDome.castShadow = true; lib.add(libDome);
+      cyl(0.05, 0.05, 0.8, 8, capMat, 0, 5.05, 0, lib);
+      var libStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), capMat);
+      libStar.position.y = 5.62; lib.add(libStar);
+      // arched reading windows glowing warm + open door
+      for (var wi = -2; wi <= 2; wi++) {
+        if (wi === 0) continue;
+        var win2 = box(0.66, 1.25, 0.1, phase2LampMat, wi * 1.15, 1.55, 2.12, lib);
+        win2.castShadow = false;
+        box(0.8, 0.14, 0.14, mat(0x2e5f8a), wi * 1.15, 2.24, 2.12, lib);
+      }
+      box(0.95, 1.9, 0.12, mat(0x5e3a1e), 0, 1.18, 2.12, lib);
+      box(1.15, 0.16, 0.18, capMat, 0, 2.2, 2.12, lib);
+      // book stacks + reading benches outside
+      var bookCols = [0xb3402e, 0x177e70, 0x2e5f8a, 0xc98f2e, 0x7a4a6b, 0x5f7a35];
+      [-2.3, 2.3].forEach(function (bx, bi) {
+        for (var bk = 0; bk < 5; bk++) {
+          var book = box(0.62 - bk * 0.05, 0.17, 0.46,
+            mat(bookCols[(bi * 3 + bk) % 6]), bx, 0.33 + bk * 0.18, 2.75, lib);
+          book.rotation.y = (hashStr("book" + bi + bk) - 0.5) * 0.5;
+        }
+        box(1.5, 0.14, 0.5, mat(0x8a653a), bx, 0.45, 3.55, lib);
+      });
+      buildPalm(-17.8, -6.6, 1.05); buildPalm(-10.6, -6.6, 1.05);
+      var libSign = null;
+      try {
+        var libLabel = opts.landmarkLabel && opts.landmarkLabel("library");
+        if (libLabel) {
+          libSign = makeSign(libLabel, { bg: "rgba(255,249,234,0.96)",
+            fg: "#174F4A", border: "rgba(199,154,59,0.9)" }, 6);
+          if (libSign) { libSign.position.set(-14.2, 6.9, -3.8); g.add(libSign); }
+        }
+      } catch (e) {}
+      // --- garden squares: hedges, flowers, fountain, palms ---
+      [[-16, -11.5], [0, -15.5], [0, 16], [14.5, 10.5]].forEach(
+        function (gp, gi3) {
+          var garden = new THREE.Group();
+          garden.position.set(gp[0], 0, gp[1]); g.add(garden);
+          var lawn = new THREE.Mesh(new THREE.CircleGeometry(3.6, 24),
+            mat(gi3 % 2 ? 0x4a7a35 : 0x55853a));
+          lawn.rotation.x = -Math.PI / 2; lawn.position.y = 0.1;
+          lawn.receiveShadow = true; garden.add(lawn);
+          for (var hi = 0; hi < 10; hi++) {
+            var ha = hi / 10 * Math.PI * 2;
+            var hedge = new THREE.Mesh(new THREE.SphereGeometry(0.55, 9, 7),
+              mat(hi % 2 ? 0x3d6b2e : 0x4a7a35));
+            hedge.position.set(Math.cos(ha) * 3.35, 0.42, Math.sin(ha) * 3.35);
+            hedge.scale.y = 0.75; hedge.castShadow = true; garden.add(hedge);
+            var fl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6),
+              mat([0xe86a8a, 0xf2c94c, 0xe8e0f0, 0xd96a4a][hi % 4]));
+            fl.position.set(Math.cos(ha + 0.3) * 2.5, 0.3, Math.sin(ha + 0.3) * 2.5);
+            garden.add(fl);
+          }
+          cyl(0.85, 1.0, 0.42, 16, mat(0xd9c49a), 0, 0.32, 0, garden);
+          cyl(0.72, 0.72, 0.1, 16, mat(0x2e8aa0, { roughness: 0.15 }), 0, 0.52, 0, garden);
+          cyl(0.11, 0.16, 0.85, 9, mat(0x177e70), 0, 0.8, 0, garden);
+          var jet2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.8, 11, 1, true),
+            new THREE.MeshBasicMaterial({ color: 0xbfe8f2, transparent: true,
+              opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+          jet2.position.y = 1.55; garden.add(jet2); phase2Jets.push(jet2);
+          buildPalm(gp[0] - 2.6, gp[1] - 2.6, 0.9);
+          buildPalm(gp[0] + 2.6, gp[1] + 2.6, 0.9);
+        });
+      // --- river boats drifting + bridge lanterns ---
+      for (var bi2 = 0; bi2 < 3; bi2++) {
+        var boat = new THREE.Group();
+        var hull = box(1.15, 0.42, 3.4, mat(0x8a5a2b), 0, 0.32, 0, boat);
+        hull.castShadow = true;
+        box(0.95, 0.3, 0.7, mat(0xa87c42), 0, 0.62, 1.55, boat);
+        box(0.95, 0.3, 0.7, mat(0xa87c42), 0, 0.62, -1.55, boat);
+        cyl(0.05, 0.06, 2.3, 7, mat(0x6b4423), 0, 1.55, 0, boat);
+        var sail = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.7),
+          mat(0xf2e7d0, { side: THREE.DoubleSide }));
+        sail.position.set(0, 1.75, 0.1); sail.rotation.y = 0.5; boat.add(sail);
+        var blamp = box(0.26, 0.36, 0.26, phase2LampMat, 0, 2.85, 0, boat);
+        blamp.castShadow = false;
+        boat.userData = { off: bi2 * 0.37, speed: 0.006 + bi2 * 0.0015 };
+        g.add(boat); phase2Boats.push(boat);
+      }
+      shared.phase2Counts = { cobbles: cobbleSpots.length,
+        streetLanterns: lampSpots.length, boats: phase2Boats.length,
+        fountains: phase2Jets.length };
+    }
+    function updatePhase2(t) {
+      if (reducedMotion || document.hidden) return;
+      phase2Jets.forEach(function (jet, i) {
+        var k = 1 + Math.sin(t * 3.2 + i * 1.7) * 0.14;
+        jet.scale.set(k, 1 + Math.sin(t * 4.1 + i) * 0.1, k);
+      });
+      phase2Boats.forEach(function (boat) {
+        var u = (t * boat.userData.speed + boat.userData.off) % 1;
+        var y = -26000 + u * 52000;
+        var p = to3D({ x: riverX(y), y: y });
+        var p2 = to3D({ x: riverX(y + 900), y: y + 900 });
+        boat.position.set(p.x, 0.32 + Math.sin(t * 1.4 + u * 40) * 0.06, p.z);
+        boat.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z);
+        boat.rotation.z = Math.sin(t * 1.1 + u * 30) * 0.03;
+      });
     }
     function buildMosque(M) {
       var g = new THREE.Group();
@@ -4492,12 +4747,38 @@
       var court = inst(shared.boxGeo, mat(0xffffff), n * 2);
       var star = inst(new THREE.OctahedronGeometry(0.17),
         mat(0xc79a3b, { emissive: 0x9a741f, emissiveIntensity: 0.55 }), n, false);
+      // Phase-2 per-house dressing: stone path, flower beds, hedges,
+      // and the player's placed customization (lantern/palm/fountain)
+      var pathStone = inst(new THREE.CylinderGeometry(0.3, 0.34, 0.09, 7),
+        mat(0xb8a888), n * 5, false);
+      var flowerBed = inst(shared.boxGeo, mat(0xffffff), n * 2, false);
+      var hedge = inst(new THREE.SphereGeometry(0.42, 9, 7),
+        mat(0x3d6b2e), n * 4, false);
+      var customLamp = inst(shared.boxGeo,
+        mat(0xffd98a, { emissive: 0xffb84d,
+          emissiveIntensity: dn.lampGlow * 1.6 }), n, false);
+      var customLampPost = inst(shared.boxGeo, mat(0x4a3016), n, false);
+      var customTrunk = inst(new THREE.CylinderGeometry(0.09, 0.13, 1.7, 7),
+        mat(0x7a4a26), n, false);
+      var customFrond = inst(new THREE.ConeGeometry(0.95, 0.55, 8),
+        mat(0x4f7a35, { flatShading: true }), n, false);
+      var customFountain = inst(new THREE.CylinderGeometry(0.55, 0.68, 0.42, 14),
+        mat(0x2e8aa0, { roughness: 0.2 }), n, false);
       var plotRing = inst(new THREE.RingGeometry(2.3, 2.64, 4),
         new THREE.MeshBasicMaterial({ color: 0x6b4423, transparent: true, opacity: 0.5,
           side: THREE.DoubleSide, depthWrite: false }), 16, false);
       plotRing.receiveShadow = false;
       var color = new THREE.Color();
       var HIDE = [0, -5, 0, 0.001, 0.001, 0.001];
+      // Player customization placed in #/my-house (athar-adventures
+      // inventory) renders on the player's own house in the village.
+      var myCustom = {}, myUsername = null;
+      try {
+        var bound = JSON.parse(localStorage.getItem("myVillageHouse") || "null");
+        if (bound && bound.username) myUsername = bound.username;
+        var adv = JSON.parse(localStorage.getItem("athar-adventures-v1") || "null");
+        if (adv && adv.placed) myCustom = adv.placed;
+      } catch (e) {}
       houses.forEach(function (house, i) {
         var p = to3D(opts.housePos(house));
         var big = house.username === "nooralawwaleen";
@@ -4532,17 +4813,16 @@
         // Ladder (owner 2026-12-18 13:15): tent->hut easy (1 day),
         // then progressively harder 4/10/25. The 23 already-
         // registered houses (plot 1..23) start as بيت طيني.
-        var evoStage = house.reserved ? 0
-          : evoDays >= 25 ? 4 : evoDays >= 10 ? 3 : evoDays >= 4 ? 2
-          : evoDays >= 1 ? 1 : 0;
-        if (!house.reserved && Number(house.plot_index) >= 1 &&
-            Number(house.plot_index) <= 23)
-          evoStage = Math.max(evoStage, 2);
+        var stage10 = stage10ForHouse(house);
+        house._stage10 = stage10;
+        // old 5-stage visual bucket derived from the 10-level ladder
+        var evoStage = stage10 <= 1 ? 0 : stage10 === 2 ? 1
+          : stage10 <= 4 ? 2 : stage10 <= 6 ? 3 : 4;
         // Beit al-Noor is a palace (owner 2026-12-18 02:48
         // «خلي بيت النور قصر»): grand-house visuals + palace annex
         // below, exempt from the tent evolution ladder (its card
         // is unchanged). Finest building after mosque/monument.
-        if (big) { evoStage = 4; tier = 4; }
+        if (big) { evoStage = 4; tier = 4; stage10 = 10; }
         var isTent = evoStage === 0 && tier === 0;
         if (isTent) {
           // 8x tents (owner 2026-12-18 05:00 «كبر الخيم كمان مرة»):
@@ -4588,7 +4868,8 @@
            [accentBand,4],[cornerStone,8],[merlon,10],[awning,6],[awnPost,2],
            [signBoard,1],[roofRunner,2],[doorFrame,1],[lintel,1],[win,4],
            [winFrame,4],[beam,5],[court,2],[tower,2],[towerDome,2],
-           [garden,1],[fountain,1],[gate,3]].forEach(function (mm) {
+           [garden,1],[fountain,1],[gate,3],[pathStone,5],[flowerBed,2],
+           [hedge,4]].forEach(function (mm) {
             for (var hi = 0; hi < mm[1]; hi++) hide(mm[0], i * mm[1] + hi);
           });
           house._tentTop = tentH + 0.1;
@@ -4596,9 +4877,14 @@
         hide(tent, i); hide(tentCap, i);
         // Evolution visuals: 1 mud hut (small), 2 mud house,
         // 3 two-storey (taller + upper room), 4 grand house.
-        if (evoStage === 1) { w *= 0.82; h *= 0.82; d *= 0.82; }
-        if (evoStage === 3) { h *= 1.4; }
-        if (evoStage === 4) { w *= 1.22; h *= 1.32; d *= 1.15; isDome = true; accent = 0xc79a3b; }
+        // Ten distinct silhouettes: size/height grow every level,
+        // dome from 7 (Andalusian), gold accent from 8 (palace).
+        var grow = [0, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.16, 1.22, 1.3, 1.38][stage10];
+        w *= grow; d *= grow;
+        h *= [0, 0.8, 0.9, 0.98, 1.05, 1.3, 1.38, 1.45, 1.55, 1.65, 1.8][stage10];
+        if (stage10 >= 7) isDome = true;
+        if (stage10 >= 8) accent = 0xc79a3b;
+        if (stage10 >= 10) { mudCol = 0xf7e3ae; }
         house._p3 = { x: p.x, z: p.z, w: w, h: h, yaw: yaw };
         // stone plinth + mud-brick body
         place(plinth, i, 0, 0.09, 0, w * 1.06, 0.18, d * 1.06);
@@ -4657,7 +4943,7 @@
           roofRunner.setColorAt(i * 2, color.setHex(accent));
           place(roofRunner, i * 2 + 1, 0, top + 0.16, 0, 0.42, 0.05, d * 0.62);
           roofRunner.setColorAt(i * 2 + 1, color.setHex(accent));
-          if (evoStage >= 3 || hashStr(house.username + "#upper") > 0.62) {
+          if (stage10 >= 5 || hashStr(house.username + "#upper") > 0.62) {
             place(upper, i, -w * 0.22, top + 0.42, -d * 0.18, w * 0.44, 0.58, d * 0.46);
             upper.setColorAt(i, color.setHex(pickHex(MUD, house.username + "#upperc")));
           } else hide(upper, i);
@@ -4737,17 +5023,32 @@
         // Paid tiers (admin-activated after confirmed payment only):
         // 1 gold dome/sign, 2 tower+garden+fountain, 3 mini-palace+
         // star+carpet, 4 two towers/domes+golden gate+halo star.
-        if (tier >= 2) {
+        if (stage10 >= 4) { // بيت بحديقة: garden bed + hedges + flowers
+          place(garden, i, -w * 0.72, 0.07, face + 0.55, 0.95, 0.14, 1.15);
+          place(flowerBed, i * 2, -w * 0.72, 0.2, face + 0.3, 0.8, 0.16, 0.34);
+          flowerBed.setColorAt(i * 2, color.setHex(0xe86a8a));
+          place(flowerBed, i * 2 + 1, -w * 0.72, 0.2, face + 0.82, 0.8, 0.16, 0.34);
+          flowerBed.setColorAt(i * 2 + 1, color.setHex(0xf2c94c));
+          [[-0.95, 0.1], [-0.5, 0.1], [-0.95, 1.0], [-0.5, 1.0]].forEach(
+            function (hp, hI) {
+              place(hedge, i * 4 + hI, w * hp[0] * 0.72, 0.34,
+                face + hp[1], 1, 0.8, 1); });
+        } else {
+          hide(garden, i);
+          hide(flowerBed, i * 2); hide(flowerBed, i * 2 + 1);
+          for (var hh = 0; hh < 4; hh++) hide(hedge, i * 4 + hh);
+        }
+        if (stage10 >= 6) // دار بنافورة
+          place(fountain, i, -w * 0.72, 0.3, face + 0.55, 1.15, 1.15, 1.15);
+        else hide(fountain, i);
+        if (tier >= 2 || stage10 >= 8) {
           place(tower, i * 2, w * 0.62, 0.95, -d * 0.18, 0.62, 1.9, 0.62);
           tower.setColorAt(i * 2, color.setHex(mudCol));
           place(towerDome, i * 2, w * 0.62, 1.9, -d * 0.18, 0.36, 0.4, 0.36);
-          place(garden, i, -w * 0.72, 0.07, face + 0.55, 0.95, 0.14, 1.15);
-          place(fountain, i, -w * 0.72, 0.22, face + 0.55, 1, 1, 1);
         } else {
           hide(tower, i * 2); hide(towerDome, i * 2);
-          hide(garden, i); hide(fountain, i);
         }
-        if (tier >= 4) {
+        if (tier >= 4 || stage10 >= 9) {
           place(tower, i * 2 + 1, -w * 0.62, 0.95, -d * 0.18, 0.62, 1.9, 0.62);
           tower.setColorAt(i * 2 + 1, color.setHex(mudCol));
           place(towerDome, i * 2 + 1, -w * 0.62, 1.9, -d * 0.18, 0.36, 0.4, 0.36);
@@ -4758,7 +5059,7 @@
           hide(tower, i * 2 + 1); hide(towerDome, i * 2 + 1);
           hide(gate, i * 3); hide(gate, i * 3 + 1); hide(gate, i * 3 + 2);
         }
-        if (tier >= 3) place(carpet, i, 0, 0.035, face + 0.62, 0.62, 0.07, 1.25);
+        if (tier >= 3 || stage10 >= 7) place(carpet, i, 0, 0.035, face + 0.62, 0.62, 0.07, 1.25);
         else hide(carpet, i);
         // Free tree choice beside the house.
         if (hs.tree && hs.tree !== "none") {
@@ -4768,11 +5069,34 @@
             hs.tree === "palm" ? 0.55 : 0.95, hs.tree === "palm" ? 1.25 : 0.95);
           canopy.setColorAt(i, color.setHex(hs.tree === "palm" ? 0x4f7a35 : 0x77894e));
         } else { hide(trunk, i); hide(canopy, i); }
-        if (house.founding || tier >= 3)
+        if (house.founding || tier >= 3 || stage10 >= 10)
           place(star, i, w * 0.42, top + (isDome ? 1.05 : 0.85), d * 0.3,
-            tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1, tier >= 4 ? 1.9 : 1);
+            stage10 >= 10 ? 2.4 : tier >= 4 ? 1.9 : 1,
+            stage10 >= 10 ? 2.4 : tier >= 4 ? 1.9 : 1,
+            stage10 >= 10 ? 2.4 : tier >= 4 ? 1.9 : 1);
         else hide(star, i);
         }
+        // Phase-2 stone path from door to street (all house levels;
+        // tents keep their stepping stones) + placed customization.
+        if (!isTent) {
+          for (var ps = 0; ps < 5; ps++)
+            place(pathStone, i * 5 + ps, (ps % 2 ? 0.24 : -0.24), 0.16,
+              face + 0.75 + ps * 0.52, 1.15, 1, 1.15);
+        }
+        var placedItems = (myUsername && house.username === myUsername)
+          ? myCustom : (hs.placed || {});
+        var frontZ = isTent ? 3.1 : face + 1.15;
+        if (placedItems.lantern) {
+          place(customLampPost, i, 1.55, 0.95, frontZ, 0.11, 1.9, 0.11);
+          place(customLamp, i, 1.55, 2.12, frontZ, 0.46, 0.62, 0.46);
+        } else { hide(customLampPost, i); hide(customLamp, i); }
+        if (placedItems.tree) {
+          place(customTrunk, i, -2.15, 0.85, frontZ - 0.25, 1.35, 1.35, 1.35);
+          place(customFrond, i, -2.15, 2.35, frontZ - 0.25, 1.5, 1.5, 1.5);
+        } else { hide(customTrunk, i); hide(customFrond, i); }
+        if (placedItems.fountain) {
+          place(customFountain, i, 2.35, 0.32, frontZ + 0.55, 1.5, 1.5, 1.5);
+        } else hide(customFountain, i);
         // name label — always visible (user request), faded only when huge
         var isSel = selected && selected.username === house.username;
         var sp = labelSprite(house, isSel);
@@ -4876,7 +5200,9 @@
        cornerStone, merlon, awning, awnPost, doorLamp, lampCap, stepStone,
        pot, signBoard, roofRunner, door, doorFrame, lintel,
        win, winFrame, beam, court, star, plotRing, tower, towerDome, garden,
-       fountain, carpet, gate, trunk, canopy, tent, tentCap].forEach(function (m) {
+       fountain, carpet, gate, trunk, canopy, tent, tentCap, pathStone,
+       flowerBed, hedge, customLamp, customLampPost, customTrunk,
+       customFrond, customFountain].forEach(function (m) {
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       });
@@ -5077,6 +5403,7 @@
           0.35 + Math.abs(Math.sin(now / 1400)) * 0.35 * dn.daylight;
       updateWalkers(now);
       updateVillageLife(t, 0.016);
+      updatePhase2(t);
       updateCityVisibility();
       updateHouseNumbers(now);
       // shadow camera follows the view target (depth everywhere,
@@ -5449,7 +5776,8 @@
           visibleChunks: cityChunks.filter(function (c) {
             return c.body.visible; }).length,
           radius: cam.radius, qualityTier: qualityTier,
-          river: shared.riverCounts || null };
+          river: shared.riverCounts || null,
+          phase2: shared.phase2Counts || null };
       },
       camState: function () {
         return { theta: cam.theta, phi: cam.phi, radius: cam.radius,
@@ -5508,6 +5836,8 @@
     CITY: CITY,
     to3D: to3D,
     dayNightAt: dayNightAt,
+    stage10ForHouse: stage10ForHouse, STAGE10_DAYS: STAGE10_DAYS,
+    STAGE10_AR: STAGE10_AR,
     _test: { hashStr: hashStr, makeLabelTexture: makeLabelTexture, webglOk: webglOk,
       dayNightAt: dayNightAt, mixHex: mixHex }
   };

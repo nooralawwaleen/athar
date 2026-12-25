@@ -4460,6 +4460,25 @@
       lvl = Math.max(lvl, 2);
     return Math.min(4, lvl);
   }
+  // Phase-2 ten-level ladder for the 2D fallback (same thresholds as
+  // village3d stage10ForHouse / athar-adventures STAGES10).
+  function houseStage10(house) {
+    if (!house) return 1;
+    if (house.username === "nooralawwaleen") return 10;
+    if (house.reserved) return 1;
+    var part = houseParticipationDays(house);
+    var days = part ? part.days : 0, stage = 1;
+    [0,1,4,7,10,16,25,40,60,90].forEach(function (need, i) {
+      if (days >= need) stage = Math.max(stage, i + 1); });
+    var plot = Number(house.plot_index) || 0;
+    if (plot >= 1 && plot <= 23) stage = Math.max(stage, 3);
+    var tier = Math.max(0, Math.min(4, Number(house.style_tier) || 0));
+    if (tier >= 1) stage = Math.max(stage, 6);
+    if (tier >= 2) stage = Math.max(stage, 7);
+    if (tier >= 3) stage = Math.max(stage, 8);
+    if (tier >= 4) stage = Math.max(stage, 9);
+    return Math.min(10, stage);
+  }
   function houseParticipationDays(house) {
     if (house && villageParticipation[house.username] != null)
       return { days: villageParticipation[house.username], source: "server" };
@@ -9550,7 +9569,9 @@ claimVillageHouse($("#villageClaimInput").value);
   function drawHouse(ctx, house, time) {
     var pos = housePos(house), x = pos.x, y = pos.y;
     var big = house.username === "nooralawwaleen";
-    var w = big ? 300 : (62 + hashStr(house.username + "#w") * 14) * 3.2;
+    var stage10 = houseStage10(house);
+    var w = big ? 300 : (62 + hashStr(house.username + "#w") * 14) * 3.2 *
+      [0,0.8,0.9,0.95,1,1.05,1.1,1.16,1.22,1.3,1.38][stage10];
     var h = w * 0.78, skew = w * 0.18, lift = w * 0.2;
     var walls = ["#c97b3d", "#cf7f2a", "#a85424", "#be6e33"];
     var wall = walls[Math.floor(hashStr(house.username) * walls.length)];
@@ -9558,8 +9579,8 @@ claimVillageHouse($("#villageClaimInput").value);
     var wallMap = { sand: "#d9a45c", cream: "#efdfba", rose: "#c98a6b",
       olive: "#9aa05e", clay: "#a85424" };
     if (wallMap[hs.wall]) wall = wallMap[hs.wall];
-    var dome = hs.roof ? hs.roof === "dome"
-      : hashStr(house.username + "#d") > 0.55 || big;
+    var dome = stage10 >= 7 || (hs.roof ? hs.roof === "dome"
+      : hashStr(house.username + "#d") > 0.55 || big);
     if (tier >= 3) { // red carpet
       ctx.fillStyle = "#9b2c2c";
       ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y);
@@ -9723,6 +9744,59 @@ claimVillageHouse($("#villageClaimInput").value);
       ctx.strokeStyle = "rgba(107,63,36,0.5)"; ctx.lineWidth = 1.4; ctx.stroke();
     });
     ctx.restore();
+    // Phase-2 dressing in 2D: stone path, garden+flowers (4+),
+    // fountain (6+), door lanterns (3+, glow at night), and the
+    // player's placed customization on their own house.
+    ctx.fillStyle = "#b8a888";
+    for (var ps2 = 0; ps2 < 4; ps2++) {
+      ellipse(ctx, x + (ps2 % 2 ? 14 : -14), y + 16 + ps2 * 22, 20, 8); ctx.fill();
+    }
+    if (stage10 >= 4) {
+      ctx.fillStyle = "#4a7a35";
+      ellipse(ctx, x - w * 0.72, y + 8, 52, 20); ctx.fill();
+      ["#e86a8a", "#f2c94c", "#e8e0f0"].forEach(function (fc, fi) {
+        ctx.fillStyle = fc;
+        ctx.beginPath(); ctx.arc(x - w * 0.72 - 26 + fi * 26, y + 2, 7, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    if (stage10 >= 6) {
+      ctx.fillStyle = "#2e8aa0";
+      ellipse(ctx, x - w * 0.72, y + 10, 34, 13); ctx.fill();
+      ctx.fillStyle = "rgba(191,232,242,0.85)";
+      ctx.beginPath(); ctx.moveTo(x - w * 0.72 - 9, y + 8);
+      ctx.lineTo(x - w * 0.72, y - 34); ctx.lineTo(x - w * 0.72 + 9, y + 8);
+      ctx.closePath(); ctx.fill();
+    }
+    if (stage10 >= 3) {
+      [-1, 1].forEach(function (sgn) {
+        ctx.fillStyle = "#ffd98a";
+        ctx.beginPath(); ctx.arc(x + sgn * w * 0.24, y - h * 0.52, 8, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    try {
+      var bound2 = JSON.parse(localStorage.getItem("myVillageHouse") || "null");
+      var adv2 = JSON.parse(localStorage.getItem("athar-adventures-v1") || "null");
+      if (bound2 && adv2 && adv2.placed && bound2.username === house.username) {
+        if (adv2.placed.lantern) {
+          ctx.strokeStyle = "#4a3016"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x + w * 0.62, y + 14);
+          ctx.lineTo(x + w * 0.62, y - 74); ctx.stroke();
+          ctx.fillStyle = "#ffd98a";
+          ctx.beginPath(); ctx.arc(x + w * 0.62, y - 86, 13, 0, Math.PI * 2); ctx.fill();
+        }
+        if (adv2.placed.tree) {
+          ctx.strokeStyle = "#7a4a26"; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(x - w * 0.85, y + 14);
+          ctx.lineTo(x - w * 0.85, y - 66); ctx.stroke();
+          ctx.fillStyle = "#4f7a35";
+          ctx.beginPath(); ctx.arc(x - w * 0.85, y - 86, 30, 0, Math.PI * 2); ctx.fill();
+        }
+        if (adv2.placed.fountain) {
+          ctx.fillStyle = "#2e8aa0";
+          ellipse(ctx, x + w * 0.85, y + 16, 36, 14); ctx.fill();
+        }
+      }
+    } catch (e) {}
     if (house.country_code && flagEmoji(house.country_code)) {
       var fx = x - w * 0.34, fy = y - h - lift - (dome ? w * 0.3 : 6);
       ctx.strokeStyle = "#6B3F24"; ctx.lineWidth = 3.4;
