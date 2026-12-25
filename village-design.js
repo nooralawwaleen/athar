@@ -63,7 +63,37 @@
       choices.append(b);
     });
     const note=document.createElement('small');note.textContent=en?'Progress is saved on this device only.':'يُحفظ الإنجاز على هذا الجهاز فقط.';
-    daily.append(h,p,choices,status,note);
+    const treasure = document.createElement('div');
+    treasure.className = 'v-daily-treasure';
+    const rewards = [
+      ['ختم الرحالة','Traveler seal'],['مخطوطة بغداد','Baghdad manuscript'],
+      ['فانوس دمشق','Damascus lantern'],['ريشة المؤرخ','Historian quill'],
+      ['زخرفة القاهرة','Cairo ornament'],['بوصلة الرحالة','Traveler compass'],
+      ['بلاطة الأندلس','Andalusian tile']
+    ];
+    const rewardIndex = questions.indexOf(q);
+    const rewardKey = 'athar.dailySouvenirs.v1';
+    let collected = [];
+    try { const raw = JSON.parse(localStorage.getItem(rewardKey) || '[]');
+      if(Array.isArray(raw)) collected = raw.filter(n=>Number.isInteger(n)&&n>=0&&n<rewards.length);
+    } catch(e) {}
+    const claim = document.createElement('button'); claim.type='button';
+    claim.disabled = !done || collected.includes(rewardIndex);
+    claim.textContent = collected.includes(rewardIndex) ? (en?'Souvenir collected':'تم جمع التذكار') : (en?'Open treasure chest':'افتح صندوق الكنوز');
+    claim.onclick = () => {
+      if(!done || collected.includes(rewardIndex)) return;
+      try { localStorage.setItem(rewardKey,JSON.stringify([...new Set([...collected,rewardIndex])])); }
+      catch(e) { status.textContent=en?'Storage unavailable.':'تعذر حفظ التذكار على الجهاز.';return; }
+      renderDaily();
+    };
+    const collection = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent=(en?'My souvenirs':'مقتنياتي')+' ('+new Set(collected).size+'/'+rewards.length+')';
+    collection.append(summary);
+    const items=document.createElement('ul');
+    rewards.forEach((reward,i)=>{const li=document.createElement('li');li.textContent=(collected.includes(i)?'✓ ':'◇ ')+reward[en?1:0];items.append(li);});
+    collection.append(items); treasure.append(claim,collection);
+    daily.append(h,p,choices,status,treasure,note);
   }
   renderDaily();
   new MutationObserver(renderDaily).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
