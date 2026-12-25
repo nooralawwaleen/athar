@@ -93,6 +93,34 @@
     const items=document.createElement('ul');
     rewards.forEach((reward,i)=>{const li=document.createElement('li');li.textContent=(collected.includes(i)?'✓ ':'◇ ')+reward[en?1:0];items.append(li);});
     collection.append(items); treasure.append(claim,collection);
+    const library=document.createElement('details');library.className='v-wisdom';
+    const libraryTitle=document.createElement('summary');libraryTitle.textContent=en?'House of Wisdom — my library':'بيت الحكمة — مكتبتي';
+    library.append(libraryTitle);
+    const manuscripts=[
+      ['بيت الحكمة','House of Wisdom','ازدهرت حركة الترجمة والبحث في بغداد في العصر العباسي.','Translation and scholarship flourished in Abbasid Baghdad.'],
+      ['دمشق الأموية','Umayyad Damascus','كانت دمشق عاصمة الدولة الأموية بين عامي 661 و750م.','Damascus was the Umayyad capital from 661 to 750 CE.'],
+      ['ابن خلدون','Ibn Khaldun','تناولت المقدمة العمران البشري وأحوال المجتمعات والدول.','The Muqaddimah examined human society and the rise and fall of states.'],
+      ['الجامع الأزهر','Al-Azhar','أُسس الجامع الأزهر في القاهرة في العصر الفاطمي.','Al-Azhar Mosque was founded in Cairo during the Fatimid period.'],
+      ['ابن بطوطة','Ibn Battuta','دوّن أخبار رحلاته الواسعة في كتاب يعرف بالرحلة.','His extensive travels were recorded in a work known as the Rihla.'],
+      ['قصر الحمراء','Alhambra','يضم قصر الحمراء في غرناطة عمارة وزخارف من العصر النصري.','The Alhambra in Granada preserves Nasrid architecture and decoration.'],
+      ['الخوارزمي','Al-Khwarizmi','أسهم كتابه في الجبر والمقابلة في تطور علم الجبر.','His treatise on algebra contributed to the development of the discipline.']
+    ];
+    const readKey='athar.manuscriptsRead.v1';
+    let read=[];
+    try{const raw=JSON.parse(localStorage.getItem(readKey)||'[]');if(Array.isArray(raw))read=raw.filter(n=>Number.isInteger(n)&&n>=0&&n<manuscripts.length);}catch(e){}
+    const count=document.createElement('p');
+    const updateCount=()=>{count.textContent=(en?'Read manuscripts: ':'المخطوطات المقروءة: ')+new Set(read).size+'/'+manuscripts.length;};
+    updateCount();library.append(count);
+    manuscripts.forEach((m,i)=>{
+      const entry=document.createElement('details');entry.className='v-manuscript';
+      const heading=document.createElement('summary');heading.textContent=(read.includes(i)?'✓ ':'◇ ')+m[en?1:0];
+      const body=document.createElement('p');body.textContent=m[en?3:2];
+      const mark=document.createElement('button');mark.type='button';mark.disabled=read.includes(i);
+      mark.textContent=mark.disabled?(en?'Read':'تمت القراءة'):(en?'Mark as read':'تمت القراءة');
+      mark.onclick=()=>{if(read.includes(i))return;const next=[...read,i];try{localStorage.setItem(readKey,JSON.stringify(next));}catch(e){status.textContent=en?'Storage unavailable.':'تعذر حفظ القراءة على الجهاز.';return;}read=next;heading.textContent='✓ '+m[en?1:0];mark.disabled=true;updateCount();};
+      entry.append(heading,body,mark);library.append(entry);
+    });
+    treasure.append(library);
     daily.append(h,p,choices,status,treasure,note);
   }
   renderDaily();
