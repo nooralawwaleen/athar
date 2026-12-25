@@ -1,0 +1,77 @@
+/* The panorama is decorative. The village canvas and camera remain live. */
+#home .hero, #village .village-simple-head {
+  background:linear-gradient(270deg,#082e2b 2%,#082e2bf5 30%,#082e2bb8 54%,transparent 90%),
+    url(athar-panorama.webp) center 46% / cover;
+  color:#fff9e7;border:1px solid #be9648;box-shadow:0 10px 28px #35170021;
+  padding:clamp(18px,3vw,32px);border-radius:24px;
+}
+#home .hero :is(h1,.tagline,.guest-note),#village .village-simple-top h2,
+#village .village-how-line {color:#fff9e7;text-shadow:0 1px 5px #052421}
+#home .hero-badge {background:#092f2d;color:#ffe1a0;border:1px solid #d9ad64}
+#home .hero-logo {display:none}
+#home .hero-cta {max-width:490px;gap:9px}
+#home .hero-cta .btn.big {flex:1.4 1 0;width:auto}
+#home .village-link {flex:1 1 0}
+#home .guest-note {flex-basis:100%;text-align:start}
+#home .village-link,.v-guide,#vPlaces button {
+  font:inherit;font-weight:700;cursor:pointer;background:#113e38;color:#fff6db;
+  border:1px solid #d8b36b;border-radius:14px;min-height:48px;
+  display:flex;align-items:center;justify-content:center;padding:8px 16px;text-align:center;
+}
+#home .hero #startBtn,#village #villagePrimaryBtn,#vPlaces .v-light .on {
+  background:linear-gradient(#ffe29b,#edb953);color:#352309;border:1px solid #ffe2a6;
+  text-shadow:none;border-radius:14px;
+}
+.home-tiles.home-hubs,.hub-tiles {gap:12px}
+.home-hubs .home-tile,.hub-tiles .home-tile {
+  min-width:0;overflow-wrap:anywhere;padding:16px 8px;gap:5px;
+  border:1px solid #ad844852;box-shadow:0 5px 14px #46230b0a;
+}
+.home-hubs .home-tile-ic,.hub-tiles .home-tile-ic {
+  display:grid;place-items:center;background:#f5e8c9;border:1px solid #c8a34e66;
+  border-radius:17px;width:48px;height:48px;font-size:25px;
+}
+.home-hubs .home-tile:nth-child(2) .home-tile-ic {background:#d5e7de}
+.home-hubs .home-tile:nth-child(3) .home-tile-ic {background:#e6e4f2}
+#village .village-simple-head {border-radius:22px 22px 0 0;background-position:center 43%}
+#village .village-how-line {max-width:570px;line-height:1.6}
+#village .village-simple-pill:empty {display:none}
+.v-actions {display:grid;grid-template-columns:1.3fr 1fr;gap:10px;max-width:520px}
+#village #villagePrimaryBtn,.v-guide {min-height:50px;font-size:16px;padding:9px;min-width:0}
+#villageLandmarks .village-landmark {background:#092f2df5;color:#fff6df;border:1px solid #deb66e;border-radius:16px}
+#vPlaces {width:min(520px,94vw);max-height:88dvh;overflow:auto;padding:16px;
+  border-radius:24px;background:#fff8e6;color:#123c35;border:2px solid #d8b36b;
+  box-shadow:0 20px 60px #09191566}
+#vPlaces::backdrop {background:#041d1bc4}
+#vPlaces form {display:flex;align-items:center;justify-content:space-between}
+#vPlaces form h2 {color:#123c35;margin:0}
+#vPlaces form button {font-size:24px;line-height:1;padding:0;width:46px}
+.v-view {height:clamp(90px,22dvh,185px);background:url(athar-panorama.webp) center 47% / cover;border-radius:16px;margin:12px 0}
+#vPlaces:has([data-dn-mode="night"].on) .v-view {background-color:#415887;background-blend-mode:multiply}
+#vPlaces:has([data-dn-mode="sunset"].on) .v-view {filter:sepia(.45) saturate(1.8)}
+.v-grid,.v-light {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v-light {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
+#vPlaces button {padding:7px 3px;font-size:15px}
+#vPlaces .v-light button {font-size:13px;overflow-wrap:anywhere}
+:is(.home-tile,.v-guide,.village-link,#vPlaces button,.village-landmark):focus-visible {outline:3px solid #178be0;outline-offset:2px}
+@media (hover:hover) {
+  :is(.home-tile,.v-guide,.village-link,#vPlaces button,.village-landmark):hover {box-shadow:0 0 0 2px #dbad55;transform:translateY(-2px)}
+}
+@media(max-width:720px){
+  #home .hero,#village .village-simple-head {
+    background:linear-gradient(0deg,#082e2b 5%,#082e2bec 58%,#082e2b16 96%),
+      url(athar-panorama.webp) center 36% / cover;padding:70px 14px 15px;
+  }
+  #home .hero-cta .btn.big,#home .village-link {font-size:14px;padding:9px 8px}
+  #home .guest-note{text-align:center}
+  .home-tiles.home-hubs {gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .home-hubs .home-tile {padding:12px 3px}
+  .home-hubs .home-tile small {font-size:12px;line-height:1.6;white-space:normal}
+  #village .village-how-line {font-size:14px}
+  #village .village-simple-pill {white-space:normal;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-tile,.v-guide,.village-link,#vPlaces button,.village-landmark {transition:none!important;transform:none!important}
+}
+#vPlaces button svg,.v-guide svg,#home .village-link svg {color:inherit;flex-shrink:0}
+#vPlaces button,.v-guide {gap:5px}
