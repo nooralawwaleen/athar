@@ -1381,11 +1381,22 @@
       var streetMat = new THREE.MeshStandardMaterial({
         color: 0x5e3d1c, roughness: 1,
         polygonOffset: true, polygonOffsetFactor: -3 });
+      var streetEdgeMat = new THREE.MeshStandardMaterial({
+        color: 0xa17a49, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 });
       function street(x, z, w, len, vertical) {
         var m = new THREE.Mesh(new THREE.PlaneGeometry(
           vertical ? w : len, vertical ? len : w), streetMat);
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.12, z); m.renderOrder = 2;
         m.receiveShadow = true; scene.add(m);
+        // Painted earth shoulders stay inside the existing road footprint.
+        var edge = new THREE.Mesh(new THREE.PlaneGeometry(
+          vertical ? 0.16 : len, vertical ? len : 0.16), streetEdgeMat);
+        edge.rotation.x = -Math.PI / 2;
+        edge.position.set(x + (vertical ? w/2-0.08 : 0), 0.125, z + (vertical ? 0 : w/2-0.08));
+        edge.receiveShadow = true; scene.add(edge);
+        var opposite = edge.clone();
+        opposite.position.set(x - (vertical ? w/2-0.08 : 0), 0.125, z - (vertical ? 0 : w/2-0.08));
+        scene.add(opposite);
       }
       var GSX = 544 / WORLD_SCALE, GSZ = 480 / WORLD_SCALE; // 8x-tent plot pitch
       opts.districts.forEach(function (d) {
