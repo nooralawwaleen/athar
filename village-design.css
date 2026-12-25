@@ -87,3 +87,19 @@
 #village .village-map-wrap{border:1px solid #be9648;box-shadow:0 12px 30px #102e2b26}
 @media(hover:hover){.v-shortcuts button:hover{background:#315e50;border-color:#ffe2a6}}
 @media(max-width:380px){.v-shortcuts{gap:4px;padding:6px}.v-shortcuts button span:last-child{font-size:11px}}
+
+/* Lightweight illustrative house preview; no external assets or network. */
+.v-house-preview{background:#123b35;color:#fff1d0;border:1px solid #c7a361;border-radius:16px;padding:12px;margin:12px 0;text-align:center}
+.v-house-preview small{display:block;color:#f1dfbb;line-height:1.5}
+.v-house-art{position:relative;overflow:hidden;height:150px;margin:8px auto;border-radius:12px;background:linear-gradient(#a9c6c2 0%,#f2d9a3 72%,#c6a575 73%);max-width:420px}
+.v-house-sun{position:absolute;top:15px;inset-inline-end:20px;width:34px;height:34px;background:#ffe6a1;border-radius:50%}
+.v-house-wall{position:absolute;left:25%;bottom:20px;width:50%;height:62px;background:var(--house-wall);border:2px solid #98724a;border-bottom:5px solid #9c784d;display:flex;align-items:flex-end;justify-content:space-evenly;box-shadow:8px 5px 0 #71553733}
+.v-house-wall b{width:22%;height:80%;border-radius:50% 50% 0 0;background:var(--house-door);border:2px solid #8a6946}
+.v-house-wall i{width:15%;height:38%;align-self:center;background:#eebd65;border:3px solid #8a6946;border-radius:50% 50% 0 0}
+.v-house-roof{position:absolute;left:23%;bottom:80px;width:54%;height:10px;background:#9a7448;border:2px solid #785a39}
+.v-house-art[data-roof="dome"] .v-house-roof:before{content:"";position:absolute;bottom:6px;left:25%;width:50%;height:38px;border-radius:50% 50% 8% 8%;background:var(--house-wall);border:2px solid #98724a}
+.v-house-tree{position:absolute;bottom:19px;left:83%;height:58px;width:7px;background:#765134;border-radius:4px}
+.v-house-tree i{position:absolute;top:-9px;left:-18px;width:43px;height:28px;border-radius:50%;background:#527444}
+.v-house-art[data-tree="palm"] .v-house-tree i{clip-path:polygon(50% 30%,0 0,23% 48%,0 65%,38% 58%,50% 100%,62% 58%,100% 65%,77% 48%,100% 0)}
+.v-house-art[data-tree="none"] .v-house-tree{display:none}
+#village .house-style-grid select{min-height:44px;width:100%;border-radius:10px}
