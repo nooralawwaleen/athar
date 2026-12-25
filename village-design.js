@@ -28,7 +28,15 @@
   // Daily knowledge challenge: local-only, never grants account currency.
   const daily = document.createElement('section');
   daily.className = 'v-daily';
-  shortcuts.after(daily);
+  // Keep the village map first; learning activities live in a collapsible hub below it.
+  const journeyDrawer=document.createElement('details');
+  journeyDrawer.className='v-journey-drawer';
+  const journeyHeading=document.createElement('summary');
+  journeyDrawer.append(journeyHeading,daily);
+  map.after(journeyDrawer);
+  function translateDrawer(){journeyHeading.textContent=english()?'My Athar journey — activities and collection':'رحلتي في أَثَر — الأنشطة والمقتنيات';}
+  translateDrawer();
+  new MutationObserver(translateDrawer).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   const questions = [
     ['أين تأسس بيت الحكمة العباسي؟','Where was the Abbasid House of Wisdom established?',['بغداد','دمشق','القاهرة'],['Baghdad','Damascus','Cairo'],0],
     ['ما المدينة التي كانت عاصمة الدولة الأموية؟','Which city was the Umayyad capital?',['المدينة','دمشق','بغداد'],['Medina','Damascus','Baghdad'],1],
