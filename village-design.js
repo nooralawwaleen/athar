@@ -38,7 +38,7 @@
       button.disabled = target.disabled;
       button.onclick = () => {
         panel.close();
-        map.scrollIntoView({block:'center',behavior:'instant'});
+        map.scrollIntoView({block:'center',behavior:'auto'});
         target.click();
       };
       grid.append(button);
@@ -46,12 +46,12 @@
   }
   open.onclick = () => {
     populate();
-    panel.showModal();
+    if (!panel.open) panel.showModal();
   };
   const observer = new MutationObserver(populate);
   panel.addEventListener('close', () => observer.disconnect());
   open.addEventListener('click', () =>
-    observer.observe(rail, {childList:true}));
+    observer.observe(rail, {childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled']}));
   // Preview only: the existing owner-only save flow remains authoritative.
   const sheet = document.getElementById('villageSheet');
   function housePreview() {
