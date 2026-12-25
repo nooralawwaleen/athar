@@ -79,3 +79,16 @@ main .section .card h3{line-height:1.4;margin-bottom:10px}
 main .section :is(input,select,textarea){max-width:100%;font-family:inherit}
 main .section table{table-layout:auto;overflow-wrap:anywhere}
 @media(max-width:600px){main #home .home-hubs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}main #home .home-hubs .home-tile{padding:10px 5px;min-height:100px}main #home .home-hubs small{font-size:11px;line-height:1.4}main .hub-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main .hub-tiles .home-tile{min-height:105px;padding:12px}main .section .tabs{flex-wrap:wrap}main .section .card{padding:14px}}
+
+.athar-skip{position:fixed;inset-inline-start:12px;top:8px;z-index:1000;transform:translateY(-160%);padding:12px 18px;border-radius:10px;background:#182c42;color:#fff}.athar-skip:focus{transform:none}
+main>.page{scroll-margin-top:90px}
+main .hub-tiles .home-tile{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:start;gap:6px}
+main .hub-tiles .home-tile small{line-height:1.5;opacity:.85}
+main .hub-tiles .home-tile .home-tile-ic{font-size:28px;line-height:1.2}
+main .section .card :is(p,li){max-width:78ch}
+main .section .card :is(h3,h4){overflow-wrap:anywhere}
+main .section .options{gap:10px}
+main .section .option{text-align:start;white-space:normal;overflow-wrap:anywhere}
+main .section .btn{white-space:normal}
+main .section .card:focus-within{border-color:#417b80}
+@media(max-width:760px){.bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}main .hub-tiles .home-tile .home-tile-ic{font-size:24px}main .section .option{padding:12px}main .section .card :is(p,li){line-height:1.65}}
