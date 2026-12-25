@@ -103,3 +103,5 @@
 .v-house-art[data-tree="palm"] .v-house-tree i{clip-path:polygon(50% 30%,0 0,23% 48%,0 65%,38% 58%,50% 100%,62% 58%,100% 65%,77% 48%,100% 0)}
 .v-house-art[data-tree="none"] .v-house-tree{display:none}
 #village .house-style-grid select{min-height:44px;width:100%;border-radius:10px}
+
+.v-daily{margin:12px 0;padding:16px;border:1px solid #b99a58;border-radius:14px;background:#173e36;color:#fff5dc;display:grid;gap:9px}.v-daily h3,.v-daily p{margin:0}.v-daily h3{color:#f3d18a;font-size:1.1rem}.v-daily small{color:#e2d6b9}.v-daily-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.v-daily-choices button{min-height:44px;white-space:normal;padding:8px;border:1px solid #c7a65f;border-radius:9px;background:#f7ebcf;color:#173e36;font:inherit;cursor:pointer}.v-daily-choices button:disabled{opacity:.65;cursor:default}.v-daily-choices button:focus-visible{outline:3px solid #fff;outline-offset:2px}@media(max-width:420px){.v-daily-choices{grid-template-columns:1fr}}
