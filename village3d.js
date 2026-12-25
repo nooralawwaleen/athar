@@ -1014,7 +1014,7 @@
         fromT: cam.target.clone(), toT: target.clone(),
         fromR: cam.radius, toR: Math.min(1040, Math.max(9, radius || cam.radius)),
         fromP: cam.phi, toP: phiForRadius(radius || cam.radius),
-        fromTh: cam.theta, start: performance.now(), dur: 1150
+        fromTh: cam.theta, start: performance.now(), dur: reducedMotion ? 1 : 1150
       };
       goalRadius = fly.toR;
       lastInteract = performance.now();
@@ -2438,6 +2438,7 @@
       });
       scene.add(streetSignGroup);
     }
+    var caravanTravel = 0;
     function updateVillageLife(t, dt) {
       var mood = dn.mood || "day";
       var activity = mood === "fajr" ? 0.35 : mood === "dhuhr" ? 1.5
@@ -2469,13 +2470,14 @@
         if (treasureTent.visible && !reducedMotion)
           treasureTent.rotation.y = Math.sin(t * 0.7) * 0.05;
       }
-      if (caravan.length && !reducedMotion) {
+      if (caravan.length) {
+        if (!reducedMotion && !document.hidden) caravanTravel += Math.max(0, Math.min(0.1, dt || 0)) * 0.012 * activity;
         caravan.forEach(function (c, i) {
-          var pos = caravanPos(t * 0.012 * activity - i * 0.045);
-          c.position.set(pos.x, Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
+          var pos = caravanPos(caravanTravel - i * 0.045);
+          c.position.set(pos.x, reducedMotion ? 0 : Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
           c.rotation.y = pos.yaw;
           c.userData.legs.forEach(function (leg, li) {
-            leg.rotation.z = Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
+            leg.rotation.z = reducedMotion ? 0 : Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
           });
         });
       }
@@ -3076,7 +3078,7 @@
     var walkerDummy = null, lastWalkerAt = 0;
     function updateWalkers(now, force) {
       if (!walkerMeshes) return;
-      var dt = lastWalkerAt ? (now - lastWalkerAt) / 1000 : 0;
+      var dt = lastWalkerAt ? Math.max(0, Math.min(0.1, (now - lastWalkerAt) / 1000)) : 0;
       lastWalkerAt = now;
       if (!reducedMotion && !document.hidden) {
         stepWalkers(walkers, dt);
@@ -3105,7 +3107,8 @@
       walkers.forEach(function (w, i) {
         var show = i < capN;
         var p = to3D(w), d = DIRS[w.dir];
-        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06;
+        var gait = 0.8 + hashStr('walker-gait-' + i) * 0.4;
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06 * gait;
         var ox = d[1] * w.side / WORLD_SCALE, oz = d[0] * w.side / WORLD_SCALE;
         var yaw = Math.atan2(d[0], d[1]);
         walkerDummy.rotation.set(0, yaw, 0);
@@ -3124,7 +3127,7 @@
         walkerMeshes.shadow.setMatrixAt(i, walkerDummy.matrix);
         for (var a = 0; a < 2; a++) {
           var sgn = a ? 1 : -1;
-          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8;
+          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8 * gait;
           walkerDummy.position.set(
             p.x + ox + d[1] * sgn * 0.48, 1.09 + bob, p.z + oz + d[0] * sgn * 0.48);
           walkerDummy.rotation.set(swing, yaw, sgn * 0.22);
@@ -4302,6 +4305,12 @@
             new THREE.MeshBasicMaterial({ color: 0xbfe8f2, transparent: true,
               opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
           jet2.position.y = 1.55; garden.add(jet2); phase2Jets.push(jet2);
+          // Low garden seating within the existing lawn footprint.
+          [-1,1].forEach(function(side){
+            box(1.1,0.18,0.42,mat(0x9a7144),side*1.9,0.36,0,garden);
+            box(0.14,0.28,0.36,mat(0x775333),side*1.9-0.36,0.19,0,garden);
+            box(0.14,0.28,0.36,mat(0x775333),side*1.9+0.36,0.19,0,garden);
+          });
           buildPalm(gp[0] - 2.6, gp[1] - 2.6, 0.9);
           buildPalm(gp[0] + 2.6, gp[1] + 2.6, 0.9);
         });
@@ -4330,6 +4339,7 @@
       phase2Jets.forEach(function (jet, i) {
         var k = 1 + Math.sin(t * 3.2 + i * 1.7) * 0.14;
         jet.scale.set(k, 1 + Math.sin(t * 4.1 + i) * 0.1, k);
+        jet.material.opacity = 0.48 + 0.12 * Math.sin(t * 2.4 + i);
       });
       phase2Boats.forEach(function (boat) {
         var u = (t * boat.userData.speed + boat.userData.off) % 1;
@@ -5350,10 +5360,11 @@
       if (!renderer) return;
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
-        QUALITY_TIERS[qualityTier].pr));
+        QUALITY_TIERS[qualityTier].pr, w < 600 ? 1.5 : Infinity));
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
+    var lastLifeFrame = 0;
     function frame(now) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
@@ -5492,7 +5503,8 @@
         shared.riverReflMat.opacity = reducedMotion ? 0.4 :
           0.35 + Math.abs(Math.sin(now / 1400)) * 0.35 * dn.daylight;
       updateWalkers(now);
-      updateVillageLife(t, 0.016);
+      updateVillageLife(t, lastLifeFrame ? Math.min(0.1, (now-lastLifeFrame)/1000) : 0);
+      lastLifeFrame = now;
       updatePhase2(t);
       updateCityVisibility();
       updateHouseNumbers(now);
