@@ -4432,9 +4432,9 @@
       // Open-world identity (2026-12-16): saturated mud walls
       // (MUD d29a58/c78a4a/dda763/bf7f42/d8a55e in the texture,
       // light warm tints here), accent band + merlons, stepped dome.
-      var MUD = [0xf2d492, 0xe8bc72, 0xf7e3ae, 0xe0a85e, 0xf0d8a0, 0xdca868];
+      var MUD = [0xe8c58c, 0xd8aa70, 0xf5e3bc, 0xc78d62, 0xe9d4a6, 0xd4b18a];
       var MUDROOF = [0x9a7448, 0x8a653a, 0xa87f4c, 0x7a5630];
-      var ACCENTS = [0x177e70, 0xb3402e, 0xc98f2e, 0x2e5f8a, 0x7a4a6b, 0x14665a];
+      var ACCENTS = [0x176b61, 0x9c4937, 0xb98a42, 0x345c83, 0x72566d, 0x47734e];
       function pickHex(list, key) {
         return list[Math.floor(hashStr(key) * list.length) % list.length];
       }
@@ -4552,7 +4552,7 @@
           place(plinth, i, 0, 0.06, 0, tw * 1.12, 0.12, td * 1.12);
           place(tent, i, 0, tentH / 2 + 0.1, 0, tw, tentH, td);
           tent.setColorAt(i, color.setHex(big ? 0xd9962e :
-            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][i % 4]));
+            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][Math.floor(hashStr(house.username + "#tent") * 4) % 4]));
           place(tentCap, i, 0, tentH * 0.82 + 0.1, 0,
             tw * 0.4, tentH * 0.38, td * 0.4);
           tentCap.setColorAt(i, color.setHex(accent));
@@ -4561,8 +4561,9 @@
           dummy.rotation.set(-0.52, 0, 0);
           dummy.scale.set(1.92, 2.88, 1); dummy.updateMatrix();
           door.setMatrixAt(i, dummy.matrix);
-          door.setColorAt(i, color.setHex(0x5d3d1e));
+          door.setColorAt(i, color.setHex(({brown:0x5e3a1e,teal:0x174f4a,olive:0x4c5e28,maroon:0x6e2434})[hs.door] || 0x5d3d1e));
           place(carpet, i, 0, 0.04, td / 2 + 0.55, 2.4, 0.08, 1.1);
+          carpet.setColorAt(i, color.setHex(accent));
           [-2.4, 2.4].forEach(function (lx, lI) {
             place(doorLamp, i * 2 + lI, lx, 2.4, td / 2 + 1.12, 0.72, 1.12, 0.72);
             place(lampCap, i * 2 + lI, lx, 3.2, td / 2 + 1.12, 1.04, 0.32, 1.04);
