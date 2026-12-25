@@ -1409,6 +1409,21 @@
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.04, p.z);
         tint.receiveShadow = true; scene.add(tint);
+        // Ground-level district frame: subtle, continuous, no new obstacles.
+        var districtFrameMat = new THREE.MeshStandardMaterial({
+          color: d.tint3d || 0xb69a68, roughness: 1,
+          polygonOffset: true, polygonOffsetFactor: -2 });
+        var halfX = GSX * 2.1, halfZ = GSZ * 2.1;
+        [-1, 1].forEach(function (side) {
+          var horizontal = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, 0.22), districtFrameMat);
+          horizontal.rotation.x = -Math.PI / 2;
+          horizontal.position.set(p.x, 0.055, p.z + side * (halfZ - 0.11));
+          horizontal.receiveShadow = true; scene.add(horizontal);
+          var vertical = new THREE.Mesh(new THREE.PlaneGeometry(0.22, halfZ * 2 - 0.44), districtFrameMat);
+          vertical.rotation.x = -Math.PI / 2;
+          vertical.position.set(p.x + side * (halfX - 0.11), 0.055, p.z);
+          vertical.receiveShadow = true; scene.add(vertical);
+        });
         for (var gi = -2; gi <= 2; gi++) {
           street(p.x + (gi + 0.5) * GSX, p.z, 1.6, GSZ * 4.2, true);
           street(p.x, p.z + (gi + 0.5) * GSZ, 1.6, GSX * 4.2, false);
