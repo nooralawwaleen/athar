@@ -1,0 +1,114 @@
+/* ATHAR tidy layer 2026-12-25 — «رتب لي الصفحات خليهم اسهل للاستخدام».
+   Companion to athar-tidy.js, loaded last. One primary action per page,
+   clear hierarchy, big touch targets, secondary content folded.
+   Removing both files + their index/sw lines restores previous UI. */
+
+/* ---- consistent back bar on subpages ---- */
+.at-back{display:inline-flex;align-items:center;gap:6px;min-height:48px;
+  padding:8px 18px;margin:0 0 6px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--gold2,#c79a3b);background:rgba(255,253,246,.85);
+  color:inherit;font:inherit;font-weight:800;font-size:16px;text-decoration:none}
+.at-back:active{transform:scale(.98)}
+.at-back:focus-visible,.at-fold>summary:focus-visible{outline:3px solid #7fc4c9;outline-offset:2px}
+
+/* ---- folded secondary sections ---- */
+.at-fold{margin-top:14px}
+.at-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:52px;padding:10px 4px;cursor:pointer;font-weight:800;font-size:18px;list-style:none}
+.at-fold>summary::-webkit-details-marker{display:none}
+.at-fold>summary::after{content:"▾";font-size:20px;opacity:.7;transition:transform .2s}
+.at-fold[open]>summary::after{transform:rotate(180deg)}
+.at-fold-body{display:grid;gap:10px;padding-bottom:6px}
+.at-fold-body>.card{margin:0}
+@media(prefers-reduced-motion:reduce){.at-fold>summary::after{transition:none}}
+
+/* ---- page hierarchy: title, one-line sub, content ---- */
+body.at-on .section.page{padding-top:22px}
+body.at-on .section.page>h2{font-size:30px;line-height:1.35;margin-bottom:2px}
+body.at-on .section.page>.sub{font-size:15.5px;line-height:1.8;margin-bottom:14px}
+body.at-on .btn{min-height:50px}
+body.at-on .tab{min-height:50px}
+body.at-on input[type="search"],body.at-on input[type="text"],
+body.at-on input[type="email"],body.at-on input[type="password"],
+body.at-on select{min-height:52px;font-size:16px}
+
+/* ---- header: one row, no crowding on phones ---- */
+@media(max-width:760px){
+  body.at-on header.nav{flex-wrap:nowrap;gap:8px;padding:8px 12px}
+  body.at-on .brand{font-size:23px;white-space:nowrap}
+  body.at-on .brand-logo{width:32px;height:32px}
+  body.at-on .nav-actions{gap:6px;margin-inline-start:auto}
+  /* streak + favourite duplicate the XP pill / profile on a phone */
+  body.at-on #streakPill,body.at-on .xs-header-fav{display:none!important}
+  body.at-on .xp-pill{padding:5px 10px;font-size:14px;white-space:nowrap}
+  body.at-on .lang-toggle,body.at-on .athar-theme-btn,
+  body.at-on .auth-avatar-btn{min-height:44px;min-width:44px}
+  body.at-on .auth-label{font-size:14px}
+}
+
+/* ---- home: one primary, two secondaries, no duplicate village link ---- */
+body.at-on .hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  max-width:520px;margin-inline:auto;align-items:stretch}
+body.at-on .hero-cta .village-link{display:none!important} /* استكشف القرية covers it */
+body.at-on .hero-cta .btn,body.at-on .hero-cta .av-hero-btn{
+  min-height:56px;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:17px;line-height:1.35;padding:10px 12px}
+body.at-on .hero-cta .btn.gold{grid-column:1/-1;font-size:19px;min-height:62px}
+body.at-on .hero-cta .guest-note{grid-column:1/-1;margin:0}
+body.at-on .home-hubs .home-tile{min-height:104px}
+body.at-on .home-tile small{line-height:1.6}
+
+/* ---- hubs (learn/play/worship): compact scannable tiles ---- */
+body.at-on .hub-tiles{gap:10px}
+body.at-on .hub-tiles .home-tile{min-height:96px;padding:14px 10px;gap:2px}
+body.at-on .hub-tiles .home-tile strong{font-size:17.5px;line-height:1.4;overflow-wrap:anywhere}
+body.at-on .hub-tiles .home-tile small{font-size:13px;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.at-on .hub-tiles .badge{font-size:12.5px;padding:3px 10px}
+
+/* ---- village head: map sooner, instructions live in the claim card ---- */
+body.at-on .village-how-line{display:none}
+body.at-on .village-simple-head{padding-bottom:10px}
+body.at-on{overflow-x:clip}
+body.at-on #village .village-simple-top{flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+body.at-on #village .village-simple-pills{min-width:0;max-width:100%}
+body.at-on #village .village-simple-pills{flex-wrap:wrap;justify-content:center}
+body.at-on #village .village-simple-pill{white-space:nowrap;overflow-wrap:normal;
+  flex:none;font-size:13.5px;padding:6px 12px}
+body.at-on .v-actions{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+body.at-on .v-actions .btn,body.at-on .v-actions .v-guide{min-height:56px;font-size:17px}
+body.at-on .village-hint{font-size:13.5px;line-height:1.8;text-align:center}
+
+/* ---- library: search first, notices folded ---- */
+body.at-on #library .lib-search{width:100%;margin-top:4px}
+body.at-on #library .lib-shelves{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.at-on #library .lib-shelves::-webkit-scrollbar{display:none}
+body.at-on #library .lib-shelves .tab{white-space:nowrap;flex:none}
+
+/* ---- games: tabs one swipeable row, village entry folded ---- */
+body.at-on #games .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.at-on #games .tabs::-webkit-scrollbar{display:none}
+body.at-on #games .tabs .tab{white-space:nowrap;flex:none}
+body.at-on #games .at-fold{margin-top:4px}
+
+/* ---- adventures / my-house overlay: back + one gold action ---- */
+.at-back-aa{background:rgba(255,248,230,.08);color:#f5eedd;margin-bottom:0}
+body.at-on .aa-actions .aa-btn{min-height:50px;flex:1 1 140px}
+body.at-on .aa-card{padding:16px}
+body.at-on .aa-adv-card p{display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+
+/* ---- bottom nav: clear active state, comfortable targets ---- */
+@media(max-width:760px){
+  body.at-on .bottom-nav a{min-height:56px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1px}
+  body.at-on .bottom-nav small{font-size:11.5px}
+  body.at-on main{padding-bottom:76px}
+}
+@media(max-width:380px){
+  body.at-on .section.page>h2{font-size:27px}
+  body.at-on .hub-tiles .home-tile strong{font-size:16.5px}
+  body.at-on .hero-cta .btn{font-size:15.5px}
+}

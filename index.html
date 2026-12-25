@@ -31,17 +31,11 @@
 <link rel="stylesheet" href="athar-adventures.css">
 <link rel="stylesheet" href="athar-share-events.css">
 <link rel="stylesheet" href="village-design.css">
-<link rel="stylesheet" href="athar-experience.css">
-<link rel="stylesheet" href="athar-world.css">
-<link rel="stylesheet" href="athar-redesign.css">
-<script defer src="athar-city3d.js"></script>
-<script defer src="athar-world.js"></script>
-<script defer src="athar-experience.js"></script>
+<link rel="stylesheet" href="athar-tidy.css">
 <script defer src="village-design.js"></script>
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
-<a class="athar-skip" href="#atharMain">انتقل إلى المحتوى / Skip to content</a>
 <header class="nav">
   <a class="brand" href="#/home"><img class="brand-logo" src="noor-logo.jpg" alt="" width="38" height="38">أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
@@ -61,7 +55,7 @@
   <button class="banner-close" id="saveBannerClose" type="button" aria-label="إغلاق">✕</button>
 </div>
 
-<main id="atharMain">
+<main>
 <section id="home" class="page home-compact" data-page="home">
 <div class="hero">
   <div class="hero-main">
@@ -78,14 +72,11 @@
     <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
 </div>
-<div class="ax-journey" data-ax="journey"></div>
-
 <nav class="home-tiles home-hubs" aria-label="أقسام أَثَر">
   <a class="home-tile" href="#/learn"><span class="home-tile-ic">📚</span><strong data-i18n="nav_learn">تعلّم</strong><small data-i18n="tile_learn_sub">تحقيقات · مكتبة · أطلس</small></a>
   <a class="home-tile" href="#/play"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_play">العب</strong><small data-i18n="tile_play_sub">ألعاب · قرية · متصدرون</small></a>
   <a class="home-tile" href="#/worship"><span class="home-tile-ic">🌙</span><strong data-i18n="nav_worship">عبادة</strong><small data-i18n="tile_worship_sub">أذكار · ورد · فائدة</small></a>
 </nav>
-<section class="aw-world" id="atharWorld" aria-label="ATHAR 2.0"></section>
 <div class="section daily-wrap" id="dailySection">
   <div class="card" id="dailyCard"></div>
 </div>
@@ -353,7 +344,6 @@
 <section class="section page atlas-page" id="atlas" data-page="atlas">
   <h2 data-i18n="atlas_h">🗺️ أطلس التاريخ</h2>
   <p class="sub" data-i18n="atlas_sub">استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.</p>
-  <div class="ax-atlas" data-ax="atlas"></div>
   <div id="atlasBox"></div>
 </section>
 
@@ -363,7 +353,6 @@
   <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
   <div class="card profile-summary" id="profileCard"></div>
   <div class="card profile-village" id="profileVillage"></div>
-  <div class="ax-progress" data-ax="progress"></div>
   <div id="profileSections"></div>
 </section>
 </main>
@@ -439,6 +428,7 @@
 <script defer src="extras-search.js"></script>
 <script defer src="extras-settings.js"></script>
 <script defer src="extras-notify.js"></script>
+<script defer src="athar-tidy.js"></script>
 <script src="app-gate.js"></script>
 <script src="characters-c.js"></script>
 </body>
