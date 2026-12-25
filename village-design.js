@@ -121,6 +121,35 @@
       entry.append(heading,body,mark);library.append(entry);
     });
     treasure.append(library);
+    const career=document.createElement('details');career.className='v-wisdom v-career';
+    const careerTitle=document.createElement('summary');careerTitle.textContent=en?'Choose your historical profession':'اختر مهنتك التاريخية';
+    career.append(careerTitle);
+    const professions=[
+      ['traveler','الرحالة','Traveler','استكشف المدن وتعرّف على طرق الرحلات.','Explore cities and learn about travel routes.'],
+      ['merchant','التاجر','Merchant','تعرّف على الأسواق وطرق التجارة القديمة.','Discover historical markets and trade routes.'],
+      ['scribe','الورّاق','Scribe','اقرأ المخطوطات وتعرّف على صناعة الكتب.','Read manuscripts and discover bookmaking.'],
+      ['historian','المؤرخ','Historian','اجمع المعرفة عن الدول والشخصيات التاريخية.','Collect knowledge about historical states and figures.']
+    ];
+    const careerKey='athar.profession.v1';
+    let selected='';try{selected=localStorage.getItem(careerKey)||'';}catch(e){}
+    const current=document.createElement('p');current.setAttribute('role','status');
+    const cards=document.createElement('div');cards.className='v-career-grid';
+    const buttons=[];
+    function updateCareer(){
+      const p=professions.find(p=>p[0]===selected);
+      current.textContent=p?(en?'Your title: ':'لقبك: ')+p[en?2:1]:(en?'Choose a role to begin.':'اختر دورك لتبدأ.');
+      buttons.forEach(([id,button])=>{button.setAttribute('aria-pressed',String(id===selected));button.textContent=id===selected?(en?'Selected':'مهنتك الحالية'):(en?'Choose':'اختيار');});
+    }
+    professions.forEach(p=>{
+      const card=document.createElement('article');card.className='v-manuscript';
+      const title=document.createElement('strong');title.textContent=p[en?2:1];
+      const desc=document.createElement('p');desc.textContent=p[en?4:3];
+      const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',(en?'Choose ':'اختيار ')+p[en?2:1]);
+      button.onclick=()=>{try{localStorage.setItem(careerKey,p[0]);}catch(e){current.textContent=en?'Storage unavailable.':'تعذر الحفظ على الجهاز.';return;}selected=p[0];updateCareer();};
+      buttons.push([p[0],button]);card.append(title,desc,button);cards.append(card);
+    });
+    const careerNote=document.createElement('small');careerNote.textContent=en?'Personal title only; no account bonuses or currency.':'لقب شخصي فقط، دون مكافآت للحساب أو عملة.';
+    career.append(current,cards,careerNote);updateCareer();treasure.append(career);
     daily.append(h,p,choices,status,treasure,note);
   }
   renderDaily();
