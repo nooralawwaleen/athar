@@ -2438,6 +2438,7 @@
       });
       scene.add(streetSignGroup);
     }
+    var caravanTravel = 0;
     function updateVillageLife(t, dt) {
       var mood = dn.mood || "day";
       var activity = mood === "fajr" ? 0.35 : mood === "dhuhr" ? 1.5
@@ -2469,13 +2470,14 @@
         if (treasureTent.visible && !reducedMotion)
           treasureTent.rotation.y = Math.sin(t * 0.7) * 0.05;
       }
-      if (caravan.length && !reducedMotion) {
+      if (caravan.length) {
+        if (!reducedMotion && !document.hidden) caravanTravel += Math.max(0, Math.min(0.1, dt || 0)) * 0.012 * activity;
         caravan.forEach(function (c, i) {
-          var pos = caravanPos(t * 0.012 * activity - i * 0.045);
-          c.position.set(pos.x, Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
+          var pos = caravanPos(caravanTravel - i * 0.045);
+          c.position.set(pos.x, reducedMotion ? 0 : Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
           c.rotation.y = pos.yaw;
           c.userData.legs.forEach(function (leg, li) {
-            leg.rotation.z = Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
+            leg.rotation.z = reducedMotion ? 0 : Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
           });
         });
       }
