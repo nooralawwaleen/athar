@@ -311,7 +311,19 @@
       select.onchange=()=>{scene.dataset[key]=select.value;decor[key]=select.value;try{localStorage.setItem(roomKey,JSON.stringify(decor));}catch(e){noteRoom.textContent=english()?'Unable to save on this device.':'تعذر الحفظ على هذا الجهاز.';}};
       label.append(select);controls.append(label);
     });
-    room.append(roomTitle,scene,controls,noteRoom);preview.after(room);
+    const explore=document.createElement('button'); explore.type='button'; explore.textContent=english()?'Explore room in perspective':'تجوّل داخل الغرفة';
+    const view=document.createElement('div'); view.className='v-room-perspective'; view.hidden=true;
+    const stage=document.createElement('div'); stage.className='v-room-stage';
+    stage.innerHTML='<div class="v-room-back">✦</div><div class="v-room-left"></div><div class="v-room-right"></div><div class="v-room-floor"></div><div class="v-room-seat"></div>';
+    const nav=document.createElement('div'); nav.className='v-room-controls';
+    let angle=0;
+    for(const [delta,ar,en] of [[-15,'يسار','Left'],[0,'الوسط','Center'],[15,'يمين','Right']]){
+      const btn=document.createElement('button');btn.type='button';btn.textContent=english()?en:ar;
+      btn.onclick=()=>{angle=delta===0?0:Math.max(-45,Math.min(45,angle+delta));stage.style.setProperty('--room-angle',angle+'deg');};nav.append(btn);
+    }
+    view.append(stage,nav);explore.setAttribute('aria-expanded','false');
+    explore.onclick=()=>{view.hidden=!view.hidden;explore.setAttribute('aria-expanded',String(!view.hidden));};
+    room.append(roomTitle,scene,controls,explore,view,noteRoom);preview.after(room);
   }
   if (sheet) { new MutationObserver(housePreview).observe(sheet,{childList:true,subtree:true}); housePreview(); }
   // Private visit journal: no messages or gifts are sent to other accounts.
