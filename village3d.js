@@ -4970,18 +4970,23 @@
       windGust = reducedMotion ? 0 :
         Math.max(0, Math.sin(t * 0.45) * 0.6 + Math.sin(t * 1.7) * 0.4);
       palms.forEach(function (p) {
-        p.crown.rotation.z = Math.sin(t * 0.9 + p.phase) *
+        p.crown.rotation.z = reducedMotion ? 0 : Math.sin(t * 0.9 + p.phase) *
           (0.045 + windGust * 0.06);
-        p.crown.rotation.x = Math.cos(t * 0.7 + p.phase) * 0.03;
+        p.crown.rotation.x = reducedMotion ? 0 : Math.cos(t * 0.7 + p.phase) * 0.03;
       });
       flags.forEach(function (f) {
-        f.mesh.rotation.y = Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
+        f.mesh.rotation.y = reducedMotion ? 0 : Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
           (0.38 + windGust * 0.3);
-        f.mesh.rotation.z = Math.sin(t * 3.4 + f.phase) *
+        f.mesh.rotation.z = reducedMotion ? 0 : Math.sin(t * 3.4 + f.phase) *
           (0.07 + windGust * 0.08);
-        f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.06;
-        f.mesh.scale.x = 1 + Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust);
+        f.mesh.position.y = f.baseY + (reducedMotion ? 0 : Math.sin(t * 2.2 + f.phase) * 0.06);
+        f.mesh.scale.x = 1 + (reducedMotion ? 0 : Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust));
       });
+      // Gentle shared lantern shimmer, no new lights or draw calls.
+      var lanternWave = reducedMotion ? 1 : 1 + (dn.night || 0) *
+        (0.045 * Math.sin(t * 2.1) + 0.025 * Math.sin(t * 4.3));
+      if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow * lanternWave;
+      if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow * lanternWave;
       // tent canvas breathing in the wind (chunk-level, cheap)
       if (!reducedMotion) {
         var wave = 1 + Math.sin(t * 2.1) * 0.006 * (1 + windGust * 1.6);
