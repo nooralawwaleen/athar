@@ -25,6 +25,51 @@
   }
   function translate(){shortcuts.setAttribute('aria-label',english()?'Village shortcuts':'اختصارات القرية');for(const label of shortcuts.querySelectorAll('[data-ar]'))label.textContent=english()?label.dataset.en:label.dataset.ar;}
   map.before(shortcuts); translate();
+  // Daily knowledge challenge: local-only, never grants account currency.
+  const daily = document.createElement('section');
+  daily.className = 'v-daily';
+  shortcuts.after(daily);
+  const questions = [
+    ['أين تأسس بيت الحكمة العباسي؟','Where was the Abbasid House of Wisdom established?',['بغداد','دمشق','القاهرة'],['Baghdad','Damascus','Cairo'],0],
+    ['ما المدينة التي كانت عاصمة الدولة الأموية؟','Which city was the Umayyad capital?',['المدينة','دمشق','بغداد'],['Medina','Damascus','Baghdad'],1],
+    ['من ألّف كتاب المقدمة؟','Who wrote the Muqaddimah?',['ابن سينا','البيروني','ابن خلدون'],['Ibn Sina','Al-Biruni','Ibn Khaldun'],2],
+    ['في أي مدينة يقع الجامع الأزهر؟','In which city is Al-Azhar Mosque?',['القاهرة','قرطبة','بغداد'],['Cairo','Cordoba','Baghdad'],0],
+    ['بماذا اشتهر ابن بطوطة؟','What was Ibn Battuta famous for?',['الطب','الرحلات','الفلك'],['Medicine','Travel','Astronomy'],1],
+    ['في أي مدينة يقع قصر الحمراء؟','Where is the Alhambra?',['إشبيلية','القاهرة','غرناطة'],['Seville','Cairo','Granada'],2],
+    ['ما اسم العالم المعروف بكتاب الجبر والمقابلة؟','Who wrote the famous book on algebra?',['الخوارزمي','ابن بطوطة','ابن خلدون'],['Al-Khwarizmi','Ibn Battuta','Ibn Khaldun'],0]
+  ];
+  let volatileDay = '';
+  function renderDaily() {
+    const en = english();
+    const day = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const parts = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dubai',weekday:'short'}).format(new Date());
+    const q = questions[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts)] || questions[0];
+    const key = 'athar.dailyKnowledge.v1';
+    let done = volatileDay === day;
+    try { done = done || localStorage.getItem(key) === day; } catch(e) {}
+    daily.replaceChildren();
+    const h = document.createElement('h3'); h.textContent = en?'Daily knowledge quest':'رحلة المعرفة اليومية';
+    const p = document.createElement('p'); p.textContent = q[en?1:0];
+    const status = document.createElement('p'); status.setAttribute('role','status');
+    status.textContent = done ? (en?'Completed today!':'أكملت تحدي اليوم!') : (en?'Choose the correct answer.':'اختر الإجابة الصحيحة.');
+    const choices = document.createElement('div'); choices.className='v-daily-choices';
+    q[en?3:2].forEach((label,i)=>{
+      const b=document.createElement('button'); b.type='button'; b.textContent=label; b.disabled=done;
+      b.onclick=()=>{
+        if(i!==q[4]) {status.textContent=en?'Try again.':'حاول مرة أخرى.';return;}
+        volatileDay=day; try{localStorage.setItem(key,day);}catch(e){}
+        renderDaily();
+      };
+      choices.append(b);
+    });
+    const note=document.createElement('small');note.textContent=en?'Progress is saved on this device only.':'يُحفظ الإنجاز على هذا الجهاز فقط.';
+    daily.append(h,p,choices,status,note);
+  }
+  renderDaily();
+  new MutationObserver(renderDaily).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  window.addEventListener('hashchange',renderDaily);
+  window.addEventListener('focus',renderDaily);
+
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
   function populate() {
     grid.replaceChildren();
