@@ -39,7 +39,7 @@
     root.setAttribute("data-theme", theme);
     root.style.colorScheme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#0B1512" : "#FAF6EC");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#111e2d" : "#f8f7f4");
     if (persist) save(THEME_KEY, theme);
     paintButtons();
   }
