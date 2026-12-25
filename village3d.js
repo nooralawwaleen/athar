@@ -2318,6 +2318,16 @@
           THOBES[i % THOBES.length], 2.5));
       });
       for (var ci = 0; ci < 4; ci++) caravan.push(camel(2.1 - ci * 0.12));
+      var cart = new THREE.Group();
+      var timber = mat(0x8a6038);
+      box(2.1,0.25,1.2,timber,0,0.85,0,cart);
+      box(1.6,0.6,1.05,mat(0xb98b54),0,1.25,0,cart);
+      box(0.7,0.4,0.8,mat(0x286454),-0.3,1.75,0,cart);
+      [-0.75,0.75].forEach(function(z){
+        var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.16,12),timber);
+        wheel.rotation.x=Math.PI/2;wheel.position.set(0,0.55,z);cart.add(wheel);
+      });
+      cart.userData.legs=[];scene.add(cart);caravan.push(cart);
       // golden guest tent at the plaza edge + label
       guestTent = new THREE.Group(); guestTent.position.set(11, 0, 28.6);
       guestTent.scale.set(1.7, 1.7, 1.7); // outside south gate, no tents inside wall
