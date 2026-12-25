@@ -128,3 +128,10 @@
 
 /* Compact historical village controls, without external assets. */
 .v-room-catalog{border:1px solid #b99b64;border-radius:12px;padding:10px;margin-top:10px}.v-room-catalog summary{font-weight:700;margin-bottom:8px}.v-room-catalog button{min-height:44px;margin:4px;padding:8px 12px;border:1px solid #b99b64;border-radius:8px;background:#f5e9cf;color:#274b40}.v-room-catalog button:focus-visible,.v-room-perspective button:focus-visible{outline:2px solid #b58b42;outline-offset:2px}@media(max-width:480px){.v-room-catalog button{width:calc(50% - 8px);vertical-align:top}.v-room-controls{gap:8px}.v-room-controls select,.v-room-controls button{min-height:44px}.v-shortcuts button{min-height:48px}.v-room-stage{height:180px}}
+#homeStudy {display:block;width:100%;max-height:175px;object-fit:contain;border-radius:16px;background:radial-gradient(ellipse at 50% 86%,#bd894e 0%,#f3d59b 32%,#fff5dd 78%)}
+#studyTitle {text-align:center;color:#14473b;font-weight:800;padding:6px}
+.house-ladder .ladder-row {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.house-ladder .ladder-step {font-family:inherit;cursor:pointer;opacity:1;color:#173d32;background:#f8f1df;line-height:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.house-ladder .ladder-step.now {background:#f8d481}
+.house-ladder .ladder-step[aria-pressed=true] {outline:2px solid #10755a;outline-offset:-2px}
+.house-ladder .ladder-step small {white-space:normal;overflow-wrap:anywhere}

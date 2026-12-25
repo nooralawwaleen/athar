@@ -4820,7 +4820,7 @@
         // Ladder (owner 2026-12-18 13:15): tent->hut easy (1 day),
         // then progressively harder 4/10/25. The 23 already-
         // registered houses (plot 1..23) start as بيت طيني.
-        var stage10 = stage10ForHouse(house);
+        var stage10 = (opts.stageForHouse || stage10ForHouse)(house);
         house._stage10 = stage10;
         // old 5-stage visual bucket derived from the 10-level ladder
         var evoStage = stage10 <= 1 ? 0 : stage10 === 2 ? 1
@@ -5703,7 +5703,7 @@
           (newHouses || []).map(function (h) {
             return h.username + ":" + (h.country_code || "") + ":" + (h.founding ? 1 : 0) +
               ":" + (h.style_tier || 0) + ":" + (h.reserved ? 1 : 0) +
-              ":" + JSON.stringify(h.house_style || {});
+              ":" + (opts.stageForHouse || stage10ForHouse)(h) + ":" + JSON.stringify(h.house_style || {});
           }).join(",");
         if (ready && sig === controller._sig) return;
         controller._sig = sig;
