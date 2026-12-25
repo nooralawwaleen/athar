@@ -1014,7 +1014,7 @@
         fromT: cam.target.clone(), toT: target.clone(),
         fromR: cam.radius, toR: Math.min(1040, Math.max(9, radius || cam.radius)),
         fromP: cam.phi, toP: phiForRadius(radius || cam.radius),
-        fromTh: cam.theta, start: performance.now(), dur: 1150
+        fromTh: cam.theta, start: performance.now(), dur: reducedMotion ? 1 : 1150
       };
       goalRadius = fly.toR;
       lastInteract = performance.now();
@@ -4305,6 +4305,12 @@
             new THREE.MeshBasicMaterial({ color: 0xbfe8f2, transparent: true,
               opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
           jet2.position.y = 1.55; garden.add(jet2); phase2Jets.push(jet2);
+          // Low garden seating within the existing lawn footprint.
+          [-1,1].forEach(function(side){
+            box(1.1,0.18,0.42,mat(0x9a7144),side*1.9,0.36,0,garden);
+            box(0.14,0.28,0.36,mat(0x775333),side*1.9-0.36,0.19,0,garden);
+            box(0.14,0.28,0.36,mat(0x775333),side*1.9+0.36,0.19,0,garden);
+          });
           buildPalm(gp[0] - 2.6, gp[1] - 2.6, 0.9);
           buildPalm(gp[0] + 2.6, gp[1] + 2.6, 0.9);
         });
@@ -4333,6 +4339,7 @@
       phase2Jets.forEach(function (jet, i) {
         var k = 1 + Math.sin(t * 3.2 + i * 1.7) * 0.14;
         jet.scale.set(k, 1 + Math.sin(t * 4.1 + i) * 0.1, k);
+        jet.material.opacity = 0.48 + 0.12 * Math.sin(t * 2.4 + i);
       });
       phase2Boats.forEach(function (boat) {
         var u = (t * boat.userData.speed + boat.userData.off) % 1;
@@ -5353,10 +5360,11 @@
       if (!renderer) return;
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
-        QUALITY_TIERS[qualityTier].pr));
+        QUALITY_TIERS[qualityTier].pr, w < 600 ? 1.5 : Infinity));
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
+    var lastLifeFrame = 0;
     function frame(now) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
@@ -5495,7 +5503,8 @@
         shared.riverReflMat.opacity = reducedMotion ? 0.4 :
           0.35 + Math.abs(Math.sin(now / 1400)) * 0.35 * dn.daylight;
       updateWalkers(now);
-      updateVillageLife(t, 0.016);
+      updateVillageLife(t, lastLifeFrame ? Math.min(0.1, (now-lastLifeFrame)/1000) : 0);
+      lastLifeFrame = now;
       updatePhase2(t);
       updateCityVisibility();
       updateHouseNumbers(now);
