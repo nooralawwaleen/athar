@@ -1381,11 +1381,22 @@
       var streetMat = new THREE.MeshStandardMaterial({
         color: 0x5e3d1c, roughness: 1,
         polygonOffset: true, polygonOffsetFactor: -3 });
+      var streetEdgeMat = new THREE.MeshStandardMaterial({
+        color: 0xa17a49, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 });
       function street(x, z, w, len, vertical) {
         var m = new THREE.Mesh(new THREE.PlaneGeometry(
           vertical ? w : len, vertical ? len : w), streetMat);
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.12, z); m.renderOrder = 2;
         m.receiveShadow = true; scene.add(m);
+        // Painted earth shoulders stay inside the existing road footprint.
+        var edge = new THREE.Mesh(new THREE.PlaneGeometry(
+          vertical ? 0.16 : len, vertical ? len : 0.16), streetEdgeMat);
+        edge.rotation.x = -Math.PI / 2;
+        edge.position.set(x + (vertical ? w/2-0.08 : 0), 0.125, z + (vertical ? 0 : w/2-0.08));
+        edge.receiveShadow = true; scene.add(edge);
+        var opposite = edge.clone();
+        opposite.position.set(x - (vertical ? w/2-0.08 : 0), 0.125, z - (vertical ? 0 : w/2-0.08));
+        scene.add(opposite);
       }
       var GSX = 544 / WORLD_SCALE, GSZ = 480 / WORLD_SCALE; // 8x-tent plot pitch
       opts.districts.forEach(function (d) {
@@ -1398,6 +1409,21 @@
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.04, p.z);
         tint.receiveShadow = true; scene.add(tint);
+        // Ground-level district frame: subtle, continuous, no new obstacles.
+        var districtFrameMat = new THREE.MeshStandardMaterial({
+          color: d.tint3d || 0xb69a68, roughness: 1,
+          polygonOffset: true, polygonOffsetFactor: -2 });
+        var halfX = GSX * 2.1, halfZ = GSZ * 2.1;
+        [-1, 1].forEach(function (side) {
+          var horizontal = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, 0.22), districtFrameMat);
+          horizontal.rotation.x = -Math.PI / 2;
+          horizontal.position.set(p.x, 0.055, p.z + side * (halfZ - 0.11));
+          horizontal.receiveShadow = true; scene.add(horizontal);
+          var vertical = new THREE.Mesh(new THREE.PlaneGeometry(0.22, halfZ * 2 - 0.44), districtFrameMat);
+          vertical.rotation.x = -Math.PI / 2;
+          vertical.position.set(p.x + side * (halfX - 0.11), 0.055, p.z);
+          vertical.receiveShadow = true; scene.add(vertical);
+        });
         for (var gi = -2; gi <= 2; gi++) {
           street(p.x + (gi + 0.5) * GSX, p.z, 1.6, GSZ * 4.2, true);
           street(p.x, p.z + (gi + 0.5) * GSZ, 1.6, GSX * 4.2, false);
@@ -1433,6 +1459,27 @@
           transparent: true, opacity: 0.9, depthWrite: false }));
       monDisc.rotation.x = -Math.PI / 2; monDisc.position.set(0, 0.17, 2.73);
       monDisc.receiveShadow = true; scene.add(monDisc);
+      // Flat geometric paving around the monument; no collision or plot changes.
+      var pavingMat = new THREE.MeshStandardMaterial({ color: 0x9d7544, roughness: 0.95,
+        polygonOffset: true, polygonOffsetFactor: -5 });
+      var pavingGold = new THREE.MeshStandardMaterial({ color: 0xd9b879, roughness: 0.85,
+        polygonOffset: true, polygonOffsetFactor: -5 });
+      for (var pi = 0; pi < 16; pi++) {
+        var pa = pi * Math.PI / 8;
+        var tile = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.38), pi % 2 ? pavingMat : pavingGold);
+        tile.rotation.set(-Math.PI / 2, 0, pa + Math.PI / 4);
+        tile.position.set(Math.cos(pa) * 3.32, 0.215, 2.73 + Math.sin(pa) * 3.32);
+        tile.receiveShadow = true; scene.add(tile);
+      }
+      // Matching inlaid borders along the long sides of the existing plaza.
+      [-2.42, 2.42].forEach(function (offset) {
+        [-1, 1].forEach(function (side) {
+          var border = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.12), pavingGold);
+          border.rotation.x = -Math.PI / 2;
+          border.position.set(side * 4.2, 0.19, 2.73 + offset);
+          border.receiveShadow = true; scene.add(border);
+        });
+      });
       [[-4.4, 0.6], [4.4, 0.6], [-4.4, 4.9], [4.4, 4.9]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
@@ -1681,6 +1728,11 @@
           var a2 = g + off;
           var gx = Math.cos(a2) * rx, gz = Math.sin(a2) * rz;
           cyl(1.25, 1.45, 4.4, 10, mat(0xc98a4a), gx, 2.2, gz);
+          // Decorative tower bands, kept within the gate tower footprint.
+          cyl(1.31, 1.31, 0.15, 10, mat(0xe0bd78), gx, 3.95, gz);
+          cyl(1.39, 1.39, 0.13, 10, mat(0x8d6239), gx, 1.15, gz);
+          var finial = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xc9a34d));
+          finial.position.set(gx, 5.82, gz); scene.add(finial);
           var cap = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.3, 10),
             mat(0x14665a));
           cap.position.set(gx, 5.05, gz); cap.castShadow = true;
@@ -4002,6 +4054,17 @@
         dummy.scale.set(sc, sc, 1); dummy.updateMatrix();
         gardens.setMatrixAt(idx, dummy.matrix); return true;
       });
+      // Match garden edging to the existing verified-clear garden instances.
+      var gardenBorders = new THREE.InstancedMesh(new THREE.RingGeometry(2.05, 2.2, 18), mat(0xc5a46e, {side: THREE.DoubleSide}), 42);
+      gardenBorders.count = gardens.count;
+      var gardenMatrix = new THREE.Matrix4();
+      for (var gardenIndex = 0; gardenIndex < gardens.count; gardenIndex++) {
+        gardens.getMatrixAt(gardenIndex, gardenMatrix);
+        gardenMatrix.elements[13] += 0.012;
+        gardenBorders.setMatrixAt(gardenIndex, gardenMatrix);
+      }
+      gardenBorders.instanceMatrix.needsUpdate = true;
+      gardenBorders.receiveShadow = true; scene.add(gardenBorders);
       // hedges
       var hedges = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 0.8, 0.76), mat(0x4a6b2f), 52);
       hedges.castShadow = true; hedges.receiveShadow = true;
@@ -4387,7 +4450,7 @@
     }
     function buildStall(x, z, s, colorA, colorB, ghost) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
-      g.rotation.y = hashStr("stall" + x + z) * 0.7 - 0.35;
+      g.rotation.y = 0; // aligned stalls keep market aisles visually consistent
       var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0xa8662e,
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
       box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xa87c42), 0, 0.48 * s, 0, g);
@@ -4418,6 +4481,13 @@
       }
       if (!ghost) {
         // Woven canopy valance and wooden counter trim, within existing footprint.
+        // Matching timber fascia with small brass studs.
+        box(1.85 * s, 0.22 * s, 0.045 * s, shared.mats.brown,
+          0, 0.72 * s, 0.65 * s, g);
+        [-0.72, 0, 0.72].forEach(function (offset) {
+          box(0.065 * s, 0.065 * s, 0.025 * s, mat(0xc6a05a),
+            offset * s, 0.72 * s, 0.68 * s, g);
+        });
         box(2.5 * s, 0.15 * s, 0.055 * s, mat(colorA),
           0, 1.83 * s, 0.9 * s, g);
         box(2.05 * s, 0.09 * s, 0.08 * s, shared.mats.brown,
