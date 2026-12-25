@@ -4049,6 +4049,17 @@
         dummy.scale.set(sc, sc, 1); dummy.updateMatrix();
         gardens.setMatrixAt(idx, dummy.matrix); return true;
       });
+      // Match garden edging to the existing verified-clear garden instances.
+      var gardenBorders = new THREE.InstancedMesh(new THREE.RingGeometry(2.05, 2.2, 18), mat(0xc5a46e, {side: THREE.DoubleSide}), 42);
+      gardenBorders.count = gardens.count;
+      var gardenMatrix = new THREE.Matrix4();
+      for (var gardenIndex = 0; gardenIndex < gardens.count; gardenIndex++) {
+        gardens.getMatrixAt(gardenIndex, gardenMatrix);
+        gardenMatrix.elements[13] += 0.012;
+        gardenBorders.setMatrixAt(gardenIndex, gardenMatrix);
+      }
+      gardenBorders.instanceMatrix.needsUpdate = true;
+      gardenBorders.receiveShadow = true; scene.add(gardenBorders);
       // hedges
       var hedges = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 0.8, 0.76), mat(0x4a6b2f), 52);
       hedges.castShadow = true; hedges.receiveShadow = true;
