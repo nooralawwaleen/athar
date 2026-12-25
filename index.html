@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="athar-visitor.css">
 <link rel="stylesheet" href="athar-adventures.css">
 <link rel="stylesheet" href="athar-share-events.css">
+<link rel="stylesheet" href="village-design.css">
+<script defer src="village-design.js"></script>
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
@@ -65,9 +67,15 @@
   </div>
   <div class="hero-cta">
     <button class="btn gold big" id="startBtn" type="button" data-i18n="cta_start">ابدأ أول تحقيق</button>
+    <a class="village-link" href="#/village" data-i18n="nav_village">قرية أَثَر</a>
     <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
 </div>
+<nav class="home-tiles home-hubs" aria-label="أقسام أَثَر">
+  <a class="home-tile" href="#/learn"><span class="home-tile-ic">📚</span><strong data-i18n="nav_learn">تعلّم</strong><small data-i18n="tile_learn_sub">تحقيقات · مكتبة · أطلس</small></a>
+  <a class="home-tile" href="#/play"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_play">العب</strong><small data-i18n="tile_play_sub">ألعاب · قرية · متصدرون</small></a>
+  <a class="home-tile" href="#/worship"><span class="home-tile-ic">🌙</span><strong data-i18n="nav_worship">عبادة</strong><small data-i18n="tile_worship_sub">أذكار · ورد · فائدة</small></a>
+</nav>
 <div class="section daily-wrap" id="dailySection">
   <div class="card" id="dailyCard"></div>
 </div>
@@ -80,11 +88,7 @@
     <p class="wird-adhkar-link"><a class="btn ghost" href="#/adhkar" data-i18n="adhkar_lib_link">🌅 أذكار الصباح والمساء بعدّاد — من حصن المسلم</a></p>
   </details>
 </div>
-<nav class="home-tiles home-hubs" aria-label="أقسام أَثَر">
-  <a class="home-tile" href="#/learn"><span class="home-tile-ic">📚</span><strong data-i18n="nav_learn">تعلّم</strong><small data-i18n="tile_learn_sub">تحقيقات · مكتبة · أطلس</small></a>
-  <a class="home-tile" href="#/play"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_play">العب</strong><small data-i18n="tile_play_sub">ألعاب · قرية · متصدرون</small></a>
-  <a class="home-tile" href="#/worship"><span class="home-tile-ic">🌙</span><strong data-i18n="nav_worship">عبادة</strong><small data-i18n="tile_worship_sub">أذكار · ورد · فائدة</small></a>
-</nav>
+
 <a class="home-tile home-adhkar-tile" id="adhkarHomeTile" href="#/adhkar"></a>
 <div class="section daily-wrap retention-wrap" id="retentionSection">
   <div id="retentionCard"></div>
@@ -202,7 +206,21 @@
       </div>
     </div>
     <p class="village-how-line" data-i18n="village_how_line">١. اختر اسمًا مستعارًا. ٢. أضف علم بلدك إذا رغبت. ٣. اضغط على ابنِ بيتي، ثم شوف مكانه على الخريطة.</p>
-    <button class="btn gold big village-primary" id="villagePrimaryBtn" type="button" data-i18n="village_build_btn">🏠 ابنِ بيتي الآن</button>
+    <div class="v-actions">
+      <button class="btn gold big village-primary" id="villagePrimaryBtn" type="button" data-i18n="village_build_btn">🏠 ابنِ بيتي الآن</button>
+      <button class="v-guide" id="placesOpen" type="button" aria-haspopup="dialog" data-i18n="village_guide">🧭 دليل القرية</button>
+    </div>
+    <dialog id="vPlaces" aria-labelledby="vPlacesTitle">
+      <form method="dialog"><h2 id="vPlacesTitle" data-i18n="village_guide">🧭 دليل القرية</h2><button aria-label="إغلاق / Close">×</button></form>
+      <div class="v-view"></div>
+      <div class="v-grid"></div>
+      <div class="v-light">
+        <button type="button" data-dn-mode="day">☀️ نهار</button>
+        <button type="button" data-dn-mode="sunset">🌇 غروب</button>
+        <button type="button" data-dn-mode="night">🌙 ليل</button>
+        <button type="button" data-dn-mode="auto">🕐 تلقائي</button>
+      </div>
+    </dialog>
   </div>
   <div class="village-map-wrap" id="villageMapWrap">
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
