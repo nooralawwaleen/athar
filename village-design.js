@@ -52,5 +52,35 @@
   panel.addEventListener('close', () => observer.disconnect());
   open.addEventListener('click', () =>
     observer.observe(rail, {childList:true}));
+  // Preview only: the existing owner-only save flow remains authoritative.
+  const sheet = document.getElementById('villageSheet');
+  function housePreview() {
+    const editor = sheet && sheet.querySelector('.house-customize');
+    if (!editor || editor.querySelector('.v-house-preview')) return;
+    const fields = editor.querySelector('.house-style-grid');
+    if (!fields) return;
+    const preview = document.createElement('div');
+    preview.className = 'v-house-preview';
+    const title = document.createElement('strong');
+    const art = document.createElement('div');
+    art.className = 'v-house-art';
+    art.setAttribute('aria-hidden','true');
+    art.innerHTML = '<div class="v-house-sun"></div><div class="v-house-roof"></div><div class="v-house-wall"><i></i><b></b><i></i></div><div class="v-house-tree"><i></i></div>';
+    const note = document.createElement('small');
+    preview.append(title,art,note); fields.before(preview);
+    const walls = {sand:'#f0dcb0',cream:'#f9efd6',rose:'#e8a184',olive:'#c4c79b',clay:'#e0aa72'};
+    const doors = {brown:'#5e3a1e',teal:'#174f4a',olive:'#4c5e28',maroon:'#6e2434'};
+    function refresh() {
+      const value = id => editor.querySelector('#'+id)?.value;
+      title.textContent = english() ? 'Your design preview' : 'معاينة تصميم بيتك';
+      note.textContent = english() ? 'Illustrative preview — changes apply after saving. Actual shape depends on your house level.' : 'معاينة تقريبية — تُطبّق التعديلات بعد الحفظ، والشكل الفعلي حسب مستوى بيتك.';
+      art.style.setProperty('--house-wall',walls[value('hsWall')] || walls.sand);
+      art.style.setProperty('--house-door',doors[value('hsDoor')] || doors.brown);
+      art.dataset.roof = value('hsRoof') || 'dome';
+      art.dataset.tree = value('hsTree') || 'palm';
+    }
+    fields.addEventListener('change',refresh); refresh();
+  }
+  if (sheet) { new MutationObserver(housePreview).observe(sheet,{childList:true,subtree:true}); housePreview(); }
   window.addEventListener('hashchange', () => { if (panel.open) panel.close(); });
 })();
