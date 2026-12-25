@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const key='athar.world.v2';let state={items:[],visits:[],tasks:{},rooms:[],intro:false};try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&typeof x==='object'){for(const k of ['items','visits','rooms'])if(Array.isArray(x[k]))state[k]=x[k].filter(v=>typeof v==='string');if(x.tasks&&typeof x.tasks==='object')state.tasks=x.tasks;state.intro=x.intro===true;}}catch(e){}
-let tab='world',notice='',saved=true;
+let tab='world',notice='',saved=true,storyStep=0;
 const en=()=>document.documentElement.lang==='en',t=(a,b)=>en()?b:a;
 const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function save(){try{localStorage.setItem(key,JSON.stringify(state));saved=true;}catch(e){saved=false;}}
@@ -17,7 +17,13 @@ const tabs=node('div','','aw-tabs');for(const [id,a,b] of [['world','العال�
 const p=node('div','','aw-panel'),grid=node('div','','aw-grid');p.append(grid);
 function tile(title,desc,action){const c=node('div');c.append(node('strong',title),node('small',desc),action);grid.append(c);}
 if(tab==='world'){for(const c of (window.ATLAS_CITIES||[])){const l=en()?c.en:c.ar;if(!l)continue;tile(l.name,l.tag,button(state.visits.includes(c.slug)?t('تم الاستكشاف','Explored'):t('استكشف','Explore'),()=>{add('visits',c.slug);notice=l.about;render();}));}grid.append(link(t('الأطلس والخريطة','Atlas and map'),'atlas'),link(t('القرية ثلاثية الأبعاد','3D village'),'village'));}
-if(tab==='quests'){for(const q of quests){const c=node('div');c.append(node('strong',t(q[1],q[2])));for(const [a,b,ok] of [[q[3],q[4],true],[q[5],q[6],false]])c.append(button(t(a,b),()=>{if(ok){add('items',q[7]);notice=t('أحسنت! أضيفت المقتنيات إلى المتحف.','Correct! Object added to museum.');}else notice=t('جرّب مرة أخرى.','Try again.');render();}));grid.append(c);}}
+if(tab==='quests'){const story=node('div');story.append(node('strong',t('رحلة تاجر الورق — قصة تعليمية متخيلة','The paper merchant — fictional educational story')));const scenes=[
+['وصلت إلى سوق بغداد ومعك أوراق للنسخ. أين تذهب؟','You reach Baghdad with paper for copying. Where do you go?','سوق الوراقين','Booksellers market',1,'مجلس العلماء','Scholars gathering',2],
+['وجدت ناسخًا يبحث عن ورق جيد. ماذا تفعل؟','A copyist needs good paper. What do you do?','أعرض الورق','Offer paper',3,'أسأل عن صناعة الكتب','Ask about bookmaking',2],
+['تتعلم كيف تنتقل المعرفة بالنسخ والقراءة.','You learn how knowledge spreads through copying and reading.','أساعد الناسخ','Help the copyist',3,'أعود للسوق','Return to market',1],
+['انتهت الرحلة: حفظ المعرفة يحتاج تعاونًا.','Journey complete: preserving knowledge takes cooperation.','أعد الرحلة','Restart',0,'اجمع المخطوطة','Collect manuscript',4],
+['أضيفت المخطوطة إلى مجموعتك.','The manuscript joins your collection.','أعد الرحلة','Restart',0,'استكشف المتحف','Explore museum',5]];
+const sc=scenes[storyStep]||scenes[0];story.append(node('p',t(sc[0],sc[1])));for(const [ar,eng,next] of [[sc[2],sc[3],sc[4]],[sc[5],sc[6],sc[7]]])story.append(button(t(ar,eng),()=>{if(next===5){tab='museum';storyStep=0;}else{storyStep=next;if(next===4)add('items','manuscript');}render();}));grid.append(story);for(const q of quests){const c=node('div');c.append(node('strong',t(q[1],q[2])));for(const [a,b,ok] of [[q[3],q[4],true],[q[5],q[6],false]])c.append(button(t(a,b),()=>{if(ok){add('items',q[7]);notice=t('أحسنت! أضيفت المقتنيات إلى المتحف.','Correct! Object added to museum.');}else notice=t('جرّب مرة أخرى.','Try again.');render();}));grid.append(c);}}
 if(tab==='museum'){for(const a of artifacts)tile(t(a[1],a[2]),state.items.includes(a[0])?t(a[3],a[4]):t('اكتشفها في المغامرات','Discover it in quests'),button(t('المغامرات','Quests'),()=>{tab='quests';render();}));}
 if(tab==='house'){for(const [id,a,b] of [['study','غرفة المطالعة','Study room'],['garden','حديقة','Garden'],['guest','مجلس الضيوف','Guest room']])tile(t(a,b),t('تصميم محفوظ في سجل الرحلة فقط','Design saved in journey journal only'),button(state.rooms.includes(id)?t('تم الاختيار','Selected'):t('اختر التصميم','Select design'),()=>{add('rooms',id);render();}));grid.append(link(t('تزيين البيت الحالي','Decorate existing home'),'village'));}
 if(tab==='academy'){for(const [r,a,b] of [['library','المكتبة','Library'],['investigations','التحقيقات','Investigations'],['path','مسار سبعة أيام','Seven-day path'],['atlas','موسوعة المدن','City encyclopedia'],['games','اختبارات المعرفة','Knowledge tests']])grid.append(link(t(a,b),r));}
