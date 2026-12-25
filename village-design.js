@@ -155,6 +155,31 @@
       art.dataset.tree = value('hsTree') || 'palm';
     }
     fields.addEventListener('change',refresh); refresh();
+    // Personal room mock-up; local decoration preferences, not shared house state.
+    const room = document.createElement('details'); room.className='v-room';
+    const roomTitle=document.createElement('summary'); roomTitle.textContent=english()?'Enter your room':'ادخل غرفتك';
+    const scene=document.createElement('div'); scene.className='v-room-scene'; scene.setAttribute('aria-hidden','true');
+    scene.innerHTML='<div class="v-room-arch"></div><div class="v-room-shelf">▤ ▥ ▤</div><div class="v-room-lantern"></div><div class="v-room-rug"></div>';
+    const controls=document.createElement('div'); controls.className='v-room-controls';
+    const noteRoom=document.createElement('small'); noteRoom.textContent=english()?'Room preview — decorations are saved on this device, not your account.':'معاينة الغرفة — الزينة محفوظة على هذا الجهاز، وليست على حسابك.';
+    const roomKey='athar.roomDecor.v1';
+    let decor={};
+    try {decor=JSON.parse(localStorage.getItem(roomKey)||'{}')||{};}catch(e){}
+    const options=[
+      ['rug','السجادة','Rug',[['red','أحمر','Red'],['teal','أخضر','Teal'],['gold','ذهبي','Gold']]],
+      ['lamp','الفانوس','Lantern',[['on','مضاء','Lit'],['off','مطفأ','Unlit']]],
+      ['shelf','المخطوطات','Manuscripts',[['show','عرض','Show'],['hide','إخفاء','Hide']]]
+    ];
+    options.forEach(([key,ar,en,values])=>{
+      const label=document.createElement('label'); label.textContent=english()?en:ar;
+      const select=document.createElement('select');
+      values.forEach(([value,a,e])=>{const opt=document.createElement('option');opt.value=value;opt.textContent=english()?e:a;select.append(opt);});
+      select.value=values.some(v=>v[0]===decor[key])?decor[key]:values[0][0];
+      scene.dataset[key]=select.value;
+      select.onchange=()=>{scene.dataset[key]=select.value;decor[key]=select.value;try{localStorage.setItem(roomKey,JSON.stringify(decor));}catch(e){noteRoom.textContent=english()?'Unable to save on this device.':'تعذر الحفظ على هذا الجهاز.';}};
+      label.append(select);controls.append(label);
+    });
+    room.append(roomTitle,scene,controls,noteRoom);preview.after(room);
   }
   if (sheet) { new MutationObserver(housePreview).observe(sheet,{childList:true,subtree:true}); housePreview(); }
   window.addEventListener('hashchange', () => { if (panel.open) panel.close(); });
