@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="athar-adventures.css">
 <link rel="stylesheet" href="athar-share-events.css">
 <link rel="stylesheet" href="village-design.css">
+<link rel="stylesheet" href="athar-experience.css">
+<script defer src="athar-experience.js"></script>
 <script defer src="village-design.js"></script>
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
@@ -71,6 +73,7 @@
     <p class="guest-note" data-i18n="guest_play">العب كضيف فورًا، بدون تسجيل</p>
   </div>
 </div>
+<div class="ax-journey" data-ax="journey"></div>
 <nav class="home-tiles home-hubs" aria-label="أقسام أَثَر">
   <a class="home-tile" href="#/learn"><span class="home-tile-ic">📚</span><strong data-i18n="nav_learn">تعلّم</strong><small data-i18n="tile_learn_sub">تحقيقات · مكتبة · أطلس</small></a>
   <a class="home-tile" href="#/play"><span class="home-tile-ic">🎮</span><strong data-i18n="nav_play">العب</strong><small data-i18n="tile_play_sub">ألعاب · قرية · متصدرون</small></a>
@@ -343,6 +346,7 @@
 <section class="section page atlas-page" id="atlas" data-page="atlas">
   <h2 data-i18n="atlas_h">🗺️ أطلس التاريخ</h2>
   <p class="sub" data-i18n="atlas_sub">استكشف مدنًا صنعت التاريخ الإسلامي: اضغط أي مدينة على الخريطة لتقرأ قصتها وعلماءها وإنجازاتها موثقة بالمصادر.</p>
+  <div class="ax-atlas" data-ax="atlas"></div>
   <div id="atlasBox"></div>
 </section>
 
@@ -352,6 +356,7 @@
   <h2 data-i18n="profile_h">👤 ملف المحقق</h2>
   <div class="card profile-summary" id="profileCard"></div>
   <div class="card profile-village" id="profileVillage"></div>
+  <div class="ax-progress" data-ax="progress"></div>
   <div id="profileSections"></div>
 </section>
 </main>
