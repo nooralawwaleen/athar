@@ -75,3 +75,15 @@
 }
 #vPlaces button svg,.v-guide svg,#home .village-link svg {color:inherit;flex-shrink:0}
 #vPlaces button,.v-guide {gap:5px}
+
+/* Village navigation: compact, outside the live canvas. */
+.v-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:#103a34;border-inline:1px solid #be9648}
+.v-shortcuts button{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;min-width:0;padding:6px 3px;border:1px solid #b38b49;border-radius:12px;background:linear-gradient(160deg,#24564b,#102e2b);color:#fff2d2;cursor:pointer;overflow-wrap:anywhere;text-align:center}
+.v-shortcuts button span:first-child{font-size:24px;line-height:1;color:#f3ce80}
+.v-shortcuts button span:last-child{font-size:12px;font-weight:700}
+.v-shortcuts button:focus-visible{outline:3px solid #f8dc9b;outline-offset:2px}
+#village .village-acc{border:1px solid #b38b4966;border-radius:16px;overflow:hidden}
+#village .village-acc summary{min-height:48px;align-items:center}
+#village .village-map-wrap{border:1px solid #be9648;box-shadow:0 12px 30px #102e2b26}
+@media(hover:hover){.v-shortcuts button:hover{background:#315e50;border-color:#ffe2a6}}
+@media(max-width:380px){.v-shortcuts{gap:4px;padding:6px}.v-shortcuts button span:last-child{font-size:11px}}
