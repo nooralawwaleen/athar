@@ -3076,7 +3076,7 @@
     var walkerDummy = null, lastWalkerAt = 0;
     function updateWalkers(now, force) {
       if (!walkerMeshes) return;
-      var dt = lastWalkerAt ? (now - lastWalkerAt) / 1000 : 0;
+      var dt = lastWalkerAt ? Math.max(0, Math.min(0.1, (now - lastWalkerAt) / 1000)) : 0;
       lastWalkerAt = now;
       if (!reducedMotion && !document.hidden) {
         stepWalkers(walkers, dt);
@@ -3105,7 +3105,8 @@
       walkers.forEach(function (w, i) {
         var show = i < capN;
         var p = to3D(w), d = DIRS[w.dir];
-        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06;
+        var gait = 0.8 + hashStr('walker-gait-' + i) * 0.4;
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06 * gait;
         var ox = d[1] * w.side / WORLD_SCALE, oz = d[0] * w.side / WORLD_SCALE;
         var yaw = Math.atan2(d[0], d[1]);
         walkerDummy.rotation.set(0, yaw, 0);
@@ -3124,7 +3125,7 @@
         walkerMeshes.shadow.setMatrixAt(i, walkerDummy.matrix);
         for (var a = 0; a < 2; a++) {
           var sgn = a ? 1 : -1;
-          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8;
+          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8 * gait;
           walkerDummy.position.set(
             p.x + ox + d[1] * sgn * 0.48, 1.09 + bob, p.z + oz + d[0] * sgn * 0.48);
           walkerDummy.rotation.set(swing, yaw, sgn * 0.22);
