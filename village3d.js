@@ -377,7 +377,12 @@
   // palace stay inside; only regular named houses live here.
   var NAMED_DISTRICTS = [
     { id: "ansar", gx: -7, gy: -2 }, { id: "nakhil", gx: 7, gy: -2 },
-    { id: "souq", gx: 7, gy: 3 }, { id: "bir", gx: -7, gy: 3 }
+    { id: "souq", gx: 7, gy: 3 }, { id: "bir", gx: -7, gy: 3 },
+    // Baghdad quarter enclave (owner 2026-12-25 «انقل قرية ep3_cr3
+    // الى بغداد»): named houses whose district='baghdad' stand on
+    // reserved grid cells inside the Baghdad Atlas quarter, clear
+    // of its landmark/avenue/river by namedCellReserved below.
+    { id: "baghdad", gx: 15, gy: -13, reserve: 8 }
   ];
   NAMED_DISTRICTS.forEach(function (d) {
     d.x = CITY.cx + d.gx * CITY.pitchX;
@@ -697,8 +702,9 @@
     if (namedReservedKeysCache) return namedReservedKeysCache;
     var keys = {};
     NAMED_DISTRICTS.forEach(function (d) {
-      namedPlotCells(d.id, NAMED_RESERVE_PER_DISTRICT - 1)
-        .slice(0, NAMED_RESERVE_PER_DISTRICT)
+      var reserve = d.reserve || NAMED_RESERVE_PER_DISTRICT;
+      namedPlotCells(d.id, reserve - 1)
+        .slice(0, reserve)
         .forEach(function (c) { keys[c.gx + "," + c.gy] = true; });
     });
     namedReservedKeysCache = keys;
@@ -1014,7 +1020,7 @@
         fromT: cam.target.clone(), toT: target.clone(),
         fromR: cam.radius, toR: Math.min(1040, Math.max(9, radius || cam.radius)),
         fromP: cam.phi, toP: phiForRadius(radius || cam.radius),
-        fromTh: cam.theta, start: performance.now(), dur: reducedMotion ? 1 : 1150
+        fromTh: cam.theta, start: performance.now(), dur: 1150
       };
       goalRadius = fly.toR;
       lastInteract = performance.now();
@@ -1086,8 +1092,9 @@
           (sceneryGrid[k] = sceneryGrid[k] || []).push(h);
         });
         NAMED_DISTRICTS.forEach(function (d) {
-          namedPlotCells(d.id, NAMED_RESERVE_PER_DISTRICT - 1)
-            .slice(0, NAMED_RESERVE_PER_DISTRICT).forEach(function (c) {
+          var reserve = d.reserve || NAMED_RESERVE_PER_DISTRICT;
+          namedPlotCells(d.id, reserve - 1)
+            .slice(0, reserve).forEach(function (c) {
               var k = Math.floor(c.x / 700) + "," + Math.floor(c.y / 700);
               (sceneryGrid[k] = sceneryGrid[k] || []).push(
                 { x: c.x, y: c.y, w: 420, d: 360 });
@@ -1381,22 +1388,11 @@
       var streetMat = new THREE.MeshStandardMaterial({
         color: 0x5e3d1c, roughness: 1,
         polygonOffset: true, polygonOffsetFactor: -3 });
-      var streetEdgeMat = new THREE.MeshStandardMaterial({
-        color: 0xa17a49, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 });
       function street(x, z, w, len, vertical) {
         var m = new THREE.Mesh(new THREE.PlaneGeometry(
           vertical ? w : len, vertical ? len : w), streetMat);
         m.rotation.x = -Math.PI / 2; m.position.set(x, 0.12, z); m.renderOrder = 2;
         m.receiveShadow = true; scene.add(m);
-        // Painted earth shoulders stay inside the existing road footprint.
-        var edge = new THREE.Mesh(new THREE.PlaneGeometry(
-          vertical ? 0.16 : len, vertical ? len : 0.16), streetEdgeMat);
-        edge.rotation.x = -Math.PI / 2;
-        edge.position.set(x + (vertical ? w/2-0.08 : 0), 0.125, z + (vertical ? 0 : w/2-0.08));
-        edge.receiveShadow = true; scene.add(edge);
-        var opposite = edge.clone();
-        opposite.position.set(x - (vertical ? w/2-0.08 : 0), 0.125, z - (vertical ? 0 : w/2-0.08));
-        scene.add(opposite);
       }
       var GSX = 544 / WORLD_SCALE, GSZ = 480 / WORLD_SCALE; // 8x-tent plot pitch
       opts.districts.forEach(function (d) {
@@ -1409,21 +1405,6 @@
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.04, p.z);
         tint.receiveShadow = true; scene.add(tint);
-        // Ground-level district frame: subtle, continuous, no new obstacles.
-        var districtFrameMat = new THREE.MeshStandardMaterial({
-          color: d.tint3d || 0xb69a68, roughness: 1,
-          polygonOffset: true, polygonOffsetFactor: -2 });
-        var halfX = GSX * 2.1, halfZ = GSZ * 2.1;
-        [-1, 1].forEach(function (side) {
-          var horizontal = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, 0.22), districtFrameMat);
-          horizontal.rotation.x = -Math.PI / 2;
-          horizontal.position.set(p.x, 0.055, p.z + side * (halfZ - 0.11));
-          horizontal.receiveShadow = true; scene.add(horizontal);
-          var vertical = new THREE.Mesh(new THREE.PlaneGeometry(0.22, halfZ * 2 - 0.44), districtFrameMat);
-          vertical.rotation.x = -Math.PI / 2;
-          vertical.position.set(p.x + side * (halfX - 0.11), 0.055, p.z);
-          vertical.receiveShadow = true; scene.add(vertical);
-        });
         for (var gi = -2; gi <= 2; gi++) {
           street(p.x + (gi + 0.5) * GSX, p.z, 1.6, GSZ * 4.2, true);
           street(p.x, p.z + (gi + 0.5) * GSZ, 1.6, GSX * 4.2, false);
@@ -1459,27 +1440,6 @@
           transparent: true, opacity: 0.9, depthWrite: false }));
       monDisc.rotation.x = -Math.PI / 2; monDisc.position.set(0, 0.17, 2.73);
       monDisc.receiveShadow = true; scene.add(monDisc);
-      // Flat geometric paving around the monument; no collision or plot changes.
-      var pavingMat = new THREE.MeshStandardMaterial({ color: 0x9d7544, roughness: 0.95,
-        polygonOffset: true, polygonOffsetFactor: -5 });
-      var pavingGold = new THREE.MeshStandardMaterial({ color: 0xd9b879, roughness: 0.85,
-        polygonOffset: true, polygonOffsetFactor: -5 });
-      for (var pi = 0; pi < 16; pi++) {
-        var pa = pi * Math.PI / 8;
-        var tile = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.38), pi % 2 ? pavingMat : pavingGold);
-        tile.rotation.set(-Math.PI / 2, 0, pa + Math.PI / 4);
-        tile.position.set(Math.cos(pa) * 3.32, 0.215, 2.73 + Math.sin(pa) * 3.32);
-        tile.receiveShadow = true; scene.add(tile);
-      }
-      // Matching inlaid borders along the long sides of the existing plaza.
-      [-2.42, 2.42].forEach(function (offset) {
-        [-1, 1].forEach(function (side) {
-          var border = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.12), pavingGold);
-          border.rotation.x = -Math.PI / 2;
-          border.position.set(side * 4.2, 0.19, 2.73 + offset);
-          border.receiveShadow = true; scene.add(border);
-        });
-      });
       [[-4.4, 0.6], [4.4, 0.6], [-4.4, 4.9], [4.4, 4.9]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
@@ -1728,11 +1688,6 @@
           var a2 = g + off;
           var gx = Math.cos(a2) * rx, gz = Math.sin(a2) * rz;
           cyl(1.25, 1.45, 4.4, 10, mat(0xc98a4a), gx, 2.2, gz);
-          // Decorative tower bands, kept within the gate tower footprint.
-          cyl(1.31, 1.31, 0.15, 10, mat(0xe0bd78), gx, 3.95, gz);
-          cyl(1.39, 1.39, 0.13, 10, mat(0x8d6239), gx, 1.15, gz);
-          var finial = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mat(0xc9a34d));
-          finial.position.set(gx, 5.82, gz); scene.add(finial);
           var cap = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.3, 10),
             mat(0x14665a));
           cap.position.set(gx, 5.05, gz); cap.castShadow = true;
@@ -2227,8 +2182,6 @@
       var neck = box(0.85 * s, 0.3 * s, 0.32 * s, hideM, 0.92 * s, 1.62 * s, 0, g);
       neck.rotation.z = 0.72;
       box(0.52 * s, 0.3 * s, 0.3 * s, hideM, 1.32 * s, 1.98 * s, 0, g);
-      box(0.58*s,0.08*s,0.76*s,mat(0xd9b45e),-0.08*s,2.02*s,0,g);
-      box(0.09*s,0.25*s,0.35*s,darkM,1.46*s,1.98*s,0,g);
       var legs = [];
       [[0.55, 0.2], [0.55, -0.2], [-0.55, 0.2], [-0.55, -0.2]].forEach(function (lp) {
         var leg = cyl(0.07 * s, 0.055 * s, 0.95 * s, 6, hideM,
@@ -2320,17 +2273,6 @@
           THOBES[i % THOBES.length], 2.5));
       });
       for (var ci = 0; ci < 4; ci++) caravan.push(camel(2.1 - ci * 0.12));
-      var cart = new THREE.Group();
-      var timber = mat(0x8a6038);
-      box(2.1,0.25,1.2,timber,0,0.85,0,cart);
-      box(1.6,0.6,1.05,mat(0xb98b54),0,1.25,0,cart);
-      box(0.7,0.4,0.8,mat(0x286454),-0.3,1.75,0,cart);
-      [-0.75,0.75].forEach(function(z){
-        var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.16,12),timber);
-        wheel.rotation.x=Math.PI/2;wheel.position.set(0,0.55,z);cart.add(wheel);
-        var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.22,8),mat(0xc49a58));hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);cart.add(hub);
-      });
-      cart.userData.legs=[];scene.add(cart);caravan.push(cart);
       // golden guest tent at the plaza edge + label
       guestTent = new THREE.Group(); guestTent.position.set(11, 0, 28.6);
       guestTent.scale.set(1.7, 1.7, 1.7); // outside south gate, no tents inside wall
@@ -2451,7 +2393,6 @@
       });
       scene.add(streetSignGroup);
     }
-    var caravanTravel = 0;
     function updateVillageLife(t, dt) {
       var mood = dn.mood || "day";
       var activity = mood === "fajr" ? 0.35 : mood === "dhuhr" ? 1.5
@@ -2483,14 +2424,13 @@
         if (treasureTent.visible && !reducedMotion)
           treasureTent.rotation.y = Math.sin(t * 0.7) * 0.05;
       }
-      if (caravan.length) {
-        if (!reducedMotion && !document.hidden) caravanTravel += Math.max(0, Math.min(0.1, dt || 0)) * 0.012 * activity;
+      if (caravan.length && !reducedMotion) {
         caravan.forEach(function (c, i) {
-          var pos = caravanPos(caravanTravel - i * 0.045);
-          c.position.set(pos.x, reducedMotion ? 0 : Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
+          var pos = caravanPos(t * 0.012 * activity - i * 0.045);
+          c.position.set(pos.x, Math.abs(Math.sin(t * 2.4 + i)) * 0.05, pos.z);
           c.rotation.y = pos.yaw;
           c.userData.legs.forEach(function (leg, li) {
-            leg.rotation.z = reducedMotion ? 0 : Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
+            leg.rotation.z = Math.sin(t * 2.4 + i + (li % 2) * Math.PI) * 0.32;
           });
         });
       }
@@ -3066,7 +3006,7 @@
       var head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 9, 8),
         new THREE.MeshLambertMaterial({ color: 0xb87a4e }), walkers.length);
       var cap = new THREE.InstancedMesh(
-        new THREE.CylinderGeometry(0.13, 0.2, 0.19, 10),
+        new THREE.ConeGeometry(0.2, 0.24, 8),
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length);
       var arm = new THREE.InstancedMesh(shared.boxGeo,
         new THREE.MeshLambertMaterial({ color: 0xffffff }), walkers.length * 2);
@@ -3091,7 +3031,7 @@
     var walkerDummy = null, lastWalkerAt = 0;
     function updateWalkers(now, force) {
       if (!walkerMeshes) return;
-      var dt = lastWalkerAt ? Math.max(0, Math.min(0.1, (now - lastWalkerAt) / 1000)) : 0;
+      var dt = lastWalkerAt ? (now - lastWalkerAt) / 1000 : 0;
       lastWalkerAt = now;
       if (!reducedMotion && !document.hidden) {
         stepWalkers(walkers, dt);
@@ -3120,8 +3060,7 @@
       walkers.forEach(function (w, i) {
         var show = i < capN;
         var p = to3D(w), d = DIRS[w.dir];
-        var gait = 0.8 + hashStr('walker-gait-' + i) * 0.4;
-        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06 * gait;
+        var bob = reducedMotion ? 0 : Math.abs(Math.sin(w.phase)) * 0.06;
         var ox = d[1] * w.side / WORLD_SCALE, oz = d[0] * w.side / WORLD_SCALE;
         var yaw = Math.atan2(d[0], d[1]);
         walkerDummy.rotation.set(0, yaw, 0);
@@ -3140,7 +3079,7 @@
         walkerMeshes.shadow.setMatrixAt(i, walkerDummy.matrix);
         for (var a = 0; a < 2; a++) {
           var sgn = a ? 1 : -1;
-          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8 * gait;
+          var swing = reducedMotion ? 0 : Math.sin(w.phase + (a ? Math.PI : 0)) * 0.8;
           walkerDummy.position.set(
             p.x + ox + d[1] * sgn * 0.48, 1.09 + bob, p.z + oz + d[0] * sgn * 0.48);
           walkerDummy.rotation.set(swing, yaw, sgn * 0.22);
@@ -3971,7 +3910,7 @@
       if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow;
       if (shared.doorLampMat) shared.doorLampMat.emissiveIntensity = dn.lampGlow;
       if (phase2LampMat) phase2LampMat.emissiveIntensity = dn.lampGlow * 1.5;
-      if (phase2GlowMat) phase2GlowMat.opacity = dn.night * 0.58;
+      if (phase2GlowMat) phase2GlowMat.opacity = dn.night * 0.5;
       nightLights.forEach(function (pl) {
         pl.intensity = dn.night * (dn.mood === "isha" ? 1.7
           : dn.mood === "maghrib" ? 1.45 : 1.15); });
@@ -4070,17 +4009,6 @@
         dummy.scale.set(sc, sc, 1); dummy.updateMatrix();
         gardens.setMatrixAt(idx, dummy.matrix); return true;
       });
-      // Match garden edging to the existing verified-clear garden instances.
-      var gardenBorders = new THREE.InstancedMesh(new THREE.RingGeometry(2.05, 2.2, 18), mat(0xc5a46e, {side: THREE.DoubleSide}), 42);
-      gardenBorders.count = gardens.count;
-      var gardenMatrix = new THREE.Matrix4();
-      for (var gardenIndex = 0; gardenIndex < gardens.count; gardenIndex++) {
-        gardens.getMatrixAt(gardenIndex, gardenMatrix);
-        gardenMatrix.elements[13] += 0.012;
-        gardenBorders.setMatrixAt(gardenIndex, gardenMatrix);
-      }
-      gardenBorders.instanceMatrix.needsUpdate = true;
-      gardenBorders.receiveShadow = true; scene.add(gardenBorders);
       // hedges
       var hedges = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 0.8, 0.76), mat(0x4a6b2f), 52);
       hedges.castShadow = true; hedges.receiveShadow = true;
@@ -4318,12 +4246,6 @@
             new THREE.MeshBasicMaterial({ color: 0xbfe8f2, transparent: true,
               opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
           jet2.position.y = 1.55; garden.add(jet2); phase2Jets.push(jet2);
-          // Low garden seating within the existing lawn footprint.
-          [-1,1].forEach(function(side){
-            box(1.1,0.18,0.42,mat(0x9a7144),side*1.9,0.36,0,garden);
-            box(0.14,0.28,0.36,mat(0x775333),side*1.9-0.36,0.19,0,garden);
-            box(0.14,0.28,0.36,mat(0x775333),side*1.9+0.36,0.19,0,garden);
-          });
           buildPalm(gp[0] - 2.6, gp[1] - 2.6, 0.9);
           buildPalm(gp[0] + 2.6, gp[1] + 2.6, 0.9);
         });
@@ -4352,7 +4274,6 @@
       phase2Jets.forEach(function (jet, i) {
         var k = 1 + Math.sin(t * 3.2 + i * 1.7) * 0.14;
         jet.scale.set(k, 1 + Math.sin(t * 4.1 + i) * 0.1, k);
-        jet.material.opacity = 0.48 + 0.12 * Math.sin(t * 2.4 + i);
       });
       phase2Boats.forEach(function (boat) {
         var u = (t * boat.userData.speed + boat.userData.off) % 1;
@@ -4473,22 +4394,15 @@
     }
     function buildStall(x, z, s, colorA, colorB, ghost) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
-      g.rotation.y = 0; // aligned stalls keep market aisles visually consistent
+      g.rotation.y = hashStr("stall" + x + z) * 0.7 - 0.35;
       var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0xa8662e,
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
       box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xa87c42), 0, 0.48 * s, 0, g);
       if (!ghost) {
-        var goodsPalettes = [
-          [0xa85424, 0x8f4520, 0xb98a4c, 0x7a4a26],
-          [0xb84b32, 0xd9a441, 0x78934a, 0xc77832],
-          [0x345c83, 0x177e70, 0xb3402e, 0xd4b18a]
-        ];
-        var kind = Math.floor(hashStr("goods" + x + ":" + z) * goodsPalettes.length) % goodsPalettes.length;
-        goodsPalettes[kind].forEach(function (c, i) {
+        ["#a85424", "#8f4520", "#b98a4c", "#7a4a26"].forEach(function (c, i) {
           var goods = new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 10, 8),
-            mat(c));
+            mat(parseInt(c.slice(1), 16)));
           goods.position.set((-0.66 + i * 0.44) * s, 1.05 * s, 0.28 * s);
-          if (kind === 2) goods.scale.set(1.15, 0.55, 1.1);
           goods.castShadow = true; g.add(goods);
         });
       }
@@ -4498,23 +4412,9 @@
       });
       for (var aw2 = 0; aw2 < 6; aw2++) {
         var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 0.09 * s, 1.8 * s),
-          ghost ? ghostMat : mat(aw2 % 2 ? colorB : colorA, { side: THREE.DoubleSide }));
+          ghost ? ghostMat : mat(aw2 % 2 ? 0xf2e7d0 : 0xb3402e, { side: THREE.DoubleSide }));
         stripe.position.set(-1.05 * s + aw2 * 0.42 * s, 1.95 * s, 0);
         stripe.rotation.x = 0.16; stripe.castShadow = !ghost; g.add(stripe);
-      }
-      if (!ghost) {
-        // Woven canopy valance and wooden counter trim, within existing footprint.
-        // Matching timber fascia with small brass studs.
-        box(1.85 * s, 0.22 * s, 0.045 * s, shared.mats.brown,
-          0, 0.72 * s, 0.65 * s, g);
-        [-0.72, 0, 0.72].forEach(function (offset) {
-          box(0.065 * s, 0.065 * s, 0.025 * s, mat(0xc6a05a),
-            offset * s, 0.72 * s, 0.68 * s, g);
-        });
-        box(2.5 * s, 0.15 * s, 0.055 * s, mat(colorA),
-          0, 1.83 * s, 0.9 * s, g);
-        box(2.05 * s, 0.09 * s, 0.08 * s, shared.mats.brown,
-          0, 0.95 * s, 0.64 * s, g);
       }
       scene.add(g); return g;
     }
@@ -4794,9 +4694,9 @@
       // Open-world identity (2026-12-16): saturated mud walls
       // (MUD d29a58/c78a4a/dda763/bf7f42/d8a55e in the texture,
       // light warm tints here), accent band + merlons, stepped dome.
-      var MUD = [0xe8c58c, 0xd8aa70, 0xf5e3bc, 0xc78d62, 0xe9d4a6, 0xd4b18a];
+      var MUD = [0xf2d492, 0xe8bc72, 0xf7e3ae, 0xe0a85e, 0xf0d8a0, 0xdca868];
       var MUDROOF = [0x9a7448, 0x8a653a, 0xa87f4c, 0x7a5630];
-      var ACCENTS = [0x176b61, 0x9c4937, 0xb98a42, 0x345c83, 0x72566d, 0x47734e];
+      var ACCENTS = [0x177e70, 0xb3402e, 0xc98f2e, 0x2e5f8a, 0x7a4a6b, 0x14665a];
       function pickHex(list, key) {
         return list[Math.floor(hashStr(key) * list.length) % list.length];
       }
@@ -4807,7 +4707,7 @@
         houseGroup.add(m); return m;
       }
       var body = inst(shared.boxGeo, shared.mats.mud, n);
-      var plinth = inst(shared.boxGeo, mat(0xb59a78, {roughness:0.96}), n);
+      var plinth = inst(shared.boxGeo, mat(0xa98a68), n);
       var slab = inst(shared.boxGeo, mat(0xffffff), n);
       var parapet = inst(shared.boxGeo, mat(0xffffff), n * 4);
       var upper = inst(shared.boxGeo, shared.mats.mud, n);
@@ -4821,7 +4721,7 @@
       var doorLamp = inst(shared.boxGeo,
         mat(0xffd98a, { emissive: 0xffd98a, emissiveIntensity: dn.lampGlow }), n * 2, false);
       shared.doorLampMat = doorLamp.material;
-      var lampCap = inst(shared.boxGeo, mat(0xb58b42, {roughness:0.55}), n * 2, false);
+      var lampCap = inst(shared.boxGeo, mat(0xa8741f), n * 2, false);
       var stepStone = inst(shared.boxGeo, mat(0xd9c49a), n * 3, false);
       var pot = inst(shared.boxGeo, mat(0xffffff), n * 2, false);
       var signBoard = inst(shared.boxGeo, mat(0x5d3d1e), n, false);
@@ -4939,7 +4839,7 @@
           place(plinth, i, 0, 0.06, 0, tw * 1.12, 0.12, td * 1.12);
           place(tent, i, 0, tentH / 2 + 0.1, 0, tw, tentH, td);
           tent.setColorAt(i, color.setHex(big ? 0xd9962e :
-            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][Math.floor(hashStr(house.username + "#tent") * 4) % 4]));
+            [0xa83c22, 0x557a2e, 0xc07f1e, 0x1f5f52][i % 4]));
           place(tentCap, i, 0, tentH * 0.82 + 0.1, 0,
             tw * 0.4, tentH * 0.38, td * 0.4);
           tentCap.setColorAt(i, color.setHex(accent));
@@ -4948,9 +4848,8 @@
           dummy.rotation.set(-0.52, 0, 0);
           dummy.scale.set(1.92, 2.88, 1); dummy.updateMatrix();
           door.setMatrixAt(i, dummy.matrix);
-          door.setColorAt(i, color.setHex(({brown:0x5e3a1e,teal:0x174f4a,olive:0x4c5e28,maroon:0x6e2434})[hs.door] || 0x5d3d1e));
+          door.setColorAt(i, color.setHex(0x5d3d1e));
           place(carpet, i, 0, 0.04, td / 2 + 0.55, 2.4, 0.08, 1.1);
-          carpet.setColorAt(i, color.setHex(accent));
           [-2.4, 2.4].forEach(function (lx, lI) {
             place(doorLamp, i * 2 + lI, lx, 2.4, td / 2 + 1.12, 0.72, 1.12, 0.72);
             place(lampCap, i * 2 + lI, lx, 3.2, td / 2 + 1.12, 1.04, 0.32, 1.04);
@@ -5373,11 +5272,10 @@
       if (!renderer) return;
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
-        QUALITY_TIERS[qualityTier].pr, w < 400 ? 1.25 : w < 600 ? 1.5 : Infinity));
+        QUALITY_TIERS[qualityTier].pr));
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
-    var lastLifeFrame = 0;
     function frame(now) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
@@ -5404,23 +5302,18 @@
       windGust = reducedMotion ? 0 :
         Math.max(0, Math.sin(t * 0.45) * 0.6 + Math.sin(t * 1.7) * 0.4);
       palms.forEach(function (p) {
-        p.crown.rotation.z = reducedMotion ? 0 : Math.sin(t * 0.9 + p.phase) *
+        p.crown.rotation.z = Math.sin(t * 0.9 + p.phase) *
           (0.045 + windGust * 0.06);
-        p.crown.rotation.x = reducedMotion ? 0 : Math.cos(t * 0.7 + p.phase) * 0.03;
+        p.crown.rotation.x = Math.cos(t * 0.7 + p.phase) * 0.03;
       });
       flags.forEach(function (f) {
-        f.mesh.rotation.y = reducedMotion ? 0 : Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
+        f.mesh.rotation.y = Math.sin(t * (2.6 + windGust * 2.4) + f.phase) *
           (0.38 + windGust * 0.3);
-        f.mesh.rotation.z = reducedMotion ? 0 : Math.sin(t * 3.4 + f.phase) *
+        f.mesh.rotation.z = Math.sin(t * 3.4 + f.phase) *
           (0.07 + windGust * 0.08);
-        f.mesh.position.y = f.baseY + (reducedMotion ? 0 : Math.sin(t * 2.2 + f.phase) * 0.06);
-        f.mesh.scale.x = 1 + (reducedMotion ? 0 : Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust));
+        f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.06;
+        f.mesh.scale.x = 1 + Math.sin(t * 5 + f.phase) * 0.06 * (1 + windGust);
       });
-      // Gentle shared lantern shimmer, no new lights or draw calls.
-      var lanternWave = reducedMotion ? 1 : 1 + (dn.night || 0) *
-        (0.045 * Math.sin(t * 2.1) + 0.025 * Math.sin(t * 4.3));
-      if (shared.lampMat) shared.lampMat.emissiveIntensity = dn.lampGlow * lanternWave;
-      if (shared.plazaLampMat) shared.plazaLampMat.emissiveIntensity = dn.lampGlow * lanternWave;
       // tent canvas breathing in the wind (chunk-level, cheap)
       if (!reducedMotion) {
         var wave = 1 + Math.sin(t * 2.1) * 0.006 * (1 + windGust * 1.6);
@@ -5516,8 +5409,7 @@
         shared.riverReflMat.opacity = reducedMotion ? 0.4 :
           0.35 + Math.abs(Math.sin(now / 1400)) * 0.35 * dn.daylight;
       updateWalkers(now);
-      updateVillageLife(t, lastLifeFrame ? Math.min(0.1, (now-lastLifeFrame)/1000) : 0);
-      lastLifeFrame = now;
+      updateVillageLife(t, 0.016);
       updatePhase2(t);
       updateCityVisibility();
       updateHouseNumbers(now);

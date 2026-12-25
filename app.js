@@ -451,7 +451,7 @@
       village_story_cta: "ابنِ بيتك في قرية أَثَر",
       village_story_code: "كودك الخاص",
       village_story_hint: "ابنِ بيتك في قرية أَثَر",
-      village_districts: { ansar: "حيّ الأنصار", nakhil: "بستان النخيل", souq: "سوق المدينة", bir: "بئر أَثَر" },
+      village_districts: { ansar: "حيّ الأنصار", nakhil: "بستان النخيل", souq: "سوق المدينة", bir: "بئر أَثَر", baghdad: "بغداد" },
       village_milestones_h: "🗺️ مراحل نمو القرية",
       village_milestones_sub: "كلما كبرت القرية انفتح معلم جديد ويظهر على الخريطة.",
       village_milestone_at: "{n} بيت",
@@ -1023,7 +1023,7 @@
       village_story_cta: "Build your house in Athar Village",
       village_story_code: "Your personal code",
       village_story_hint: "Build your house in Athar Village",
-      village_districts: { ansar: "Ansar Quarter", nakhil: "Palm Grove", souq: "Madinah Market", bir: "Athar Well" },
+      village_districts: { ansar: "Ansar Quarter", nakhil: "Palm Grove", souq: "Madinah Market", bir: "Athar Well", baghdad: "Baghdad" },
       village_milestones_h: "🗺️ Village growth stages",
       village_milestones_sub: "As the village grows, new landmarks unlock and appear on the map.",
       village_milestone_at: "{n} houses",
@@ -3744,7 +3744,11 @@
       { id: "ansar", x: 550, y: 500, home: { x: -2608, y: -100 }, tint: "rgba(198,139,69,0.16)", tint3d: 0xb45f26 },
       { id: "nakhil", x: 1850, y: 500, home: { x: 5008, y: -100 }, tint: "rgba(62,95,46,0.14)", tint3d: 0x556b2f },
       { id: "souq", x: 1850, y: 1220, home: { x: 5008, y: 2300 }, tint: "rgba(180,101,63,0.15)", tint3d: 0x8f4520 },
-      { id: "bir", x: 550, y: 1220, home: { x: -2608, y: 2300 }, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e }
+      { id: "bir", x: 550, y: 1220, home: { x: -2608, y: 2300 }, tint: "rgba(169,111,53,0.15)", tint3d: 0x8a4a1e },
+      // Baghdad Atlas quarter (owner 2026-12-25): a named house moved
+      // there (district='baghdad') stands inside the quarter; see
+      // village3d NAMED_DISTRICTS baghdad enclave.
+      { id: "baghdad", x: 9200, y: -5400, home: { x: 9200, y: -5400 }, tint: "rgba(20,102,90,0.14)", tint3d: 0x14665a }
     ],
     milestones: [100, 500, 1000, 5000],
     instagram: "https://www.instagram.com/nooralawwaleen",
