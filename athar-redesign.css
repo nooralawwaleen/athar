@@ -44,3 +44,22 @@ main .aw-world small{color:#dce8ec}main .aw-world [aria-pressed=true]{background
 main .aw-world .aw-grid>div{background:#ffffff08;border-color:#ffffff26}
 main .aw-world button,main .aw-world a{border-color:#ffffff40}
 main .aw-world .aw-meter span{background:#c6a46c}
+
+/* Shared semantic tokens for legacy and new sections. */
+html:not([data-theme=dark]){--cream:#f8f7f4;--beige:#e8edef;--teal:#417b80;--teal2:#32646a;--olive:#416c60;--brown:#435466;--gold:#795b2d;--gold2:#c6a46c;--gold-soft:#e4d4b8;--ink:#182c42;--line:#dce3e6;--navy:#f8f7f4;--navy2:#fff;--ivory:#182c42}
+html[data-theme=dark]{--cream:#111e2d;--beige:#25394b;--teal:#83b8bc;--teal2:#417b80;--olive:#91b7a3;--brown:#b6c5d3;--gold:#e0c18c;--gold2:#c6a46c;--gold-soft:#e4d4b8;--ink:#edf2f6;--line:#34495c;--navy:#111e2d;--navy2:#1b2d40;--ivory:#edf2f6}
+html[data-theme=dark] body{background:#111e2d;color:#edf2f6}
+html[data-theme=dark] :is(header.nav,.bottom-nav,.modal-box){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html[data-theme=dark] main :is(.card,.home-tile,.hub-tiles>a,.stat,.badge-item,.option,.order-item){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html[data-theme=dark] main .option.correct{background:#254c45;color:#d8f4e5}
+html[data-theme=dark] main .option.wrong{background:#50353e;color:#ffe2df}
+html:not([data-theme=dark]) :is(.hero,.feedback,.save-banner,.book-cta,.tomorrow,.modal-box,.bottom-nav){background:#fff;color:#182c42;border-color:#dce3e6}
+html[data-theme=dark] :is(.hero,.feedback,.save-banner,.book-cta,.tomorrow){background:#1b2d40;color:#edf2f6;border-color:#34495c}
+html:not([data-theme=dark]) :is(.modal-box input,.steps li){background:#f8f7f4;color:#182c42;border-color:#dce3e6}
+html[data-theme=dark] :is(.modal-box input,.steps li){background:#111e2d;color:#edf2f6;border-color:#34495c}
+main .btn.gold{background:#182c42;color:#fff}
+html[data-theme=dark] main .btn.gold{background:#32646a;color:#fff}
+main .aw-world :is(input,select,textarea){background:#25394b;color:#fff;border:1px solid #78939f;border-radius:10px;padding:8px}
+main .aw-world a{color:#e4d4b8}
+main .aw-world button:focus-visible{outline-color:#e4d4b8}
+@media(max-width:760px){body{background-attachment:scroll}main :is(.card,.aw-world){box-shadow:0 4px 14px #182c4210}}
