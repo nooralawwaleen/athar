@@ -26,7 +26,7 @@
   ["pointerover", "focusin", "touchstart"].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
       var a = e.target && e.target.closest ? e.target.closest('a[href^="#/village"]') : null;
-      if (a) loadVillage().catch(function () {});
+      if (a && localStorage.getItem("athar-map-mode") !== "2d") loadVillage().catch(function () {});
     }, { passive: true, capture: true });
   });
 })();

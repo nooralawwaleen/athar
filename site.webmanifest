@@ -7,7 +7,7 @@
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F7EED8",
-  "theme_color": "#174F4A",
+  "theme_color": "#052E2B",
   "icons": [
     {
       "src": "favicon.png?v=rashed",
@@ -20,8 +20,46 @@
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "favicon.png?v=rashed",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "id": ".",
-  "scope": "."
+  "scope": ".",
+  "prefer_related_applications": false,
+  "categories": [
+    "education",
+    "games",
+    "entertainment"
+  ],
+  "shortcuts": [
+    {
+      "name": "قرية أَثَر",
+      "short_name": "القرية",
+      "url": "./#/village",
+      "icons": [
+        {
+          "src": "favicon.png?v=rashed",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "التحقيقات",
+      "short_name": "تحقيق",
+      "url": "./#/investigations",
+      "icons": [
+        {
+          "src": "favicon.png?v=rashed",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

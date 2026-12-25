@@ -7,13 +7,13 @@
    Note: in the Capacitor app this SW may not run at all; there the
    hifz.js Cache-API download is the offline path, and it shares the
    cache names below so both layers see the same stored audio. */
-var CACHE = "athar-v2026-12-20-village-no-code";
+var CACHE = "athar-v2026-12-25-visitor-adventures";
 var AUDIO_CACHE = "athar-quran-audio"; /* shared with hifz.js */
 var TEXT_CACHE = "athar-quran-text";   /* shared with hifz.js */
 var KEEP = [CACHE, AUDIO_CACHE, TEXT_CACHE];
 var SHELL = ["./", "index.html", "styles.css", "app.js", "data.js", "claims-plus.js", "config.js",
   "prayer.js", "quran.js", "hifz.js", "ramadan.js", "sync.js", "notify.js", "theme-i18n.js", "audio-fajr.js", "mosque-sadaqah.js", "review-stats.js", "qibla-adhan.js", "search-calendar.js", "stories-plus.js", "names-duas.js", "adhkar-plus.js", "calendar-tools.js", "learn-plus.js", "content-pack.js", "books-reader.js", "audio-internal.js", "extras-search.js", "extras-settings.js", "extras-notify.js", 
-  "site.webmanifest", "village3d.js", "village-loader.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
+  "site.webmanifest", "athar-visitor.js", "athar-visitor.css", "athar-adventures.js", "athar-adventures.css", "athar-share-events.js", "athar-share-events.css", "village3d.js", "village-loader.js", "atlas.js", "icons.js", "noor-logo.jpg", "favicon.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   /* Per-file add (not addAll): one missing/renamed shell file must
      not fail the whole install and leave the old SW in charge. */

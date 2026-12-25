@@ -27,6 +27,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="athar-visitor.css">
+<link rel="stylesheet" href="athar-adventures.css">
+<link rel="stylesheet" href="athar-share-events.css">
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
@@ -140,7 +143,7 @@
   <h2 data-i18n="games_h">🎮 ساحة الألعاب</h2>
   <div class="card village-entry">
     <h3 data-i18n="village_entry_h">🏜️ قرية أَثَر</h3>
-    <p data-i18n="village_entry_p">قرية في صحراء المدينة تكبر مع متابعينا: علّق على مقطع القرية وينبني بيتك باسمك. اكتب يوزرك وخذ الخريطة لبيتك مباشرة!</p>
+    <p data-i18n="village_entry_p">أَثَر — قرية تكبر كلما تعلّمت. اختر اسمًا لبيتك، ثم طوّره مع كل مغامرة تتعلّم منها.</p>
     <a class="btn gold" href="#/village" data-i18n="village_entry_btn">ادخل القرية وابحث عن بيتك</a>
   </div>
   <div class="tabs">
@@ -198,7 +201,7 @@
         <span class="village-simple-pill" id="villageOnlinePill" role="status"></span>
       </div>
     </div>
-    <p class="village-how-line" data-i18n="village_how_line">علّق «بيتي» وتابعنا ← كودك يوصلك بالخاص 🏠</p>
+    <p class="village-how-line" data-i18n="village_how_line">١. اختر اسمًا مستعارًا. ٢. أضف علم بلدك إذا رغبت. ٣. اضغط على ابنِ بيتي، ثم شوف مكانه على الخريطة.</p>
     <button class="btn gold big village-primary" id="villagePrimaryBtn" type="button" data-i18n="village_build_btn">🏠 ابنِ بيتي الآن</button>
   </div>
   <div class="village-map-wrap" id="villageMapWrap">
@@ -378,6 +381,7 @@
 <script defer src="atlas.js"></script>
 <script defer src="icons.js"></script>
 <script defer src="village-loader.js"></script>
+<script defer src="athar-visitor.js"></script>
 <script defer src="app.js"></script>
 <script defer src="prayer.js"></script>
 <script defer src="quran.js"></script>
@@ -397,6 +401,8 @@
 <script defer src="audio-fajr.js"></script>
 <script defer src="theme-i18n.js"></script>
 <script defer src="analytics.js"></script>
+<script defer src="athar-adventures.js"></script>
+<script defer src="athar-share-events.js"></script>
 <script defer src="content-pack.js"></script>
 <script defer src="books-reader.js"></script>
 <script defer src="audio-internal.js"></script>

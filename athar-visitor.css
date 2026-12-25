@@ -1,0 +1,139 @@
+/* ATHAR visitor layer — phase 1, tasks 1-5. Companion to
+   athar-visitor.js; load after styles.css. Scoped to body.av-on /
+   .av-* so removing both files restores the previous UI exactly. */
+
+/* Task 3 declutter: the landmark rail, monument chip and the duplicate
+   in-map presence pill move into Explore / the head pills. The landmark
+   buttons stay in the DOM (Explore proxies their clicks) and landmarks
+   on the map itself remain tappable. The top search bar appears only
+   when the بحث shortcut asks for it. Clip mode keeps its clean map. */
+body.av-on .village-landmarks,
+body.av-on .village-monument-chip,
+body.av-on .village-pills .village-live { display: none !important; }
+body.av-on .village-topbar { display: none !important; }
+body.av-on.av-search-open .village-topbar { display: flex !important; }
+body.av-on.village-clip .av-map-bar,
+body.av-on.village-clip .av-explore-sheet,
+body.av-on.village-clip .av-toast { display: none !important; }
+
+/* Map shortcuts: بيتي / بحث / استكشف + recenter. 44px+ touch targets,
+   fits 360px without overlapping labels. */
+.av-map-bar {
+  position: absolute; z-index: 5;
+  inset-inline: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 6px; justify-content: center;
+  pointer-events: none;
+}
+.av-map-btn {
+  pointer-events: auto; flex: 1 1 0; min-width: 0; min-height: 48px;
+  padding: 8px 6px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(199, 154, 59, .65);
+  background: rgba(5, 46, 43, .92); color: #fff;
+  font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+.av-map-btn:focus-visible, .av-chip:focus-visible,
+.av-list-btn:focus-visible, .av-sheet-close:focus-visible {
+  outline: 3px solid #f2d492; outline-offset: 2px;
+}
+.av-map-recenter { flex: 0 0 52px; font-size: 20px; }
+
+/* Explore bottom sheet: above the shortcut bar, below the house sheet
+   (z 6 in styles.css) so it never covers a selected house or its
+   close button; JS also closes it when a house sheet opens. */
+.av-explore-sheet {
+  position: absolute; z-index: 5;
+  inset-inline: 8px; bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  max-height: min(68%, 520px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 16px 18px; border-radius: 20px;
+  background: rgba(255, 252, 244, .98); color: #173b37;
+  border: 1px solid rgba(199, 154, 59, .55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .32);
+  transform: translateY(16px); opacity: 0; pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.av-explore-sheet.av-open {
+  transform: none; opacity: 1; pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-explore-sheet { transition: none; }
+}
+.av-sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; font-size: 19px;
+}
+.av-sheet-close {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid rgba(23, 59, 55, .25); background: transparent;
+  color: inherit; font-size: 17px; cursor: pointer;
+}
+.av-sheet-h { margin: 16px 0 8px; font-weight: 800; color: #14524b; }
+.av-sheet-grid, .av-mode-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.av-chip {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(20, 82, 75, .35); background: #fff; color: #173b37;
+  font: inherit; font-size: 15px; font-weight: 700;
+}
+.av-chip-on { background: #14524b; color: #fff; border-color: #14524b; }
+.av-chip-soon { opacity: .55; cursor: not-allowed; }
+.av-landmark-list { margin: 0; padding-inline-start: 20px; }
+.av-landmark-list li { margin: 2px 0; }
+.av-list-btn {
+  min-height: 44px; padding: 6px 8px; border: none; background: none;
+  color: #14524b; font: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; text-align: start;
+}
+.av-explore-sheet .av-btn { margin-top: 12px; }
+
+/* Transient light-map notice (task 4): short-lived, never permanent. */
+.av-toast {
+  position: absolute; z-index: 7; top: 12px; inset-inline: 12px;
+  max-width: 420px; margin-inline: auto; padding: 10px 16px;
+  border-radius: 999px; text-align: center;
+  background: rgba(5, 46, 43, .94); color: #fff;
+  font-size: 14px; font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+}
+
+/* Task 1/2: claim extras — visibility notice, device honesty,
+   restore/save-with-account, privacy toggles, success actions. */
+.av-claim-extras { margin-top: 14px; display: grid; gap: 10px; }
+.av-note { margin: 0; font-size: 14.5px; line-height: 1.7; opacity: .92; }
+.av-warn {
+  padding: 10px 14px; border-radius: 14px;
+  background: rgba(199, 154, 59, .16);
+  border: 1px solid rgba(199, 154, 59, .5);
+}
+.av-btn { min-height: 48px; justify-self: start; }
+.av-restore { display: grid; gap: 8px; justify-items: start; }
+.av-privacy {
+  margin: 0; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid rgba(20, 82, 75, .3);
+  display: grid; gap: 6px;
+}
+.av-privacy legend { font-weight: 800; padding-inline: 6px; }
+.av-toggle {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; cursor: pointer; font-weight: 700;
+}
+.av-toggle input { width: 22px; height: 22px; accent-color: #14524b; }
+.av-claim-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;
+}
+#villageClaimBtn[aria-busy="true"] { opacity: .65; cursor: wait; }
+
+/* Task 5: home hero buttons in spec order, groups below the intro. */
+.av-hero-btn { min-height: 52px; }
+.av-home-group { margin-top: 14px; }
+.av-home-group > .btn { margin: 0 16px 16px; }
+.av-growth { white-space: nowrap; }
+
+@media (max-width: 430px) {
+  .av-map-btn { font-size: 14px; padding-inline: 4px; }
+  .av-map-recenter { flex-basis: 48px; }
+  .av-explore-sheet { inset-inline: 6px; padding: 12px 12px 16px; }
+  .av-chip { font-size: 14px; padding-inline: 11px; }
+  .av-btn { justify-self: stretch; text-align: center; }
+  .av-claim-actions .av-btn { flex: 1 1 140px; }
+}
