@@ -92,3 +92,27 @@ main .section .option{text-align:start;white-space:normal;overflow-wrap:anywhere
 main .section .btn{white-space:normal}
 main .section .card:focus-within{border-color:#417b80}
 @media(max-width:760px){.bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}main .hub-tiles .home-tile .home-tile-ic{font-size:24px}main .section .option{padding:12px}main .section .card :is(p,li){line-height:1.65}}
+
+/* Corrections based on actual iPhone screenshots. */
+html[data-theme=dark] main :is(h1,h2,h3,h4){color:#edf2f6!important}
+html[data-theme=dark] main :is(.ax-journey,.ax-atlas,.ax-progress){background:#1b2d40;border-color:#34495c;color:#edf2f6}
+html[data-theme=dark] main .ax-atlas input{background:#111e2d;color:#edf2f6;border:1px solid #60788d;border-radius:10px;padding:10px}
+html[data-theme=dark] main .ax-atlas input::placeholder{color:#b6c5d3}
+main .ax-journey,main .ax-atlas,main .ax-progress{margin-inline:0;max-width:100%;box-sizing:border-box}
+main .ax-atlas svg{background:#417b8015;border:1px solid #417b8044;border-radius:12px;margin-bottom:12px}
+main .ax-atlas svg circle{fill:#c6a46c;stroke:#182c42}
+html[data-theme=dark] main .ax-atlas svg circle{stroke:#edf2f6}
+@media(max-width:760px){
+main #home .hero{padding:20px 14px!important;min-height:0!important}
+main #home .hero-cta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+main #home .hero-cta>*{width:100%;min-width:0;min-height:44px;padding:10px 6px;font-size:14px;line-height:1.4}
+main .ax-journey .ax-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .ax-atlas .ax-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+main .ax-links>*{min-width:0;overflow-wrap:anywhere}
+.bottom-nav{padding-top:5px!important;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
+.bottom-nav a{min-height:48px!important;padding:5px 3px!important;border-radius:12px!important}
+.bottom-nav a svg{max-width:23px;max-height:23px}
+header.nav{gap:6px!important;padding:7px 10px!important}
+header.nav .nav-actions{gap:5px!important}
+header.nav .xp-pill{padding:3px 7px;font-size:12px}
+}
