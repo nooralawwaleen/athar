@@ -150,6 +150,33 @@
     });
     const careerNote=document.createElement('small');careerNote.textContent=en?'Personal title only; no account bonuses or currency.':'لقب شخصي فقط، دون مكافآت للحساب أو عملة.';
     career.append(current,cards,careerNote);updateCareer();treasure.append(career);
+    const atlas=document.createElement('details');atlas.className='v-wisdom v-atlas';
+    const atlasTitle=document.createElement('summary');atlasTitle.textContent=en?'Historical journeys':'الرحلات التاريخية';atlas.append(atlasTitle);
+    const cities=[
+      ['baghdad','بغداد','Baghdad',72,38,'أسسها الخليفة المنصور سنة 762م، وأصبحت مركزًا للعلم والتجارة.','Founded by Caliph al-Mansur in 762 CE, Baghdad became a center of scholarship and trade.'],
+      ['damascus','دمشق','Damascus',57,37,'كانت عاصمة الدولة الأموية ومركزًا مهمًا للتجارة والعمران.','The Umayyad capital was an important center of trade and architecture.'],
+      ['cairo','القاهرة','Cairo',48,60,'أسس الفاطميون القاهرة سنة 969م، وازدهرت فيها المؤسسات العلمية.','Founded by the Fatimids in 969 CE, Cairo became a center of learning.'],
+      ['granada','غرناطة','Granada',12,32,'كانت عاصمة بني نصر، ومن أبرز معالمها قصر الحمراء.','The Nasrid capital is renowned for the Alhambra.'],
+      ['constantinople','القسطنطينية','Constantinople',48,15,'فتحها السلطان محمد الثاني سنة 1453م، وهي إسطنبول اليوم.','Conquered by Sultan Mehmed II in 1453 CE, it is now Istanbul.']
+    ];
+    const travelKey='athar.cityExploration.v1';let explored=[];
+    try{const raw=JSON.parse(localStorage.getItem(travelKey)||'[]');if(Array.isArray(raw))explored=raw.filter(id=>cities.some(c=>c[0]===id));}catch(e){}
+    const mapArt=document.createElement('div');mapArt.className='v-atlas-map';
+    const detail=document.createElement('article');detail.className='v-manuscript';
+    const countTravel=document.createElement('p');countTravel.setAttribute('role','status');
+    const updateTravel=()=>{countTravel.textContent=(en?'Cities explored: ':'المدن المستكشفة: ')+new Set(explored).size+'/'+cities.length;};
+    const pins=[];
+    function showCity(c){
+      detail.replaceChildren();pins.forEach(([id,p])=>p.setAttribute('aria-pressed',String(id===c[0])));
+      const h=document.createElement('h4');h.textContent=c[en?2:1];
+      const p=document.createElement('p');p.textContent=c[en?6:5];
+      const mark=document.createElement('button');mark.type='button';mark.disabled=explored.includes(c[0]);mark.textContent=mark.disabled?(en?'Explored':'تم الاستكشاف'):(en?'Complete exploration':'أكمل الاستكشاف');
+      mark.onclick=()=>{if(explored.includes(c[0]))return;const next=[...explored,c[0]];try{localStorage.setItem(travelKey,JSON.stringify(next));}catch(e){countTravel.textContent=en?'Storage unavailable.':'تعذر الحفظ على الجهاز.';return;}explored=next;updateTravel();showCity(c);};
+      detail.append(h,p,mark);
+    }
+    cities.forEach(c=>{const pin=document.createElement('button');pin.type='button';pin.textContent=c[en?2:1];pin.style.left=c[3]+'%';pin.style.top=c[4]+'%';pin.onclick=()=>showCity(c);pins.push([c[0],pin]);mapArt.append(pin);});
+    const atlasNote=document.createElement('small');atlasNote.textContent=en?'Illustrative map, not to scale. Exploration is saved on this device.':'خريطة تخطيطية غير مقيّسة؛ يُحفظ الاستكشاف على هذا الجهاز.';
+    atlas.append(countTravel,mapArt,detail,atlasNote);updateTravel();showCity(cities[0]);treasure.append(atlas);
     daily.append(h,p,choices,status,treasure,note);
   }
   renderDaily();
