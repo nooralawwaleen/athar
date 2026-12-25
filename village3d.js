@@ -4137,10 +4137,17 @@
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
       box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xa87c42), 0, 0.48 * s, 0, g);
       if (!ghost) {
-        ["#a85424", "#8f4520", "#b98a4c", "#7a4a26"].forEach(function (c, i) {
+        var goodsPalettes = [
+          [0xa85424, 0x8f4520, 0xb98a4c, 0x7a4a26],
+          [0xb84b32, 0xd9a441, 0x78934a, 0xc77832],
+          [0x345c83, 0x177e70, 0xb3402e, 0xd4b18a]
+        ];
+        var kind = Math.floor(hashStr("goods" + x + ":" + z) * goodsPalettes.length) % goodsPalettes.length;
+        goodsPalettes[kind].forEach(function (c, i) {
           var goods = new THREE.Mesh(new THREE.SphereGeometry(0.2 * s, 10, 8),
-            mat(parseInt(c.slice(1), 16)));
+            mat(c));
           goods.position.set((-0.66 + i * 0.44) * s, 1.05 * s, 0.28 * s);
+          if (kind === 2) goods.scale.set(1.15, 0.55, 1.1);
           goods.castShadow = true; g.add(goods);
         });
       }
@@ -4150,9 +4157,16 @@
       });
       for (var aw2 = 0; aw2 < 6; aw2++) {
         var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 0.09 * s, 1.8 * s),
-          ghost ? ghostMat : mat(aw2 % 2 ? 0xf2e7d0 : 0xb3402e, { side: THREE.DoubleSide }));
+          ghost ? ghostMat : mat(aw2 % 2 ? colorB : colorA, { side: THREE.DoubleSide }));
         stripe.position.set(-1.05 * s + aw2 * 0.42 * s, 1.95 * s, 0);
         stripe.rotation.x = 0.16; stripe.castShadow = !ghost; g.add(stripe);
+      }
+      if (!ghost) {
+        // Woven canopy valance and wooden counter trim, within existing footprint.
+        box(2.5 * s, 0.15 * s, 0.055 * s, mat(colorA),
+          0, 1.83 * s, 0.9 * s, g);
+        box(2.05 * s, 0.09 * s, 0.08 * s, shared.mats.brown,
+          0, 0.95 * s, 0.64 * s, g);
       }
       scene.add(g); return g;
     }
