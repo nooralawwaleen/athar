@@ -1,0 +1,8 @@
+:root{--ax-gold:#b99a58;--ax-ink:#244c42}
+#home .hero{border:1px solid var(--ax-gold);border-radius:24px;overflow:hidden;background-image:radial-gradient(ellipse at 85% 0%,#b99a5826,transparent 60%)}
+#home .home-hubs,#learn .hub-tiles,#play .hub-tiles,#worship .hub-tiles{gap:12px}
+#home .home-tile,#learn .home-tile,#play .home-tile,#worship .home-tile{border-radius:16px;border:1px solid #b99a5866;min-height:100px}
+#games .tabs{display:flex;flex-wrap:wrap;gap:8px}#games .tab{min-height:44px;border-radius:12px}#games #gameArea,#profile .profile-summary,#profile .profile-village{border-radius:18px;border:1px solid #b99a5866}
+.ax-journey,.ax-atlas,.ax-progress{margin:16px 0;padding:16px;border:1px solid #b99a5877;border-radius:18px}
+.ax-journey h3,.ax-atlas h3,.ax-progress h3{margin:0 0 10px}.ax-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.ax-links a,.ax-links button{font:inherit;color:inherit;border:1px solid #b99a5888;background:transparent;border-radius:10px;padding:10px;text-align:center;min-height:44px;text-decoration:none}.ax-links a:focus-visible,.ax-links button:focus-visible{outline:2px solid var(--ax-gold);outline-offset:2px}.ax-atlas svg{width:100%;height:auto;display:block}.ax-atlas svg circle{fill:#b99a58;stroke:#244c42;stroke-width:1.5}.ax-atlas svg text{fill:currentColor;font-size:12px}.ax-atlas svg g:focus{outline:2px solid var(--ax-gold)}.ax-atlas input{width:100%;min-height:44px;margin-bottom:10px}.ax-progress p{margin:6px 0}
+@media(max-width:480px){#home .hero{border-radius:16px}.ax-journey,.ax-atlas,.ax-progress{padding:12px}#games .tab{flex:1 1 42%}}
