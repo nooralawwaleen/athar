@@ -323,7 +323,15 @@
     }
     view.append(stage,nav);explore.setAttribute('aria-expanded','false');
     explore.onclick=()=>{view.hidden=!view.hidden;explore.setAttribute('aria-expanded',String(!view.hidden));};
-    room.append(roomTitle,scene,controls,explore,view,noteRoom);preview.after(room);
+    const catalog=document.createElement('details');catalog.className='v-room-catalog';
+    const catalogTitle=document.createElement('summary');catalogTitle.textContent=english()?'Furniture collection — free':'معرض الأثاث — مجاني';
+    catalog.append(catalogTitle);
+    for(const [key,value,ar,en] of [['rug','gold','سجادة ذهبية','Golden rug'],['seating','sand','مجلس رملي','Sand seating'],['lamp','on','فانوس مضاء','Lit lantern'],['table','show','طاولة خشبية','Wooden table']]){
+      const btn=document.createElement('button');btn.type='button';btn.textContent=english()?en:ar;
+      btn.onclick=()=>{const index=options.findIndex(o=>o[0]===key);const select=controls.querySelectorAll('select')[index];if(select){select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));}};
+      catalog.append(btn);
+    }
+    room.append(roomTitle,scene,controls,explore,view,catalog,noteRoom);preview.after(room);
   }
   if (sheet) { new MutationObserver(housePreview).observe(sheet,{childList:true,subtree:true}); housePreview(); }
   // Private visit journal: no messages or gifts are sent to other accounts.
