@@ -177,6 +177,24 @@
     cities.forEach(c=>{const pin=document.createElement('button');pin.type='button';pin.textContent=c[en?2:1];pin.style.left=c[3]+'%';pin.style.top=c[4]+'%';pin.onclick=()=>showCity(c);pins.push([c[0],pin]);mapArt.append(pin);});
     const atlasNote=document.createElement('small');atlasNote.textContent=en?'Illustrative map, not to scale. Exploration is saved on this device.':'خريطة تخطيطية غير مقيّسة؛ يُحفظ الاستكشاف على هذا الجهاز.';
     atlas.append(countTravel,mapArt,detail,atlasNote);updateTravel();showCity(cities[0]);treasure.append(atlas);
+    const projects=document.createElement('details');projects.className='v-wisdom v-projects';
+    const projectTitle=document.createElement('summary');projectTitle.textContent=en?'Village projects — practice mode':'مشاريع القرية — وضع تجريبي';projects.append(projectTitle);
+    const projectNote=document.createElement('p');projectNote.textContent=en?'Practice contributing knowledge to village projects. Progress is personal, not shared with residents.':'تدرّب على المساهمة بالمعرفة في مشاريع القرية. التقدم شخصي وليس مشتركًا مع السكان.';projects.append(projectNote);
+    const projectKey='athar.practiceProjects.v1';
+    let progress={};try{const raw=JSON.parse(localStorage.getItem(projectKey)||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))progress=raw;}catch(e){}
+    const plans=[['library','مكتبة القرية','Village library',3],['well','بئر القرية','Village well',3],['garden','حديقة القرية','Village garden',3]];
+    const projectGrid=document.createElement('div');projectGrid.className='v-career-grid';
+    plans.forEach(([id,ar,eng,goal])=>{
+      const card=document.createElement('article');card.className='v-manuscript';
+      const name=document.createElement('strong');name.textContent=en?eng:ar;
+      const bar=document.createElement('progress');bar.max=goal;bar.setAttribute('aria-label',name.textContent);
+      const label=document.createElement('p');label.setAttribute('role','status');
+      const button=document.createElement('button');button.type='button';
+      function refresh(){const n=Math.min(goal,Math.max(0,Number(progress[id]?.count)||0));bar.value=n;label.textContent=n+'/'+goal;button.disabled=!done||n>=goal||progress[id]?.day===day;button.textContent=n>=goal?(en?'Practice project completed':'اكتمل المشروع التجريبي'):progress[id]?.day===day?(en?'Contributed today':'ساهمت اليوم'):(en?'Contribute daily knowledge':'ساهم بمعرفة اليوم');}
+      button.onclick=()=>{if(button.disabled)return;const next={...progress,[id]:{count:bar.value+1,day}};try{localStorage.setItem(projectKey,JSON.stringify(next));}catch(e){label.textContent=en?'Storage unavailable.':'تعذر الحفظ على الجهاز.';return;}progress=next;refresh();};
+      card.append(name,bar,label,button);projectGrid.append(card);refresh();
+    });
+    projects.append(projectGrid);treasure.append(projects);
     daily.append(h,p,choices,status,treasure,note);
   }
   renderDaily();
