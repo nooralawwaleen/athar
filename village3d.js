@@ -4434,7 +4434,7 @@
     }
     function buildStall(x, z, s, colorA, colorB, ghost) {
       var g = new THREE.Group(); g.position.set(x, 0, z);
-      g.rotation.y = hashStr("stall" + x + z) * 0.7 - 0.35;
+      g.rotation.y = 0; // aligned stalls keep market aisles visually consistent
       var ghostMat = ghost ? new THREE.MeshStandardMaterial({ color: 0xa8662e,
         transparent: true, opacity: 0.42, roughness: 1, depthWrite: false }) : null;
       box(2.0 * s, 0.95 * s, 1.25 * s, ghostMat || mat(0xa87c42), 0, 0.48 * s, 0, g);
@@ -4465,6 +4465,13 @@
       }
       if (!ghost) {
         // Woven canopy valance and wooden counter trim, within existing footprint.
+        // Matching timber fascia with small brass studs.
+        box(1.85 * s, 0.22 * s, 0.045 * s, shared.mats.brown,
+          0, 0.72 * s, 0.65 * s, g);
+        [-0.72, 0, 0.72].forEach(function (offset) {
+          box(0.065 * s, 0.065 * s, 0.025 * s, mat(0xc6a05a),
+            offset * s, 0.72 * s, 0.68 * s, g);
+        });
         box(2.5 * s, 0.15 * s, 0.055 * s, mat(colorA),
           0, 1.83 * s, 0.9 * s, g);
         box(2.05 * s, 0.09 * s, 0.08 * s, shared.mats.brown,
