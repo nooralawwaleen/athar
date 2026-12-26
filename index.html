@@ -33,10 +33,12 @@
 <link rel="stylesheet" href="village-design.css">
 <link rel="stylesheet" href="athar-tidy.css">
 <link rel="stylesheet" href="compass.css">
+<link rel="stylesheet" href="world.css">
 <script defer src="village-design.js"></script>
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
 <body>
+<script>if(location.hash.startsWith('#/play/world/')){const loader=document.createElement('div');loader.id='awLoad';loader.setAttribute('role','status');loader.textContent='يُفتح عالم أَثَر…';document.body.append(loader);window.addEventListener('load',()=>loader.remove(),{once:true});}</script>
 <header class="nav">
   <a class="brand" href="#/home"><img class="brand-logo" src="noor-logo.jpg" alt="" width="38" height="38">أَثَر <small>ATHAR</small></a>
   <nav id="mainNav">
@@ -433,6 +435,8 @@
 <link rel="stylesheet" href="lantern.css">
 <script defer src="lantern.js"></script>
 <script defer src="compass.js"></script>
+<script defer src="world-art.js"></script>
+<script defer src="world.js"></script>
 <script src="app-gate.js"></script>
 <script src="characters-c.js"></script>
 </body>
