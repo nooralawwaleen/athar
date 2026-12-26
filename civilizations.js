@@ -59,10 +59,15 @@ const menu=[
  ['event','حكاية الأسبوع','تحدٍّ من الحلقات'],['friends','مع الأصدقاء','هدايا وتحديات'],['kingdom','مملكة الأصدقاء','ابنوا حيًّا معًا'],
  ['gallery','معرضي','ألقاب ومقتنيات'],['history','سجل الرحلة','حصاد الشهر'],['reel','قبل وبعد','فيديو بيتك'],['persona','لو عشت قديمًا','اكتشف مهنتك']
 ];
-const hub=()=>banner()+grid(...menu.map(([p,n,d])=>go(p,n+'<small>'+d+'</small>')))+line(route('shop','سوق الأثاث'),route('room','مجلسي'),route('garden','حديقتي'),exit('village','قريتي'));
+function liveEntrance(){
+ if(!window.atharLivingPreview)return "";
+ const h=bridge.home();
+ return h?'<a class="primary" href="open-world.html?house='+encodeURIComponent(h.name)+'">ادخل العالم المفتوح · تجريبي</a>':exit("village","العالم المفتوح · اربط بيتك أولًا");
+}
+const hub=()=>banner()+liveEntrance()+grid(...menu.map(([p,n,d])=>go(p,n+'<small>'+d+'</small>')))+line(route('shop','سوق الأثاث'),route('room','مجلسي'),route('garden','حديقتي'),exit('village','قريتي'));
 function jobs(){
  const i=selected();
- return (i==null?sub('اختر مهنتك الأولى. تقدر تغيّرها وترجع لتقدّمك في أي وقت.'):work())+
+ return (i==null?liveEntrance()+sub('اختر مهنتك الأولى. تقدر تغيّرها وترجع لتقدّمك في أي وقت.'):work())+
  '<div class="cv-jobs">'+roles.map(([n,b,t,q,col],j)=>'<article style="--tone:'+col+'">'+icon(j)+'<h3>'+n+'</h3><small>'+b+' · '+career(j)+'/3</small>'+button('job:'+j,j===i?'مهنتك الحالية':'اختر المهنة',j===i?'primary':'',j===i)+'</article>').join('')+'</div>';
 }
 function work(){
@@ -70,7 +75,7 @@ function work(){
  const [role,building,title,game]=roles[i],n=career(i);
  const city=[4,0,2,1,3,5][i],ep=[4,0,5,2,1,3][i];
  const challenge=[['زر '+cities[city],'city/'+city,state().wins['city'+city]],['اربح في '+games[game],'game/'+game,state().wins['game'+game]],['أكمل مغامرة '+adv[ep].titleAr.split(':')[0],'adventure/'+adv[ep].id,done(ep)]][n];
- return card(building+' · '+role,scene('city',city,{job:i,level:n})+progress(n,3)+
+ return card(building+' · '+role,scene('city',city,{job:i,level:n})+progress(n,3)+liveEntrance()+
  (challenge?sub('المهمة '+(n+1)+' من ٣ · '+challenge[0])+line(challenge[2]?button('promote','استلم '+(10+n*10)+' درهمًا','gold'):n===2?exit(challenge[1],'ابدأ المغامرة'):route(challenge[1],'ابدأ المهمة','primary'),go('jobs','المهن')):
  sub('اكتمل بناء '+building+' وفتحت لقب «'+title+'».')+go('gallery','اعرض لقبك','primary')));
 }
