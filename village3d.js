@@ -672,6 +672,8 @@
   function namedPlotCells(id, count) {
     var d = NAMED_DISTRICTS.filter(function (x) { return x.id === id; })[0] ||
       NAMED_DISTRICTS[0];
+    var size = d.reserve || NAMED_RESERVE_PER_DISTRICT;
+    count = Math.max(size - 1, count);
     var cache = namedCellsCache[d.id];
     if (cache && count < cache.length) return cache;
     var out = [];
@@ -689,6 +691,22 @@
       for (cx = r - 1; cx >= -r; cx--) take(cx, r);
       for (cy = r - 1; cy >= -r + 1; cy--) take(-r, cy);
     }
+    // Fill neighbouring street fronts before extending to the next block.
+    // Reorder only the existing reserve, independent of lookup order.
+    var blocks = new Map();
+    out.slice(0, size).forEach(function (c) {
+      var key = Math.floor(c.gx / 5) + ":" + Math.floor(c.gy / 4);
+      if (!blocks.has(key)) blocks.set(key, []);
+      blocks.get(key).push(c);
+    });
+    var front = [];
+    blocks.forEach(function (cells) {
+      cells.sort(function (a, b) {
+        return Math.abs(a.gy-d.gy)-Math.abs(b.gy-d.gy) || a.gy-b.gy || a.gx-b.gx;
+      });
+      front.push.apply(front, cells);
+    });
+    out = front.concat(out.slice(size));
     namedCellsCache[d.id] = out;
     return out;
   }
@@ -774,13 +792,15 @@
       h.quarter = quarter ? quarter.id : null;
       var area = areaAt(h.x, h.y);
       h.area = area ? area.id : null;
-      h.color = quarter
-        ? quarter.palette[Math.floor(h.seed * 997) % 5]
-        : CITY_PALETTES[h.district][Math.floor(h.seed * 997) % 5];
-      h.roof = quarter && s2 > 0.45 ? quarter.accent
-        : CITY_ROOFS[Math.floor(s1 * 997) % (s2 > 0.55 ? 8 : 4)];
-      h.roofType = Math.floor(hashStr("crt" + h.gx + "," + h.gy) * 997) % 3;
-      // 0 flat parapet + roof room, 1 pitched, 2 dome
+      // Group finishes by street block without touching the plot seed or census order.
+      var block = Math.floor(h.gx / 5) + ":" + Math.floor(h.gy / 4);
+      var tone = Math.floor(hashStr("facade" + block) * 5) % 5;
+      var walls = [0xefd19d,0xe3b77c,0xe7bd91,0xf0d9ad,0xd9a579];
+      h.color = walls[(tone + (s1 > .74 ? 1 : 0)) % 5];
+      h.roof = quarter ? (s2 < .68 ? quarter.accent : quarter.palette[tone])
+        : [0x996143,0x487868,0xb56041,0xb68c54][h.district];
+      h.roofType = quarter ? ({baghdad:2,damascus:0,cordoba:1,cairo:0,jerusalem:2})[quarter.id]
+        : Math.floor(hashStr("roof" + block) * 3) % 3;
     });
     cityLayoutCache = { houses: houses, gardens: gardens, maxNorm: maxNorm,
       farms: FARMS, venues: VENUES, quarters: QUARTERS, areas: AREAS,
@@ -1420,6 +1440,7 @@
         // the wall; the centre keeps only mosque/souq/well/premium/
         // palace/plaza (owner 04:58-05:01)
         var anchor = NAMED_DISTRICTS.find(function(area){return area.id===d.id;});
+        if (d.id === "baghdad") return; // The enclave surrounds a landmark, not a rectangular block.
         var p = to3D(anchor || d.home || d);
         var tint = new THREE.Mesh(new THREE.PlaneGeometry(GSX * 4.2, GSZ * 4.2),
           new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
@@ -1832,7 +1853,7 @@
         var list = chunks[key];
         var byType = [[], [], []];
         list.forEach(function (h) { byType[h.roofType].push(h); });
-        var body = new THREE.InstancedMesh(pitchedGeo, bodyMat, list.length);
+        var body = new THREE.InstancedMesh(shared.boxGeo, bodyMat, list.length);
         body.castShadow = true; body.receiveShadow = true;
         if (!shared.blobShadowMat) shared.blobShadowMat =
           new THREE.MeshBasicMaterial({ color: 0x2a1808, transparent: true,
@@ -1856,7 +1877,7 @@
           var p = to3D(h), w = h.w / WORLD_SCALE, d = h.d / WORLD_SCALE,
             ht = h.h / WORLD_SCALE;
           dummy.rotation.set(0, 0, 0);
-          dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht, d);
+          dummy.position.set(p.x, ht * .36, p.z); dummy.scale.set(w, ht * .72, d);
           dummy.updateMatrix(); body.setMatrixAt(i, dummy.matrix);
           // blob shadow stretched away from the sun (cheap, aligned)
           var sAng = Math.PI * (1 - dn.sunT);
@@ -1868,7 +1889,7 @@
           dummy.scale.set(w * 1.04, d * 1.04, 1);
           dummy.updateMatrix(); blob.setMatrixAt(i, dummy.matrix);
           body.setColorAt(i, color.setHex(h.color)
-            .offsetHSL(0, 0.18, -0.05 + (h.seed - 0.5) * 0.07));
+            .offsetHSL(0, 0.025, -0.02 + (h.seed - 0.5) * 0.07));
           // reserved evolution plot outline (544x480 pitch): low sandy
           // yard frame around the centred tent, neighbours clear
           dummy.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
@@ -1878,7 +1899,7 @@
           band.setColorAt(i, color.setHex(0x8a653a).offsetHSL(0, 0, (h.seed - 0.5) * 0.05));
           dummy.rotation.set(0, 0, 0);
           // door + windows on the street face
-          dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht, d);
+          dummy.position.set(p.x, 0, p.z); dummy.scale.set(w, ht * .72, d);
           dummy.updateMatrix(); front.setMatrixAt(i, dummy.matrix);
           if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
           if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
@@ -1889,9 +1910,9 @@
               ht = h.h / WORLD_SCALE;
             dummy.rotation.set(0, 0, 0);
             // tent cap in district accent, all three variants
-            dummy.position.set(p.x, ht * (0.66 + type * 0.05), p.z);
-            dummy.scale.set(w * (0.78 - type * 0.1),
-              ht * 0.42, d * (0.78 - type * 0.1));
+            dummy.position.set(p.x, ht * .72, p.z);
+            dummy.scale.set(w * [.91,1.06,.8][type],
+              ht * [.56,.42,.8][type], d * [.91,1.06,.8][type]);
             dummy.updateMatrix(); roofs[type].setMatrixAt(i, dummy.matrix);
             roofs[type].setColorAt(i, color.setHex(h.roof)
               .offsetHSL(0, 0.04, (h.seed - 0.5) * 0.06));
@@ -1968,7 +1989,7 @@
       if (cityBlockRoof.instanceColor) cityBlockRoof.instanceColor.needsUpdate = true;
       scene.add(cityBlockRoof);
       // sandy lanes: instanced strips outside the hero core
-      var laneMat = new THREE.MeshLambertMaterial({ color: 0x54381a,
+      var laneMat = new THREE.MeshLambertMaterial({ color: 0xdcb77e,
         polygonOffset: true, polygonOffsetFactor: -1 });
       var strips = [];
       function chord(dx, dy, vertical) {
@@ -1986,7 +2007,7 @@
         });
       }
       for (var gx = -200; gx <= 200; gx += 5) chord(gx * CITY.pitchX, 0, true);
-      for (var gy = -175; gy <= 175; gy += 4) chord(0, gy * CITY.pitchY, false);
+      for (var gy = -172; gy <= 172; gy += 4) chord(0, gy * CITY.pitchY, false);
       var lanes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
         laneMat, Math.max(1, strips.length));
       lanes.frustumCulled = false; lanes.renderOrder = 1;
@@ -1999,7 +2020,7 @@
       });
       lanes.instanceMatrix.needsUpdate = true; scene.add(lanes);
       // main + diagonal sandy avenues and the ring avenue
-      var aveMat = new THREE.MeshLambertMaterial({ color: 0x472c14,
+      var aveMat = new THREE.MeshLambertMaterial({ color: 0xeecf96,
         polygonOffset: true, polygonOffsetFactor: -2 });
       function avenue(w, len, x, z, yaw) {
         var m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), aveMat);
@@ -2053,7 +2074,7 @@
       });
       // Garden squares: soil ring, grass disc, hedge blobs, a real
       // three-lobed tree and flower dots — layout-verified plots.
-      var gardens = L.gardens.slice(0, 1100);
+      var gardens = L.gardens.slice().sort(function(a,b){return a.norm-b.norm;}).slice(0, 1100);
       var GN = Math.max(1, gardens.length);
       var gSoil = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20),
         new THREE.MeshLambertMaterial({ color: 0x7a4a26 }), GN);
@@ -2078,7 +2099,8 @@
       trunk.castShadow = canopy.castShadow = true;
       gardens.forEach(function (g, i) {
         var p = to3D(g);
-        var gs = (0.9 + hashStr("garden" + i) * 0.5) * 0.8;
+        var gs = 1.02 + hashStr("garden" + i) * .26;
+        var cypress = (i % 3) === 1;
         dummy.rotation.set(-Math.PI / 2, 0, hashStr("gardenrot" + i) * 3);
         dummy.position.set(p.x, 0.055, p.z);
         dummy.scale.set(2.55 * gs, 2.2 * gs, 1);
@@ -2109,11 +2131,12 @@
           dummy.position.set(p.x + lobe[0] * gs, lobe[1] * gs,
             p.z + lobe[2] * gs);
           dummy.rotation.set(0, hashStr("gcan" + i + li) * 3, 0);
-          dummy.scale.set(gs * lobe[3], gs * lobe[3] * 0.82, gs * lobe[3]);
+          var radius = gs * lobe[3] * (cypress ? .62 : 1);
+          dummy.scale.set(radius, gs * lobe[3] * (cypress ? 1.75 : .88), radius);
           dummy.updateMatrix();
           canopy.setMatrixAt(i * 3 + li, dummy.matrix);
           canopy.setColorAt(i * 3 + li, color.setHex(
-            [0x0c3a1c, 0x114a1e, 0x1a4218, 0x244a18][(i + li) % 4]));
+            [0x245d43, 0x498453, 0x769745, 0x547939][(i + li) % 4]));
         });
         for (var fi = 0; fi < 5; fi++) {
           var fa = hashStr("gflower" + i + fi) * Math.PI * 2;
@@ -2686,6 +2709,26 @@
         0.34, 0.72, -470, 0.10);
       ribbon(wadiX, 210, new THREE.MeshLambertMaterial({ color: 0xb3853f }),
         0.34, 0.72, 470, 0.10);
+      // Stepped sandstone outcrops confined to the reserved dry valley.
+      var ridges = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+        new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),360);
+      var ridgeCount=0;
+      for(var ri=0;ri<180;ri++){
+        var ry=-24500+ri*275;
+        if(Math.abs(ry-CITY.cy)<720 || Math.abs(ry-CITY.cy)%1920<290 ||
+           Math.abs(ry-CITY.cy)%1920>1630)continue;
+        [-1,1].forEach(function(side){
+          var seed=hashStr("ridge"+side+ri), sx=wadiX(ry)+side*496;
+          if(!sceneryClear(sx,ry,156,"wadibank"))return;
+          var place=to3D({x:sx,y:ry});
+          dummy.position.set(place.x,-.5,place.z);
+          dummy.rotation.set(0,seed*.36,0);
+          dummy.scale.set(1.8,2.2+3.7*seed,2.65);
+          dummy.updateMatrix();ridges.setMatrixAt(ridgeCount,dummy.matrix);
+          ridges.setColorAt(ridgeCount++,color.setHex([0xb87549,0xda9959,0xd6a367][ri%3]));
+        });
+      }
+      ridges.count=ridgeCount;ridges.receiveShadow=true;ridges.frustumCulled=false;scene.add(ridges);
       // ---- reeds: 3-blade clusters + seed heads, bank-verified ----
       var reedSpots = scenerySpots("reed", 5200, function (i) {
         var yy = RIVER_Y0 + 2500 + hashStr("reedy" + i) * (RIVER_Y1 - RIVER_Y0 - 5000);
@@ -3324,12 +3367,13 @@
           var wi = 0, ti = 0;
           for (var i = 0; i < wallSegs; i++) {
             var a = i / wallSegs * Math.PI * 2;
-            var gate = Math.min(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) < 0.075;
+            var gate = Math.min(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) < 0.075 ||
+              onQuarterAvenue(q.x + q.rx * Math.cos(a),q.y + q.ry * Math.sin(a));
             var wx = Math.cos(a) * q.rx / WORLD_SCALE / 1.7;
             var wz = Math.sin(a) * q.ry / WORLD_SCALE / 1.7;
-            dummy.rotation.set(0, -a + Math.PI / 2, 0);
+            dummy.rotation.set(0, Math.atan2(q.ry*Math.cos(a),q.rx*Math.sin(a)), 0);
             dummy.position.set(wx, gate ? -8 : 1.0, wz);
-            dummy.scale.set(2.2, 2.0, 0.55); dummy.updateMatrix();
+            dummy.scale.set(Math.hypot(q.rx*Math.sin(a),q.ry*Math.cos(a))*2*Math.PI/(wallSegs*WORLD_SCALE*1.7)+.08, 2.0, .55); dummy.updateMatrix();
             wall.setMatrixAt(wi++, dummy.matrix);
             if (i % 3 === 0 && ti < 28) {
               dummy.rotation.set(0, 0, 0);

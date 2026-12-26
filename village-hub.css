@@ -108,3 +108,13 @@ body.village-clip #village .vh-layout{display:block;max-width:none;border:0}
 #village.vh-ready #villageMapWrap:not(.village-expanded) .village-guide-menu{max-height:calc(100% - 85px);top:74px}
 #village.vh-ready .vh-layout:has(.village-expanded) .vh-dock{visibility:hidden}
 body.village-clip #village.vh-ready .vh-layout{margin:0}
+#village .vh-tabs .vh-icon{display:none}
+#village .vh-tabs button{font-size:14px;padding-inline:2px}
+#village .vh-filters{flex-wrap:wrap}
+#village .vh-filters button{padding-inline:3px;min-width:max-content}
+.vh-nature{display:grid;gap:10px}
+#village .vh-side .vh-stop{background:var(--vh-soft);padding:9px;gap:12px;justify-content:flex-start;text-align:start;min-height:72px}
+.vh-stop .vh-icon{margin-inline-start:auto}
+.vh-art{display:block;width:76px;flex-shrink:0;border-radius:10px;overflow:hidden}
+.vh-art svg{display:block;width:100%}
+@media(max-width:380px){#village .vh-tabs button{font-size:12px}#village .vh-filters button{font-size:11px}}
