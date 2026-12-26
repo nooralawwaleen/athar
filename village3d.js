@@ -706,6 +706,15 @@
       });
       front.push.apply(front, cells);
     });
+    // Complete the closest double-fronted row before the next block.
+    if (d.id !== "baghdad") front.sort(function(a,b){
+      function streetRank(p){
+        var x=p.gx-d.gx,y=p.gy-d.gy;
+        return Math.max(Math.floor(Math.abs(x)/3),Math.abs(y))*100+
+          Math.abs(y)*10+Math.abs(x)+(x<0 ? .25:0)+(y<0 ? .5:0);
+      }
+      return streetRank(a)-streetRank(b);
+    });
     out = front.concat(out.slice(size));
     namedCellsCache[d.id] = out;
     return out;
@@ -919,6 +928,7 @@
     // Adaptive quality tiers (demo): drop pixel ratio / shadow size
     // automatically if fps stays low, so the village never lags.
     var QUALITY_TIERS = [{ pr: 1.5, shadow: 2048 }, { pr: 1.2, shadow: 1024 }, { pr: 1, shadow: 1024 }];
+    var goodSeconds=0, tierHold=0, drawnAt=0;
     var qualityTier = 0, fpsFrames = 0, fpsTime = 0, lowFpsStreak = 0, lastFrameAt = 0;
     // Owner controls (2026-12-18): one finger pans, two-finger twist
     // rotates azimuth, two-finger vertical drag tilts, pinch zooms.
@@ -4784,6 +4794,10 @@
         m.userData.sharedGeo = true;
         houseGroup.add(m); return m;
       }
+      // Shared batches for all gardens, paths and street-level masonry.
+      var laneBatch=inst(shared.boxGeo,mat(0xe4c391),n*2,false);
+      var planterBatch=inst(shared.boxGeo,mat(0xad6e49),n*2,false);
+      var floraBatch=inst(new THREE.SphereGeometry(1,7,5),mat(0xffffff),n*6,false);
       var body = inst(shared.boxGeo, shared.mats.mud, n);
       var plinth = inst(shared.boxGeo, mat(0xa98a68), n);
       var slab = inst(shared.boxGeo, mat(0xffffff), n);
@@ -4892,6 +4906,25 @@
         var mudCol = wallMap[hs.wall] || pickHex(MUD, house.username);
         var accent = big ? 0x177e70
           : ACCENTS[Math.floor(hashStr(house.username + "#acc") * ACCENTS.length) % ACCENTS.length];
+        var tone=({ansar:[0xf1d29a,0x256962],nakhil:[0xefd898,0x537a43],
+          souq:[0xe3a479,0x973f33],bir:[0xffe5b8,0x286d8b]})[house.district];
+        if(tone&&!big){if(!wallMap[hs.wall])mudCol=tone[0];accent=tone[1];}
+        if(big||house.district==="baghdad"){
+          for(var o=0;o<2;o++){hide(laneBatch,2*i+o);hide(planterBatch,2*i+o);}
+          for(var v=0;v<6;v++)hide(floraBatch,6*i+v);
+        }else{
+          place(laneBatch,2*i,0,.067,4.34,9.89,.06,1.12);
+          place(laneBatch,2*i+1,4.94,.067,0,1.05,.06,8.73);
+          for(var side=0;side<2;side++){
+            var bx=side?3.82:-3.82;
+            place(planterBatch,2*i+side,bx,.19,3.22,.95,.36,1.15);
+            for(var j=0;j<3;j++){
+              var f=6*i+3*side+j;
+              place(floraBatch,f,bx+(j-1)*.26,.48+(j===1 ? .25:0),3.15+j*.07,.39,j===1 ? .46:.29,.45);
+              floraBatch.setColorAt(f,color.setHex(j===1?0x43734e:side?0x83a556:0x69884a));
+            }
+          }
+        }
         // Evolution stage (owner 2026-12-18): all houses reset to
         // tent; days counted from 2026-12-18 only (server/device).
         var evoDays = Number(house.participation_days) || 0;
@@ -4965,7 +4998,7 @@
         // Ten distinct silhouettes: size/height grow every level,
         // dome from 7 (Andalusian), gold accent from 8 (palace).
         var grow = [0, 0.8, 0.9, 0.95, 1.0, 1.05, 1.1, 1.16, 1.22, 1.3, 1.38][stage10];
-        w *= grow; d *= grow;
+        w = Math.min(w*grow,6.75); d=Math.min(d*grow,5.64);
         h *= [0, 0.8, 0.9, 0.98, 1.05, 1.3, 1.38, 1.45, 1.55, 1.65, 1.8][stage10];
         if (stage10 >= 7) isDome = true;
         if (stage10 >= 8) accent = 0xc79a3b;
@@ -5166,11 +5199,11 @@
         if (!isTent) {
           for (var ps = 0; ps < 5; ps++)
             place(pathStone, i * 5 + ps, (ps % 2 ? 0.24 : -0.24), 0.16,
-              face + 0.75 + ps * 0.52, 1.15, 1, 1.15);
+              face + .25 + ps * Math.max(.21,(4-face-.25)/4), 1.08, 1, .78);
         }
         var placedItems = (myUsername && house.username === myUsername)
           ? myCustom : (hs.placed || {});
-        var frontZ = isTent ? 3.1 : face + 1.15;
+        var frontZ = isTent ? 3.1 : Math.min(3.33,face + .82);
         if (placedItems.lantern) {
           place(customLampPost, i, 1.55, 0.95, frontZ, 0.11, 1.9, 0.11);
           place(customLamp, i, 1.55, 2.12, frontZ, 0.46, 0.62, 0.46);
@@ -5337,7 +5370,7 @@
     function applyQualityTier() {
       if (!renderer) return;
       var tier = QUALITY_TIERS[qualityTier];
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.pr));
+
       if (sunLight && sunLight.shadow.mapSize.x !== tier.shadow) {
         sunLight.shadow.mapSize.set(tier.shadow, tier.shadow);
         if (sunLight.shadow.map) {
@@ -5350,14 +5383,18 @@
       if (!renderer) return;
       var w = container.clientWidth || 800, h = container.clientHeight || 520;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
-        QUALITY_TIERS[qualityTier].pr));
+        QUALITY_TIERS[qualityTier].pr,Math.max(.75,Math.sqrt(2600000/(w*h)))));
       renderer.setSize(w, h);
       camera.aspect = w / h; camera.updateProjectionMatrix();
     }
     function frame(now) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
-      if (document.hidden || !opts.isActive()) return;
+      if(document.hidden||!opts.isActive()){lastFrameAt=drawnAt=0;return;}
+      var resting=!touring&&!fly&&Math.abs(goalRadius-cam.radius)<.01&&now-lastInteract>2200;
+      if(resting&&now-drawnAt<(reducedMotion?96:32))return;
+      var frameStep=drawnAt?Math.min(.08,(now-drawnAt)/1000):.016;
+      drawnAt=now;
       var t = now / 1000;
       if (touring) {
         tourCamAt(now);
@@ -5435,20 +5472,26 @@
         if (c.position.x > 2100) c.position.x = -2100;
       });
       // adaptive quality: sustained low fps drops a tier (no lag)
-      if (lastFrameAt) {
+      if(resting||!lastFrameAt||now-lastFrameAt>250){fpsFrames=fpsTime=0;}
+      else {
         fpsFrames++; fpsTime += (now - lastFrameAt) / 1000;
         if (fpsTime >= 1) {
           var fps = fpsFrames / fpsTime;
           fpsFrames = 0; fpsTime = 0;
-          if (fps < 42 && qualityTier < QUALITY_TIERS.length - 1) {
+          if(tierHold>0)tierHold--;
+          goodSeconds=fps>55?goodSeconds+1:0;
+          if(!tierHold&&goodSeconds>=7&&qualityTier>0){
+            qualityTier--;tierHold=10;goodSeconds=0;applyQualityTier();
+          }
+          if (!tierHold&&fps < 42 && qualityTier < QUALITY_TIERS.length - 1) {
             if (++lowFpsStreak >= 2) {
-              qualityTier++; lowFpsStreak = 0;
+              qualityTier++; lowFpsStreak=0; tierHold=5;
               applyQualityTier();
             }
           } else lowFpsStreak = 0;
         }
       }
-      lastFrameAt = now;
+      lastFrameAt = resting?0:now;
       if (ring && ring.visible) {
         var pulse = 1 + Math.sin(now / 260) * 0.09;
         ring.scale.set(pulse, pulse, 1);
@@ -5487,7 +5530,7 @@
         shared.riverReflMat.opacity = reducedMotion ? 0.4 :
           0.35 + Math.abs(Math.sin(now / 1400)) * 0.35 * dn.daylight;
       updateWalkers(now);
-      updateVillageLife(t, 0.016);
+      updateVillageLife(t, frameStep);
       updatePhase2(t);
       updateCityVisibility();
       updateHouseNumbers(now);
@@ -5763,7 +5806,7 @@
     }
     function start() {
       if (!ready || running || disposed) return;
-      running = true; lastInteract = performance.now();
+      lastFrameAt=drawnAt=0;running = true; lastInteract = performance.now();
       raf = requestAnimationFrame(frame);
     }
     function stop() {
