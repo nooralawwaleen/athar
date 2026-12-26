@@ -600,11 +600,16 @@
     }
 
     // Not-ready features grouped under «قريبًا», clearly unavailable.
-    sheet.appendChild(el("p", "av-sheet-h", t("soon")));
+    if(!window.atharLivingPreview)sheet.appendChild(el("p","av-sheet-h",t("soon")));
     var soonGrid = el("div", "av-sheet-grid");
     var ow = el("button", "av-chip av-chip-soon", "🔒 " + t("openWorldSoon"));
     ow.type = "button"; ow.disabled = true;
     ow.setAttribute("aria-disabled", "true");
+    if(window.atharLivingPreview){
+      ow.className="av-chip";ow.disabled=false;ow.removeAttribute("aria-disabled");
+      ow.textContent=lang()==="en"?"Open world":"العالم المفتوح";
+      ow.onclick=function(){toggleExplore(false);document.getElementById("openWorldStage")?.click();};
+    }
     soonGrid.appendChild(ow);
     sheet.appendChild(soonGrid);
 

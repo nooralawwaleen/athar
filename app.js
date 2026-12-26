@@ -1154,6 +1154,10 @@
       profile_village_milestones_done: "🌟 Every village growth stage is unlocked!"
     }
   };
+  if(window.atharLivingPreview){
+    Object.assign(UI.ar,{open_world_gate:"ابنِ بيتك أو سجّل الدخول بحساب بيتك أولًا",open_world_note:"تجوّل وجرّب مهنتك داخل القرية. يلزم بيت مرتبط.",open_world_badge:"تجريبي",open_world_chip:"العالم المفتوح",open_world_btn:"ادخل العالم المفتوح",open_world_visit:"زر البيت في العالم المفتوح"});
+    Object.assign(UI.en,{open_world_gate:"Build a house or sign in first",open_world_note:"Walk through your village and practise a profession. Requires a linked house.",open_world_badge:"Preview",open_world_chip:"Open world",open_world_btn:"Enter open world",open_world_visit:"Visit in open world"});
+  }
   function t(k) { return UI[LANG][k]; }
   function fmt(s, a, b, n, tt) {
     return s.replace("{a}", a).replace("{b}", b).replace("{n}", n).replace("{t}", tt);
@@ -5016,7 +5020,7 @@
       esc(villageTouring ? t("village_tour_stop") : t("village_tour")) + "</button>" +
       '<a class="village-landmark village-landmark-ow" id="villageOpenWorldChip"' +
       ' href="open-world.html" target="_blank" rel="noopener">' +
-      '<span aria-hidden="true">🔒</span>' + esc(t("open_world_chip")) + "</a>" +
+      (window.atharLivingPreview?"":'<span aria-hidden="true">🔒</span>') + esc(t("open_world_chip")) + "</a>" +
       items.map(function (it) {
         return '<button class="village-landmark" type="button" data-landmark="' +
           it[0] + '"><span aria-hidden="true">' + it[1] + "</span>" +
@@ -5028,7 +5032,7 @@
       // handler still blocks entry until a classic-village house exists.
       var q = [];
       var nm = (displayName || state.battleName || "").trim();
-      if (nm) q.push("name=" + encodeURIComponent(nm.slice(0, 30)));
+      if (nm&&!window.atharLivingPreview) q.push("name=" + encodeURIComponent(nm.slice(0, 30)));
       var mine = null;
       try { mine = boundHouse(); } catch (e) {}
       if (mine && mine.username)
@@ -8264,7 +8268,7 @@ claimVillageHouse($("#villageClaimInput").value);
       var q = [];
       if (extra) q.push(extra);
       var nm = (displayName || state.battleName || "").trim();
-      if (nm) q.push("name=" + encodeURIComponent(nm.slice(0, 30)));
+      if (nm&&!window.atharLivingPreview) q.push("name=" + encodeURIComponent(nm.slice(0, 30)));
       var mine = null;
       try { mine = boundHouse(); } catch (e) {}
       if (mine && mine.username)
@@ -8279,6 +8283,22 @@ claimVillageHouse($("#villageClaimInput").value);
     // village (owner rule 2026-12-16): no bound house, no entry —
     // show the invitation and take them to the build section.
     function openWorldGate(e) {
+      if(window.atharLivingPreview){
+        var own=boundHouse();
+        if(own&&own.username){
+          var link=e.target.closest("a");
+          if(link){
+            var params=new URL(link.href).searchParams;
+            params.delete("name");params.set("house",own.username);
+            link.setAttribute("href","open-world.html?"+params.toString());
+          }
+          return false;
+        }
+        e.preventDefault();toast(t("open_world_gate"));
+        var build=$("#villageClaimAcc");
+        if(build){build.open=true;build.scrollIntoView({block:"center"});}
+        return true;
+      }
       // LOCKED (owner 2026-12-18): «قريبًا بنعدل عليه بعدين» —
       // no entry from chip/card/buttons until he reopens it.
       if (e) e.preventDefault();
