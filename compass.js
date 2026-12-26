@@ -19,6 +19,7 @@
   };
   function icon(k){const s=el('span','ac-ic');s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';return s;}
   const catalogue=[
+    ["play/world/district","عالم أثر","Athar World"],["play/world/passport","جواز السفر","Passport"],["play/world/episodes","حلقات نور الأولين","Episodes"],["play/world/room","داخل البيت","Interior"],["play/world/map","خريطة الرحلات","Travel map"],["play/world/games","ألعاب العالم","World games"],
     ['learn','تعلّم','Learn'],['play','العب','Play'],['worship','عبادة','Worship'],['village','قرية أَثَر','Village'],
     ['adventures','المغامرات','Adventures'],['my-house','بيتي','My house'],['profile','ملفي','Profile'],
     ['investigations','التحقيقات','Investigations'],['atlas','أطلس المدن','Atlas'],['library','المكتبة','Library'],

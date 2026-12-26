@@ -630,6 +630,7 @@
 
   function renderMyHouse(previewId, notice) {
     showOverlay((notice ? '<p class="aa-notice">' + esc(notice) + "</p>" : "") +
+      '<a class="aw-entry" href="#/play/world/room">ادخل بيتك ورتّب مجلسك ←</a>' +
       houseEvolutionHtml() + customizeHtml(previewId) +
       '<div class="aa-card">' + returnBtn() + "</div>");
     bindReturn(overlay); bindCustomize(overlay);
