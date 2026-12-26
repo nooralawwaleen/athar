@@ -1385,27 +1385,49 @@
     })();
       // square district tints + tidy straight dirt streets:
       // main cross avenues and grid streets between house rows.
-      var streetMat = new THREE.MeshStandardMaterial({
-        color: 0x5e3d1c, roughness: 1,
-        polygonOffset: true, polygonOffsetFactor: -3 });
-      function street(x, z, w, len, vertical) {
-        var m = new THREE.Mesh(new THREE.PlaneGeometry(
-          vertical ? w : len, vertical ? len : w), streetMat);
-        m.rotation.x = -Math.PI / 2; m.position.set(x, 0.12, z); m.renderOrder = 2;
-        m.receiveShadow = true; scene.add(m);
+      // Shared stone pattern with edge bands. Use UVs instead of individual paving meshes.
+      var paving = document.createElement("canvas");
+      paving.width = paving.height = 256;
+      var pen = paving.getContext("2d");
+      pen.fillStyle="#ac7949"; pen.fillRect(0,0,256,256);
+      for(var row=0; row<6; row++){
+        for(var col=-1; col<4; col++){
+          pen.fillStyle=["#e1b67c","#d9aa6d","#e8c08a"][(row*2+col+3)%3];
+          pen.fillRect(col*64+(row%2)*32+1,row*256/6+1,62,41);
+        }
       }
-      var GSX = 544 / WORLD_SCALE, GSZ = 480 / WORLD_SCALE; // 8x-tent plot pitch
+      [0,238].forEach(function(x){
+        pen.fillStyle="#865532";pen.fillRect(x,0,18,256);
+        pen.fillStyle="#f1d499";pen.fillRect(x+4,0,10,256);
+      });
+      var stoneMap=new THREE.CanvasTexture(paving);
+      stoneMap.wrapT=THREE.RepeatWrapping;
+      var streetMat = new THREE.MeshStandardMaterial({
+        map:stoneMap, roughness:1, polygonOffset:true, polygonOffsetFactor:-3 });
+      function street(x, z, w, len, vertical) {
+        var geo=new THREE.PlaneGeometry(w,len);
+        var uv=geo.attributes.uv;
+        for(var i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/w);
+        geo.rotateX(-Math.PI/2);
+        if(!vertical)geo.rotateY(Math.PI/2);
+        var m = new THREE.Mesh(geo, streetMat);
+        m.position.set(x,vertical?0.12:0.125,z);m.renderOrder=2;
+        m.receiveShadow=true;scene.add(m);
+      }
+      var GSX = CITY.pitchX / WORLD_SCALE, GSZ = CITY.pitchY / WORLD_SCALE; // 8x-tent plot pitch
       opts.districts.forEach(function (d) {
         // district ground/streets sit with the named houses OUTSIDE
         // the wall; the centre keeps only mosque/souq/well/premium/
         // palace/plaza (owner 04:58-05:01)
-        var p = to3D(d.home || d);
+        var anchor = NAMED_DISTRICTS.find(function(area){return area.id===d.id;});
+        var p = to3D(anchor || d.home || d);
         var tint = new THREE.Mesh(new THREE.PlaneGeometry(GSX * 4.2, GSZ * 4.2),
           new THREE.MeshStandardMaterial({ color: d.tint3d, roughness: 1,
             transparent: true, opacity: 0.2, depthWrite: false }));
         tint.rotation.x = -Math.PI / 2; tint.position.set(p.x, 0.04, p.z);
         tint.receiveShadow = true; scene.add(tint);
-        for (var gi = -2; gi <= 2; gi++) {
+        // Place the same number of lanes on both sides of the district centre.
+        for (var gi = -2; gi < 2; gi++) {
           street(p.x + (gi + 0.5) * GSX, p.z, 1.6, GSZ * 4.2, true);
           street(p.x, p.z + (gi + 0.5) * GSZ, 1.6, GSX * 4.2, false);
         }
@@ -1440,6 +1462,18 @@
           transparent: true, opacity: 0.9, depthWrite: false }));
       monDisc.rotation.x = -Math.PI / 2; monDisc.position.set(0, 0.17, 2.73);
       monDisc.receiveShadow = true; scene.add(monDisc);
+      // Inlay only on the outer rim, leaving the monument and its approaches clear.
+      var tesserae=new THREE.InstancedMesh(shared.boxGeo,mat(0xffffff),48);
+      var tilePose=new THREE.Object3D();
+      for(var ti=0;ti<48;ti++){
+        var angle=ti*Math.PI/24;
+        tilePose.position.set(Math.cos(angle)*3.32,0.215,2.73+Math.sin(angle)*3.32);
+        tilePose.rotation.y=-angle;
+        tilePose.scale.set(0.28,0.018,0.33);
+        tilePose.updateMatrix();tesserae.setMatrixAt(ti,tilePose.matrix);
+        tesserae.setColorAt(ti,new THREE.Color(ti%2?0x176f64:0xffe2a4));
+      }
+      tesserae.receiveShadow=true;scene.add(tesserae);
       [[-4.4, 0.6], [4.4, 0.6], [-4.4, 4.9], [4.4, 4.9]].forEach(function (bp) {
         var bench = box(1.7, 0.16, 0.5, mat(0x8a653a), bp[0], 0.42, bp[1]);
         bench.castShadow = true;
