@@ -11353,6 +11353,30 @@ claimVillageHouse($("#villageClaimInput").value);
       '<span class="profile-acc-chev" aria-hidden="true">▾</span></summary>' +
       '<div class="profile-acc-body">' + body + "</div></details>";
   }
+  // Only expose display fields. Ownership credentials and email stay inside the app.
+  window.atharIdentity = function () {
+    var mine=boundHouse(), h=mine && findHouse(mine.username);
+    var key="athar.identity.3."+(user ? user.id : "guest");
+    return {
+      name:displayName && displayName.indexOf("@")<0 ? displayName : "",
+      joined:user && user.created_at, gender:myGender(), streak:streak(),
+      xp:state.xp, level:level(state.xp), signed:!!user,
+      district:h ? districtLabel(h.district) : "", area:h && h.district,
+      country:h && h.country_code ? flagEmoji(h.country_code) : "",
+      stage:h ? houseStage10(h) : 0, house:mine ? mine.username : "",
+      verified:!!(mine && mine.account && h && !h.reserved),
+      activity:h && houseParticipationDays(h),
+      renderHouse:function(canvas){
+        if(!h || !canvas)return;
+        var ctx=canvas.getContext("2d"),stage=houseStage10(h),scale=stage >= 7 ? .62 : .88;
+        ctx.save();ctx.translate(350,317);ctx.scale(scale,scale);
+        drawHouse(ctx,{username:h.username,house_style:h.house_style||{},style_tier:h.style_tier},0,stage);
+        ctx.restore();
+      },
+      read:function(){try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){return {};}},
+      save:function(value){localStorage.setItem(key,JSON.stringify(value));}
+    };
+  };
   function renderProfile() {
     var lv = level(state.xp);
     var pct = lv.next ? Math.min(100, Math.round((state.xp - lv.floor) / (lv.next[0] - lv.floor) * 100)) : 100;
