@@ -904,6 +904,10 @@
 .life .panelOpt .pName{color:#123e35}.life .panelOpt .pDesc{color:#526258;white-space:normal}
 .life .panelOpt .pGo{background:#15564b;color:#ffe1a4;padding:6px 11px;border-radius:13px}
 @media(min-width:720px){.life #panelOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.life .panelOpt{margin:0;width:100%}#panelCard.life{width:min(800px,94vw)}}
+</style><style>
+#walkChoice{display:flex;align-items:center;gap:10px;margin:8px auto;padding:9px 12px;border-radius:12px;border:1px solid #d9a44170;background:#113a35;color:#fff2ce;font-size:14px;line-height:1.55;cursor:pointer;text-align:start}
+#walkChoice[hidden]{display:none}
+#walkVisible{accent-color:#e9bf69;flex:none;width:20px;height:20px;margin:0}
 </style></head>
 <body>
 <div id="bootLoading" role="status" aria-live="polite">
@@ -1119,8 +1123,9 @@
     <div class="modeRow" role="group" aria-label="وضع اللعب">
       <button type="button" class="modeBtn active" id="modePublic">أونلاين عام<span>السيرفر الأساسي</span></button>
       <button type="button" class="modeBtn" id="modeOffline">أوفلاين<span>بناء وتكسير</span></button>
-      <button type="button" class="modeBtn" id="modeRoom">غرفة خاصة<span>بناء مع أصحابك</span></button>
+      <button type="button" class="modeBtn" id="modeRoom">غرفة خاصة<span>التقِ بأصحابك</span></button>
     </div>
+    <label id="walkChoice"><input type="checkbox" checked id="walkVisible"><span id="walkHint">أظهر شخصيتي للّاعبين بموقعها داخل اللعبة فقط، دون اسمي. يُحفظ اختياري هنا.</span></label>
     <div class="modeRow" id="worldTypeRow" role="group" aria-label="نوع العالم" hidden>
       <button type="button" class="modeBtn active" id="worldFull">قرية أَثَر كاملة<span>ببيوتها وأهلها</span></button>
       <button type="button" class="modeBtn" id="worldBasics">أرض أساسية<span>بدون بيوت — ابنِ بيتك</span></button>
@@ -10941,8 +10946,8 @@ function openAccountMenu(){
 function openFriendsMenu(){
   openPanel(L("الأصدقاء","Friends"),
     L("العب مع أصحابك في غرفة خاصة حتى ","Play with friends in a private room for up to ")+
-    arNum(typeof ROOM_MAX!=="undefined"?ROOM_MAX:25)+L(" لاعبًا — ابنوا واكسروا معًا",
-    " players — build and break together"),
+    arNum(typeof ROOM_MAX!=="undefined"?ROOM_MAX:25)+L(" لاعبًا — التقوا وتجولوا معًا",
+    " players — explore together"),
     [
     {name:L("إنشاء غرفة خاصة","Create a private room"),
      desc:L("نولّد لك رمز غرفة تشاركه مع أصحابك ليدخلوا عالمك",
@@ -11617,11 +11622,36 @@ function makeRoomCode(){
   for(var i=0;i<5;i++)c+=chars[Math.floor(Math.random()*chars.length)];
   return c;
 }
+var walkPref="athar.walk.visibility.1", walkChoice=document.getElementById("walkVisible");
+var liveOn=true,liveTopic="",liveJoined=false,liveJoinRef="",liveBus=null,liveLast="",liveAt=0,liveRetry=0;
+var roomWalkers=new Map();
+function getWalkPref(){
+  try{return localStorage.getItem(walkPref)!=="hide";}catch{return liveOn;}
+}
+liveOn=walkChoice.checked=getWalkPref();
+function changeWalk(on,save){
+  liveOn=walkChoice.checked=on;
+  if(save)try{localStorage.setItem(walkPref,on?"show":"hide");}catch{toast(L("التغيير لهذه الجلسة فقط","Session only"));}
+  if(state.started)liveSwitch();
+  refreshModeUI();
+}
+walkChoice.addEventListener("change",()=>changeWalk(walkChoice.checked,true));
+addEventListener("storage",e=>{if(e.key===walkPref)changeWalk(getWalkPref(),false);});
+function roomWalkLabel(){
+  if(!liveOn)return L("مخفي","Hidden");
+  if(!state.started)return L("قبل الدخول","Ready");
+  if(!liveJoined)return L("جارٍ الاتصال","Connecting");
+  const count=roomWalkers.size+(document.hidden||insideHouse?0:1);
+  return L("ظاهرون ","Visible ")+count;
+}
 function modeLabel(){
   return playMode==="public"?L("أونلاين عام","Public online"):
-    playMode==="room"?(L("غرفة ","Room ")+roomCode+" · 1/"+ROOM_MAX):L("أوفلاين","Offline");
+    playMode==="room"?(L("غرفة ","Room ")+roomCode+" · "+roomWalkLabel()):L("أوفلاين","Offline");
 }
 function refreshModeUI(){
+  document.getElementById("walkChoice").hidden=playMode==="offline";
+  document.getElementById("walkHint").textContent=L("أظهر شخصيتي للّاعبين بموقعها داخل اللعبة فقط، دون اسمي. يُحفظ اختياري هنا.","Show my avatar and game position without my name. Remember on this device.");
+  walkChoice.checked=liveOn;
   document.getElementById("modeOffline").classList.toggle("active",playMode==="offline");
   document.getElementById("modePublic").classList.toggle("active",playMode==="public");
   document.getElementById("modeRoom").classList.toggle("active",playMode==="room");
@@ -11632,7 +11662,7 @@ function refreshModeUI(){
   document.getElementById("modeChip").textContent=modeLabel();
   if(playMode==="room"&&roomCode)
     document.getElementById("roomInfo").textContent=
-      "رمز غرفتك: "+roomCode+" · في الغرفة 1/"+ROOM_MAX+" — أنت";
+      "رمز غرفتك: "+roomCode+" · "+roomWalkLabel();
 }
 document.getElementById("worldFull").addEventListener("click",function(){
   audio(); worldTypeSel="full"; refreshModeUI();
@@ -11665,7 +11695,7 @@ function setPlayMode(mode,code){
 function openOnlinePanel(){
   openPanel("وضع اللعب",
     "الأونلاين العام هو السيرفر الأساسي للقرية. الأوفلاين والغرفة فيهما تكسير وبناء مبانٍ بحرية. "+
-    "مزامنة اللاعبين بين الأجهزة تحتاج نسخة الخادم؛ هنا الغرفة على جهازك.",
+    "تظهر حركة الرفاق عبر الإنترنت عند تفعيل الظهور. البناء والتكسير محليان.",
     [{name:"أونلاين عام — السيرفر الأساسي",desc:"القرية العامة الأساسية للجميع · البناء والتكسير مقفلان حمايةً للسيرفر",
       go:"ادخل",here:playMode==="public",
       fn:function(){ switchMode("public"); closePanel(); toast("الأونلاين العام","أنت في السيرفر الأساسي"); }},
@@ -11695,9 +11725,9 @@ function openOnlinePanel(){
   join.addEventListener("click",function(){
     audio();
     var code=input.value.trim().toUpperCase();
-    if(code.length<4){ toast("الرمز قصير","اكتب رمز الغرفة كاملًا"); tone(220,.3,"sine",.06); return; }
+    if(!/^[A-Z0-9]{4,12}$/.test(code)){ toast("رمز غير صالح","اكتب ٤ إلى ١٢ حرفًا إنجليزيًا أو رقمًا"); tone(220,.3,"sine",.06); return; }
     switchMode("room",code); closePanel();
-    toast("دخلت الغرفة "+code,"في الغرفة 1/"+ROOM_MAX+" — أنت · ابنِ واكسر بحرية");
+    toast("دخلت الغرفة "+code,"البناء والتكسير محفوظان على جهازك");
   });
   wrap.appendChild(input); wrap.appendChild(join);
   boxEl.appendChild(wrap);
@@ -11712,9 +11742,9 @@ document.getElementById("createRoomBtn").addEventListener("click",function(){
 document.getElementById("joinRoomBtn").addEventListener("click",function(){
   audio();
   var code=document.getElementById("roomCodeInput").value.trim().toUpperCase();
-  if(code.length<4){ toast("الرمز قصير","اكتب رمز الغرفة كاملًا"); tone(220,.3,"sine",.06); return; }
+  if(!/^[A-Z0-9]{4,12}$/.test(code)){ toast("رمز غير صالح","اكتب ٤ إلى ١٢ حرفًا إنجليزيًا أو رقمًا"); tone(220,.3,"sine",.06); return; }
   setPlayMode("room",code);
-  toast("دخلت الغرفة "+code,"في الغرفة 1/"+ROOM_MAX+" — أنت"); sCoin();
+  toast("دخلت الغرفة "+code,"ابدأ التجوّل للاتصال"); sCoin();
 });
 /* mode chip is display-only: change play mode from the main screen */
 document.getElementById("savesBtn").addEventListener("click",function(){ audio(); openSavesPanel(); });
@@ -14270,7 +14300,7 @@ function connectAtharPresence(){
     try{ socket.close(); }catch(e){}
   };
   socket.onclose=function(){
-    if(presenceSocket===socket){presenceSocket=null;liveJoined=false;}
+    if(presenceSocket!==socket)return;presenceSocket=null;liveJoined=false;
     if(presenceHeartbeatTimer){
       clearInterval(presenceHeartbeatTimer);
       presenceHeartbeatTimer=null;
@@ -14293,6 +14323,7 @@ function startAtharPresence(){
   connectAtharPresence();
 }
 addEventListener("pagehide",function(){
+  if(liveTopic&&typeof liveSend==="function")liveSend({id:presenceKey,out:true});
   presenceClosing=true;
   if(presenceReconnectTimer)clearTimeout(presenceReconnectTimer);
   if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);
@@ -14544,7 +14575,7 @@ var EN_DICT={
  "حفظ تلقائي: تقدمك وبيتك وعملاتك تنحفظ باسمك — ادخل بنفس الاسم لتكمل من حيث وقفت.":
    "Auto-save: your progress, house and coins save under your name — sign in with the same name to continue.",
  "السيرفر الأساسي":"Main server","بناء وتكسير":"Build & break",
- "بناء مع أصحابك":"Build with friends","محفوظاتي":"My saves",
+ "التقِ بأصحابك":"Build with friends","محفوظاتي":"My saves",
  "محفوظات الأوفلاين":"Offline saves","العب هذه القرية":"Play this village",
  "أنت فيها":"You are here","حذف":"Delete","متأكد؟ احذفها":"Sure? Delete it",
  "＋ إنشاء قرية جديدة واللعب فيها":"＋ Create a new village and play",
@@ -16921,20 +16952,20 @@ function previousGuide(){
     liveOption(L("عصر الحضارات","Civilizations"),L("العودة إلى المهام والمتجر","Return to quests and shop"),"←",()=>{autoSave(true);location.href="./#/play/world/era";}));
   openPanel(L("دليل العالم","World guide"),(x.balance||0)+L(" درهمًا في عصر الحضارات · تقدّم محلي منفصل عن عملات القرية"," local era dirhams · separate from coins"),items);
 }
-/* Opt-in ephemeral positions only. No display names, usernames, balances,
+/* Ephemeral avatar positions, with a persistent visibility control. No display names, usernames, balances,
    save data or commands on this public broadcast transport. */
 const livePeers=new Map(),livePool=[];
-let liveBus=null,liveTopic="",liveOn=false,liveJoined=false,liveJoinRef="",liveLast="",liveAt=0;
+
 function liveStatus(){
   if(playMode==="offline")return L("وضع بلا اتصال","Offline mode");
   if(!liveOn)return L("ظهوري متوقّف","Hidden");
   return (liveJoined?L("متصل","Online"):L("محلي · بانتظار الاتصال","Local · connecting"))+" · "+livePeers.size;
 }
 function liveConsent(){
-  openPanel(L("رفاق الطريق","Companions"),L("عند التفعيل تشارك موقعك واتجاهك داخل اللعبة بمعرّف مؤقت. أي متصل بالقناة قد يراهما. لا نرسل اسمك. يتوقف عند مغادرة الصفحة.","Opt in to broadcast your game coordinates and heading with a temporary ID. Anyone on the channel may see them. No name. Ends when you leave."),[
+  openPanel(L("رفاق الطريق","Companions"),L("عند التفعيل تشارك موقعك واتجاهك داخل اللعبة بمعرّف مؤقت. أي متصل بالقناة قد يراهما. لا نرسل اسمك. نحفظ اختيارك على هذا الجهاز فقط.","Visibility sends game coordinates and heading with a temporary ID to the channel, without your name. Your choice is saved on this device."),[
     liveOption(liveStatus(),L("يختفي اللاعب عند دخول بيت أو إخفاء الصفحة","Hidden in houses and background tabs"),liveOn?L("إيقاف","Hide"):L("تفعيل","Enable"),()=>{
       if(playMode==="offline"){toast(L("اختر اللعب المتصل أولًا","Choose online mode first"));return;}
-      liveOn=!liveOn;liveSwitch();livingMenu();
+      changeWalk(!liveOn,true);livingMenu();
     }),liveOption(L("رجوع","Back"),"", "←",livingMenu)
   ]);
 }
@@ -16944,11 +16975,14 @@ function liveRemove(id){
 }
 function liveRead(p){
   if(!liveOn||!liveTopic||!p||p.id===presenceKey||typeof p.id!=="string"||!/^v[a-z0-9]{5,36}$/.test(p.id))return;
-  if(p.out||p.zone!==currentZoneId()){liveRemove(p.id);return;}
+  if(p.out){roomWalkers.delete(p.id);liveRemove(p.id);return;}
+  if(typeof p.zone!=="string"||![p.x,p.y,p.z,p.a].every(Number.isFinite))return;
+  if(playMode==="room"&&(roomWalkers.size<ROOM_MAX-1||roomWalkers.has(p.id)))roomWalkers.set(p.id,performance.now());
+  if(p.zone!==currentZoneId()){liveRemove(p.id);return;}
   if(![p.x,p.y,p.z,p.a].every(Number.isFinite)||Math.abs(p.x-zoneCenter.x)>165||Math.abs(p.z-zoneCenter.z)>165||Math.abs(p.y)>70||Math.abs(p.a)>7)return;
   let v=livePeers.get(p.id);
   if(!v){
-    if(livePeers.size>=12)return;
+    if(livePeers.size>=(playMode==="room"?ROOM_MAX-1:12))return;
     let body=livePool.pop();
     if(!body){
       body=makePerson({thobe:0xfbf0cf,vest:0x24538a,belt:0xe5a448,cap:"taqiyah",capColor:0x166c6d});
@@ -16964,7 +16998,7 @@ function liveSend(p){
   if(liveJoined)presenceSend(liveTopic,"broadcast",{type:"broadcast",event:"walk",payload:p});
 }
 function liveJoin(){
-  liveJoined=false;liveJoinRef="";
+  liveJoined=false;liveJoinRef="";liveRetry=performance.now()+12000;
   if(!liveTopic||presenceSocket?.readyState!==1)return;
   liveJoinRef=String(presenceRef);
   presenceSend(liveTopic,"phx_join",{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false},access_token:ATHAR_SUPABASE_ANON_KEY});
@@ -16974,20 +17008,26 @@ function liveSwitch(){
   if(next===liveTopic)return;
   if(liveTopic){liveSend({id:presenceKey,out:true});presenceSend(liveTopic,"phx_leave",{});}
   liveBus?.close();liveBus=null;livePeers.forEach((_,id)=>liveRemove(id));
-  liveTopic=next;liveLast="";liveAt=0;
-  if(next&&window.BroadcastChannel){try{liveBus=new BroadcastChannel(next);liveBus.onmessage=e=>liveRead(e.data);}catch(e){}}
+  roomWalkers.clear();liveTopic=next;liveLast="";liveAt=0;
+  if(next&&window.BroadcastChannel){try{liveBus=new BroadcastChannel(next);liveBus.onmessage=e=>{if(next===liveTopic)liveRead(e.data);};}catch(e){}}
   liveJoin();
 }
 function livePacket(msg){
   if(!liveTopic||msg.topic!==liveTopic)return;
   if(msg.event==="phx_reply"&&msg.ref===liveJoinRef){liveJoined=msg.payload?.status==="ok";liveLast="";liveAt=0;}
   if(msg.event==="broadcast"&&msg.payload?.event==="walk")liveRead(msg.payload.payload);
-  if(msg.event==="phx_error"||msg.event==="phx_close")liveJoined=false;
+  if(msg.event==="phx_error"||msg.event==="phx_close"){liveJoined=false;liveRetry=performance.now()+2500;}
 }
 function liveTick(dt){
   if(!liveOn||!state.started)return;
   liveSwitch();if(!liveTopic)return;
   const now=performance.now();
+  if(!liveJoined&&presenceSocket?.readyState===1&&now>liveRetry)liveJoin();
+  if(playMode==="room"){
+    roomWalkers.forEach((t,id)=>{if(now-t>8000)roomWalkers.delete(id);});
+    const chip=document.getElementById("modeChip"),label=modeLabel();
+    if(chip.textContent!==label)chip.textContent=label;
+  }
   if(now-liveAt>240){
     const p=document.hidden||insideHouse?{id:presenceKey,out:true}:{id:presenceKey,zone:currentZoneId(),x:+pPos.x.toFixed(1),z:+pPos.z.toFixed(1),y:+pPos.y.toFixed(1),a:+(pHeading%(Math.PI*2)).toFixed(2)};
     const sig=JSON.stringify(p);
@@ -17004,10 +17044,17 @@ function liveTick(dt){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&liveTopic)liveSend({id:presenceKey,out:true});liveAt=0;});
 addEventListener("pagehide",()=>{liveOn=false;liveSwitch();});
+addEventListener("pageshow",e=>{
+  if(!e.persisted)return;
+  presenceClosing=false;presenceReconnectTimer=null;presenceHeartbeatTimer=null;
+  changeWalk(getWalkPref(),false);
+  if(presenceStarted&&!presenceSocket)connectAtharPresence();
+});
 const livePrevious=extraUpdate;
 extraUpdate=function(dt){livePrevious(dt);liveTick(dt);};
 document.getElementById("worldGuide").onclick=livingMenu;
 document.getElementById("startBtn").addEventListener("click",function(){
+  if(state.started){liveOn=walkChoice.checked;liveSwitch();}
   document.getElementById("worldGuide").textContent=L("عصر الحياة ✦","Life ✦");
   if(state.started&&selectedStartCity&&selectedStartCity!=="village"&&currentZoneId()!==selectedStartCity){
     const dest=liveCity(selectedStartCity);if(dest&&atlasCityUnlocked(dest.id))travelTo(dest);
@@ -17339,7 +17386,7 @@ async function projectLife(refresh=false){
 function neighborsLife(){
   const list=realVillageHouses.slice().sort((a,b)=>Number(life.friends.includes(b.username))-Number(life.friends.includes(a.username)));
   lifePanel("أهل القرية",liveStatus()+" · الأصدقاء مفضلة خاصة على الجهاز",[
-    opt("رفاق الطريق","ظهور اختياري بمُعرّف مؤقت","اضبط",liveConsent),
+    opt("رفاق الطريق","إظهار أو إخفاء شخصيتك","اضبط",liveConsent),
     ...Array.from(livePeers.values(),(v,i)=>opt("رفيق "+(i+1),Math.round(v.body.group.position.distanceTo(pPos))+" م · موقع مؤقت","دلّني",()=>lifeGuide("رفيق "+(i+1),v.p.x,v.p.z,3,v.p.zone))),
     opt("غرفة الأصدقاء","أنشئ غرفة أو انضم برمز","دخول",openFriendsMenu),
     opt("صورة جماعية","صوّر الموجودين حولك","التقط",()=>lifeShot("أهل القرية")),
