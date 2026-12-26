@@ -496,120 +496,20 @@
       soft: "rgba(95,107,58,.16)", arch: true, light: true }
   ];
 
-  function star8(ctx, cx, cy, r) {
-    ctx.beginPath();
-    for (var i = 0; i < 16; i++) {
-      var ang = (Math.PI / 8) * i - Math.PI / 2;
-      var rad = i % 2 === 0 ? r : r * 0.45;
-      var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-  }
-  function wrapLines(ctx, text, maxWidth) {
-    var words = text.split(/\s+/), lines = [], line = "";
-    words.forEach(function (w) {
-      var test = line ? line + " " + w : w;
-      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
-      else line = test;
-    });
-    if (line) lines.push(line);
-    return lines;
-  }
   function drawPoster() {
     var canvas = poster.canvas;
     if (!canvas) return;
     var dua = DUAS[poster.dua], d = DESIGNS[poster.design];
-    var W = 1080, H = 1920;
-    var ctx = canvas.getContext("2d");
-    /* خلفية متدرجة */
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, d.bg[0]); g.addColorStop(0.55, d.bg[1]); g.addColorStop(1, d.bg[2]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    /* نقش نجوم ثمانية خفيف */
-    ctx.strokeStyle = d.soft; ctx.lineWidth = 2;
-    for (var row = 0; row < 9; row++) {
-      for (var col = 0; col < 5; col++) {
-        var cx = 108 + col * 216 + (row % 2 ? 108 : 0), cy = 120 + row * 216;
-        star8(ctx, cx, cy, 74); ctx.stroke();
-        star8(ctx, cx, cy, 30); ctx.stroke();
-      }
-    }
-    /* توهج مركزي */
-    var rg = ctx.createRadialGradient(W / 2, H * 0.44, 60, W / 2, H * 0.44, 720);
-    rg.addColorStop(0, d.light ? "rgba(255,255,255,.55)" : "rgba(227,194,106,.20)");
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-    /* إطار ذهبي مزدوج + زوايا */
-    ctx.strokeStyle = d.gold; ctx.lineWidth = 5;
-    ctx.strokeRect(46, 46, W - 92, H - 92);
-    ctx.lineWidth = 2; ctx.strokeRect(70, 70, W - 140, H - 140);
-    [[46, 46], [W - 46, 46], [46, H - 46], [W - 46, H - 46]].forEach(function (p) {
-      ctx.fillStyle = d.gold; star8(ctx, p[0], p[1], 26); ctx.fill();
-    });
-    /* قوس (تصميمان) */
-    if (d.arch) {
-      ctx.strokeStyle = d.gold; ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(150, H - 300);
-      ctx.lineTo(150, 640);
-      ctx.quadraticCurveTo(150, 300, W / 2, 190);
-      ctx.quadraticCurveTo(W - 150, 300, W - 150, 640);
-      ctx.lineTo(W - 150, H - 300);
-      ctx.stroke();
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(176, H - 300);
-      ctx.lineTo(176, 650);
-      ctx.quadraticCurveTo(176, 330, W / 2, 224);
-      ctx.quadraticCurveTo(W - 176, 330, W - 176, 650);
-      ctx.lineTo(W - 176, H - 300);
-      ctx.stroke();
-    }
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    /* نجمة وفانوس رمزي: نجمة ذهبية أعلى */
-    ctx.fillStyle = d.gold; star8(ctx, W / 2, 236, 54); ctx.fill();
-    ctx.fillStyle = d.light ? "#FFFDF4" : "#052E2B";
-    star8(ctx, W / 2, 236, 22); ctx.fill();
-    /* المناسبة */
-    ctx.direction = "rtl";
-    ctx.fillStyle = d.gold;
-    ctx.font = "700 46px Tajawal, system-ui, sans-serif";
-    ctx.fillText(dua.tAr, W / 2, 360, W - 260);
-    /* فاصل */
-    ctx.strokeStyle = d.gold; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 190, 430); ctx.lineTo(W / 2 - 34, 430);
-    ctx.moveTo(W / 2 + 34, 430); ctx.lineTo(W / 2 + 190, 430); ctx.stroke();
-    ctx.fillStyle = d.gold; star8(ctx, W / 2, 430, 17); ctx.fill();
-    /* نص الدعاء: حجم يتكيّف مع الطول */
-    var maxW = d.arch ? W - 400 : W - 280;
-    var size = 96, lines = [];
-    while (size >= 46) {
-      ctx.font = size + "px Amiri, serif";
-      lines = wrapLines(ctx, dua.ar, maxW);
-      if (lines.length * size * 1.95 <= 880) break;
-      size -= 6;
-    }
-    ctx.fillStyle = d.fg;
-    ctx.font = size + "px Amiri, serif";
-    var lineH = size * 1.95;
-    var y = H * 0.475 - ((lines.length - 1) * lineH) / 2;
-    lines.forEach(function (ln, i) { ctx.fillText(ln, W / 2, y + i * lineH); });
-    /* المصدر */
-    ctx.fillStyle = d.gold;
-    ctx.font = "700 42px Tajawal, system-ui, sans-serif";
-    ctx.fillText("المصدر: " + dua.srcAr, W / 2, H - 356, W - 280);
-    /* فاصل سفلي وتوقيع */
-    ctx.strokeStyle = d.gold; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 150, H - 286); ctx.lineTo(W / 2 + 150, H - 286); ctx.stroke();
-    ctx.fillStyle = d.fg;
-    ctx.font = "76px Amiri, serif";
-    ctx.fillText("أَثَر · نور الأولين", W / 2, H - 208);
-    ctx.direction = "ltr";
-    ctx.globalAlpha = 0.82;
-    ctx.font = "600 38px Tajawal, system-ui, sans-serif";
-    ctx.fillText("@nooralawwaleen", W / 2, H - 138);
-    ctx.globalAlpha = 1;
+    var ink=d.light?"#785021":d.gold;
+    var art=AtharStoryArt.studio(canvas,"jade",true,[d.bg[2],d.bg[0],d.fg,ink,ink]);
+    art.label("أَثَر   ·   نور الأولين",213,41,ink);
+    if(d.arch)art.arch(330,1505,418,function(){});
+    art.seal(540,d.arch?492:400,d.arch?46:67);
+    art.label(dua.tAr,d.arch?618:567,66,ink,680,540,true);
+    art.rule(d.arch?707:673,19,230);
+    art.paragraph(dua.ar,d.arch?1030:997,d.arch?570:614,90,734,d.fg);
+    art.paragraph("المصدر · "+dua.srcAr,1401,128,40,724,ink,false);
+    art.signature(1670);
   }
   function posterBlob(cb) {
     if (!poster.canvas) return;

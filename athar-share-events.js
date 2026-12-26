@@ -90,12 +90,6 @@
   });
 
   /* ---------- house lookup (existing local data, read-only) ---------- */
-  var DISTRICTS = { ansar: ["حيّ الأنصار", "Ansar Quarter"],
-    nakhil: ["بستان النخيل", "Palm Grove"], souq: ["سوق المدينة", "City Souq"],
-    bir: ["بئر أَثَر", "Athar Well"] };
-  var STAGES = [["خيمة صغيرة", "Small tent"], ["بيت طيني", "Mud hut"],
-    ["بيت بفانوس", "Lantern house"], ["بيت بحديقة", "Garden house"],
-    ["دار بطابقين", "Two-storey house"]];
   function myHouse() {
     var mine = read("myVillageHouse", null);
     var houses = (read("athar-village", {}) || {}).houses || [];
@@ -106,12 +100,6 @@
     }
     return null;
   }
-  function stageOf(house) {
-    var s = Number(house && (house.stage != null ? house.stage : house.level));
-    if (isFinite(s)) return Math.max(0, Math.min(4, s));
-    var days = Number(house && house.participation_days) || 0;
-    return days >= 25 ? 4 : days >= 10 ? 3 : days >= 4 ? 2 : days >= 1 ? 1 : 0;
-  }
   function inviteUrl(house) {
     var base = (location.origin && location.origin.indexOf("http") === 0)
       ? location.origin + location.pathname : "https://athar-phi-lake.vercel.app/";
@@ -119,83 +107,8 @@
     return base + "#/village" + (u ? "?invite=" + encodeURIComponent(u) : "");
   }
 
-  /* ---------- 1080x1920 house card (task 11) ---------- */
-  function drawHouseCard(house) {
-    house = house || {};
-    var W = 1080, H = 1920, cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
-    var c = cv.getContext("2d"), stage = stageOf(house);
-    var g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#0a4a3a"); g.addColorStop(.55, "#06362e"); g.addColorStop(1, "#021713");
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    /* stars + lantern glow */
-    c.fillStyle = "rgba(251,243,222,.8)";
-    for (var i = 0; i < 90; i++) {
-      var x = (i * 173) % W, y = (i * 211) % 900;
-      c.beginPath(); c.arc(x, y, i % 3 + 1, 0, 7); c.fill();
-    }
-    var glow = c.createRadialGradient(540, 760, 40, 540, 760, 560);
-    glow.addColorStop(0, "rgba(227,193,106,.35)"); glow.addColorStop(1, "rgba(227,193,106,0)");
-    c.fillStyle = glow; c.fillRect(0, 120, W, 1280);
-    /* ground */
-    c.fillStyle = "#123f33"; c.beginPath(); c.ellipse(540, 1180, 560, 150, 0, 0, 7); c.fill();
-    /* house grows with stage: tent -> two-storey */
-    var bw = 300 + stage * 70, bh = 240 + stage * 90, bx = 540 - bw / 2, by = 1160 - bh;
-    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath();
-    c.ellipse(540, 1170, bw * .72, 46, 0, 0, 7); c.fill();
-    if (stage === 0) {
-      c.fillStyle = "#e2b26b"; c.beginPath();
-      c.moveTo(540, by); c.lineTo(bx + bw, 1160); c.lineTo(bx, 1160); c.closePath(); c.fill();
-      c.fillStyle = "#0c4a43"; c.beginPath();
-      c.moveTo(540, by + bh * .45); c.lineTo(610, 1160); c.lineTo(470, 1160);
-      c.closePath(); c.fill();
-    } else {
-      c.fillStyle = "#f0dcb2"; c.fillRect(bx, by, bw, bh);
-      c.fillStyle = "#8a5a2b"; c.beginPath();
-      c.moveTo(bx - 40, by); c.lineTo(540, by - 150 - stage * 18);
-      c.lineTo(bx + bw + 40, by); c.closePath(); c.fill();
-      c.fillStyle = "#0c4a43";
-      c.fillRect(490, 1160 - 190, 100, 190); /* door */
-      c.fillStyle = "#ffe9a8";
-      c.fillRect(bx + 45, by + 70, 74, 92); c.fillRect(bx + bw - 119, by + 70, 74, 92);
-      if (stage >= 3) { c.fillRect(bx + 45, by + 230, 74, 92);
-        c.fillRect(bx + bw - 119, by + 230, 74, 92); }
-      if (stage >= 2) { /* lantern */
-        c.strokeStyle = "#e3c16a"; c.lineWidth = 6;
-        c.beginPath(); c.moveTo(640, 1000); c.lineTo(640, 1050); c.stroke();
-        c.fillStyle = "#ffd97a"; c.beginPath(); c.arc(640, 1085, 30, 0, 7); c.fill();
-      }
-      if (stage >= 3) { /* garden palms */
-        c.strokeStyle = "#2e7d4f"; c.lineWidth = 14;
-        [bx - 90, bx + bw + 90].forEach(function (px) {
-          c.beginPath(); c.moveTo(px, 1160); c.quadraticCurveTo(px + 18, 1010, px, 920); c.stroke();
-          for (var k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(px, 920);
-            c.quadraticCurveTo(px + k * 55, 855, px + k * 95, 905); c.stroke(); }
-        });
-      }
-    }
-    /* text: district, level, earned badge only — no private data */
-    c.textAlign = "center"; c.fillStyle = "#e3c16a";
-    c.font = "700 84px Amiri, serif";
-    c.fillText(L("بيتي في قرية أَثَر", "My house in Athar Village"), 540, 210);
-    c.fillStyle = "#fbf3de"; c.font = "800 72px Tajawal, sans-serif";
-    var name = house.display_name || (house.username ? "@" + normUser(house.username) : "");
-    if (name) c.fillText(String(name).slice(0, 32), 540, 1330);
-    var d = DISTRICTS[house.district];
-    c.font = "500 52px Tajawal, sans-serif"; c.fillStyle = "#d8e6de";
-    c.fillText([d ? L(d[0], d[1]) : "", L("المستوى ", "Level ") + (stage + 1) +
-      " · " + L(STAGES[stage][0], STAGES[stage][1])].filter(Boolean).join("  ·  "), 540, 1425);
-    var badge = house.founding ? L("بيت مؤسِّس", "Founding house")
-      : (Number(house.plot_index) >= 1 && Number(house.plot_index) <= 100)
-        ? L("من أوائل المئة", "First Hundred") : "";
-    if (badge) { c.fillStyle = "#e3c16a"; c.font = "700 50px Tajawal, sans-serif";
-      c.fillText("🏅 " + badge, 540, 1515); }
-    c.fillStyle = "#fbf3de"; c.font = "700 92px Amiri, serif";
-    c.fillText(L("مين يصير جاري؟", "Who will be my neighbour?"), 540, 1680);
-    c.font = "500 44px Tajawal, sans-serif"; c.fillStyle = "#b9c8c0";
-    c.fillText(L("أَثَر — قرية تكبر كلما تعلّمت", "ATHAR — a village that grows as you learn"), 540, 1785);
-    c.strokeStyle = "#b98a2e"; c.lineWidth = 8; c.strokeRect(28, 28, W - 56, H - 56);
-    return cv;
+  function drawHouseCard(house,theme) {
+    return window.atharRenderHouseStory(house,theme);
   }
   function canvasBlob(cv) {
     return new Promise(function (res) {
@@ -203,7 +116,7 @@
       else res(null);
     });
   }
-  function openHouseCard(house) {
+  function openHouseCard(house, directUrl) {
     house = house || myHouse();
     var old = document.querySelector(".ase-dialog"); if (old) old.remove();
     var dlg = document.createElement("dialog");
@@ -229,6 +142,22 @@
         '<button type="button" data-x>' + esc(L("إغلاق", "Close")) + "</button></div>" +
         '<p class="ase-muted" role="status" data-msg></p>';
       dlg.insertBefore(cv, dlg.querySelector(".ase-row"));
+      var themes=document.createElement("div");
+      themes.className="ase-themes";
+      themes.setAttribute("role","group");
+      themes.setAttribute("aria-label",L("لون البطاقة","Card theme"));
+      [["jade","زمردي","Jade"],["ink","كحلي","Ink"],["sand","عاجي","Ivory"]].forEach(function(entry,i){
+        var tile=document.createElement("button");
+        tile.type="button";tile.dataset.theme=entry[0];tile.textContent=L(entry[1],entry[2]);
+        tile.setAttribute("aria-pressed",String(i===0));
+        tile.onclick=function(){
+          cv.getContext("2d").drawImage(drawHouseCard(house,entry[0]),0,0);
+          themes.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b===tile));});
+          msg.textContent="";
+        };
+        themes.appendChild(tile);
+      });
+      cv.after(themes);
       var msg = dlg.querySelector("[data-msg]");
       dlg.querySelector("[data-save]").onclick = function () {
         canvasBlob(cv).then(function (blob) {
@@ -255,10 +184,10 @@
           var file = null;
           try { if (blob) file = new File([blob], "athar-house-card.png", { type: "image/png" }); } catch (e) {}
           if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-            navigator.share({ files: [file], title: "أَثَر | ATHAR", text: text + " " + inviteUrl(house) })
+            navigator.share({ files: [file], title: "أَثَر | ATHAR", text: text + " " + (directUrl || inviteUrl(house)) })
               .then(function () { track("share_use", "system"); }, function () {});
           } else if (navigator.share) {
-            navigator.share({ title: "أَثَر | ATHAR", text: text, url: inviteUrl(house) })
+            navigator.share({ title: "أَثَر | ATHAR", text: text, url: directUrl || inviteUrl(house) })
               .then(function () { track("share_use", "system"); }, function () {});
           } else {
             msg.textContent = L("المشاركة المباشرة غير متاحة هنا — احفظ الصورة أو انسخ الرابط.",
