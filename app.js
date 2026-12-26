@@ -4248,11 +4248,22 @@
   // waiting census reserves those cells (no overlap). Identities,
   // names, flags and districts are untouched.
   var VILLAGE_GRID = { dx: 544, dy: 480 }; // 8x tents: reserved plot
+  var vacantStart=1,assignedPlots=new Map(),districtLots=new Map(),orderedHomes=null;
+  function assignVillageRows(){
+    vacantStart=nextPlot();assignedPlots.clear();districtLots.clear();orderedHomes=null;
+    villageHouses.forEach(function(h){
+      if(h.username==="nooralawwaleen")return;
+      var id=villageDistrict(h.district||VILLAGE.districts[h.plot_index%4].id).id;
+      var n=districtLots.get(id)||0;
+      assignedPlots.set(h.username,n);districtLots.set(id,n+1);
+    });
+  }
   function housePos(house) {
     if (house.username === "nooralawwaleen") return { x: 1200, y: 1500 };
     var plot = Math.max(1, Number(house.plot_index) || 1);
     var d = villageDistrict(house.district || VILLAGE.districts[plot % 4].id);
-    var local = Math.floor(plot / 4);
+    var local=assignedPlots.get(house.username);
+    if(local==null)local=(districtLots.get(d.id)||0)+Math.max(0,Math.floor((plot-vacantStart)/4));
     if (window.AtharVillage3D && window.AtharVillage3D.namedPlotPos)
       return window.AtharVillage3D.namedPlotPos(d.id, local);
     // Fallback if village3d.js failed to load: still outside the
@@ -4321,6 +4332,7 @@
     });
     villageHouses = Object.keys(byName).map(function (k) { return byName[k]; })
       .sort(function (a, b) { return a.plot_index - b.plot_index; });
+    assignVillageRows();
     return villageHouses;
   }
   function villageRest(path, options) {
@@ -8592,9 +8604,12 @@ claimVillageHouse($("#villageClaimInput").value);
   function startVillageLoop() {
     if (village3D && village3D.isReady()) { village3D.start(); return; }
     if (villageRaf) return;
+    var lastPaint=0;
     var loop = function (ts) {
       if (currentPage !== "village") { villageRaf = 0; return; }
-      drawVillage(ts);
+      if(!document.hidden&&ts-lastPaint>=(villageReducedMotion?80:32)){
+        drawVillage(ts);lastPaint=ts;
+      }
       villageRaf = requestAnimationFrame(loop);
     };
     villageRaf = requestAnimationFrame(loop);
@@ -8977,6 +8992,7 @@ claimVillageHouse($("#villageClaimInput").value);
     var canvas = $("#villageCanvas"); if (!canvas) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 520;
+    dpr=Math.min(dpr,Math.max(1,Math.sqrt(2000000/(cw*ch))));
     if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
       canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     }
@@ -9145,6 +9161,7 @@ claimVillageHouse($("#villageClaimInput").value);
     var hs = house.house_style || {}, tier = house.style_tier || 0;
     var wallMap = { sand: "#d9a45c", cream: "#efdfba", rose: "#c98a6b",
       olive: "#9aa05e", clay: "#a85424" };
+    if(!previewLevel&&!big)wall=({ansar:"#dcab71",nakhil:"#dbc78c",souq:"#cf8055",bir:"#eed3a0"})[house.district]||wall;
     if (wallMap[hs.wall]) wall = wallMap[hs.wall];
     var dome = stage10 >= 7 || (hs.roof ? hs.roof === "dome"
       : hashStr(house.username + "#d") > 0.55 || big);
@@ -10350,16 +10367,36 @@ claimVillageHouse($("#villageClaimInput").value);
     }
     // distant mountains/horizon live in the city texture + 3D rings;
     // nothing mountain-shaped inside the walled centre.
-    // Local footpaths follow the actual occupied blocks, never the Atlas monuments.
-    if(L2){
-      ctx.fillStyle=dnMix("#f4d49f","#655672",nk);
-      villageHouses.forEach(function(h){
-        if(h.username==="nooralawwaleen")return;
-        var p=housePos(h);
-        ctx.fillRect(p.x-272,p.y+209,544,62);
-        ctx.fillRect(p.x-30,p.y+142,60,70);
-      });
-    }
+    // Cull once, keep streets and front gardens inside their plots.
+    if(!orderedHomes)orderedHomes=villageHouses.slice().sort(function(a,b){return housePos(a).y-housePos(b).y;});
+    var homesInFrame=[],rx=_cw/(2*villageCam.scale)+420,ry=_ch/(2*villageCam.scale)+600;
+    orderedHomes.forEach(function(h){
+      var p=housePos(h);
+      if(Math.abs(p.x-villageCam.x)>rx||Math.abs(p.y-villageCam.y)>ry)return;
+      homesInFrame.push(h);
+      if(!L2||h.username==="nooralawwaleen"||h.district==="baghdad")return;
+      var x=p.x,y=p.y;
+      ctx.fillStyle=dnMix("#e7bd81","#52435a",nk);
+      ctx.fillRect(x-243,y-209,486,418);
+      ctx.fillStyle=dnMix("#ffe1ab","#726281",nk);
+      ctx.fillRect(x-272,y+209,544,62);ctx.fillRect(x+242,y-240,60,480);
+      ctx.fillRect(x-30,y+4,60,210);
+      if(villageCam.scale<.065)return;
+      ctx.fillStyle=dnMix("#bd925f","#574458",nk);
+      for(var j=0;j<6;j++)ctx.fillRect(x-28,y+22+j*32,56,3);
+      for(var side=-1;side<=1;side+=2){
+        var px=x+side*151;
+        ctx.fillStyle=dnMix("#7a984b","#324d42",nk);
+        ctx.fillRect(px-67,y+76,134,109);
+        if(villageCam.scale>.13){
+          palm(ctx,px-24,y+145,.98,sway);
+          for(var q=0;q<5;q++){
+            ctx.fillStyle=q%2?"#f6d07f":"#c86253";
+            ellipse(ctx,px-46+q*22,y+166,7,5);ctx.fill();
+          }
+        }
+      }
+    });
     ctx.lineCap = "butt";
     ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk);
     ctx.lineWidth = 64;
@@ -10481,9 +10518,7 @@ claimVillageHouse($("#villageClaimInput").value);
     }
     ctx.restore();
     // houses, back to front
-    villageHouses.slice().sort(function (a, b) {
-      return housePos(a).y - housePos(b).y;
-    }).forEach(function (house) { drawHouse(ctx, house, time); });
+    homesInFrame.forEach(function(h){drawHouse(ctx,h,time);});
     drawWalkers2D(ctx, time);
     drawLife2D(ctx, time);
     // named area wooden signs: zoomed-in only, no overview clutter

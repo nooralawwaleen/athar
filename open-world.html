@@ -1887,14 +1887,21 @@ var LOW_END=(navigator.hardwareConcurrency||4)<=2;
    world coordinates, collision checks and interaction handlers. */
 function mapRenderer(){
   LOW_END=true;
-  var c=document.createElement("canvas"),g=c.getContext("2d");
+  var c=document.createElement("canvas"),g=c.getContext("2d"),cw=1,ch=1,ratio=1;
   return {domElement:c,shadowMap:{},capabilities:{getMaxAnisotropy:function(){return 1}},
-    setSize:function(w,h){c.width=w;c.height=h;},setPixelRatio:function(){},
-    getPixelRatio:function(){return 1;},getSize:function(v){return v.set(c.width,c.height);},
+    setSize:function(w,h,style){
+      cw=w;ch=h;
+      c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
+      if(style!==false){c.style.width=w+"px";c.style.height=h+"px";}
+      g.setTransform(ratio,0,0,ratio,0,0);
+    },setPixelRatio:function(value){ratio=Math.min(1.5,value);},
+    getPixelRatio:function(){return ratio;},getSize:function(v){return v.set(cw,ch);},
     render:function(){
-      var w=c.width,h=c.height,k=Math.max(9,Math.min(24,h/27)),yaw=camYaw+(camMode==="front"?Math.PI:0);
+      var w=cw,h=ch,k=Math.max(9,Math.min(24,h/27)),yaw=camYaw+(camMode==="front"?Math.PI:0);
       var night=state.night,ink="#143935",cream="#fff0bf",gold="#f3bc58";
-      g.fillStyle=night?"#29403f":"#e4be83";g.fillRect(0,0,w,h);
+      const sky=g.createLinearGradient(0,0,w,h);
+      sky.addColorStop(0,night?"#163d46":"#d3a467");sky.addColorStop(.55,night?"#38525a":"#e5c691");sky.addColorStop(1,night?"#132c40":"#c8985c");
+      g.fillStyle=sky;g.fillRect(0,0,w,h);
       g.save();g.translate(w/2,h/2);g.scale(k,k);g.rotate(yaw);g.translate(-pPos.x,-pPos.z);
       function rect(x,z,a,b,col){g.fillStyle=col;g.fillRect(x,z,a,b);}
       function spot(x,z,r,col){g.fillStyle=col;g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.fill();}
@@ -1905,26 +1912,55 @@ function mapRenderer(){
       }
       if(currentZoneId()==="village"){
         var road=night?"#59615a":"#f8dcaa";
+        for(const [x,z,rx,rz] of [[-46,-32,28,17],[48,-23,19,28],[-42,22,20,17],[-61,48,14,13],[42,48,25,19]]){
+          g.fillStyle=night?"#244944":"#9ba768";g.beginPath();g.ellipse(x,z,rx,rz,0,0,Math.PI*2);g.fill();
+        }
+        for(const [x,z,r,b] of [[-83,2.5,-33,9.5],[-83,26.5,26,33.5],[-67,41,-31,47],[18,34.5,98,41.5],[-4,36,4,90],[-19,-34,-13,6],[22,4,28,28]])rect(x,z,r-x,b-z,road);
         VILLAGE_AVENUES.forEach(function(r){rect(r[0],r[1],r[2]-r[0],r[3]-r[1],road);});
         rect(-5,-80,10,170,road);rect(-80,1,160,10,road);rect(-84,-100,8,200,"#238393");
         rect(-88,3,16,6,"#966038");rect(-88,27,16,6,"#966038");rect(-73,45,14,12,"#58834e");
-        spot(0,6,3,cream);spot(0,6,2.5,"#409c9c");spot(0,6,1,gold);
+        for(let i=-48;i<=48;i+=3){
+          for(let side of [-1,1]){
+            if(i<0||i>12)rect(side*4.66,i,.17,2.85,"#b28d59");
+            if(Math.abs(i)>5)rect(i,6+side*4.7,2.85,.17,"#b28d59");
+          }
+        }
+        spot(.28,6.36,3.38,"#62412150");spot(0,6,3.18,"#957141");spot(0,6,3,cream);spot(0,6,2.6,"#328891");
+        for(let j=0;j<3;j++){
+          g.beginPath();g.arc(0,6,1+((elapsed*.45+j*.5)%1.5),0,2*Math.PI);g.strokeStyle="#a4ffff88";g.lineWidth=.075;g.stroke();
+        }
+        spot(0,6,1,cream);spot(0,6,.71,"#5dbac6");spot(0,6,.28,gold);
       }
-      houses.forEach(function(a){
-        if(!near(a.x,a.z)||basicsMode)return;
-        g.save();g.translate(a.x,a.z);g.rotate(-a.ry||0);
-        rect(-a.w/2,-a.d/2,a.w,a.d,night?"#533e35":"#c5824c");
-        rect(.32-a.w/2,.32-a.d/2,a.w-.64,a.d-.64,night?"#79523f":"#f5c888");g.restore();
-        if(a.name&&a!==insideHouse)label(a.x,a.z,a.name);
-        if(Number.isFinite(a.doorX))spot(a.doorX,a.doorZ,.49,gold);
-      });
       colliders.forEach(function(o){if(!o.noMap&&near(o.minX,o.minZ)&&!(basicsMode&&o.house))rect(o.minX,o.minZ,o.maxX-o.minX,o.maxZ-o.minZ,"#82472f");});
+      houses.forEach(function(a){
+        if(!near(a.x,a.z)||basicsMode&&a.villageHouse)return;
+        const u=a.rawW||a.w,v=a.rawD||a.d,accent=({bir:"#287993",nakhil:"#557c40",ansar:"#21736b",souq:"#b85234"})[a.district]||"#875736";
+        g.save();g.translate(a.x,a.z);if(a.rawW)g.rotate(-a.ry);
+        rect(-u/2+.36,-v/2+.55,u,v,"#39201344");
+        rect(-u/2,-v/2,u,v,night?"#513d36":"#9c603e");
+        rect(.24-u/2,.24-v/2,u-.48,v-.48,night?"#765844":"#efc783");
+        if(a!==insideHouse){
+          rect(.5-u/2,.5-v/2,u-1,v-1,night?"#5b4440":"#d79c5d");
+          rect(-u/2,v/2-.55,u,.43,accent);
+          for(const sx of [-1,1])for(const sz of [-1,1])rect(sx*(u/2-.34)-.35,sz*(v/2-.34)-.35,.7,.7,cream);
+          if(a.district==="souq"){
+            for(let j=0;j<7;j++)rect(-1.75+j*.5,v/2-.32,.5,1.25,j%2?cream:accent);
+          }else{
+            const r=Math.min(u,v)*.32;
+            spot(.18,.13,r,"#3526154d");spot(0,0,r,cream);spot(0,0,r*.91,accent);
+            spot(-.18,-.22,r*.71,"#ffffff22");spot(0,0,.24,gold);
+          }
+        }
+        g.restore();
+        if(a.name&&a!==insideHouse)label(a.x,a.z,a.mapName||a.name);
+        if(Number.isFinite(a.doorX))spot(a.doorX,a.doorZ,.39,gold);
+      });
       farmPlots.forEach(function(p){spot(p.x,p.z,.79,"#895427");spot(p.x,p.z,p.stage?.62:.22,p.stage===2?gold:"#36845b");});
       extraInteracts.forEach(function(o){if(near(o.x,o.z))spot(o.x,o.z,.23,"#b55b28");});
       lanterns.forEach(function(o){if(!o.taken)spot(o.pos.x,o.pos.z,.31,gold);});
       if(currentZoneId()==="village"){
-        for(let side of [-1,1])for(let z=-32;z<50;z+=12){
-          const x=side*6.5;if(!near(x,z)||Math.abs(z-6)<6)continue;
+        for(const [x,z] of orchardTrees){
+          if(!near(x,z))continue;
           spot(x+.4,z+.38,1.12,"#4a402544");
           g.save();g.translate(x,z);
           for(let j=0;j<8;j++){
@@ -1934,8 +1970,8 @@ function mapRenderer(){
           g.restore();spot(x,z,.22,gold);
         }
         if(homeStyle){
-          rect(-24.4,11.8,4,4.4,"#fff0c2");rect(-24.25,12,3.7,4,RUG_STYLES[homeStyle.rug][1]);
-          rect(-23.6,12.6,2.4,2.8,RUG_STYLES[homeStyle.rug][2]);
+          rect(-24.4,11.8,4,4.4,"#fff0c2");rect(-24.25,12,3.7,4,"#"+RUG_STYLES[homeStyle.rug][1].toString(16).padStart(6,"0"));
+          rect(-23.6,12.6,2.4,2.8,"#"+RUG_STYLES[homeStyle.rug][2].toString(16).padStart(6,"0"));
           for(let i=0;i<(homeStyle.tier||0);i++)spot(-23.55+i*1.2,14,.35,"#ce9734");
         }
       }
@@ -2453,7 +2489,7 @@ waterTex.wrapS=waterTex.wrapT=THREE.RepeatWrapping;
 waterTex.repeat.set(6,6);
 var waterMatShared=new THREE.MeshLambertMaterial({map:waterTex,color:0x9fdcf0,
   emissive:0x1b6a86,transparent:true,opacity:0.94});
-var pathMat=texMat(stoneTex,0xc7ab7e);
+var pathMat=texMat(stoneTex,0xead6af);
 function path(w,d,x,z){ var p=box(scene,w,0.08,d,x,0.04,z,pathMat,{noShadow:true}); p.receiveShadow=true; }
 path(10,104,0,0); path(104,10,0,6); path(26,26,0,6);
 path(6,40,-16,-14); path(70,7,-9,30);
@@ -2466,23 +2502,28 @@ path(36,6,-49,44);           /* road to the palm farm */
 /* Final village plan (the reference layout): mosque apart to the north;
    plaza, market, library and well in the centre; real houses on the four
    district edges, reached by straight wide avenues that never cross a plot. */
-var VILLAGE_AVENUES=[
-  [-17.6,-34,-12.4,-12],    /* Ansar approach, north-west */
-  [-15.4,-12,-10.4,6],      /* Ansar connector to the centre */
-  [-47.2,-32.8,-10,-29.2],    /* Ansar north street */
-  [8,-12,38,-8],            /* Nakhil approach, north-east */
-  [34.1,-36,37.5,-2],       /* Nakhil east street */
-  [12,-38.7,46,-34.3],      /* Nakhil north street */
-  [6,18,11,58],             /* Souq approach, south-east */
-  [8,23.7,38,27.3],         /* Souq middle street */
-  [33.6,10,38,38],          /* Souq inner east street */
-  [35,33,52.4,36.6],        /* Souq cross street */
-  [48.4,33,52.4,58],        /* Souq outer east street */
-  [-30.9,-4,-27.1,38],      /* Bir inner west street, south-west */
-  [-35,30.3,-8,33.7],       /* Bir middle street */
-  [-48,34,-44,58],          /* Bir outer west street */
-  [-48,55.8,52.4,60.2]      /* south ring joining Bir and Souq */
-];
+var VILLAGE_AVENUES=[[-17.6, -33, -12.4, -12],
+  [-15.4, -12, -10.4, 6],
+  [-68, -33, -12, -29],
+  [4, -12, 38, -8],
+  [34.1, -36, 37.5, -22],
+  [48, -39, 52, 2],
+  [35, -39, 63, -35],
+  [6, 18, 11, 58],
+  [8, 24, 38, 27],
+  [35, 18, 39, 37],
+  [34, 25, 63, 29],
+  [48, 27, 52, 39],
+  [9, 36, 64, 40],
+  [-58, 8, -48, 12],
+  [-31, -5, -27, 38],
+  [-35, 30, -8, 33],
+  [-48, 34, -44, 58],
+  [-48, 56, 52, 60],
+  [-60, 4, -56, 11],
+  [34, 9, 39, 20],
+  [48, 35, 52, 45],
+  [5, 36, 20, 40]];
 function pointOnVillageAvenue(x,z,pad){
   pad=pad||0;
   return VILLAGE_AVENUES.some(function(r){
@@ -2780,6 +2821,11 @@ function house(x,z,w,d,h,ry,name,opts){
   var wall=MUD[idx%MUD.length];
   var ACCENTS=[0x177e70,0xb3402e,0xc98f2e,0x2e5f8a,0x7a4a6b,0x14665a];
   var accent=ACCENTS[idx%ACCENTS.length];
+  const quarter=opts.realVillage&&({
+    ansar:[0xe5bb87,0x256962],nakhil:[0xe8cf9c,0x537a43],
+    souq:[0xd59668,0x973f33],bir:[0xf4dfb5,0x286d8b]
+  })[opts.district];
+  if(quarter){wall=quarter[0];accent=quarter[1];}
   var style=opts.style||"";
   if(style==="baghdad"){ accent=0x177e70; wall=0xc9a86f; }
   if(style==="damascus"){ accent=0x2e5f8a; wall=0xe3d5b8; }
@@ -2817,8 +2863,30 @@ function house(x,z,w,d,h,ry,name,opts){
   box(g,w+0.16,0.3,0.22,0,h-0.42,-(d/2+0.03),accent,{noShadow:true});
   box(g,0.22,0.3,d+0.16,-(w/2+0.03),h-0.42,0,accent,{noShadow:true});
   box(g,0.22,0.3,d+0.16, (w/2+0.03),h-0.42,0,accent,{noShadow:true});
+  // Each street has a distinctive frieze, with the doorway kept clear.
+  if(quarter){
+    const deco=(x,y,w,h,c,angle=0)=>box(g,w,h,.13,x,y,d/2+.16,c,{noShadow:true,rz:angle});
+    const cream=0xffe4a8;
+    if(opts.district==="souq"){
+      for(let j=0;j<9;j++)box(g,.52,.15,1.45,(j-4)*.52,doorH+.32,d/2+.68,j%2?cream:accent,{rx:.14,noShadow:true});
+    }else if(opts.district==="bir"){
+      for(let k=0;k<2;k++)deco(0,h-.86-k*.31,w+.14,.13,k?accent:cream);
+    }else if(opts.district==="ansar"){
+      for(let j=-3;j<=3;j++)deco(j*.94,h-.9,.4,.4,j%2?accent:cream,Math.PI/4);
+    }else{
+      for(let j=-2;j<=2;j++)deco(j*.78,h-.86,.28,.65,j%2?0x76904d:accent,j<0?-.5:.5);
+    }
+    for(const side of [-1,1]){
+      const x=side*(w/2-.87);
+      box(g,.96,.6,.86,x,.34,d/2+.58,0x995235,{noShadow:true});
+      box(g,1.13,.19,1,x,.68,d/2+.58,cream,{noShadow:true});
+      for(let j=0;j<3;j++) box(g,.46,.48+.16*(j%2),.51,x+(j-1)*.28,.96,d/2+.59,j===1?0x426e47:0x769553,{noShadow:true,rz:(j-1)*-.38});
+      box(g,.33,.23,.37,x,1.33,d/2+.59,side<0?0xfeb850:0xd57668,{noShadow:true});
+    }
+    for(let j=0;j<4;j++)box(g,2.3,.065,.62,0,.086,d/2+.34+j*.66,j%2?0xd1af80:0xecd5a1,{noShadow:true});
+  }
   /* mud-brick stripes on the outer faces only, never across the doorway */
-  for(var i=1;i<Math.floor(h/1.1);i++){
+  for(var i=1;!quarter&&i<Math.floor(h/1.1);i++){
     var sy=i*1.1;
     box(g,segW,0.09,0.08,-(doorW/2+segW/2),sy,d/2+0.02,0xa87f4c,{noShadow:true});
     box(g,segW,0.09,0.08, (doorW/2+segW/2),sy,d/2+0.02,0xa87f4c,{noShadow:true});
@@ -3298,39 +3366,34 @@ var REAL_VILLAGE_DISTRICTS={
 /* Curated first plots keep the current 23 real houses clear of the mosque,
    plaza, market, library, workshops, guest house and the player's house.
    Later rows use generated plots in the same district quadrant. */
-var REAL_VILLAGE_SLOTS={
-  ansar:[
-    [-23,-24.5,8,7,5.2,0,true],
-    [-30,-15.5,7,6,4.4,Math.PI/2,false],
-    [-39.5,-13,8,7,6.2,-Math.PI/2,true],
-    [-23,-38,7,6,4.8,0,false],
-    [-51,-25,7,6,5.0,Math.PI/2,false],
-    [-40,-38,8,7,5.4,Math.PI/2,true]
-  ],
-  nakhil:[
-    [42,-6,7,6,4.4,-Math.PI/2,false],
-    [13,-17.5,7,6,6.0,-Math.PI/2,true],
-    [18,-28,7,6,4.6,0,false],
-    [29,-28,8,7,5.2,Math.PI,false],
-    [42,-17,7,6,5.0,-Math.PI/2,true],
-    [42,-29,8,7,5.6,Math.PI/2,false]
-  ],
-  souq:[
-    [43,48,7,6,5.0,Math.PI/2,false],
-    [25,35,8,7,5.2,0,false],
-    [32,44,7,6,4.4,-Math.PI/2,false],
-    [19,50,8,7,5.4,Math.PI,true],
-    [43,15,7,6,4.8,-Math.PI/2,false],
-    [43,27,8,7,5.4,Math.PI/2,true]
-  ],
-  bir:[
-    [-40,4,7,6,4.4,Math.PI/2,false],
-    [-40,27,7,6,4.8,Math.PI/2,false],
-    [-25.5,44,8,7,5.8,Math.PI/2,true],
-    [-39,48,8,7,5.0,Math.PI,false],
-    [-16,51,7,6,4.6,Math.PI/2,false]
-  ]
-};
+var REAL_VILLAGE_SLOTS={"ansar": [[-23, -23, 8, 6, 5.6, 3.1415927, true],
+  [-23, -39, 7, 6, 4.6, 0.0, false],
+  [-36, -39, 7, 6, 5, 0.0, false],
+  [-49, -39, 7, 6, 4.5, 0.0, false],
+  [-49, -23, 7, 6, 5.1, 3.1415927, true],
+  [-36, -23, 7, 6, 4.8, 3.1415927, false],
+  [-62, -23, 7, 6, 4.5, 3.1415927, false],
+  [-62, -39, 7, 6, 5, 0.0, false]], "nakhil": [[43, -6, 8, 6, 5.6, 1.5707963, true],
+  [57, -6, 7, 6, 4.6, -1.5707963, false],
+  [43, -18, 7, 6, 5, 1.5707963, false],
+  [57, -18, 7, 6, 4.5, -1.5707963, false],
+  [43, -30, 7, 6, 5.1, 1.5707963, true],
+  [57, -30, 7, 6, 4.8, -1.5707963, false],
+  [43, -45, 7, 6, 4.5, 0.0, false],
+  [57, -45, 7, 6, 5, 0.0, false]], "souq": [[44, 18, 8, 6, 5.6, 0.0, true],
+  [57, 18, 7, 6, 4.6, 0.0, false],
+  [44, 49, 7, 6, 5, 3.1415927, false],
+  [57, 49, 7, 6, 4.5, 3.1415927, false],
+  [31, 49, 7, 6, 5.1, 3.1415927, true],
+  [19, 51, 7, 6, 4.8, 3.1415927, false],
+  [44, 66, 7, 6, 4.5, 3.1415927, false],
+  [31, 66, 7, 6, 5, 3.1415927, false]], "bir": [[-43, -4, 8, 6, 5.6, 0.0, true],
+  [-39, 22, 7, 6, 4.6, 0.0, false],
+  [-54, 18, 7, 6, 5, 3.1415927, false],
+  [-24, 49, 7, 6, 4.5, 0.0, false],
+  [-38, 51, 7, 6, 5.1, 0.0, true],
+  [-38, 66, 7, 6, 4.8, 3.1415927, false],
+  [-24, 66, 7, 6, 4.5, 3.1415927, false]]};
 var REAL_VILLAGE_FALLBACK=[
   {username:"nooralawwaleen",display_name:"بيت النور",district:"ansar",plot_index:0,founding:true,country_code:"TJ",owner_bound:true},
   {username:"charlen_moore",display_name:"",district:"nakhil",plot_index:1,founding:true,country_code:"",owner_bound:false},
@@ -4109,11 +4172,13 @@ function palm(x,z,s){
   box(g,0.4,0.28,0.4,-0.8,0.14,-0.5,0xa89a82,{noShadow:true});
   addCollider(x,z,1.1,1.1);
 }
-[[-7.8,-24],[7.8,-24],[-7.8,14],[7.8,14],[-7.8,36],[7.8,36],[-17,6],[17.5,25],[-17,-14],[17,-24],
- [-30,20],[28.5,29],[-30,-30],[36,6],[-36,-6],[14,38],[-16.5,-9],[35.5,-31]].forEach(function(p){
-  palm(p[0],p[1],rand(0.85,1.2));
+var orchardTrees=[[-7.8,-24],[7.8,-24],[-7.8,14],[7.8,14],[-7.8,36],[-19,4],[17,-24],[-30,-18],[-42,-12],[15,-28],[31,-30],[39,-12],[39,-24],[61,-12],[61,-24],[-29,-44],[-43,-44],[38,21],[51,19],[38,51],[-31,51],[-50,20],[-63,17]];
+orchardTrees=orchardTrees.filter(function(p){
+  return !pointInRealVillagePlot(p[0],p[1],.75)&&!pointOnVillageAvenue(p[0],p[1],.48);
 });
-
+orchardTrees.forEach(function(p,i){
+    palm(p[0],p[1],.74+((i*11)%7)*.055);
+});
 var lampPoolMat=new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,
   opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
 var lampPoolGeo=new THREE.CircleGeometry(3.4,20);
@@ -4141,6 +4206,7 @@ function lampPost(x,z){
   addCollider(x,z,0.5,0.5);
 }
 [[-5.9,-12],[5.9,-12],[-5.9,0],[5.9,0],[-5.9,24],[5.9,24],[-9.5,0.2],[9.5,11.8],[-9.5,11.8],[9.5,0.2],[-5.9,-28],[5.9,-28]]
+  .concat([[-29,-34],[-43,-28],[-56,-34],[47,-12],[53,-24],[47,-35],[37,30],[51,24],[-33,22],[-31,54],[37,55]])
   .forEach(function(p){lampPost(p[0],p[1]);});
 
 for(var i=0;i<46;i++){
@@ -6861,20 +6927,23 @@ var shadowTick=0;
 var frameSkip=0;
 function frame(nowMs){
   requestAnimationFrame(frame);
-  if(typeof glContextLost!=="undefined"&&glContextLost)return;
+  if(document.hidden||glContextLost){lastFrameMs=0;return;}
   nowMs=nowMs||performance.now();
   /* Start-screen cinematic at ~12fps: the village behind the gate does
      not need full-rate rendering, and weak GPUs stay responsive. */
   if(typeof state!=="undefined"&&!state.started&&lastRenderMs&&
      nowMs-lastRenderMs<84)return;
   if(LOW_END&&typeof state!=="undefined"&&!state.started&&(frameSkip++%3!==0))return;
+  const cadence=mapOpen?12:!state.started?12:fpsCap;
+  if(cadence&&lastFrameMs&&nowMs-lastFrameMs<1000/cadence-1.2)return;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=
     (shadowTick++%((typeof state!=="undefined"&&!state.started)?6:2)===0);
-  if(fpsCap>0&&lastFrameMs&&nowMs-lastFrameMs<1000/fpsCap-1.2)return;
+
   var frameMs=lastFrameMs?nowMs-lastFrameMs:16.7;
   lastFrameMs=nowMs;
-  fpsFrames++; fpsTime+=frameMs;
+  if(!state.started||mapOpen||frameMs>300){fpsFrames=0;fpsTime=0;}
+  else {fpsFrames++;fpsTime+=frameMs;}
   if(fpsTime>=500){
     fpsNow=Math.round(fpsFrames*1000/fpsTime);
     fpsFrames=0; fpsTime=0;
@@ -6883,7 +6952,7 @@ function frame(nowMs){
       fpsChipEl.textContent=fpsNow+" FPS";
     if(typeof autoQualityTick==="function")autoQualityTick(fpsNow);
   }
-  if(typeof mapOpen!=="undefined"&&mapOpen&&nowMs-lastRenderMs<80)return;
+
   lastRenderMs=nowMs;
   var dt=Math.min(clock.getDelta(),0.05);
   if(!isFinite(dt)||dt<0)dt=0.016;
@@ -10447,7 +10516,8 @@ function applyQualityLevel(level,announce){
     {pixel:Math.min(dpr,2),shadow:2048,fog:195,extras:true}
   ];
   var p=presets[clamp(level,0,3)];
-  var pixelCap=Math.max(1,Math.min(p.pixel,2560/Math.max(1,stageW())));
+  var pixelCap=Math.max(.75,Math.min(p.pixel,2560/Math.max(1,stageW()),
+      Math.sqrt((coarse?1750000:3700000)/Math.max(1,stageW()*stageH()))));
   renderer.setPixelRatio(pixelCap);
   renderer.setSize(stageW(),stageH());
   shadowQualityOn=p.shadow>0;
@@ -10468,6 +10538,7 @@ function applyQuality(announce){
   applyQualityLevel(map[gfxSettings.quality],announce);
 }
 var autoQualityCooldown=0, autoQualityBad=0;
+document.addEventListener("visibilitychange",function(){lastFrameMs=0;fpsFrames=0;fpsTime=0;clock.getDelta();});
 function autoQualityTick(fps){
   if(gfxSettings.quality!=="auto")return;
   /* Battery-aware and scene-safe: change at most one level, only after
@@ -10478,14 +10549,15 @@ function autoQualityTick(fps){
   if(autoQualityCooldown>0){ autoQualityCooldown--; return; }
   var coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
   var ceiling=coarse?2:3;
-  if(fps<27&&gfxSettings.autoLevel>0){
+  const budget=Math.min(60,fpsCap||60);
+  if(fps<budget*.73&&gfxSettings.autoLevel>0){
     autoQualityBad++;
     if(autoQualityBad>=3){
       gfxSettings.autoLevel--; gfxSettings.autoGood=0; autoQualityBad=0;
       autoQualityCooldown=16; /* ~8s at the 500ms tick */
       applyQualityLevel(gfxSettings.autoLevel,false);
     }
-  }else if(fps>57&&gfxSettings.autoLevel<ceiling){
+  }else if(fps>budget*.945&&gfxSettings.autoLevel<ceiling){
     autoQualityBad=0;
     gfxSettings.autoGood++;
     if(gfxSettings.autoGood>=16){ /* ~8s of proven headroom */
