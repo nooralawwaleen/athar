@@ -4538,7 +4538,7 @@
   function fetchHouseParticipation(house) {
     if (!house || villageParticipationTried[house.username]) return;
     villageParticipationTried[house.username] = true;
-    villageRest("rpc/house_participation_days", { method: "POST",
+    return villageRest("rpc/house_participation_days", { method: "POST",
       body: JSON.stringify({ p_username: house.username }) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (days) {
@@ -7092,6 +7092,24 @@
     art.label("@nooralawwaleen",1724,38,art.gold,800,540,false,true);
     return cv;
   }
+  window.AtharEraBridge={
+    population:function(){return villageHouses.filter(function(h){return !h.reserved;}).length;},
+    refresh:function(){return fetchVillageHouses().then(function(){
+      var owner=boundHouse(),house=owner&&findHouse(owner.username);
+      if(house)return fetchHouseParticipation(house);
+    });},
+    home:function(){
+      var owner=boundHouse(),h=owner&&findHouse(owner.username);
+      if(!owner)return null;
+      return {name:owner.username,stage:h?houseStage10(h):1};
+    },
+    paint:function(c,n,stage){drawHouse(c,findHouse(n)||{username:n,house_style:{}},0,stage);},
+    channel:function(code){
+      if(!sb||!/^([a-f0-9]{24})$/.test(code))return null;
+      return sb.channel("athar-neighbours-"+code,{config:{broadcast:{self:false}}});
+    },
+    release:function(ch){if(sb&&ch)sb.removeChannel(ch);}
+  };
   window.atharRenderHouseStory=drawHouseStoryPoster;
   function shareStoryPoster(house) {
     if (!house || !house.username) return;
@@ -7245,6 +7263,12 @@
       if (navigator.share) navigator.share({ text: text }).catch(function () {});
       else copyText(text, "copy:village-invite");
     };
+    if(!isMyHouse(house.username)&&validUsername(house.username)){
+      var present=document.createElement("a");
+      present.href="#/play/world/era/gift-"+encodeURIComponent(house.username);
+      present.className="btn";present.textContent=LANG==="en"?"Send a keepsake":"أهدِ صاحب البيت تذكارًا";
+      $("#villageInvite").after(present);
+    }
     bindMajlis(house);
     fetchHouseParticipation(house);
     $("#villageWa").onclick = function () { track("share_click", "whatsapp:village"); };
@@ -9666,6 +9690,24 @@ claimVillageHouse($("#villageClaimInput").value);
     ctx.fillStyle="#885633";ctx.fillRect(x-w-6,y-65,2*w+12,12);
     ctx.fillStyle="#66412b";ctx.beginPath();ctx.arc(x,y+29,28,Math.PI,2*Math.PI);ctx.fill();ctx.fillRect(x-28,y+28,56,64);
     ctx.fillStyle="#395c56";ctx.fillRect(x-105,y-10,34,43);ctx.fillRect(x+71,y-10,34,43);
+    if(h.quarter && sc>.09){
+      ctx.fillStyle=hexCss(h.roof);
+      if(h.quarter==="cordoba"){
+        for(var bay=-1;bay<=1;bay+=2){
+          ctx.beginPath();ctx.arc(x+bay*88,y+12,26,Math.PI,0);ctx.lineWidth=8;ctx.strokeStyle="#fff2cb";ctx.stroke();
+        }
+      }else if(h.quarter==="cairo"){
+        for(var tooth=-3;tooth<=3;tooth++)ctx.fillRect(x+tooth*38-12,y-144,24,29);
+      }else if(h.quarter==="damascus"){
+        ctx.fillStyle="#386e54";ctx.fillRect(x-134,y-110,268,30);
+        ctx.fillStyle="#ffd588";for(var vine=-3;vine<=3;vine++)ctx.fillRect(x+vine*36-5,y-99,10,10);
+      }else if(h.quarter==="baghdad"){
+        ctx.fillStyle="#f8cd76";ctx.fillRect(x-4,y-174,8,25);
+        ctx.beginPath();ctx.arc(x,y-177,10,0,7);ctx.fill();
+      }else{
+        ctx.fillStyle="#fff0c2";for(var stone=-2;stone<=2;stone++)ctx.fillRect(x+stone*48-20,y-93,40,13);
+      }
+    }
     if(sc>.12){
       var tx=x+(h.seed>.5?164:-164);
       ctx.fillStyle="#477045";ctx.beginPath();ctx.arc(tx,y+95,38,0,7);ctx.fill();
@@ -9788,6 +9830,17 @@ claimVillageHouse($("#villageClaimInput").value);
     ctx.lineWidth = 140; ctx.beginPath();
     ctx.ellipse(1200, 860, 1800 * 1.345, 1400 * 1.345, 0, 0, Math.PI * 2);
     ctx.stroke();
+    if(sc>=.10){
+      ctx.save();ctx.strokeStyle="rgba(137,92,49,.27)";ctx.lineWidth=7;ctx.setLineDash([12,65]);
+      ctx.beginPath();
+      for(var ix=1200+Math.ceil((vx0-1200)/2720)*2720;ix<=vx1;ix+=2720){
+        ctx.moveTo(ix,vy0);ctx.lineTo(ix,vy1);
+      }
+      for(var iy=860+Math.ceil((vy0-860)/1920)*1920;iy<=vy1;iy+=1920){
+        ctx.moveTo(vx0,iy);ctx.lineTo(vx1,iy);
+      }
+      ctx.stroke();ctx.restore();
+    }
     // gardens / palm squares (visible only)
     L.gardens.forEach(function (gd) {
       if (gd.x < vx0 || gd.x > vx1 || gd.y < vy0 || gd.y > vy1) return;
@@ -10149,6 +10202,11 @@ claimVillageHouse($("#villageClaimInput").value);
       if(y<lo||y>hi)return;
       var x=rx(y);
       c.fillStyle="#67402d";c.fillRect(x-655,y-125,1310,260);
+      for(var pier=-2; pier<=2;pier++){
+        c.fillStyle="#674331";c.fillRect(x+248*pier-84,y+115,168,92);
+        c.fillStyle="#d9ad75";c.fillRect(x+248*pier-78,y+115,156,84);
+        c.fillStyle="#276677";c.beginPath();c.arc(x+248*pier,y+207,57,Math.PI,0);c.fill();
+      }
       for(var k=-9;k<=9;k++) {
         c.fillStyle=k%2?"#c89156":"#e1b97d";
         c.fillRect(x+k*68-32,y-108,65,213);

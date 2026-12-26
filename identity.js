@@ -5,14 +5,14 @@ const $=x=>document.querySelector(x);
 const esc=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const roles=['طالب علم','باحث','مؤرخ','حكيم','علّامة'];
 const badges=['المستكشف','الباحث','الحكيم','الرحّالة','المؤسس','الأسطوري'];
-const colors=['#187369','#8b4042','#314e84','#83548a','#99552b'];
-const cloth=['#fff1ce','#85c5be','#ebb459','#d4b3e4'];
+const colors=['#187369','#8b4042','#314e84','#83548a','#99552b','#0e4850','#536234','#422955'];
+const cloth=['#fff1ce','#85c5be','#ebb459','#d4b3e4','#973e32','#177580','#243858'];
 const cities=['بغداد','دمشق','قرطبة','القاهرة','القدس','المدينة المنورة'];
 const pick=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
 const clean=x=>typeof x==='string'?x.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,28):'';
 const text=(x,y,str,size,color='#fff3d1',width=850)=>`<text x="${x}" y="${y}" direction="rtl" text-anchor="middle" fill="${color}" font-family="Tajawal,Arial,sans-serif" font-size="${Math.min(size,width/Math.max(1,String(str).length)*1.7)}" font-weight="bold">${esc(str)}</text>`;
 function avatar(p){
- const robe=colors[pick(p.robe,4)],veil=cloth[pick(p.veil,3)],rank=pick(p.rank,4);
+ const robe=colors[pick(p.robe,colors.length-1)],veil=cloth[pick(p.veil,cloth.length-1)],rank=pick(p.rank,4);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
  <circle cx="100" cy="100" r="98" fill="#e9be73"/><circle cx="100" cy="100" r="91" fill="#173b40" stroke="#fff0bb" stroke-width="3"/>
  <path d="M31 154Q41 115 100 115T169 154Q100 224 31 154" fill="${robe}" stroke="#152e34" stroke-width="4"/>
@@ -60,7 +60,7 @@ function poster(d){
  ${text(540,193,'هويّتي في أَثَر',63,gold)}
  <g transform="translate(334 331) scale(2.06)">${avatar(d).replace('<svg ','<svg width="200" height="200" ')}</g>
  <text x="540" y="826" direction="rtl" text-anchor="middle" font-size="${nameSize}" font-weight="bold" font-family="Tajawal,Arial,sans-serif" fill="#fff4da"${nameWidth}>${esc(name)}</text>
- ${text(540,905,roles[pick(d.rank,4)]+'   ·   المستوى '+pick(d.lv,10),48,gold)}
+ ${text(540,905,(typeof d.profession==='string'&&/^[ء-ي ًِّ]{1,22}$/.test(d.profession)?d.profession:roles[pick(d.rank,4)])+'   ·   المستوى '+pick(d.lv,10),48,gold)}
  ${d.stats?scores.map(([caption,n],i)=>text(810-270*i,1044,n,62,gold,238)+text(810-270*i,1107,caption,39)).join(''):''}
  ${earned.length?earned.slice(0,6).map((badge,i)=>{
  const row=Math.floor(i/3),count=Math.min(3,earned.length-row*3),x=540+((count-1)/2-i%3)*282,y=(d.stats?1196:1050)+row*82;
@@ -106,7 +106,7 @@ function compute(){
  visits:Array.isArray(read('athar.visitJournal.v1'))?new Set(read('athar.visitJournal.v1')).size:0};
  medals=[stats.cities>=5,stats.cases>=3,stats.books>=10,stats.cities===6,d.verified];
  medals.push(medals.every(Boolean));rank=Math.min(4,Math.floor((d.level.num-1)/2));
- profile={v:1,name:clean(p.name)||clean(d.name)||'رحّالة أَثَر',lv:d.level.num,rank,robe:pick(p.robe,4),veil:pick(p.veil,3),female:!!p.female,glasses:!!p.glasses&&(stats.cases>0||rank>0),blue:!!p.blue&&stats.cities>=3};
+ profile={v:1,name:clean(p.name)||clean(d.name)||'رحّالة أَثَر',lv:d.level.num,rank,robe:pick(p.robe,colors.length-1),veil:pick(p.veil,cloth.length-1),female:!!p.female,glasses:!!p.glasses&&(stats.cases>0||rank>0),blue:!!p.blue&&stats.cities>=3};
 }
 function save(){try{d.save(p);failed=false;}catch{failed=true;}}
 function options(){
@@ -120,20 +120,20 @@ function options(){
 }
 function shareUI(){
  return section('مشاركة هويتي',`<p>تظهر الشخصية واللقب والمستوى. اختر ما تضيفه إلى الصورة والرابط.</p>
- ${[['name','الاسم الظاهر'],['stats','النقاط والمدن والكتب'],['medals','الأوسمة'],['stage','رسم البيت ومرحلته']].map(([k,v])=>`<label><input type="checkbox" id="id-${k}"> ${v}</label>`).join('')}
+ ${[['name','الاسم الظاهر'],['stats','النقاط والمدن والكتب'],['medals','الأوسمة'],['stage','رسم البيت ومرحلته'],['career','المهنة أو لقب الحضارات']].map(([k,v])=>`<label><input type="checkbox" id="id-${k}"> ${v}</label>`).join('')}
  <div id="idStorySample" role="img" aria-label="معاينة بطاقة الستوري" style="max-width:min(235px,28vh);margin:16px auto"></div>
  <p>كل من يملك الرابط يقدر يشوف هذه النسخة. ما تتحدث تلقائيًا ولا يمكن سحب النسخ المرسلة.</p>
  <div class="id-actions">${button('copy','نسخ الرابط')+button('png','حفظ ستوري')+button('send','مشاركة الصورة')}</div>
  <output id="idOut" role="status"></output>`);
 }
 function body(){
- if(tab===0)return (editing?options():'')+(sharing?shareUI():'')+
+ if(tab===0)return (editing?options():'')+(sharing?shareUI():'')+(window.AtharEra?.profile()||'')+
  section('مسار الشخصية','<div class="id-road">'+roles.map((r,i)=>`<span class="${rank>=i?'reached':''}"><b>${i*2+1}</b>${r}</span>`).join('')+'</div><small>كل مستويين تضيف علامة ذهبية لزيّ الشخصية.</small>')+missions();
  if(tab===1)return section('معرض الأوسمة · '+medals.filter(Boolean).length+'/6',grid(['زيارة ٥ مدن','٣ تحقيقات مكتملة','إكمال ١٠ كتب','زيارة المدن الست','ربط بيت بحساب موثّق الملكية','جمع الأوسمة الخمسة'].map((rule,i)=>`<div class="id-medal ${medals[i]?'won':''}"><b>${medals[i]?'✓':'◇'}</b>${badges[i]}<small>${rule}</small></div>`)))+passport();
  if(tab===2)return section('بيتي في القرية',d.house?`${d.stage?'<div class="id-home"><canvas width="720" height="360" aria-label="رسم بيتي"></canvas></div>':''}${d.activity?'<small>أيام المشاركة · '+esc(d.activity.days)+'</small>':''}<p>${esc(d.house)} · ${esc(d.district||'الحي قيد التحميل')} ${d.stage?' · المرحلة '+d.stage+'/10':''}</p><div class="id-actions">${link('village/'+encodeURIComponent(d.house),'زيارة بيتي')+link('play/world/room','ترتيب المجلس')+link('my-house','تخصيص البيت')}</div>`:`<p>ما عندك بيت مرتبط هنا بعد.</p>${link('village','اذهب إلى القرية')}`);
  if(tab===3){
  const items=[['rug','بساط قرطبي',10],['sofa','مجلس زمردي',20],['table','طاولة الناسخ',15],['plant','نخلة داخلية',20],['wall','جدار فيروزي',15],['floor','بلاط أخضر',15]];
- return section('خزينة المقتنيات',grid([tile('دراهم العالم',world.balance||0),tile('عملات المغامرات',window.AtharAdventures?.coins()||0),...items.map(([k,n,c])=>tile(n,world.items?.[k]!=null?'مملوك':c+' درهم')),tile('نجمة السوق النادرة',world.wins?.hidden?'مملوكة':'اكتشف سر الحارة'),tile('المفتاح الأسطوري',world.wins?.vault?'مملوك':'افتح الخزانة')])+'<div class="id-actions">'+link('play/world/shop','السوق')+link('play/world/room','رتّب المجلس')+link('my-house','مقتنيات المغامرات')+'</div>');
+ return section('خزينة المقتنيات',link('play/world/era/gallery','معرض المقتنيات التاريخية')+grid([tile('دراهم العالم',world.balance||0),tile('عملات المغامرات',window.AtharAdventures?.coins()||0),...items.map(([k,n,c])=>tile(n,world.items?.[k]!=null?'مملوك':c+' درهم')),tile('نجمة السوق النادرة',world.wins?.hidden?'مملوكة':'اكتشف سر الحارة'),tile('المفتاح الأسطوري',world.wins?.vault?'مملوك':'افتح الخزانة')])+'<div class="id-actions">'+link('play/world/shop','السوق')+link('play/world/room','رتّب المجلس')+link('my-house','مقتنيات المغامرات')+'</div>');
  }
  return section('نشاطي',grid([tile('أيام متتالية',d.streak),tile('نقاط الخبرة',d.xp),tile('كتب مكتملة',stats.books),tile('تحقيقات',stats.cases),tile('مدن',stats.cities),tile('مغامرات',stats.adventures),tile('بيوت سجّلت زيارتها',stats.visits)]))+missions();
 }
@@ -169,6 +169,8 @@ function render(){
    ui.querySelectorAll('input[type=checkbox][id^="id-"]').forEach(el=>el.addEventListener('change',refresh));
    refresh();
  }
+ const frame=window.AtharEra?.framed(),portrait=ui.querySelector('.id-portrait');
+ if(portrait&&frame){portrait.classList.add('cv-frame');portrait.style.outlineColor=frame;}
  if(tab===2)d.renderHouse($('#identity canvas'));
  if(typed!=null&&$('#idAlias'))$('#idAlias').value=typed;
 }
@@ -177,6 +179,7 @@ function shareData(){
  const card={...profile,name:check('name')?profile.name:'رحّالة أَثَر'};
  if(check('stats'))Object.assign(card,{stats:true,xp:d.xp,books:stats.books,cities:stats.cities});
  if(check('medals'))card.medals=medals;
+ if(check('career'))card.profession=window.AtharEra?.title()||'';
  if(check('stage'))card.stage=d.stage;
  return card;
 }

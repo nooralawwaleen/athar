@@ -1,0 +1,23 @@
+#aw .cv-banner{background:linear-gradient(90deg,#08212c17,#06292dea 88%),url(athar-panorama.webp) center 52%/cover;color:#fff2d2;border-radius:22px;padding:24px;margin-bottom:14px}
+#aw .cv-banner h2{font-size:clamp(30px,5vw,45px)!important;margin:4px 0 14px!important}
+#aw .cv-banner small{color:#ffda97;font-size:16px}
+#aw .cv-body .aw-grid>*{min-height:72px;display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center;text-align:center;overflow-wrap:anywhere}
+#aw .cv-body .aw-grid small{color:inherit;opacity:.84}
+#aw .cv-body .cv-symbol{width:62px;height:62px;margin:6px auto 10px}
+.cv-jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(156px,46%),1fr));gap:10px}
+#aw .cv-jobs article{border-top:4px solid var(--tone);text-align:center;margin:0;min-width:0}
+#aw .cv-jobs h3{text-align:center}
+#aw .cv-jobs button{margin:10px auto 0;padding-inline:7px;width:100%}
+#aw .cv-log{padding-inline-start:23px;max-height:56vh;overflow:auto}
+.cv-log li{padding:9px 6px;border-bottom:1px solid var(--edge)}
+#aw #cvMovie{width:min(100%,258px);height:auto;display:block;margin:auto;border-radius:20px}
+.cv-hunt{display:block;text-align:center;border-radius:14px;background:#f8d89d;color:#1a3938;padding:12px;margin-bottom:10px;font-weight:700}
+#villageMapWrap .cv-chest{position:absolute;left:41%;top:48%;z-index:9;background:#ffdb83;color:#432810;border:3px solid #8d5920;border-radius:14px;box-shadow:0 0 26px #ffc14e;font:700 15px Tajawal,sans-serif;padding:10px;min-height:46px;animation:cv-pulse 1.4s ease-in-out infinite alternate}
+#villageMapWrap[data-atmosphere=rain]::after,#villageMapWrap[data-atmosphere=mist]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
+#villageMapWrap[data-atmosphere=rain]::after{background:linear-gradient(#15345540,#07162d22),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='127' height='163'%3E%3Cpath stroke='%23deefff' stroke-opacity='.58' d='M20 8l-5 19M83 40l-7 23M115 10l-4 14M43 73l-3 15M93 125l-4 20M17 133l-3 9M62 100l-4 15'/%3E%3C/svg%3E");animation:cv-rain .72s linear infinite}
+#villageMapWrap[data-atmosphere=mist]::after{background:radial-gradient(ellipse at 30% 58%,#fffade88,transparent 52%),linear-gradient(#dae9e7a1,transparent,#deefec70);background-size:160% 100%;animation:cv-mist 9s ease-in-out infinite alternate}
+#identity .cv-frame{outline:3px solid #ffcb75;animation:cv-pulse 2.6s ease infinite alternate}
+@keyframes cv-rain{to{background-position:0 0,0 163px}}
+@keyframes cv-mist{to{background-position:100% 0}}
+@keyframes cv-pulse{to{box-shadow:0 0 0 6px #edae4355,0 0 24px #f7b12a}}
+@media(prefers-reduced-motion:reduce){#villageMapWrap[data-atmosphere]::after,#villageMapWrap .cv-chest,#identity .cv-frame{animation:none}}
