@@ -470,7 +470,7 @@
       village_quarter_teasers: { baghdad: "مدينة السلام وبيت الحكمة — عاصمة العلم في العالم الإسلامي", damascus: "عاصمة الأمويين وأقدم عواصم الإسلام — منها حُكمت دولة من الأندلس إلى السند", cordoba: "عاصمة الأندلس ومدينة المكتبة العظمى — منارة العلم في الغرب الإسلامي", cairo: "مدينة الألف مئذنة وموطن الأزهر — عاصمة مصر وحارسة العلم ألف عام", jerusalem: "أولى القبلتين وثالث الحرمين — مدينة المسجد الأقصى وقبة الصخرة" },
       village_quarter_fly: "✈️ سافر للحي",
       village_quarter_atlas: "📖 اقرأ في الأطلس",
-      village_quarter_tents: "{n} خيمة في الحي",
+      village_quarter_tents: "{n} قطعة سكنية",
       village_battle_h: "⚔️ معركة المدن هذا الأسبوع",
       village_battle_p: "بغداد ضد دمشق ضد قرطبة ضد القاهرة ضد القدس. النقاط حقيقية فقط: حجز جديد في الحي هذا الأسبوع = نقطتان، وكل يوم مشاركة محسوب لبيت رقمه في الحي = نقطة. المشاركة غير المعروفة لا تُخترع.",
       village_battle_empty: "لا نقاط بعد هذا الأسبوع — أول حجز أو مشاركة في أي حي يبدأ المعركة.",
@@ -1042,7 +1042,7 @@
       village_quarter_teasers: { baghdad: "City of Peace and the House of Wisdom — capital of learning", damascus: "Capital of the Umayyads — ruling an empire from al-Andalus to Sindh", cordoba: "Capital of al-Andalus and city of the great library — beacon of learning in the Islamic West", cairo: "City of a Thousand Minarets and home of al-Azhar — capital of Egypt, guardian of learning for a thousand years", jerusalem: "First qibla and third sanctuary — city of al-Aqsa Mosque and the Dome of the Rock" },
       village_quarter_fly: "✈️ Travel to quarter",
       village_quarter_atlas: "📖 Read in the Atlas",
-      village_quarter_tents: "{n} tents in the quarter",
+      village_quarter_tents: "{n} residential plots",
       village_battle_h: "⚔️ City battle this week",
       village_battle_p: "Baghdad vs Damascus vs Cordoba vs Cairo vs Jerusalem. Points are real only: a new reservation in a quarter this week = 2 points, each counted participation day for a house whose number stands in the quarter = 1 point. Unknown participation is never invented.",
       village_battle_empty: "No points yet this week — the first reservation or participation in any quarter starts the battle.",
@@ -4742,11 +4742,25 @@
   function quarterLabel(q) {
     return q.icon + " " + quarterName(q.id);
   }
+  document.addEventListener("athar:landscape", function(e) {
+    if (currentPage !== "village") return;
+    var L = cityLayout2D();
+    if (!L) return;
+    var stops = new Map([
+      ["river",[L.riverX(860),860,.19]], ["wadi",[L.wadiX(-5000),-5000,.15]],
+      ["fields",[-6600,15800,.105]]
+    ]);
+    var stop = stops.get(e.detail);
+    if (!stop) return;
+    closeVillageSheet();
+    flyVillageTo(stop[0],stop[1],stop[2]);
+    e.preventDefault();
+  });
   function gotoQuarter(id) {
     var q = villageQuarters().filter(function (x) { return x.id === id; })[0];
     if (!q) return;
     track("village_quarter", id);
-    flyVillageTo(q.x, q.y, 0.3);
+    flyVillageTo(q.x, q.y, village3D && village3D.isReady() ? .18 : Math.max(.085,Math.min(.16,$("#villageCanvas").clientWidth/4400)));
     villageSelected = null; villageSelectedPremium = null;
     villageGuidePlace = null;
     var sheet = $("#villageSheet"); if (!sheet) return;
@@ -4760,7 +4774,9 @@
       '<p><span class="badge">⛺ ' +
       esc(fmt(t("village_quarter_tents"), null, null, tents)) + "</span></p>" +
       '<div class="share-row"><a class="btn gold" href="#/atlas/' + id + '">' +
-      esc(t("village_quarter_atlas")) + "</a></div>";
+      esc(t("village_quarter_atlas")) + '</a><button type="button" class="btn" id="cityView">' +
+      (document.documentElement.lang === "en" ? "Explore city" : "استعرض المدينة") + "</button></div>";
+    $("#cityView").onclick = closeVillageSheet;
     sheet.classList.remove("mosque-sheet", "house-sheet");
     sheet.classList.remove("hidden"); sheet.scrollTop = 0;
     $("#villageSheetClose").onclick = closeVillageSheet;
@@ -9328,6 +9344,10 @@ claimVillageHouse($("#villageClaimInput").value);
       } else village3DFailed = true;
       return;
     }
+    if (document.documentElement.getAttribute("data-av-map-light") === "1") {
+      if (currentPage === "village") drawVillage(0);
+      return;
+    }
     if (loading) {
       loading.textContent = t("village_3d_loading");
       loading.classList.remove("hidden");
@@ -10074,7 +10094,7 @@ claimVillageHouse($("#villageClaimInput").value);
     for (var gx = -200; gx <= 200; gx += 5) {
       g.moveTo(1200 + gx * 544, -100000); g.lineTo(1200 + gx * 544, 100000);
     }
-    for (var gy = -175; gy <= 175; gy += 4) {
+    for (var gy = -172; gy <= 172; gy += 4) {
       g.moveTo(-124000, 860 + gy * 480); g.lineTo(124000, 860 + gy * 480);
     }
     g.stroke();
@@ -10106,7 +10126,7 @@ claimVillageHouse($("#villageClaimInput").value);
       g.setLineDash([]);
     });
     // farm valleys + river/wadi (terrain first, no houses there)
-    var GREENS = ["#2e7a2e", "#55a83e", "#1f6b2e", "#6fbc4a", "#87b83e", "#d9b84a", "#4a9a5e", "#c9a83e"];
+    var GREENS = ["#758849", "#8da353", "#52734d", "#92ab65", "#b7b05a", "#d9b84a", "#65956a", "#c9a058"];
     (L.farms || []).forEach(function (f) {
       for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
         for (var fx = f.x - f.rx; fx < f.x + f.rx; fx += 480) {
@@ -10155,28 +10175,67 @@ claimVillageHouse($("#villageClaimInput").value);
     // gardens
     g.fillStyle = "#3f7a2e";
     L.gardens.forEach(function (gd) {
-      g.beginPath(); g.arc(gd.x, gd.y, 34, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(gd.x, gd.y, 145, 0, Math.PI * 2); g.fill();
     });
-    // waiting tents (unnamed): uniform triangles in reserved plots
-    var last = "";
     L.houses.forEach(function (h) {
-      var col = hexCss(h.color);
-      if (col !== last) { g.fillStyle = col; last = col; }
-      g.beginPath();
-      g.moveTo(h.x - h.w / 2, h.y); g.lineTo(h.x, h.y - h.h);
-      g.lineTo(h.x + h.w / 2, h.y); g.closePath(); g.fill();
+      g.fillStyle = hexCss(h.color); g.fillRect(h.x-h.w/2,h.y-90,h.w,180);
+      g.fillStyle = hexCss(h.roof); g.fillRect(h.x-h.w/2,h.y-110,h.w,98);
     });
     drawQuarters2D(g, L, 0.02);
     drawWall2D(g);
     return { canvas: c, x0: x0, y0: y0, k: k };
+  }
+  var housingIndex;
+  function visibleHomes(L,x0,y0,x1,y1) {
+    if (!housingIndex || housingIndex.source !== L) {
+      var rows = new Map();
+      L.houses.forEach(function(h){
+        if(!rows.has(h.gy)) rows.set(h.gy,new Map());
+        rows.get(h.gy).set(h.gx,h);
+      });
+      housingIndex = {source:L,rows:rows};
+    }
+    var list = [];
+    for(var y=Math.ceil((y0-L.cy)/L.pitchY);y<=(y1-L.cy)/L.pitchY;y++){
+      var row=housingIndex.rows.get(y); if(!row) continue;
+      for(var x=Math.ceil((x0-L.cx)/L.pitchX);x<=(x1-L.cx)/L.pitchX;x++){
+        var h=row.get(x); if(h) list.push(h);
+      }
+    }
+    return list;
+  }
+  function courtyard(ctx,h,sc){
+    var x=h.x,y=h.y,w=h.w/2;
+    ctx.fillStyle="#d6b784";ctx.fillRect(x-214,y-168,428,338);
+    ctx.fillStyle="#ebd09f";ctx.fillRect(x-208,y-162,416,326);
+    ctx.fillStyle="#fae7bb";ctx.fillRect(x-32,y+78,64,150);
+    ctx.fillStyle="rgba(84,52,27,.2)";ctx.fillRect(x-w+18,y-62,w*2,175);
+    ctx.fillStyle=hexCss(h.color);ctx.fillRect(x-w,y-65,w*2,157);
+    ctx.fillStyle=hexCss(h.roof);
+    if(h.roofType===2){
+      ctx.beginPath();ctx.ellipse(x,y-60,w,96,0,Math.PI,2*Math.PI);ctx.fill();
+    }else if(h.roofType===1){
+      ctx.beginPath();ctx.moveTo(x-w-9,y-60);ctx.lineTo(x,y-148);ctx.lineTo(x+w+9,y-60);ctx.fill();
+    }else{
+      ctx.fillRect(x-w,y-122,2*w,60);
+      ctx.fillStyle="rgba(255,241,193,.36)";ctx.fillRect(x-w+12,y-113,2*w-24,40);
+    }
+    ctx.fillStyle="#885633";ctx.fillRect(x-w-6,y-65,2*w+12,12);
+    ctx.fillStyle="#66412b";ctx.beginPath();ctx.arc(x,y+29,28,Math.PI,2*Math.PI);ctx.fill();ctx.fillRect(x-28,y+28,56,64);
+    ctx.fillStyle="#395c56";ctx.fillRect(x-105,y-10,34,43);ctx.fillRect(x+71,y-10,34,43);
+    if(sc>.12){
+      var tx=x+(h.seed>.5?164:-164);
+      ctx.fillStyle="#477045";ctx.beginPath();ctx.arc(tx,y+95,38,0,7);ctx.fill();
+      ctx.fillStyle="#819746";ctx.beginPath();ctx.arc(tx-8,y+86,28,0,7);ctx.fill();
+    }
   }
   function drawCity2D(ctx, nk) {
     var L = cityLayout2D(); if (!L) return;
     var canvas = ctx.canvas;
     var cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 520;
     var sc = villageCam.scale;
-    var vx0 = villageCam.x - cw / 2 / sc - 120, vx1 = villageCam.x + cw / 2 / sc + 120;
-    var vy0 = villageCam.y - ch / 2 / sc - 160, vy1 = villageCam.y + ch / 2 / sc + 120;
+    var vx0 = villageCam.x - cw / 2 / sc - 260, vx1 = villageCam.x + cw / 2 / sc + 290;
+    var vy0 = villageCam.y - ch / 2 / sc - 260, vy1 = villageCam.y + ch / 2 / sc + 290;
     // district colour zones
     var tints = ["rgba(180,95,38,0.13)", "rgba(85,107,47,0.13)",
       "rgba(143,69,32,0.13)", "rgba(138,74,30,0.13)"];
@@ -10195,7 +10254,7 @@ claimVillageHouse($("#villageClaimInput").value);
       }
     }
     // terrain: farm valleys + river/wadi + bridges (visible range)
-    var GREENS2 = ["#2e7a2e", "#55a83e", "#1f6b2e", "#6fbc4a", "#87b83e", "#d9b84a", "#4a9a5e", "#c9a83e"];
+    var GREENS2 = ["#758849", "#8da353", "#52734d", "#92ab65", "#b7b05a", "#d9b84a", "#65956a", "#c9a058"];
     (L.farms || []).forEach(function (f) {
       if (f.x + f.rx < vx0 || f.x - f.rx > vx1 || f.y + f.ry < vy0 || f.y - f.ry > vy1) return;
       for (var fy = f.y - f.ry; fy < f.y + f.ry; fy += 350) {
@@ -10205,6 +10264,9 @@ claimVillageHouse($("#villageClaimInput").value);
           if (fx < vx0 - 480 || fx > vx1 + 480 || fy < vy0 - 350 || fy > vy1 + 350) continue;
           ctx.fillStyle = GREENS2[Math.floor(hashStr("farm" + fx + "," + fy) * 997) % GREENS2.length];
           ctx.fillRect(fx - 228, fy - 163, 456, 326);
+          ctx.fillStyle="rgba(255,243,170,.28)";
+          for (var fur=0;fur<7;fur++) ctx.fillRect(fx-198,fy-134+fur*42,396,11);
+          ctx.fillStyle="#60978b";ctx.fillRect(fx-240,fy-175,12,350);
         }
       }
     });
@@ -10228,7 +10290,24 @@ claimVillageHouse($("#villageClaimInput").value);
       drawRiver(function (y) { return L.riverX(y) - 120; }, 240, "rgba(180,230,240,0.5)");
       drawRiver(L.wadiX, 680, "#d9b878");
       drawRiver(L.wadiX, 340, "#c9a45e");
-      drawRiver(L.wadiX, 150, "#5a9a3e");
+      drawRiver(L.wadiX, 150, "#82915a");
+      for(var bankY=Math.floor((vy0-200)/380)*380;bankY<=vy1+200;bankY+=380){
+        if(Math.abs((bankY-860)/1920-Math.round((bankY-860)/1920))<.13) continue;
+        var bankX=L.wadiX(bankY)+(bankY%760?496:-496);
+        if(bankX<vx0-180||bankX>vx1+180) continue;
+        var stoneSize=55+hashStr("sand"+bankY)*110;
+        ctx.fillStyle="#b78554";ctx.beginPath();ctx.ellipse(bankX,bankY+74,stoneSize+26,49,0,0,7);ctx.fill();
+        ctx.save();ctx.translate(bankX,bankY+84);ctx.scale(stoneSize/155,stoneSize/155);ctx.translate(-bankX,-bankY-84);
+        ctx.fillStyle="#af7549";ctx.beginPath();ctx.moveTo(bankX-155,bankY+95);
+        ctx.lineTo(bankX,bankY-170);ctx.lineTo(bankX+155,bankY+95);ctx.fill();
+        ctx.fillStyle="#dfa360";ctx.beginPath();ctx.moveTo(bankX-155,bankY+95);
+        ctx.lineTo(bankX,bankY-170);ctx.lineTo(bankX+44,bankY+95);ctx.fill();ctx.restore();
+        var shrubX=L.wadiX(bankY)+(bankY%760?-233:233);
+        for(var bush=0;bush<3;bush++){
+          ctx.fillStyle=["#52663a","#788b47","#acac57"][bush];
+          ctx.beginPath();ctx.ellipse(shrubX+bush*26,bankY+32-bush*13,47-bush*8,41-bush*6,0,0,7);ctx.fill();
+        }
+      }
       ctx.fillStyle = "#8a653a";
       [-58660, -31780, -4860, 860, 9140, 33500, 60380].forEach(function (by) {
         if (by > vy0 - 400 && by < vy1 + 400)
@@ -10269,41 +10348,22 @@ claimVillageHouse($("#villageClaimInput").value);
     // gardens / palm squares (visible only)
     L.gardens.forEach(function (gd) {
       if (gd.x < vx0 || gd.x > vx1 || gd.y < vy0 || gd.y > vy1) return;
-      ctx.fillStyle = "#3f7a2e";
-      ctx.beginPath(); ctx.arc(gd.x, gd.y, 34, 0, Math.PI * 2); ctx.fill();
-      if (sc > 0.15) palm(ctx, gd.x, gd.y + 16, 0.64, 0);
+      ctx.fillStyle="#84994f";rr(ctx,gd.x-194,gd.y-164,388,328,58);ctx.fill();
+      ctx.fillStyle="#e8d49e";ctx.fillRect(gd.x-194,gd.y-18,388,36);ctx.fillRect(gd.x-18,gd.y-164,36,328);
+      for(var j=0;j<4;j++){
+        ctx.fillStyle=j%2?"#345e45":"#55804a";ctx.beginPath();
+        ctx.ellipse(gd.x+(j%2?97:-97),gd.y+(j<2?-84:84),49,71,0,0,7);ctx.fill();
+      }
+      ctx.fillStyle="#62b3ad";ctx.beginPath();ctx.arc(gd.x,gd.y,44,0,7);ctx.fill();
     });
-    // waiting tents (visible only): uniform tent centred in its
-    // reserved evolution plot (544x480), clear yard around it
-    var last = "";
-    for (var i = 0; i < L.houses.length; i++) {
-      var h = L.houses[i];
-      if (h.x < vx0 || h.x > vx1 || h.y < vy0 || h.y > vy1) continue;
-      if (sc > 0.055) { // reserved plot yard 544x480
-        ctx.fillStyle = "rgba(217,196,154,0.55)";
-        ctx.fillRect(h.x - 215, h.y - 190, 430, 380);
-      }
-      var col = hexCss(h.color);
-      if (col !== last) { ctx.fillStyle = col; last = col; }
-      ctx.beginPath();
-      ctx.moveTo(h.x - h.w / 2, h.y); ctx.lineTo(h.x, h.y - h.h);
-      ctx.lineTo(h.x + h.w / 2, h.y); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(107,63,36,0.35)"; ctx.lineWidth = 1.2;
-      ctx.stroke();
-      if (sc > 0.11) {
-        ctx.fillStyle = "#5f3a20";
-        ctx.beginPath();
-        ctx.moveTo(h.x - 32, h.y); ctx.lineTo(h.x, h.y - 80);
-        ctx.lineTo(h.x + 32, h.y); ctx.closePath(); ctx.fill();
-      }
-    }
-    // house numbers: visible houses only, sufficient zoom, capped
-    if (sc > 0.13) {
+    var homes=visibleHomes(L,vx0,vy0,vx1,vy1);
+    homes.forEach(function(h){courtyard(ctx,h,sc);});
+    if (canvas.dataset.labels!=="off" && sc > (canvas.dataset.labels==="all" ? .13 : .22)) {
       var drawnNums = 0;
       ctx.font = "700 44px Tajawal, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (var ni = 0; ni < L.houses.length && drawnNums < 170; ni++) {
-        var nh = L.houses[ni];
+      for (var ni = 0; ni < homes.length && drawnNums < 170; ni++) {
+        var nh = homes[ni];
         if (nh.x < vx0 || nh.x > vx1 || nh.y < vy0 || nh.y > vy1) continue;
         var txt = String(nh.number);
         var tw = ctx.measureText(txt).width + 36;
@@ -10366,13 +10426,30 @@ claimVillageHouse($("#villageClaimInput").value);
       ctx.beginPath(); ctx.ellipse(q.x, q.y, 2100, 1700, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1.7, 1.7); ctx.translate(-q.x, -q.y);
       if (q.id === "baghdad") {
-        ctx.strokeStyle = "#c98a4a"; ctx.lineWidth = 110;
-        ctx.beginPath();
-        ctx.ellipse(q.x, q.y, q.rx || 2450, q.ry || 1950, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        var rx=q.rx/1.7,ry=q.ry/1.7;
+        var entry=Math.atan2((860-q.y)/ry,(1200-q.x)/rx);
+        var gates=[0,Math.PI/2,entry,Math.PI,Math.PI*1.5,Math.PI*2];
+        ctx.strokeStyle="#ab7042";ctx.lineWidth=68;ctx.lineCap="butt";
+        for(var gi=1;gi<gates.length;gi++){
+          var start=gates[gi-1]+.08,end=gates[gi]-.08;
+          ctx.beginPath();ctx.ellipse(q.x,q.y,rx,ry,0,start,end);ctx.stroke();
+          [start,end].forEach(function(a){
+            ctx.fillStyle="#d69b55";ctx.beginPath();ctx.arc(q.x+rx*Math.cos(a),q.y+ry*Math.sin(a),92,0,7);ctx.fill();
+          });
+        }
+        ctx.fillStyle="#c9a568";ctx.fillRect(q.x-90,q.y+200,180,784);
+        ctx.fillStyle="#b9824e";rr(ctx,q.x-450,q.y-223,900,540,30);ctx.fill();
         ctx.fillStyle = "#e8bc72"; rr(ctx, q.x - 420, q.y - 260, 840, 520, 24); ctx.fill();
         ctx.fillStyle = "#14665a";
         ctx.beginPath(); ctx.arc(q.x, q.y - 260, 300, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle="#f8d791";ctx.fillRect(q.x-462,q.y-269,924,66);
+        ctx.fillStyle="#985835";ctx.fillRect(q.x-462,q.y-217,924,20);
+        for(var bay=-2;bay<=2;bay++){
+          var bx=q.x+bay*164,by=q.y+(bay?5:-36),bw=bay?46:65;
+          ctx.fillStyle=bay?"#367768":"#693e2b";ctx.beginPath();ctx.arc(bx,by,bw,Math.PI,0);ctx.fill();
+          ctx.fillRect(bx-bw,by,bw*2,bay?117:296);
+          ctx.fillStyle="#f6c16e";ctx.fillRect(bx-5,by-24,10,bay?141:284);
+        }
         ctx.fillStyle = "#C79A3B";
         ctx.beginPath(); ctx.arc(q.x, q.y - 590, 34, 0, Math.PI * 2); ctx.fill();
       } else if (q.id === "damascus") {
@@ -10387,9 +10464,9 @@ claimVillageHouse($("#villageClaimInput").value);
         ctx.closePath(); ctx.fill();
         // old souq street
         ctx.fillStyle = "#f7e3ae";
-        ctx.fillRect(q.x - 2300, q.y + 1040, 4600, 420);
+        ctx.fillRect(q.x - 1800, q.y + 1040, 3600, 420);
         for (var si2 = 0; si2 < 12; si2++)
-          drawStall(ctx, q.x - 1980 + si2 * 360, q.y + 1250, 2.2,
+          drawStall(ctx, q.x - 1650 + si2 * 300, q.y + 1250, 2.2,
             si2 % 2 ? "#174F4A" : "#8f4520", "#f0b35e", false);
       } else if (q.id === "cairo") {
         // al-Azhar hall, blue dome, twin minarets
@@ -10397,6 +10474,14 @@ claimVillageHouse($("#villageClaimInput").value);
         ctx.fillStyle = "#8a653a"; ctx.fillRect(q.x - 540, q.y - 300, 1080, 70);
         ctx.fillStyle = "#2456a8";
         ctx.beginPath(); ctx.arc(q.x, q.y - 300, 250, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle="#f8d791";ctx.fillRect(q.x-462,q.y-269,924,66);
+        ctx.fillStyle="#985835";ctx.fillRect(q.x-462,q.y-217,924,20);
+        for(var bay=-2;bay<=2;bay++){
+          var bx=q.x+bay*164,by=q.y+(bay?5:-36),bw=bay?46:65;
+          ctx.fillStyle=bay?"#367768":"#693e2b";ctx.beginPath();ctx.arc(bx,by,bw,Math.PI,0);ctx.fill();
+          ctx.fillRect(bx-bw,by,bw*2,bay?117:296);
+          ctx.fillStyle="#f6c16e";ctx.fillRect(bx-5,by-24,10,bay?141:284);
+        }
         ctx.fillStyle = "#C79A3B";
         ctx.beginPath(); ctx.arc(q.x, q.y - 590, 32, 0, Math.PI * 2); ctx.fill();
         [-660, 660].forEach(function (mx) {
@@ -10488,15 +10573,24 @@ claimVillageHouse($("#villageClaimInput").value);
           ctx.beginPath(); ctx.arc(ax3, q.y + 60, 40, Math.PI, 0); ctx.stroke();
         }
         // river + bridge
-        ctx.fillStyle = "#3f7a2e"; ctx.fillRect(q.x - 2600, q.y + 1180, 5200, 540);
-        ctx.fillStyle = "#1f7a8c"; ctx.fillRect(q.x - 2600, q.y + 1260, 5200, 380);
+        ctx.fillStyle = "#3f7a2e"; ctx.fillRect(q.x - 1450, q.y + 1180, 2900, 540);
+        ctx.fillStyle = "#1f7a8c"; ctx.fillRect(q.x - 1450, q.y + 1260, 2900, 380);
         ctx.fillStyle = "rgba(180,230,240,0.55)";
-        ctx.fillRect(q.x - 2600, q.y + 1400, 5200, 90);
+        ctx.fillRect(q.x - 1450, q.y + 1400, 2900, 90);
         ctx.fillStyle = "#c9a45e"; ctx.fillRect(q.x - 210, q.y + 1080, 420, 740);
       }
       ctx.restore();
+      for(var side=-1;side<=1;side+=2){
+        for(var trow=-2;trow<=2;trow++){
+          if(!trow)continue;
+          var tx=q.x+side*1590,ty=q.y+trow*318;
+          ctx.fillStyle="#c8ab72";ctx.fillRect(tx-143,ty-143,286,286);
+          ctx.fillStyle="#6f924e";ctx.fillRect(tx-127,ty-127,254,254);
+          ctx.fillStyle="#356247";ctx.beginPath();ctx.ellipse(tx,ty-30,78,128,0,0,7);ctx.fill();
+        }
+      }
       pill(ctx, q.x, q.y - 2050, q.icon + " " + quarterName(q.id),
-        "800 170px Tajawal, sans-serif", "rgba(23,79,74,0.94)", "#F7EED8");
+        "800 "+Math.min(170,16/sc)+"px Tajawal, sans-serif", "rgba(23,79,74,0.94)", "#F7EED8");
     });
   }
   function drawLife2D(ctx, time) {
@@ -10735,14 +10829,16 @@ claimVillageHouse($("#villageClaimInput").value);
     }
     // distant mountains/horizon live in the city texture + 3D rings;
     // nothing mountain-shaped inside the walled centre.
-    // square district ground tints (grid neighbourhoods)
-    VILLAGE.districts.forEach(function (d) {
-      ctx.fillStyle = d.tint;
-      ctx.fillRect(d.home.x - VILLAGE_GRID.dx * 2.5, d.home.y - VILLAGE_GRID.dy * 2.5,
-        VILLAGE_GRID.dx * 5, VILLAGE_GRID.dy * 5);
-    });
-    // tidy dirt streets: main cross avenues + grid streets between
-    // the house rows/columns of every district (straight, not curved)
+    // Local footpaths follow the actual occupied blocks, never the Atlas monuments.
+    if(L2){
+      ctx.fillStyle=dnMix("#f4d49f","#655672",nk);
+      villageHouses.forEach(function(h){
+        if(h.username==="nooralawwaleen")return;
+        var p=housePos(h);
+        ctx.fillRect(p.x-272,p.y+209,544,62);
+        ctx.fillRect(p.x-30,p.y+142,60,70);
+      });
+    }
     ctx.lineCap = "butt";
     ctx.strokeStyle = dnMix("#c68b45", "#4a3f66", nk);
     ctx.lineWidth = 64;
@@ -10758,17 +10854,6 @@ claimVillageHouse($("#villageClaimInput").value);
       ctx.lineWidth = 48; ctx.setLineDash([3,34]); ctx.stroke();
       ctx.restore();
     }
-    ctx.lineWidth = 72; // wider dirt streets
-    VILLAGE.districts.forEach(function (d) {
-      ctx.beginPath();
-      for (var gi = -2; gi <= 2; gi++) {
-        var gx = d.home.x + (gi + 0.5) * VILLAGE_GRID.dx;
-        var gy = d.home.y + (gi + 0.5) * VILLAGE_GRID.dy;
-        ctx.moveTo(gx, d.home.y - VILLAGE_GRID.dy * 2.5); ctx.lineTo(gx, d.home.y + VILLAGE_GRID.dy * 2.5);
-        ctx.moveTo(d.home.x - VILLAGE_GRID.dx * 2.5, gy); ctx.lineTo(d.home.x + VILLAGE_GRID.dx * 2.5, gy);
-      }
-      ctx.stroke();
-    });
     var count = villageHouses.length;
     // square plaza
     ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);

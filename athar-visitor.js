@@ -227,14 +227,8 @@
     document.documentElement.setAttribute("data-av-map-mode", mode);
     if (!light) return;
     document.documentElement.setAttribute("data-av-map-light", "1");
-    // Do not load the heavy 3D bundle at all in light mode. app.js treats
-    // a rejected loader as "3D failed" and keeps the 2D canvas.
-    // (village-loader.js may still preload village3d.js on hover/focus of
-    // a village link — its listener closes over its own loader; gating
-    // that is a one-line parent change, see report.)
-    window.ATHAR_LAZY_VILLAGE = function () {
-      return Promise.reject(new Error("athar-visitor: light map mode"));
-    };
+    // The canvas uses the same layout module. app.js skips the WebGL
+    // renderer and Three.js download in light mode.
     if (mode === "auto") {
       // Fallback, not a user choice: tell them briefly once in village.
       var iv = setInterval(function () {

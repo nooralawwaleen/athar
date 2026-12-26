@@ -26,7 +26,7 @@ const pins=new Set(Array.isArray(state.pins)?state.pins.filter(x=>typeof x==='st
 const trails=[
  ['درب المعرفة','Knowledge walk',['mosque','books','library']],
  ['يوم في السوق','Market day',['well','plaza','souq','caravan']],
- ['جولة الأحياء','Quarter tour',['quarter:baghdad','quarter:damascus','quarter:cordoba','quarter:cairo','quarter:jerusalem']]
+ ['جولة المدن','City tour',['quarter:baghdad','quarter:damascus','quarter:cordoba','quarter:cairo','quarter:jerusalem']]
 ];
 const steps=trails.map(([, ,stops],i)=>Math.min(stops.length,Math.max(0,Number(state.steps?.[i])||0)));
 let labels=['smart','all','off'].includes(state.labels)?state.labels:'smart';
@@ -50,7 +50,7 @@ function collect(){
    if(!id||targets.has(id))continue;
    const raw=[...n.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join('').trim()||n.textContent.trim();
    const title=id.startsWith('quarter:')?t('مدينة ','City · ')+raw:id.startsWith('district:')?t('مساكن · ','Homes · ')+raw:raw;
-   targets.set(id,{n,title,group:id.startsWith('quarter:')||id.startsWith('district:')?'area':'landmark'});
+   targets.set(id,{n,title,group:id.startsWith('quarter:')?'city':id.startsWith('district:')?'area':'landmark'});
  }
  const sig=JSON.stringify([...targets].map(([id,o])=>[id,o.title,o.n.disabled]));
  if(sig!==signature){signature=sig;if(tab==='places')showList();else if(tab==='trails')draw();}
@@ -99,7 +99,7 @@ function drawPlaces(){
  field.oninput=()=>{term=field.value;showList();results.scrollTop=0;};
  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('.vh-go')?.click();};
  filters=el('div','vh-filters');results=el('div','vh-results');
- for(const [key,ar,eng] of [['all','الكل','All'],['area','الأحياء','Areas'],['landmark','المعالم','Sites'],['pins','المحفوظة','Saved']]){
+ for(const [key,ar,eng] of [['all','الكل','All'],['city','المدن','Cities'],['area','الأحياء','Areas'],['landmark','المعالم','Sites'],['pins','المحفوظة','Saved']]){
    const button=btn(t(ar,eng),()=>{filter=key;for(const b of filters.children)b.setAttribute('aria-pressed',b===button);showList();results.scrollTop=0;});
    button.setAttribute('aria-pressed',key===filter);filters.append(button);
  }
@@ -138,13 +138,32 @@ function settings(){
  }
  panel.append(el('strong','',t('إضاءة القرية','Village light')),light,el('strong','',t('تسميات الخريطة الثنائية','2D map labels')),modes,tools);
 }
+function drawNature(){
+ const list=el('div','vh-nature');
+ for(const [id,ar,eng,art] of [
+  ['river','جسر النهر','River bridge','<path fill="#258883" d="M0 36h100v28H0z"/><path stroke="#76482b" stroke-width="7" fill="none" d="M0 46Q50 9 100 46"/><path stroke="#fff1be" d="M18 49h21m9 7h33"/>'],
+  ['wadi','الوادي الغربي','Western valley','<path fill="#ac5e35" d="M0 8L53 64H0M100 5L58 64h42"/><path fill="#da8950" d="M0 8L20 64H0M100 5L90 64h10"/>'],
+  ['fields','مزارع جنوب القاهرة','Cairo farmlands','<path fill="#65854a" d="M0 34h100v30H0z"/><path stroke="#ddbf65" stroke-width="5" d="M0 64l39-30M35 64l12-30M65 64L53 34M100 64L61 34"/>']
+ ]){
+   const title=t(ar,eng),b=btn(title,()=>{
+     const evt=new CustomEvent('athar:landscape',{detail:id,cancelable:true});
+     if(document.dispatchEvent(evt)){say(t('الخريطة قيد التحميل، حاول مجددًا','Map loading, try again'));return;}
+     document.body.classList.remove('av-search-open');center();say(title);
+     for(const c of list.children)c.setAttribute('aria-pressed',c===b);
+   },null,'vh-stop');
+   const artbox=el('span','vh-art');
+   artbox.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 64"><path fill="#ffe1a4" d="M0 0h100v64H0z"/><circle fill="#eea343" cx="56" cy="16" r="10"/><path fill="#ad9363" d="M0 42L28 18L48 35L77 21L100 45v19H0z"/><path fill="#f5c97b" d="M0 42Q50 28 100 42v22H0z"/>'+art+'</svg>';
+   b.prepend(artbox);b.append(icon('point'));list.append(b);
+ }
+ panel.append(list);
+}
 function draw(){
  tabs.replaceChildren();panel.replaceChildren();say(warning?t('الحفظ مؤقت','Session only'):'');
- for(const [id,ar,eng,key] of [['places','الوجهات','Places','map'],['trails','مسارات','Trails','route'],['tools','الأدوات','Tools','gear']]){
+ for(const [id,ar,eng,key] of [['places','الوجهات','Places','map'],['nature','الطبيعة','Nature','point'],['trails','مسارات','Trails','route'],['tools','الأدوات','Tools','gear']]){
   const b=btn(t(ar,eng),()=>{tab=id;draw();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true});},key);
   b.setAttribute('aria-pressed',id===tab);tabs.append(b);
  }
- if(tab==='places')drawPlaces();else if(tab==='trails')drawTrails();else settings();
+ if(tab==='places')drawPlaces();else if(tab==='nature')drawNature();else if(tab==='trails')drawTrails();else settings();
 }
 function translate(){
  tabs.setAttribute('aria-label',t('دليل القرية','Village navigation'));
