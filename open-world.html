@@ -895,7 +895,16 @@
   };
 })();
 </script>
-</head>
+<style>
+#worldGuide{background:linear-gradient(130deg,#113d38,#186057);color:#ffe1a0;border-color:#c8a064;min-height:32px}
+#panelCard.life{background:radial-gradient(ellipse at 90% 0%,#235a4e,#0d302e 73%);color:#fff3da;border:1px solid #bb985a}
+#panelCard.life #panelTitle{color:#ffe1a4}
+#panelCard.life #panelSub{color:#e2e9dc;white-space:pre-line}
+.life .panelOpt{background:#fdf6e4;border:1px solid #bca372;border-radius:15px;color:#123e35;min-height:60px}
+.life .panelOpt .pName{color:#123e35}.life .panelOpt .pDesc{color:#526258;white-space:normal}
+.life .panelOpt .pGo{background:#15564b;color:#ffe1a4;padding:6px 11px;border-radius:13px}
+@media(min-width:720px){.life #panelOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.life .panelOpt{margin:0;width:100%}#panelCard.life{width:min(800px,94vw)}}
+</style></head>
 <body>
 <div id="bootLoading" role="status" aria-live="polite">
   <svg class="bootLantern" viewBox="0 0 58 74" aria-hidden="true">
@@ -1556,11 +1565,11 @@ function atharPlayerLabelSub(){
     .map(function(b){return b.icon;}).join(" ");
   return atharLevelLabel()+" · "+atharSiteState.xp+" XP"+(icons?" · "+icons:"");
 }
-var atharPlayerLabelKey="";
+var lifeTitle="",atharPlayerLabelKey="";
 function refreshAtharPlayerLabel(){
   if(typeof playerLabel==="undefined"||!playerLabel||
      typeof playerName==="undefined"||typeof nameSprite!=="function")return;
-  var sub=atharPlayerLabelSub();
+  var sub=lifeTitle||atharPlayerLabelSub();
   var key=playerName+"|"+sub+"|"+L("ar","en");
   if(key===atharPlayerLabelKey)return;
   atharPlayerLabelKey=key;
@@ -1985,9 +1994,20 @@ function mapRenderer(){
       }
       if(!basicsMode)npcs.forEach(function(n){person(n.pos,"#c46543",n.def.name);});
       if(typeof livePeers!=="undefined"&&livePeers)livePeers.forEach(function(v){if(v.body.group.visible)person(v.body.group.position,"#2a83ab","رفيق");});
+      if(currentZoneId()==="village"&&near(-24,19)){
+        for(let i=0;i<3;i++)if(life.garden[i])spot(-26+i*1.25,19,.66,"#448055");
+      }
       if(guideTarget&&guideTarget.zone===currentZoneId()){spot(guideTarget.x,guideTarget.z,.55,gold);label(guideTarget.x,guideTarget.z-1,guideTarget.title);}
-      person(pPos,"#13836c");g.translate(pPos.x,pPos.z);g.rotate(-pHeading);
+      if(currentZoneId()==="village")lifeMap(rect,spot,label,near);
+      person(pPos,"#13836c",mounted?(boating?"قارب":mountAnimal===playerHorse?"حصان":"جمل"):lifeTitle);g.translate(pPos.x,pPos.z);g.rotate(-pHeading);
       g.beginPath();g.moveTo(0,1.34);g.lineTo(-.33,.79);g.lineTo(.33,.79);g.fillStyle=ink;g.fill();g.restore();
+      if(!insideHouse&&weatherAmt>.05){
+        g.save();g.globalAlpha=weatherAmt*.43;g.fillStyle="#"+weatherSky.getHexString();g.fillRect(0,0,w,h);
+        if(!prefs.reduceMotion&&(rainPoints.visible||sandPoints.visible)){
+          g.fillStyle=rainPoints.visible?"white":"#ab642f";
+          for(let i=0;i<90;i++)g.fillRect((i*53+elapsed*(rainPoints.visible?35:180))%w,(i*121+elapsed*(rainPoints.visible?460:34))%h,rainPoints.visible?1:7,rainPoints.visible?11:2);
+        }g.restore();
+      }
     }};
 }
 var renderer;
@@ -2147,7 +2167,7 @@ function boxGeo(w,h,d){
    explicit bounds. One bad transform or one oversized buffer can therefore
    never erase a whole material — houses, paths or roofs — from the scene. */
 var staticBuckets={};
-var basicsMode=false, houseMeshes=[], houseGroups=[], houseBuildTag=false;
+var lifeChunks=[],basicsMode=false, houseMeshes=[], houseGroups=[], houseBuildTag=false;
 var BOX_TEMPLATE=null;
 function boxTemplate(){
   if(BOX_TEMPLATE)return BOX_TEMPLATE;
@@ -2327,6 +2347,7 @@ function finalizeStatic(){
         mesh.castShadow=!bucket.noShadow;
         mesh.receiveShadow=true;
         mesh.userData.staticChunk=true;
+        if(boundsOk)lifeChunks.push([mesh,merged.boundingSphere,key.indexOf("H|")===0]);
         mesh.userData.centerX=centerX;
         mesh.userData.centerZ=centerZ;
         if(key.indexOf("H|")===0){
@@ -5499,6 +5520,9 @@ function closeDialog(){
 yield; /* let the boot screen breathe between build stages */
 /* ===== Interactables ===== */
 function nearestInteract(){
+  if(state.started&&typeof lifeInteraction==="function"){
+    const action=lifeInteraction();if(action)return action;
+  }
   var best=null,bestD=1e9;
   function consider(x,z,r,label,fn){
     var d=Math.hypot(pPos.x-x,pPos.z-z);
@@ -5602,7 +5626,8 @@ function talkNPC(n){
     if(first&&!n.talked){ n.talked=true; state.talked++; addCoins(2); sCoin(); checkQuests(); }
   }
   showDialog(n.def.name,n.def.say,
-    [{label:L("طلب الجار · ١٢ درهمًا","Daily errand"),fn:function(){markTalked();errand(n);}},
+    [{label:lifeRole(n)[0],fn:function(){markTalked();closeDialog();lifeRole(n)[1]();}},
+     {label:L("طلب الجار · ١٢ درهمًا","Daily errand"),fn:function(){markTalked();errand(n);}},
      {label:"فائدة اليوم",fn:function(){
         dText.textContent=n.def.fact; tone(784,.35,"sine",.06); markTalked();
      }},
@@ -5856,7 +5881,7 @@ function collide(pos,radius,zone){
     }
   }
   var zc=zone||{x:0,z:0};
-  var bound=(zc.x===0&&zc.z===0&&typeof playMode!=="undefined"&&playMode!=="public")?142:WORLD;
+  var bound=(pos===pPos&&zc.x===0&&zc.z===0)?129:(zc.x===0&&zc.z===0&&typeof playMode!=="undefined"&&playMode!=="public")?142:WORLD;
   pos.x=clamp(pos.x,zc.x-bound,zc.x+bound);
   pos.z=clamp(pos.z,zc.z-bound,zc.z+bound);
 }
@@ -6380,7 +6405,7 @@ function update(dt){
   var wantMove=mag>0.12;
   var run=(keys.ShiftLeft||keys.ShiftRight||dpadSprint)?1.65:1;
   var boost=elapsed<speedBoostUntil?1.22:1;
-  var speed=(mounted?mountedSpeed:6.2*run)*boost*(poseTarget==="crouch"?0.45:1)*
+  var speed=(mounted?mountedSpeed*(race||boating?1:run>1?1.35:[.56,1,1.35][ridePace]):6.2*run)*boost*(poseTarget==="crouch"?0.45:1)*
     ((typeof swimmingNow!=="undefined"&&swimmingNow)?0.55:1);
   var slopeGrad=0;
   if((grounded||mounted)&&typeof mountainHeightAt==="function"){
@@ -6412,7 +6437,7 @@ function update(dt){
     }
   }
   /* accelerate and brake smoothly, frame-rate independent */
-  var accelK=1-Math.exp(-dt*((grounded||mounted)?(wantMove?15:16):9));
+  var accelK=1-Math.exp(-dt*(mounted&&!race?(wantMove?5:8):(grounded||mounted)?(wantMove?15:16):9));
   pVel.x+=(tvx-pVel.x)*accelK;
   pVel.z+=(tvz-pVel.z)*accelK;
   if(!wantMove&&Math.hypot(pVel.x,pVel.z)<0.08){ pVel.x=0; pVel.z=0; }
@@ -6995,6 +7020,7 @@ yield; /* let the boot screen breathe between build stages */
 /* ===== Panel (atlas / events) ===== */
 var panelOverlay=document.getElementById("panelOverlay");
 function openPanel(title,sub,opts){
+  document.getElementById("panelCard").classList.remove("life");
   if(dialogOpen)closeDialog();
   document.getElementById("panelTitle").textContent=title;
   document.getElementById("panelSub").textContent=sub;
@@ -7013,7 +7039,7 @@ function openPanel(title,sub,opts){
   panelOverlay.classList.add("open");
   document.getElementById("panelCard").scrollTop=0;
 }
-function closePanel(){ panelOverlay.classList.remove("open"); }
+function closePanel(){ document.getElementById("panelCard").classList.remove("life");panelOverlay.classList.remove("open"); }
 document.getElementById("panelClose").addEventListener("click",closePanel);
 panelOverlay.addEventListener("pointerdown",function(e){
   if(e.target===panelOverlay)closePanel();
@@ -7823,11 +7849,11 @@ function openHomeEdit(){
         changed("صارت جدرانك "+WALL_STYLES[homeStyle.wall][0]+".");
       }},
      {label:"تبديل الأثاث",fn:function(){
-        var order=["majlis","library","plants"];
+        var order=Object.keys(PRESET_NAMES);
         homePresets[homeStyle.preset].visible=false;
-        homeStyle.preset=order[(order.indexOf(homeStyle.preset)+1)%3];
+        homeStyle.preset=order[(order.indexOf(homeStyle.preset)+1)%order.length];
         homePresets[homeStyle.preset].visible=true;
-        changed("أثاثك الآن: "+PRESET_NAMES[homeStyle.preset]+".");
+        autoSave(true);changed("أثاثك الآن: "+PRESET_NAMES[homeStyle.preset]+".");
       }},
      {label:homeLanterns.visible?"إطفاء الفوانيس":"تشغيل الفوانيس",fn:function(){
         homeLanterns.visible=!homeLanterns.visible;
@@ -8143,9 +8169,11 @@ var rivals=rivalDefs.map(function(def){
 var race=null;
 function dismount(){
   if(!mounted)return;
+  boating=false;
+  if(mountAnimal)mountAnimal.legs.forEach(l=>l.rotation.x=0);
   mounted=false; race=null; mountAnimal=null;
   pPos.y=groundHeightAt(pPos.x,pPos.z); grounded=true;
-  toast("نزلت من الحصان");
+  toast("ترجّلت بأمان");
 }
 function startRace(){
   closePanel();
@@ -8166,10 +8194,10 @@ function startRace(){
 }
 extraInteracts.push({
   pos:function(){ return mounted?null:{x:playerHorse.group.position.x,z:playerHorse.group.position.z}; },
-  r:3.6,label:"اركب الحصان وابدأ السباق",fn:startRace});
+  r:3.6,label:"اركب الحصان أو تسابق",fn:lifeStable});
 extraInteracts.push({
   pos:function(){ return mounted?{x:pPos.x,z:pPos.z}:null; },
-  r:2.2,label:"انزل من الحصان",fn:dismount});
+  r:2.2,label:"ترجّل",fn:dismount});
 
 /* desert treasure */
 var treasure={active:false,timer:0,mounds:[]};
@@ -8258,7 +8286,13 @@ extraUpdate=function(dt){
     ma.group.position.z=pPos.z;
     ma.group.rotation.y=pHeading;
     pPos.y=mountHeight+ma.group.position.y;
-    gallop(ma,dt,race&&race.t>=0?mountedSpeed:2.5);
+    if(!boating){
+      const v=Math.hypot(pVel.x,pVel.z),stride=Math.min(1,v/4);
+      gallop(ma,dt,v*(ma===playerHorse?1:.75));
+      ma.group.position.y=groundHeightAt(pPos.x,pPos.z)+(prefs.reduceMotion?0:stride*ma.group.position.y);
+      ma.legs.forEach((l,i)=>l.rotation.x=.72*stride*Math.sin(ma.phase+(ma===playerHorse?[0,Math.PI,Math.PI,0]:[0,Math.PI,0,Math.PI])[i]));
+      pPos.y=mountHeight+ma.group.position.y;
+    }
   }
   if(race){
     race.t+=dt;
@@ -8464,7 +8498,9 @@ for(var bi=0;bi<12;bi++){
 
 yield; /* let the boot screen breathe between build stages */
 /* ===== Weather & seasons ===== */
+var weatherTint=new THREE.Color(),ridePace=1,orbitLife=false;
 var WEATHERS={
+  mist:{name:"ضباب الفجر",amt:.89,sky:0xc1d8d3,fogNear:5,fogFar:42},
   clear:{name:"صافٍ",amt:0,sky:0x9fd4e8,fogNear:55,fogFar:150},
   cloudy:{name:"غائم",amt:0.45,sky:0x9fb2c4,fogNear:42,fogFar:115},
   rain:{name:"مطر",amt:0.72,sky:0x6f8296,fogNear:26,fogFar:85},
@@ -8473,12 +8509,10 @@ var WEATHERS={
 var SEASONS=["الربيع","الصيف","الخريف","الشتاء"];
 var weather={kind:"clear",season:0,timer:80,seasonTimer:180};
 function setWeather(kind,announce){
+  if(!WEATHERS[kind])return;
   weather.kind=kind;
   var w=WEATHERS[kind];
-  weatherSky.setHex(w.sky); weatherAmt=w.amt;
-  weatherFogNear=w.fogNear; weatherFogFar=w.fogFar;
-  rainPoints.visible=kind==="rain";
-  sandPoints.visible=kind==="sand";
+  weatherTint.setHex(w.sky);weather.timer=rand(90,140);
   if(announce!==false)
     toast("طقس "+zoneName+": "+w.name,"الموسم: "+SEASONS[weather.season]);
 }
@@ -8493,8 +8527,8 @@ function makePoints(count,color,size,area,height){
   pts.visible=false; pts.frustumCulled=false; scene.add(pts);
   return pts;
 }
-var rainPoints=makePoints(900,0xbdd8ee,0.14,26,26);
-var sandPoints=makePoints(700,0xe0bd82,0.17,30,12);
+var rainPoints=makePoints(LOW_END?360:900,0xbdd8ee,0.14,26,26);
+var sandPoints=makePoints(LOW_END?280:700,0xe0bd82,0.17,30,12);
 var leafPoints=makePoints(260,0xe07b2a,0.2,30,16);
 /* spring flowers: instanced, so ninety blooms cost two draw calls */
 var flowers=new THREE.Group(); scene.add(flowers);
@@ -8526,6 +8560,7 @@ var flowers=new THREE.Group(); scene.add(flowers);
   if(bloomMesh.instanceColor)bloomMesh.instanceColor.needsUpdate=true;
   flowers.add(stemMesh); flowers.add(bloomMesh);
 })();
+rainPoints.material.opacity=sandPoints.material.opacity=0;
 function openWeather(){
   var locked=typeof playMode!=="undefined"&&playMode==="public";
   openPanel("الطقس والفصول",
@@ -8535,7 +8570,7 @@ function openWeather(){
     Object.keys(WEATHERS).map(function(k){
       return {name:WEATHERS[k].name,desc:k==="rain"?"غيوم ومطر ينعش القرية":
         k==="sand"?"رمال تملأ الأفق، انتبه لطريقك":
-        k==="cloudy"?"غيوم خفيفة وظل لطيف":"سماء صافية وشمس مشرقة",
+        k==="mist"?"ضباب بارد يخفّض مدى الرؤية":k==="cloudy"?"غيوم خفيفة وظل لطيف":"سماء صافية وشمس مشرقة",
         go:locked?"مقفل":"اختر",here:weather.kind===k,fn:function(){
           if(locked){ toast("الطقس مقفل في السيرفر الأساسي","غيّره في الأوفلاين أو غرفتك الخاصة"); return; }
           closePanel(); setWeather(k); }};
@@ -8841,12 +8876,18 @@ extraUpdate=function(dt){
   });
   /* weather timers + particles */
   if(state.started){
+    const w=WEATHERS[weather.kind],a=1-Math.exp(-dt*.58);
+    weatherSky.lerp(weatherTint.setHex(w.sky),a);
+    weatherAmt=lerp(weatherAmt,w.amt,a);weatherFogNear=lerp(weatherFogNear,w.fogNear,a);weatherFogFar=lerp(weatherFogFar,w.fogFar,a);
+    rainPoints.material.opacity=lerp(rainPoints.material.opacity,weather.kind==="rain"&&!insideHouse?.71:0,a);
+    sandPoints.material.opacity=lerp(sandPoints.material.opacity,weather.kind==="sand"&&!insideHouse?.54:0,a);
+    rainPoints.visible=rainPoints.material.opacity>.015;sandPoints.visible=sandPoints.material.opacity>.015;
     weather.timer-=dt; weather.seasonTimer-=dt;
     if(weather.timer<=0){
       weather.timer=rand(70,110);
-      var pool=weather.season===3?["clear","cloudy","rain","rain"]:
+      var pool=weather.season===3?["mist","cloudy","rain","rain"]:
                weather.season===1?["clear","clear","cloudy","sand"]:
-               ["clear","cloudy","rain","sand"];
+               ["clear","mist","cloudy","rain","sand"];
       setWeather(pool[Math.floor(Math.random()*pool.length)]);
     }
     if(weather.seasonTimer<=0){ weather.seasonTimer=180; advanceSeason(); }
@@ -9839,6 +9880,7 @@ function registerNeighbourVisit(hh){
         details.push(houseStyleSummary(hh));
       var invited=!!(state.invitedHouses&&state.invitedHouses[key]);
       var buttons=[];
+      if(hh.username)buttons.push({label:'سجل الضيوف والهدايا',fn:()=>guestLife(hh)});
       if(!hh.own){
         buttons.push({label:first?"اقبل الهدية":"اشرب الشاي",fn:function(){
           if(first){
@@ -10430,6 +10472,12 @@ yield; /* let the boot screen breathe between build stages */
   grassMesh.instanceMatrix.needsUpdate=true;
   if(grassMesh.instanceColor)grassMesh.instanceColor.needsUpdate=true;
   scene.add(grassMesh);
+  const grassWind={value:0};
+  grassMesh.material.onBeforeCompile=function(shader){
+    shader.uniforms.atharBreeze=grassWind;
+    shader.vertexShader="uniform float atharBreeze;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n transformed.x += atharBreeze * (position.y+.28) * sin(instanceMatrix[3].x+instanceMatrix[3].z);");
+  };
+  grassMesh.userData.breeze=grassWind;scene.userData.grassWind=grassWind;
   var pebSpots=scatter(130,false);
   var pebMesh=new THREE.InstancedMesh(boxGeo(0.34,0.2,0.34),
     new THREE.MeshLambertMaterial({color:0xffffff}),pebSpots.length);
@@ -11275,7 +11323,8 @@ function applySaveData(data){
     Object.keys(homePresets).forEach(function(k){
       homePresets[k].visible=k===(data.home.preset||"majlis");
     });
-    homeStyle.preset=data.home.preset||"majlis";
+    homeStyle.preset=Object.hasOwn(homePresets,data.home.preset)?data.home.preset:"majlis";
+    homePresets[homeStyle.preset].visible=true;
     homeLanterns.visible=!!data.home.lanterns;
   }
   if(data.outfits)ownedOutfits=data.outfits;
@@ -12241,7 +12290,7 @@ var swimmingNow=false, swimBlend=0, splashAcc=0;
 function inWaterAt(x,z){
   if(zoneCenter.x!==0||zoneCenter.z!==0)return false;
   if(x>-84.4&&x<-75.6&&z>-62&&z<58)return true;      /* the river */
-  if(z>90.5&&z<98)return true;                        /* the sea shallows */
+  if(z>90.5&&z<130&&Math.hypot(x-34,z-122)>14&&Math.hypot(x+30,z-116)>5)return true;                        /* the sea shallows */
   if(Math.hypot(x+38,z+25.5)<5.0)return true;         /* fishing pond */
   if(Math.abs(x+80)<3.4&&z>-58&&z<-50)return true;    /* waterfall pool */
   return false;
@@ -14042,11 +14091,11 @@ function captureStoryPhoto(){
     renderer.setPixelRatio(1);
     renderer.setSize(1080,1920,false);
     camera.aspect=9/16; camera.fov=55; camera.updateProjectionMatrix();
-    var rightX=Math.cos(hh.ry), rightZ=-Math.sin(hh.ry);
+    if(!hh.groupShot){var rightX=Math.cos(hh.ry), rightZ=-Math.sin(hh.ry);
     camera.position.set(
       hh.doorX+hh.outX*17+rightX*1.15,5.2,
       hh.doorZ+hh.outZ*17+rightZ*1.15);
-    camera.lookAt(hh.doorX+hh.outX*1.4,3.45,hh.doorZ+hh.outZ*1.4);
+    camera.lookAt(hh.doorX+hh.outX*1.4,3.45,hh.doorZ+hh.outZ*1.4);}
     renderer.render(scene,camera);
     dataUrl=renderer.domElement.toDataURL("image/png");
   }catch(e){
@@ -14080,10 +14129,10 @@ function captureStoryPhoto(){
     g.textAlign="center"; g.textBaseline="middle";
     g.fillStyle="#f2c96b";
     g.font="700 92px Amiri, 'Tajawal', sans-serif";
-    g.fillText("قرية أَثَر",540,132);
+    g.fillText(hh.caption||"قرية أَثَر",540,132,910);
     g.fillStyle="#f7ecd4";
     g.font="800 64px Tajawal, sans-serif";
-    g.fillText(playerName,540,1628);
+    g.fillText(playerName,540,1628,900);if(lifeTitle)g.fillText(lifeTitle,540,1528,890);
     g.fillStyle="#f2c96b";
     g.font="700 48px Tajawal, sans-serif";
     var houseHandle=hh.username?"@"+hh.username:
@@ -14098,8 +14147,8 @@ function captureStoryPhoto(){
       try{ file=new File([blob],filename,{type:"image/png"}); }catch(e){}
       var shareData=file?{
         files:[file],
-        title:L("بيتي في قرية أَثَر","My house in Athar Village"),
-        text:L("بيتي في قرية أَثَر ","My house in Athar Village ")+
+        title:hh.caption||L("بيتي في قرية أَثَر","My house in Athar Village"),
+        text:(hh.caption?hh.caption+" ":L("بيتي في قرية أَثَر ","My house in Athar Village "))+
           (houseHandle?houseHandle+" ":"")+"@nooralawwaleen"
       }:null;
       if(shareData&&navigator.share&&
@@ -16787,6 +16836,7 @@ function eraTask(k){
 }
 function eraAction(k){
   if(!state.started)return;
+  lifeAction(k);
   eraWrite((e,log,earn,day)=>{
     const i=e.job,v=vocations[i],n=e.jobs[i]||0,c=stamps.indexOf(k);
     let reward=0,note="";
@@ -16858,7 +16908,7 @@ function liveShop(){
     ["السوق","Market","sell"],["المكتبة","Library","book"],["المزرعة","Date farm","harvest"],["القافلة","Caravan","delivery"],["الحطب","Wood","wood"],["الحديد","Iron","iron"],["السكان","Villagers","talk"]
   ].map(([ar,en,k])=>liveOption(L(ar,en),eraTask(k),L("دلّني","Guide"),()=>guideOrder(k))));
 }
-function livingMenu(){
+function previousGuide(){
   const x=eraRead(),e=x.era,v=vocations[e.job],n=e.jobs[e.job]||0,r=e.request?.day===localDay()?e.request:null;
   const items=[];
   if(v&&n<3)items.push(liveOption(eraTask(v[3][n]),L("ترقية المهنة","Promotion")+" · +"+10*(n+1)+L(" درهمًا"," dirhams"),L("ابدأ","Start"),()=>guideOrder(v[3][n])));
@@ -16958,7 +17008,7 @@ const livePrevious=extraUpdate;
 extraUpdate=function(dt){livePrevious(dt);liveTick(dt);};
 document.getElementById("worldGuide").onclick=livingMenu;
 document.getElementById("startBtn").addEventListener("click",function(){
-  document.getElementById("worldGuide").textContent=L("دليل العالم ✦","World guide ✦");
+  document.getElementById("worldGuide").textContent=L("عصر الحياة ✦","Life ✦");
   if(state.started&&selectedStartCity&&selectedStartCity!=="village"&&currentZoneId()!==selectedStartCity){
     const dest=liveCity(selectedStartCity);if(dest&&atlasCityUnlocked(dest.id))travelTo(dest);
   }
@@ -17019,6 +17069,402 @@ function livingUpgrade(){
 function upgradeName(){
   const n=homeStyle.tier||0,v=livingUpgrades[n];
   return v?L("ترقية · ","Upgrade · ")+L(v[0],v[1])+L(" · خشب "," · wood ")+v[2]+L(" · حديد "," · iron ")+v[3]:L("اكتمل المجلس ٣/٣","Home 3/3");
+}
+
+/* Life expansion. Device progress is scoped to the linked home. */
+const lifeKey="athar.life.1."+(linkedHouseUsername||atharSession?.userId||"guest");
+let life={};
+try{life=JSON.parse(localStorage.getItem(lifeKey))||{};}catch{}
+const lifeDay=()=>Math.floor((Date.now()+14400000)/86400000),lifeWeek=()=>Math.floor((lifeDay()+3)/7);
+function persistLife(){
+  try{localStorage.setItem(lifeKey,JSON.stringify(life));}
+  catch{toast("التخزين غير متاح · التقدم لهذه الجلسة فقط");}
+}
+const opt=liveOption,lifeBack=()=>opt("عصر الحياة","العودة للدليل","←",livingMenu);
+function lifePanel(title,desc,items,main=false){
+  openPanel(title,desc,main?items:items.concat(lifeBack()));
+  document.getElementById("panelCard").classList.add("life");
+}
+function lifeGuide(title,x,z,radius=4,zone="village"){
+  closePanel();closeDialog();
+  if(zone!==currentZoneId())travelTo(liveCity(zone));
+  setGuide({title,x,z,radius,zone,id:"life",note:"اتبع الضوء ثم اضغط تفاعل"});
+}
+const tasks=["talk","wood","harvest","iron","sell","book","delivery","decorate"];
+function resetLife(){
+  if(life.day!==lifeDay()){life.day=lifeDay();life.done=[];life.earned=[0,0,0];}
+  if(life.week!==lifeWeek()){life.week=lifeWeek();life.route=0;life.ballot="";}
+  for(const k of ["friends","finds","folio","garden","total","stock","titles","visits"])life[k]??=[];
+}
+resetLife();
+function dailyTasks(){return [0,3,5].map(n=>tasks[(lifeDay()+n)%tasks.length]);}
+const lifeGoods=["خشب","حجر","مخطوطات"],goals=[1000,500,200],lots=[25,10,5];
+function lifeAction(k){
+  resetLife();
+  if(stamps.includes(k)&&!life.visits.includes(k))life.visits.push(k);
+  if(dailyTasks().includes(k)&&!life.done.includes(k)){
+    life.done.push(k);toast("أنجزت "+life.done.length+" من ٣ · "+eraTask(k));
+    if(life.done.length===3)unlockLife("نجم الحارة");
+  }
+  const i=["wood","iron","book"].indexOf(k);
+  if(i>=0&&life.earned[i]<4){
+    life.earned[i]++;life.stock[i]=(life.stock[i]||0)+lots[i];
+    toast("مواد البناء · +"+lots[i]+" "+lifeGoods[i]);
+  }
+  persistLife();
+}
+function unlockLife(title){
+  if(!life.titles.includes(title)){life.titles.push(title);lifeTitle=life.title=title;refreshAtharPlayerLabel();toast("لقب جديد · "+title);persistLife();}
+}
+function livingMenu(){
+  resetLife();
+  lifePanel("عصر الحياة",WEATHERS[weather.kind].name+"  ·  "+SEASONS[weather.season]+"  ·  "+life.done.length+"/3 مهام اليوم",[
+    opt("رحلة المدن",chapterName()+" · "+life.route+"/3","تابع",routeLife),
+    opt("المهام اليومية","ثلاث مهمات ومواد للبناء","اليوم",dailyLife),
+    opt("بيتي وحديقتي",PRESET_NAMES[homeStyle.preset]+" · "+life.garden.filter(Boolean).length+"/3 أحواض","رتّب",houseLife),
+    opt("الإسطبل والمرفأ",mounted?"سرعة الركوب والترجّل":"خيل وجمال وقارب","اركب",lifeStable),
+    opt("أسرار الوادي","خريطة ممزقة وكنز مخفي","استكشف",trailLife),
+    opt("بيت الحكمة","المشروع ودفتر المساهمين","ساهم",()=>projectLife(true)),
+    opt("أهل القرية","سجل الضيوف والهدايا وأجمل بيت","زر",neighborsLife),
+    opt("متحف الرحلات",life.folio.length+" مخطوطات · "+life.visits.length+" مدن","افتح",museumLife),
+    opt("المناخ والكاميرا","الطقس والرسومات والإطارات","اضبط",viewLife),
+    opt("المهن والسفر","الدليل السابق والمتجر والأطلس","المزيد",previousGuide)
+  ],true);
+}
+function dailyLife(){
+  resetLife();
+  lifePanel("مهام اليوم","تتجدد بتوقيت دبي · أكمل الثلاث لتفتح لقب نجم الحارة",dailyTasks().map(k=>opt(eraTask(k),life.done.includes(k)?"تمت المهمة":"اتبع السهم في العالم",life.done.includes(k)?"✓":"دلّني",()=>guideOrder(k))).concat([
+    opt("حكاية اليوم","قصة قصيرة من خيال القرية","اقرأ",storyLife),
+    opt("قافلة المدن","أختام السفر والمخطوطات","ارتحل",routeLife),
+    opt("طلب الجار","اقبل الطلب من أحد السكان","دلّني",()=>guideOrder("talk"))
+  ]));
+}
+function storyLife(){
+  const tale=["في ليلة ضبابية، علّق الصغار فوانيسهم على طول الدرب. اهتدت القافلة إلى القرية قبل أن تنطفئ آخر فتيلة.","أضاع الناسخ صفحة من كتابه. وجدها البستاني بين البذور، فرسم على هامشها أول خريطة للحديقة.","ترك البحّار نصف خريطته عند الخبّاز. حين عاد، وجد أن الخبّاز علّم عليها كل بئر في طريق القوافل.","انكسر جسر الساقية. جاء كل جار بلوح صغير، وعبر الأطفال معًا قبل الغروب.","حمل التاجر كيسًا فارغًا. عند كل مدينة سأل عن كلمة جديدة، فعاد بقاموس.","سمع الراعي جرسًا خلف الشلال. تبعه حتى وجد عنزته عند مدخل كهف مضيء.","ظنّ الصبي أن صندوق جدّه فارغ. رفع بطانته فوجد أسماء كل من ساعد في بناء بيته."][lifeDay()%7];
+  lifePanel("من خيال الحكواتي",tale,[opt("مكتبة أثر","للقراءة من الكتب المعتمدة","افتح",()=>openLibrary())]);
+}
+function lifeRole(n){
+  return [["حكاية اليوم",storyLife],["ساعد في الحديقة",gardenLife],["لغز المكتبة",routeLife],["رفوف المكتبة",()=>openLibrary()],["بضاعة اليوم",tradeLife],["ساعد في الحصاد",()=>guideOrder("harvest")],["دليل المدن",openAtlas],["مغامرة الرحّالة",trailLife]][Math.max(0,npcs.indexOf(n))%8];
+}
+function tradeLife(){
+  const goods=["dates","honey","cloth","incense"],id=goods[lifeDay()%4];
+  lifePanel("عرض التاجر", "عرض واحد يوميًا بعملات اللعبة", [opt(["تمر","عسل","قماش","بخور"][lifeDay()%4],"قطعة مقابل عملتين",life.purchase===lifeDay()?"تم":"اشترِ",()=>{
+    if(life.purchase===lifeDay()||state.coins<2)return toast("العرض غير متاح");
+    state.coins-=2;state.inv[id]=(state.inv[id]||0)+1;life.purchase=lifeDay();persistLife();autoSave(true);refreshHUD();tradeLife();
+  })]);
+}
+const lifeCities=[
+ ["baghdad","بغداد","خذ ورقة دجلة من سوق الورّاقين","أي نهر يعبر بغداد؟",["النيل","دجلة","بردى"],1,"ورقة دجلة"],
+ ["damascus","دمشق","احمل ورقة الياسمين إلى سوق البزورية","أي نهر يمر بدمشق؟",["بردى","دجلة","النيل"],0,"ورقة الياسمين"],
+ ["cordoba","قرطبة","استدلّ بالأقواس على موطن المخطوطة","أين تقع قرطبة؟",["الشام","العراق","الأندلس"],2,"ورقة الأقواس"],
+ ["cairo","القاهرة","اصعد إلى ساحة القلعة لاستلام ورقة النيل","أي نهر يمر بالقاهرة؟",["النيل","دجلة","بردى"],0,"ورقة النيل"]
+];
+function chapterName(){return ["رسالة الناسخ","أمانة القافلة","خرائط الماء","رحلة الورّاق"][lifeWeek()%4];}
+function journey(){return [0,1,2].map(i=>lifeCities[(lifeWeek()+i)%4]);}
+function routeLife(){
+  resetLife();
+  const stage=life.route,jour=journey(),dest=jour[stage];
+  lifePanel(chapterName()+" · "+stage+"/3",["ترك الورّاق رسالة ناقصة. احملها إلى أول محطة لتحصل على ختم البداية.","وجدت اسم المدينة الثانية داخل الختم. أوصل إليها الورقة لترميمها.","اكتملت الصفحة وبقي توثيقها عند آخر ناسخ.","سلّمت المخطوطة للمتحف. حصلت على لقب أمين القافلة."][stage]+"\nمغامرة خيالية تتجدد الاثنين بتوقيت دبي",jour.map(([id,name,desc],i)=>opt((i+1)+" · "+name,desc,i<stage?"✓":i>stage?"مغلق":atlasCityUnlocked(id)?"سافر":"عبر الخريطة",()=>{if(i===stage)stationLife(id);else if(i<stage)museumLife();else toast("أتمم المحطة السابقة");})).concat(opt("تحديات المدينة","الأحداث والألعاب المحلية","افتح",openQuestList)));
+}
+const stampPoints={baghdad:[14,-215],damascus:[239,-4],cordoba:[1.5,217],cairo:[-230,-15]};
+function stationLife(id){
+  if(!atlasCityUnlocked(id)){lifeExams[id]();return;}
+  const c=liveCity(id);if(!c)return;
+  lifeGuide("ختم "+atlasDisplayName(c),...stampPoints[id],3.8,id);
+}
+const lifeExams={};
+lifeCities.forEach(([id,name,desc,q,answers,correct,page])=>{
+  const c=liveCity(id);if(!c)return;
+  const [x,z]=stampPoints[id];
+  const marker=signMesh("ختم "+name,3.4,.77);marker.position.set(x,3.7,z);scene.add(marker);
+  lifeExams[id]=function(){
+    resetLife();
+    if(journey()[life.route]?.[0]!==id)return routeLife();
+    lifePanel(name+" · "+page,q,answers.map((s,i)=>opt(s,"","اختر",()=>{
+      resetLife();if(journey()[life.route]?.[0]!==id)return routeLife();
+      if(i!==correct)return toast("حاول مجددًا",atlasDisplayDesc(c));
+      clearGuide("life");life.route++;if(!life.folio.includes(id))life.folio.push(id);
+      if(life.route===3)unlockLife("أمين القافلة");
+      life.stock[2]=(life.stock[2]||0)+5;persistLife();sQuest();routeLife();
+    })));
+  };
+  extraInteracts.push({x,z,r:3.8,label:"ختم "+name,fn:lifeExams[id]});
+});
+function museumLife(){
+  lifePanel("متحف الرحلات","أختام المدن · "+(life.visits.map(k=>atlasDisplayName(liveCity(k))).join("، ")||"ابدأ بالسفر")+"\nاكتشافاتك · "+(life.finds.map(i=>trail[i][0]).join("، ")||"ابحث عن الرقاع"),[
+    ...lifeCities.map(([id,name,,,,,page])=>opt(name,life.folio.includes(id)?page+" · "+atlasDisplayDesc(liveCity(id)):"اجمع الختم في أسبوع المدينة","زيارة",()=>travelTo(liveCity(id)))),
+    opt("مكتبة أثر","الكتب ومصادرها","تصفّح",()=>openLibrary()),
+    opt("قصص نور الأولين","قناة يوتيوب","مشاهدة",()=>window.open("https://youtube.com/@nooralawwaleen","_blank","noopener")),
+    ...life.titles.map(t=>opt(t,"أظهره تحت اسمك",lifeTitle===t?"✓":"ارتدِ",()=>{life.title=lifeTitle=t;persistLife();refreshAtharPlayerLabel();museumLife();})),
+    opt("بطاقة الإنجاز","صوّر المشهد الحالي وشارك لقبك","التقط",()=>lifeShot("أختام المدن · "+life.folio.length+" / 4"))
+  ]);
+}
+const trail=[["أطلال الورّاق",-39,-73],["كهف الوادي",64,-93],["ممر الشلال",-60,-111],["جزيرة العنبر",-30,116]];
+function lifeInteraction(){
+  if(!guideTarget||guideTarget.id!=="life"||currentZoneId()!==guideTarget.zone)return null;
+  const t=guideTarget;
+  if(Math.hypot(pPos.x-t.x,pPos.z-t.z)>(t.radius||4))return null;
+  if(t.zone!=="village")return lifeExams[t.zone]&&t.title.startsWith("ختم ")?{label:"اختم المخطوطة",fn:lifeExams[t.zone]}:null;
+  const spot=trail.find(v=>v[0]===t.title);
+  if(spot)return {label:"افحص "+spot[0],fn:trailLife};
+  return null;
+}
+function trailLife(){
+  lifePanel("خريطة العنبر","اجمع الرقاع الثلاث ثم أبحر إلى الجزيرة. عند الوصول افتح الخريطة لحفر الكنز.",trail.map(([name,x,z],i)=>{
+    const near=currentZoneId()==="village"&&Math.hypot(pPos.x-x,pPos.z-z)<6;
+    return opt(i===3&&!life.finds.includes(3)&&life.finds.length<3?"الوجهة المجهولة":name,["بين الأعمدة القديمة","عند الفانوس","اعبر خلف الماء","اتجه بالقارب إلى الغرب"][i],life.finds.includes(i)?"✓":near?"افحص":"دلّني",()=>{
+      if(i===3&&life.finds.length<3)return toast("اجمع الرقاع الثلاث أولًا");
+      if(!near)return lifeGuide(name,x,z,5);
+      if(life.finds.includes(i))return museumLife();
+      if(i===3&&!boating)return toast("اقترب بالقارب من الشاطئ");
+      life.finds.push(i);clearGuide("life");
+      if(i===2){pPos.set(63,0,-93);camTarget.set(63,2,-93);toast("عبرت الممر إلى الكهف");}
+      if(i===3){unlockLife("مكتشف العنبر");life.stock[2]=(life.stock[2]||0)+20;}
+      persistLife();sQuest();trailLife();
+    });
+  }).concat(opt("المرفأ","اركب القارب ثم افتح الخريطة","دلّني",boatGuide)));
+}
+function boatGuide(){const p=rideBoat.group.position;lifeGuide("القارب",p.x,p.z);}
+function lifeStable(){
+  const items=mounted?[opt("ترجّل","انزل بالقرب من أرض آمنة","انزل",()=>{closePanel();dismount();})]:[];
+  if(!boating&&!race)items.push(...["مشي","هرولة","عدو"].map((n,i)=>opt(n,["تجول هادئ","سير متوازن","اندفاع أسرع"][i],ridePace===i?"✓":"اختر",()=>{ridePace=i;life.pace=i;persistLife();lifeStable();})));
+  if(!mounted)items.push(...[playerHorse,...camels.map(c=>c.animal)].map((a,i)=>opt(i?camels[i-1].name:"حصان الرحلة","استدعِه واركبه في أرض القرية المفتوحة","اركب",()=>{
+    if(currentZoneId()!=="village"||insideHouse||!grounded||inWaterAt(pPos.x,pPos.z)||climbing)return toast("قف على أرض جافة في القرية");
+    closePanel();mountAnimal=a;mounted=true;mountHeight=i?2.32:1.3;mountedSpeed=i?7.4:9.6;pPos.y=groundHeightAt(pPos.x,pPos.z)+mountHeight;
+    a.group.position.copy(pPos);a.group.rotation.y=pHeading;toast("غيّر السرعة من الإسطبل");
+  })),opt("مضمار السباق","تحدَّ الفرسان","ابدأ",startRace),opt("المرفأ","اعثر على مركبك","دلّني",boatGuide));
+  lifePanel("الإسطبل والمرفأ","زر الركض يرفع السرعة مؤقتًا",items);
+}
+function viewLife(){
+  lifePanel("المناخ والكاميرا",SEASONS[weather.season]+" · "+WEATHERS[weather.kind].name+" · "+fpsNow+" FPS",[
+    opt("الطقس والفصول","ضباب ومطر ورياح رملية","افتح",openWeather),
+    opt("مدار سينمائي","توقف للسماح بالدوران البطيء",orbitLife?"إيقاف":"تشغيل",()=>{orbitLife=!orbitLife;setCamMode("back",false);closePanel();}),
+    opt("الجودة والإطارات","تلقائي حتى فائق · ٣٠ أو ٦٠ إطارًا","اضبط",()=>{closePanel();openSettings();}),
+    opt("صورة جماعية","اجمع الرفاق في مجال الكاميرا","التقط",()=>lifeShot("رفاق أثر"))
+  ]);
+}
+function lifeShot(caption){closePanel();atharPhotoHouse={groupShot:true,caption};captureStoryPhoto();atharPhotoHouse=null;}
+function lifeGroup(x=0,z=0,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);return g;}
+const lifeWood=0x784627,lifeGold=0xedb95c,lifeStone=0xe2be86;
+for(const [k,name,c] of [["diwan","ديوان العقيق",0x942e41],["desk","مرسم الورّاق",0x195952],["tea","مجلس الشاي",0x254579]]){
+  const g=homePresets[k]=lifeGroup(0,0,homeDecor);g.visible=false;PRESET_NAMES[k]=name;
+  for(const side of [-1,1]){
+    const x=side*3.35;
+    box(g,1.15,.48,4,x,.54,-.4,c);
+    box(g,.22,1.1,4,x+side*.51,.87,-.4,lifeWood);
+    for(let j=-1;j<2;j++)box(g,.42,.63,1.09,x+side*.32,1.03,j*1.25-.4,j?lifeStone:c,{rz:-side*.18});
+    box(g,.98,.85,.86,side*2.48,.65,-2.69,lifeWood);
+    box(g,.52,.69,.52,side*2.48,1.42,-2.69,lifeGold);
+  }
+  box(g,3,.23,1.2,0,.92,-1.92,lifeWood);
+  for(const x of [-1.28,1.28])box(g,.17,.8,1,x,.52,-1.92,lifeWood);
+  if(k==="desk"){
+    box(g,1.35,.06,.94,0,1.08,-1.92,0xffedbc);
+    for(let i=0;i<4;i++)box(g,.61,.12,.75,1,1.1+i*.12,-2,i%2?c:lifeGold);
+  }else if(k==="diwan"){
+    box(g,3.7,1.7,.14,0,2.4,-3.55,c);
+    for(let i=-1;i<=1;i++)box(g,.66,.66,.16,i,2.4,-3.45,lifeGold,{rz:.785});
+  }else for(let i=-2;i<=2;i++)box(g,.28,i?.27:.68,.28,i*.52,i?1.18:1.38,-1.95,i?0xf8ebce:lifeGold);
+}
+function houseLife(){
+  lifePanel("دارك", "الأثاث محفوظ مع البيت · الحديقة على هذا الجهاز",[
+    opt("ادخل المجلس","السجاد والجدران والفوانيس والترقيات","ادخل",goHomeLive),
+    opt("حديقتي","ازرع واسقِ واحصد","اعتنِ",gardenLife),
+    ...Object.keys(PRESET_NAMES).map(k=>opt(PRESET_NAMES[k],"معاينة فورية في مجلسك",homeStyle.preset===k?"✓":"رتّب",()=>{
+      goHomeLive();closeDialog();homeStyle.preset=k;
+      Object.entries(homePresets).forEach(([id,g])=>g.visible=id===k);
+      state.homeEdited=true;eraAction("decorate");checkQuests();autoSave(true);toast(PRESET_NAMES[k]);
+    }))
+  ]);
+}
+const beds=[0,1,2].map(i=>{
+  const g=lifeGroup(-26+i*1.25,19);
+  box(g,1.13,.45,1,0,.24,0,lifeWood);box(g,.98,.09,.86,0,.48,0,0x543d31);
+  const plant=lifeGroup(0,0,g);box(plant,.15,1,.15,0,.98,0,0x307040);
+  for(let j=-1;j<=1;j++)box(plant,.46,.42,.46,j*.27,1.39-Math.abs(j)*.22,0,j?0x669536:[0xf69a89,lifeGold,0xe4edfb][i]);
+  return plant;
+});
+function gardenLife(){
+  lifePanel("حديقة الدار","ثلاثة أحواض جنوب المجلس · ينضج النبات بعد دقيقة من الري",beds.map((g,i)=>{
+    const t=life.garden[i],left=t>1?Math.max(0,Math.ceil((t-Date.now())/1000)):0;
+    return opt(["ورد","ليمون","ياسمين"][i],!t?"تربة جاهزة":t===1?"يحتاج إلى الماء":left?left+" ثانية":"جاهز للحصاد",!t?"ازرع":t===1?"اسقِ":left?"تحديث":"احصد",()=>{
+      if(!t)life.garden[i]=1;else if(t===1)life.garden[i]=Date.now()+60000;
+      else if(!left){life.garden[i]=0;life.stock[0]=(life.stock[0]||0)+25;unlockLife("بستاني أثر");}
+      persistLife();gardenLife();
+    });
+  }).concat(opt("الأحواض","شاهد نمو النباتات عند الدار","دلّني",()=>lifeGuide("الحديقة",-24.75,19))));
+}
+extraInteracts.push({x:-24.75,z:19,r:3,label:"اعتنِ بالحديقة",fn:gardenLife});
+/* Cooperative progress only comes from the authenticated RPC.
+   Keep device practice entirely separate, including its honor board. */
+let lifeBoard=null,lifeBusy=false;
+const messageLife=["أنرت الحيّ","ما أجمل حديقتك","سعدت بزيارتك","أحببت تصميم بيتك"],giftLife=["وردة شامية","فانوس نحاسي","غصن زيتون"];
+async function boardLife(action="read",target="",choice=0){
+  if(!atharSession?.accessToken||playMode==="offline"||lifeBusy)return false;
+  lifeBusy=true;
+  try{
+    const r=await atharRestJson("rpc/athar_life",{method:"POST",session:true,body:{act:action,dest:target,pick:choice},timeout:4500});
+    if(!r?.totals)return false;
+    lifeBoard=r;return true;
+  }finally{lifeBusy=false;}
+}
+function lifeTotals(){return lifeBoard?.totals||life.total;}
+function completionLife(){return goals.reduce((s,g,i)=>s+Math.min(1,(lifeTotals()[i]||0)/g),0)/3;}
+async function projectLife(refresh=false){
+  if(refresh&&atharSession?.accessToken&&!lifeBusy){
+    lifePanel("بيت الحكمة","جارٍ التحقق من سجل القرية…",[]);
+    await boardLife();
+    if(!panelOverlay.classList.contains("open")||document.getElementById("panelTitle").textContent!=="بيت الحكمة")return;
+  }
+  const complete=completionLife()>=1;
+  lifePanel("بيت الحكمة", (lifeBoard?"مشروع القرية · تُنشر مساهمتك باسم بيتك":"تدريب محلي فقط · السجل الجماعي غير متاح حاليًا")+"\n"+Math.floor(completionLife()*100)+"٪ · "+(complete?"افتتحت القاعة": "اجمع الحطب أو استخرج الحديد للحجر أو اقرأ لنسخ مخطوطة"),[
+    ...goals.map((goal,i)=>{
+      const have=lifeTotals()[i]||0,n=Math.min(lots[i],life.stock[i]||0,goal-have);
+      return opt(lifeGoods[i]+" · "+have+"/"+goal,"معك "+(life.stock[i]||0),have>=goal?"✓":n?"ساهم بـ "+n:"اجمع",async()=>{
+        if(lifeBusy||have>=goal)return;
+        if(n<lots[i])return guideOrder(["wood","iron","book"][i]);
+        if(lifeBoard){
+          const old=lifeBoard;
+          if(!(await boardLife("build","",i))||lifeBoard.amount!==n){toast("لم تُخصم مواد · تحقق من الحد اليومي والاتصال");return projectLife();}
+          if(old===lifeBoard)return;
+        }else life.total[i]=have+n;
+        life.stock[i]-=n;persistLife();sQuest();projectLife();
+      });
+    }),
+    opt("لوحة المساهمين",lifeBoard?.builders.join(" · ")||(life.total.some(Boolean)&&!lifeBoard?"أنت · تدريب محلي":"لا توجد مساهمات بعد"),"تحديث",()=>projectLife(true)),
+    opt("ساحة البناء","شاهد تطوّر البناء بجوار المرفأ","دلّني",()=>lifeGuide("بيت الحكمة",14,68)),
+    ...(complete?[opt("قاعة النسّاخ","مكافأة اكتمال البناء","افتح",()=>{unlockLife("حارس الحكمة");lifePanel("قاعة النسّاخ","تحدي القاعة · أي هذه الأدوات يحتاجها الناسخ للكتابة؟",["أسطرلاب","محبرة","ميزان"].map((v,i)=>opt(v,"","اختر",()=>{if(i!==1)return toast("حاول مجددًا");unlockLife("صاحب المحبرة");museumLife();})));})]:[])
+  ]);
+}
+function neighborsLife(){
+  const list=realVillageHouses.slice().sort((a,b)=>Number(life.friends.includes(b.username))-Number(life.friends.includes(a.username)));
+  lifePanel("أهل القرية",liveStatus()+" · الأصدقاء مفضلة خاصة على الجهاز",[
+    opt("رفاق الطريق","ظهور اختياري بمُعرّف مؤقت","اضبط",liveConsent),
+    ...Array.from(livePeers.values(),(v,i)=>opt("رفيق "+(i+1),Math.round(v.body.group.position.distanceTo(pPos))+" م · موقع مؤقت","دلّني",()=>lifeGuide("رفيق "+(i+1),v.p.x,v.p.z,3,v.p.zone))),
+    opt("غرفة الأصدقاء","أنشئ غرفة أو انضم برمز","دخول",openFriendsMenu),
+    opt("صورة جماعية","صوّر الموجودين حولك","التقط",()=>lifeShot("أهل القرية")),
+    opt("أجمل بيت هذا الأسبوع",lifeBoard?.leaders.join(" · ")||"التصويت يحتاج سجل القرية المتصل","تحديث",async()=>{if(!await boardLife())toast("سجل القرية غير متاح");if(document.getElementById("panelTitle").textContent==="أهل القرية")neighborsLife();}),
+    ...list.map(h=>opt("@"+h.username,h.districtLabel||"من القرية",life.friends.includes(h.username)?"★":"زيارة",()=>guestLife(h)))
+  ]);
+}
+function guestLife(h){
+  const u=h.username,f=life.friends.includes(u),mine=h.own||u===linkedHouseUsername;
+  function send(act,i){return async()=>{
+    if(!await boardLife(act,u,i))return toast("لم يُرسل · يلزم حساب مرتبط وسجل متصل، ومشاركة واحدة من كل نوع حسب المدة");
+    toast("تم تسجيل المشاركة");guestLife(h);
+  };}
+  lifePanel("@"+u,"التوقيع والتصويت والهدية تظهر باسم بيتك. الهدية رمزية.",[
+    opt("باب البيت","اتبع ضوء الدليل","دلّني",()=>lifeGuide("@"+u,h.doorX+h.outX*2.6,h.doorZ+h.outZ*2.6)),
+    opt("سجل الضيوف والهدايا",lifeBoard?.notes.filter(v=>v.dest===u).map(v=>"@"+v.who+" · "+(v.kind==="gift"?giftLife:messageLife)[v.pick]).join("\n")||"اعرض آخر المشاركات","تحديث",async()=>{if(!await boardLife("read",u))toast("السجل غير متاح");if(document.getElementById("panelTitle").textContent==="@"+u)guestLife(h);}),
+    ...mine?[]:[
+      opt("قائمة الأصدقاء","خاص على جهازك",f?"إزالة":"أضف",()=>{life.friends=f?life.friends.filter(k=>k!==u):life.friends.concat(u);persistLife();guestLife(h);}),
+      opt("أجمل بيت","صوت واحد في الأسبوع","صوّت",send("vote",0)),
+      ...messageLife.map((m,i)=>opt(m,"رسالة في سجل الضيوف","وقّع",send("note",i))),
+      ...giftLife.map((m,i)=>opt(m,"تذكار للبيت","أهدِ",send("gift",i))),
+      opt("هدية عبر رابط","اخترها وشاركها من عصر الحضارات","افتح",()=>{autoSave(true);location.href="./#/play/world/era/gift-"+encodeURIComponent(u);})
+    ],opt("كل البيوت","العودة إلى الجيران","←",neighborsLife)
+  ]);
+}
+const buildStages=[0,1,2,3].map(()=>lifeGroup(14,64));
+box(buildStages[0],8,.4,6,0,.22,0,lifeStone);
+for(let x of [-3.4,-1.45,1.45,3.4]){
+  box(buildStages[1],.55,4,.55,x,2.38,2.5,lifeStone);
+  box(buildStages[1],.77,.26,.77,x,4.3,2.5,lifeGold);
+}
+box(buildStages[2],7.4,4,.5,0,2.35,-2.5,lifeWood);
+for(const x of [-3.5,3.5])box(buildStages[2],.46,4,5,x,2.35,0,lifeStone);
+box(buildStages[3],8,.5,6,0,4.68,0,0x186957);
+const domeLife=new THREE.Mesh(new THREE.SphereGeometry(2.17,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x248078));
+domeLife.position.y=4.92;buildStages[3].add(domeLife);
+box(buildStages[3],.17,.86,.17,0,7.19,0,lifeGold);
+extraInteracts.push({x:14,z:68,r:4,label:"بيت الحكمة",fn:()=>projectLife(true)});
+function lifeMap(rect,spot,label,near){
+  if(near(rideBoat.group.position.x,rideBoat.group.position.z)&&!boating)label(rideBoat.group.position.x,rideBoat.group.position.z,"المركب");
+  if(near(14,64)){rect(10,61,8,6,"#b37a40");rect(10.5,61.5,7,5,"#ebc588");rect(10.5,61.5,7*completionLife(),5,"#267363");label(14,64,"بيت الحكمة · "+Math.floor(completionLife()*100)+"٪");}
+  beds.forEach((_,i)=>spot(-26+i*1.25,19,.54,life.garden[i]?"#448055":"#875438"));
+  trail.forEach(([n,x,z],i)=>{if(near(x,z)&&(i!==3||life.finds.length>=3)){if(i===3)spot(x,z,5,"#d2ae70");spot(x,z,.85,"#ae7034");label(x,z,n);}});
+  if(insideHouse&&insideHouse===separatePlayerHouse()){
+    const n=Object.keys(PRESET_NAMES).indexOf(homeStyle.preset);
+    const c=["#16574a","#85532c","#608a43","#942e41","#195952","#254579"][n];
+    for(const x of [-1.4,1.4])for(let j=-1;j<=1;j++)rect(-22.88+x,13.68+j,.75,.7,c);
+    rect(-22.95,13.18,.86,1.62,"#865936");
+    if(n===4)rect(-22.84,13.41,.63,1.1,"#fff8dd");
+    else for(let j=-1;j<=1;j++)spot(-22.5,14+j*.48,.16,n===5?"#fcfbdd":"#ffd873");
+    label(-22.5,11.4,PRESET_NAMES[homeStyle.preset]);
+  }
+}
+for(let i=0;i<4;i++){
+  const x=-43+i*2.6;
+  box(scene,.86,2+i*.63,.86,x,1+i*.315,-75,lifeStone);
+  box(scene,1.19,.35,1.19,x,2+i*.63,-75,lifeWood);
+}
+const isle=lifeGroup(-30,116);
+const beach=new THREE.Mesh(new THREE.CylinderGeometry(4,6,.9,24),mat(0xe5ca89));isle.add(beach);
+box(isle,1.8,1,.96,0,1,0,lifeWood);box(isle,1.95,.26,1.1,0,1.6,0,lifeGold);
+const previousLife=extraUpdate;
+let lifeClock=0;
+extraUpdate=function(dt){
+  previousLife(dt);
+  if(!state.started)return;
+  lifeAmbient(dt);
+  if(lifeBoard&&playMode!=="offline"&&!lifeBusy&&elapsed>=lifeNextSync&&Math.hypot(pPos.x-14,pPos.z-64)<32){
+    lifeNextSync=elapsed+30;boardLife();
+  }
+  const village=currentZoneId()==="village";
+  if(orbitLife&&!prefs.reduceMotion&&pVel.x*pVel.x+pVel.z*pVel.z<.1&&elapsed-lastCamDrag>2&&!mapOpen)camYaw+=dt*.21;
+  if(!prefs.reduceMotion)cloakMesh.rotation.x=.055*Math.min(1,Math.hypot(pVel.x,pVel.z)/5)*Math.sin(elapsed*8);
+  lifeClock-=dt;
+  if(lifeClock<=0){
+    lifeClock=.35;
+    const limit=Math.min(gfxSettings.fogFar,scene.fog?.far||190)+28;
+    for(const [m,b,house] of lifeChunks){
+      const dx=b.center.x-pPos.x,dz=b.center.z-pPos.z;
+      m.visible=(!house||!basicsMode)&&dx*dx+dz*dz<(limit+b.radius)**2;
+    }
+    const pct=completionLife();
+    buildStages.forEach((g,i)=>g.visible=village&&Math.hypot(pPos.x-14,pPos.z-64)<95&&pct>=[0,.25,.6,1][i]);
+    isle.visible=village&&life.finds.length>=3;
+    beds.forEach((g,i)=>{const n=life.garden[i];g.visible=!!n&&village;g.scale.y=n===1?.48:n>Date.now()?.73:1;});
+  }
+};
+ridePace=[0,1,2].includes(life.pace)?life.pace:1;
+lifeTitle=life.title||"";refreshAtharPlayerLabel();
+if(atharSession?.accessToken&&playMode!=="offline")boardLife();
+let lifeNextSync=0;
+
+/* Shared lightweight environmental details. */
+const wingLife=[],smokeLife=[],glintsLife=[];
+for(let i=0;i<6;i++){
+  const g=lifeGroup();
+  const wings=[-1,1].map(s=>box(g,.19,.04,.26,.1*s,0,0,i%2?lifeGold:0x78d3ea,{noShadow:true}));
+  wingLife.push({g,wings});
+}
+for(const h of realVillageHouses.slice(0,6)){
+  const g=lifeGroup(h.x,h.z);g.position.y=h.h||5;
+  box(g,.56,1.42,.55,0,.67,0,lifeWood);
+  const m=new THREE.MeshBasicMaterial({color:0xc4b796,transparent:true,opacity:.22,depthWrite:false});
+  for(let i=0;i<3;i++)smokeLife.push([g,box(g,.4,.42,.42,0,1.6,0,m,{noShadow:true}),i]);
+}
+const shineLife=new THREE.MeshBasicMaterial({color:0xffdfa3,transparent:true,opacity:.5,depthWrite:false});
+for(let i=0;i<15;i++)glintsLife.push(box(lifeGroup(-80,6),.68+(i%4)*.3,.02,.105,(i%3-1)*1.2,.19,i*1.17-7,shineLife,{noShadow:true}));
+function lifeAmbient(dt){
+  const on=currentZoneId()==="village"&&!insideHouse&&!prefs.reduceMotion;
+  const t=elapsed,wind=.11+.22*weatherAmt;
+  if(scene.userData.grassWind)scene.userData.grassWind.value=on?Math.sin(t*1.9)*wind:0;
+  wingLife.forEach(({g,wings},i)=>{
+    const x=-24+Math.cos(t*.85+i*2)*2,z=19+Math.sin(t*.7+i*2)*2;
+    g.visible=on&&weatherAmt<.55&&dnT<.55&&Math.hypot(pPos.x-x,pPos.z-z)<26;
+    if(!g.visible)return;
+    g.position.set(x,1.44+.48*Math.sin(t*1.8+i),z);g.rotation.y=t*.8+i;
+    wings[0].rotation.z=Math.sin(t*17+i)*.92;wings[1].rotation.z=-wings[0].rotation.z;
+  });
+  smokeLife.forEach(([g,p,i])=>{
+    g.visible=on&&!basicsMode&&Math.hypot(pPos.x-g.position.x,pPos.z-g.position.z)<38;
+    if(!g.visible)return;
+    const a=(t*.29+i/3)%1;p.position.set(a*(.5+wind*3),1.45+2*a,Math.sin(t+i)*.12);p.scale.setScalar(Math.sin(a*Math.PI)*1.34);
+  });
+  shineLife.opacity=.24+dnT*.27;
+  glintsLife.forEach((p,i)=>{p.visible=on&&Math.abs(pPos.x+80)<40;if(p.visible)p.scale.x=.64+.54*Math.sin(t*1.9+i);});
 }
 
 finalizeStatic();
