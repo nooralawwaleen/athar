@@ -4127,10 +4127,16 @@
       dn0.mood = villagePrayerMood();
       return dn0;
     }
-    return { mode: villageDnMode, phase: "day", daylight: 1, night: 0,
+    // Respect light controls even while the optional 3D module is offline.
+    var hour = new Date().getHours();
+    var phase = villageDnMode === "auto"
+      ? (hour < 6 || hour >= 19 ? "night" : hour >= 17 ? "sunset" : "day")
+      : villageDnMode;
+    var dark = phase === "night" ? 1 : phase === "sunset" ? 0.46 : 0;
+    return { mode: villageDnMode, phase: phase, daylight: 1 - dark, night: dark,
       mood: villagePrayerMood(),
       skyTop: "#c9a86a", skyMid: "#e8b96a", skyHorizon: "#f0b35e",
-      fog: "#e8a856", starOpacity: 0, sunT: 0.5, moonT: 0.5,
+      fog: "#e8a856", starOpacity: dark, sunT: 0.5, moonT: 0.5,
       sunElevation: 1, moonElevation: 0 };
   }
   function refreshVillageDayNight(force) {
@@ -5203,7 +5209,7 @@
     }
     var from = { x: villageCam.x, y: villageCam.y, scale: villageCam.scale };
     var to = { x: x, y: y, scale: scale || Math.max(villageCam.scale, 1.05) };
-    var start = null, dur = 950;
+    var start = null, dur = villageReducedMotion ? 1 : 950;
     if (villageAnim) cancelAnimationFrame(villageAnim);
     function step(ts) {
       if (!start) start = ts;
@@ -8732,6 +8738,11 @@
       e.preventDefault();
 claimVillageHouse($("#villageClaimInput").value);
     };
+    var plaza = $("#vhPlaza");
+    if (plaza) plaza.onclick = function () {
+      closeVillageSheet();
+      flyVillageTo(VILLAGE.center.x, VILLAGE.center.y, Math.min(.46, $("#villageCanvas").clientWidth / 1750));
+    };
     var zi = $("#villageZoomIn"), zo = $("#villageZoomOut"), zc = $("#villageCenter");
     if (zi) zi.onclick = function () {
       if (village3D && village3D.isReady()) village3D.zoomBy(1.45);
@@ -9476,6 +9487,7 @@ claimVillageHouse($("#villageClaimInput").value);
     ctx.translate(cw / 2, ch / 2);
     ctx.scale(villageCam.scale, villageCam.scale);
     ctx.translate(-villageCam.x, -villageCam.y);
+    villageLabelBoxes.length = 0;
     drawDesert(ctx, tNow);
     ctx.restore();
     if (dn.mood === "fajr") {
@@ -9521,9 +9533,10 @@ claimVillageHouse($("#villageClaimInput").value);
       }
       ctx.globalAlpha = 1;
     }
+    if (villageCam.scale > .18 && !villageClipMode) return;
     var bodyT = dn.phase === "night" ? dn.moonT : dn.sunT;
     var bodyElev = dn.phase === "night" ? dn.moonElevation : dn.sunElevation;
-    var bx = cw * (0.12 + bodyT * 0.76), by = ch * (0.34 - Math.max(0.04, bodyElev) * 0.24);
+    var bx = cw * (0.18 + bodyT * 0.64), by = 34 + 24 * (1 - Math.max(0.04, bodyElev));
     if (dn.phase === "night") {
       ctx.save();
       ctx.shadowColor = "rgba(242,234,210,0.9)"; ctx.shadowBlur = 26;
@@ -9560,11 +9573,32 @@ claimVillageHouse($("#villageClaimInput").value);
   function ellipse(ctx, x, y, rx, ry) {
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   }
+  // Only filter map labels. Do not change house data, hit targets or poster rendering.
+  var villageLabelBoxes = [];
   function pill(ctx, x, y, text, font, bg, fg) {
     ctx.font = font;
     var w = ctx.measureText(text).width + 26;
     var fs = parseInt((font.match(/(\d+)px/) || [0, 20])[1], 10);
     var h = Math.max(34, fs * 1.55);
+    if (ctx.canvas.id === "villageCanvas" && !villageClipMode) {
+      var mode = ctx.canvas.dataset.labels || "smart";
+      var priority = bg === "#C79A3B";
+      if (mode === "off") return;
+      if (mode === "smart" && !priority) {
+        var z = villageCam.scale;
+        if (fs * z < 10) return;
+        var left = x - w/2, right = x + w/2, top = y - h/2, bottom = y + h/2;
+        var dx = ctx.canvas.clientWidth/(2*z), dy = ctx.canvas.clientHeight/(2*z);
+        if (left < villageCam.x-dx || right > villageCam.x+dx ||
+            top < villageCam.y-dy || bottom > villageCam.y+dy) return;
+        for (var i = 0; i < villageLabelBoxes.length; i++) {
+          var box = villageLabelBoxes[i];
+          if (box[0] < right && box[1] > left && box[2] < bottom && box[3] > top) return;
+        }
+        var gap = 4/z;
+        villageLabelBoxes.push([left-gap,right+gap,top-gap,bottom+gap]);
+      }
+    }
     ctx.fillStyle = "rgba(74,50,32,0.28)";
     rr(ctx, x - w / 2, y - h / 2 + 3, w, h, h / 2); ctx.fill();
     ctx.fillStyle = bg; rr(ctx, x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
@@ -10618,6 +10652,59 @@ claimVillageHouse($("#villageClaimInput").value);
     c.restore();
   }
 
+  // Small paved garden in the existing central plot, clear of every house.
+  function drawVillageGarden(ctx, time, nk) {
+    if (villageCam.scale < .072) return;
+    ctx.save(); ctx.translate(1200, 1010);
+    var stone = dnMix("#ffe1a4", "#9c8e90", nk);
+    var teal = dnMix("#277771", "#184754", nk);
+    var clay = dnMix("#b46940", "#45324c", nk);
+    var light = dnMix("#fff4c4", "#f3c277", nk);
+    var phase = villageReducedMotion ? 0 : time / 680;
+    function tile(x,y,w,h,r,c) {
+      ctx.fillStyle=c; rr(ctx,x,y,w,h,r); ctx.fill();
+    }
+    function oval(x,y,w,h,c) {
+      ctx.fillStyle=c; ellipse(ctx,x,y,w,h); ctx.fill();
+    }
+    tile(-275,-143,550,286,22,clay);
+    tile(-268,-136,536,272,18,stone);
+    tile(-253,-121,506,242,13,dnMix("#efbc7b","#69566a",nk));
+    if (villageCam.scale > .15) {
+      ctx.fillStyle=teal;
+      for(var u=-12;u<=12;u++){
+        ctx.fillRect(u*20-5,-132,10,7);ctx.fillRect(u*20-5,125,10,7);
+      }
+    }
+    for(var k=0;k<4;k++) {
+      var px=k%2?178:-178,py=k<2?-69:69;
+      tile(px-64,py-28,128,63,17,clay);
+      tile(px-63,py-34,126,62,17,light);
+      tile(px-56,py-28,112,50,12,teal);
+      for(var j=-2;j<=2;j++){
+        var sx=px+j*20,sy=py-3+5*Math.sin(j*4);
+        oval(sx,sy,15,14,"#315d42");oval(sx-3,sy-6,12,11,"#67904b");
+        oval(sx-5,sy-10,5,4,j%2?"#ffd57a":"#ff966c");
+      }
+    }
+    oval(5,13,105,68,"rgba(69,37,20,.2)");
+    oval(0,6,99,67,clay);oval(0,0,99,67,light);
+    oval(0,0,89,57,teal);oval(0,0,77,46,dnMix("#52bcc0","#24838f",nk));
+    for (var i=0;i<12;i++) {
+      var angle=i*Math.PI/6;
+      oval(84*Math.cos(angle),52*Math.sin(angle),4,3,light);
+    }
+    ctx.lineWidth=3;ctx.strokeStyle="rgba(207,255,248,.75)";
+    ellipse(ctx,0,0,58+4*Math.sin(phase),30+3*Math.sin(phase));ctx.stroke();
+    tile(-9,-38,18,43,4,stone);oval(0,-34,33,14,clay);
+    oval(0,-39,36,13,light);oval(0,-39,28,9,teal);
+    ctx.strokeStyle="#b5f4e9";ctx.lineWidth=4;ctx.lineCap="round";
+    for(var side=-1;side<=1;side+=2){
+      ctx.beginPath();ctx.moveTo(0,-36);ctx.quadraticCurveTo(25*side,-84+Math.sin(phase)*6,45*side,0);ctx.stroke();
+      oval(45*side,0,8,4,"#dcfff2");
+    }
+    ctx.restore();
+  }
   function drawDesert(ctx, time) {
     var sway = Math.sin(time / 1400) * 0.03;
     var dn = villageDn || refreshVillageDayNight(false), nk = dn.night;
@@ -10663,6 +10750,14 @@ claimVillageHouse($("#villageClaimInput").value);
     ctx.moveTo(60, 1010); ctx.lineTo(2340, 1010);
     ctx.moveTo(VILLAGE.center.x, 120); ctx.lineTo(VILLAGE.center.x, 1600);
     ctx.stroke();
+    if (villageCam.scale >= .12) {
+      ctx.save();
+      ctx.strokeStyle = dnMix("#f5cf92", "#6b617d", nk);
+      ctx.lineWidth = 48; ctx.stroke();
+      ctx.strokeStyle = "rgba(117,73,38,.17)";
+      ctx.lineWidth = 48; ctx.setLineDash([3,34]); ctx.stroke();
+      ctx.restore();
+    }
     ctx.lineWidth = 72; // wider dirt streets
     VILLAGE.districts.forEach(function (d) {
       ctx.beginPath();
@@ -10678,6 +10773,7 @@ claimVillageHouse($("#villageClaimInput").value);
     // square plaza
     ctx.fillStyle = dnMix("#d98e3f", "#453a63", nk);
     ctx.fillRect(1200 - 275, 1010 - 143, 550, 286);
+    drawVillageGarden(ctx, time, nk);
     // plaza lamps at the square's corners/edges: globes by day,
     // warm halos at night
     var lampPts = [[-260, -128], [0, -143], [260, -128], [275, 0],
@@ -10695,12 +10791,9 @@ claimVillageHouse($("#villageClaimInput").value);
       ctx.beginPath(); ctx.arc(lx, ly - 52, 9, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-    ctx.strokeStyle = "rgba(169,111,53,0.7)"; ctx.lineWidth = 4;
-    ctx.strokeRect(1200 - 275, 1010 - 143, 550, 286);
-    ctx.strokeRect(1200 - 160, 1010 - 90, 320, 180);
-    ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 1010, 44, 26); ctx.fill();
-    ctx.fillStyle = "rgba(255,249,234,0.85)";
-    ctx.beginPath(); ctx.arc(1200, 988, 7 + Math.sin(time / 300) * 1.6, 0, Math.PI * 2); ctx.fill();
+    if (villageCam.scale < .072) {
+      ctx.fillStyle = "#1F6B5E"; ellipse(ctx, 1200, 1010, 70, 50); ctx.fill();
+    }
     // scattered rocks / tufts / flowers (deterministic)
     var r3 = seededRand(99);
     for (var j = 0; j < 130; j++) {
