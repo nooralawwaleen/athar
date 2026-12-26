@@ -41,22 +41,25 @@ const line=(...cells)=>'<div class="aw-line">'+cells.join('')+'</div>';
 const card=(title,body)=>`<article><h3>${title}</h3>${body}</article>`;
 const sub=text=>'<p>'+text+'</p>';
 const night=()=>weather==='auto'?new Date().getHours()<6||new Date().getHours()>=18:weather==='night';
-const scene=(mode,city=0)=>window.AtharScene(mode,{city,night:night(),rain,wall:s.wall,floor:s.floor,owned:s.items,garden:s.palms});
-const tabs=[['district','الحارة'],['map','الخريطة'],['room','بيتي'],['games','الألعاب'],['episodes','الحلقات'],['passport','جوازي'],['rewards','المكافآت']];
+const scene=(mode,city=0,extra={})=>window.AtharScene(mode,{...extra,city,night:night(),rain,wall:s.wall,floor:s.floor,owned:s.items,garden:s.palms});
+const tabs=[['era','عصر الحضارات'],['district','الحارة'],['map','الخريطة'],['room','بيتي'],['games','الألعاب'],['episodes','الحلقات'],['passport','جوازي'],['rewards','المكافآت']];
+const era=window.createAtharEra({root,base,route,act,exit,grid,line,card,sub,esc,scene,cities,adv,done,calendar,games,
+ state:()=>s,sync,store,render,stampCount,won,message:t=>notice=t});
 function district(){
- return `<div class="aw-stage">${scene('market')}${route('shop','السوق','aw-hot shop')}${route('archive','المكتبة','aw-hot archive')}${route('room','البيت','aw-hot house')}${s.wins.hidden?'':act('hidden','<span aria-label="نجمة السوق" data-symbol="✦"></span>','aw-hot secret')}</div>`+
+ const population=window.AtharEraBridge.population();
+ return era.banner()+`<div class="aw-stage">${scene('market',0,{population})}${route('shop','السوق','aw-hot shop')}${route('archive','المكتبة','aw-hot archive')}${route('room','البيت','aw-hot house')}${s.wins.hidden?'':act('hidden','<span aria-label="نجمة السوق" data-symbol="✦"></span>','aw-hot secret')}</div>`+
  line(act('weather','الوقت · '+({auto:'تلقائي',day:'نهار',night:'ليل'})[weather]),act('rain',rain?'أوقف المطر':'شغّل المطر'),exit('village','القرية'))+
- card('أهل الحارة',grid(...tasks.map(([id,n,t,to,test])=>s.wins[id]?route(to,n+' ✓<small>'+t+'</small>'):test()?act('task:'+id,n+' · استلم ١٥ درهمًا','gold'):route(to,n+'<small>'+t+'</small>'))))+
+ (population?sub('عمران السوق يتّسع مع عدد البيوت · '+population+' بيتًا في خريطة الجهاز'):'')+card('أهل الحارة',grid(...tasks.map(([id,n,t,to,test])=>s.wins[id]?route(to,n+' ✓<small>'+t+'</small>'):test()?act('task:'+id,n+' · استلم ١٥ درهمًا','gold'):route(to,n+'<small>'+t+'</small>'))))+
  grid(route('map','سافر إلى مدينة','primary'),route('rewards','صندوق اليوم','gold'),route('episodes','حلقات نور الأولين'),route('garden','حديقة النخيل'));
 }
 function market(){
- return scene('market')+sub('المشتريات دائمة لهذا الجهاز. تقدر تخفي القطعة وتعرضها مجددًا من بيتك.')+grid(...shop.map(([id,name,cost,rarity])=>
+ return scene('market',0,{population:window.AtharEraBridge.population()})+sub('المشتريات دائمة لهذا الجهاز. تقدر تخفي القطعة وتعرضها مجددًا من بيتك.')+grid(...shop.map(([id,name,cost,rarity])=>
  s.items[id]!=null?route('room',name+' ✓<small>في بيتك</small>'):act('buy:'+id,name+'<small>'+rarity+' · '+cost+' درهم</small>','',s.balance<cost)))+
  line(route('room','ادخل البيت','primary'),route('rewards','اجمع دراهم'),route('district','ارجع للحارة'));
 }
 function room(){
  const books=(window.ATHAR_DATA?.books||[]).filter(b=>read('athar').bookProgress?.[b.id]==='done');
- return scene('room')+line(route('shop','سوق الأثاث','gold'),route('garden','حديقتي'),exit('my-house','تطوّر البيت'))+
+ return scene('room')+line(route('era/gallery','معرضي'),route('shop','سوق الأثاث','gold'),route('garden','حديقتي'),exit('my-house','تطوّر البيت'))+
  card('رتّب مجلسك',grid(...shop.filter(([id])=>s.items[id]!=null).map(([id,n])=>act('place:'+id,(s.items[id]?'إخفاء ':'عرض ')+n)),route('shop','＋ أضف قطعة')))+
  card('رفّ الكتب المكتملة · '+books.length,line(...books.map(b=>exit('library/'+b.id,esc(b.title))),exit('library','مكتبتي')))+
  card('خزانة إنجازاتي',sub(ranks[rank()]+' · '+stampCount()+' ختمًا · '+won()+' ألعاب مكتملة')+line(route('passport','اعرض الجواز'),route('rewards','مقتنياتي')));
@@ -179,7 +182,7 @@ function game(i){
  return card(games[i]+(i<2?' · '+(step+1)+'/3':''),body+line(act('again','ابدأ من جديد'),route('games','كل الألعاب')));
 }
 function finish(i){
- run.finish=true;s.week[i]=true;
+ run.finish=true;s.week[i]=true;era.record('game'+i,'فوز · '+games[i]);
  if(!gain('game'+i,15))notice='سجّلنا إكمال اللعبة لهذا الأسبوع. دراهم اللعبة لأول فوز فقط.';
  const season=Math.floor(calendar().week/4);
  if(i===[4,3,5,2][season%4]&&s.seasonClaim!==season){
@@ -217,9 +220,10 @@ function content(){
  case 'passport':return passport();
  case 'episodes':return card('نور الأولين · من الحلقة إلى المغامرة',sub('لكل قصة اختبار ومغامرة. رمز ✓ يعني أنك حصلت على ختمها.')+grid(...adv.map((a,k)=>route('episode/'+k,(done(k)?'✓ ':'')+esc(a.titleAr.split(':')[0])+'<small>'+(a.watch?'رابط الحلقة':'رابط القناة')+'</small>'))));
  case 'episode':return episode(i);
- case 'games':return card('ست ألعاب قصيرة',sub('١٥ درهمًا عند أول فوز بكل لعبة.')+grid(...games.map((n,k)=>route('game/'+k,(s.wins['game'+k]?'✓ ':'')+n))))+line(exit('games','ساحة الألعاب الأصلية'),route('rewards','التحدّي الأسبوعي'));
+ case 'games':return line(exit('games/battle','تحدٍّ مباشر'),route('era/friends','مع الأصدقاء'))+card('ست ألعاب قصيرة',sub('١٥ درهمًا عند أول فوز بكل لعبة.')+grid(...games.map((n,k)=>route('game/'+k,(s.wins['game'+k]?'✓ ':'')+n))))+line(exit('games','ساحة الألعاب الأصلية'),route('rewards','التحدّي الأسبوعي'));
  case 'game':return game(i);
- case 'rewards':return rewards();
+ case 'era':return era.view(part);
+ case 'rewards':return era.banner()+rewards();
  default:return district();
  }
 }
@@ -240,11 +244,13 @@ function render(){
  root.querySelector('nav').scrollLeft=offset;
  clearTimeout(render.timer);if(!failed)render.timer=setTimeout(()=>{const node=$('#aw .aw-toast');if(node)node.hidden=true;},3000);
  notice='';
+ era.mounted(page,part);
 }
 root.onclick=async e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
  sync();
  const [op,k]=b.dataset.do.split(':'),n=Number(k),i=Number(part),{date,week}=calendar();
+ if(op==='era'){await era.press(b.dataset.do.split(':').slice(1),b);return;}
  const item=shop.find(([id])=>id===k);
  switch(op){
  case 'weather':weather=({auto:'night',night:'day',day:'auto'})[weather];break;
@@ -256,12 +262,12 @@ root.onclick=async e=>{
  case 'task':if(tasks.find(t=>t[0]===k)?.[4]())gain(k,15);break;
  case 'buy':
    if(item&&s.items[k]==null&&s.balance>=item[2]){
-     s.balance-=item[2];s.items[k]=true;if(k==='wall'||k==='floor')s[k]=true;
+     s.balance-=item[2];s.items[k]=true;era.record('decor','اقتناء '+item[1]);if(k==='wall'||k==='floor')s[k]=true;
      notice='وضعت '+item[1]+' في بيتك';store();
    }break;
  case 'place':if(item&&s.items[k]!=null){s.items[k]=!s.items[k];if(k==='wall'||k==='floor')s[k]=s.items[k];store();}break;
  case 'plant':
-   if(s.palms<3){if(s.palms&&s.balance<5)notice='تحتاج خمسة دراهم. جرّب صندوق اليوم.';else{if(s.palms)s.balance-=5;s.palms++;store();}}break;
+   if(s.palms<3){if(s.palms&&s.balance<5)notice='تحتاج خمسة دراهم. جرّب صندوق اليوم.';else{if(s.palms)s.balance-=5;s.palms++;era.record('plant','غرس نخلة');store();}}break;
  case 'quiz':
    run.pass=adv[i].steps.find(t=>t.type==='choice').answer===n;
    if(!run.pass)notice='جرّب إجابة ثانية';break;
@@ -279,9 +285,9 @@ const linkIn=(selector,id,txt,where='afterend')=>{
  if(!host)return;
  host.insertAdjacentHTML(where,`<a class="aw-entry" href="${base+id}" dir="rtl"><b>✦</b><span>${txt}</span><strong>←</strong></a>`);
 };
-linkIn('#home .home-hubs','district','عالم أَثَر · سافر واجمع الأختام');
+linkIn('#home .home-hubs','era','عصر الحضارات · اختر مهنتك وابدأ رحلتك');
 linkIn('#play > .sub','district','ادخل عالم أَثَر');
-linkIn('#village .village-simple-head','district','حارة السوق · البيوت والمهمات','beforeend');
+linkIn('#village .village-simple-head','era','عصر الحضارات · مهنتي وأصدقائي','beforeend');
 linkIn('#atlas > h2','map','خريطة الرحلات');
 linkIn('#games > h2','games','ألعاب عالم أَثَر');
 linkIn('#profileCard','passport','جواز سفري');
@@ -299,10 +305,11 @@ for(const [id,d] of Object.entries(outlines)){
 }
 function openRoute(){
  const h=location.hash,active=h.startsWith(base);
+ era.enter(h);
  root.hidden=!active;$('#play').classList.toggle('aw-open',active);
  if(!active){
    const atlas=slugs.indexOf(h.slice('#/atlas/'.length));
-   if(h.startsWith('#/atlas/')&&atlas>=0&&atlas<5){sync();gain('city'+atlas,5);notice='';}
+   if(h.startsWith('#/atlas/')&&atlas>=0&&atlas<5){sync();era.record('city'+atlas,'زيارة '+cities[atlas]);gain('city'+atlas,5);notice='';}
    root.replaceChildren();
    return;
  }
@@ -310,14 +317,14 @@ function openRoute(){
  const limit=({game:games.length,episode:adv.length,city:cities.length})[page];
  if(typeof limit==='number'&&(!/^\d$/.test(part)||Number(part)>=limit))page='district';
  sync();notice='';startGame();
- if(page==='city')gain('city'+part,5);
+ if(page==='city'){era.record('city'+part,'زيارة '+cities[Number(part)]);gain('city'+part,5);}
  render();
  root.querySelector('nav .primary')?.scrollIntoView({block:'nearest',inline:'center'});
  window.scrollTo({top:0,behavior:'instant'});
 }
 addEventListener('hashchange',openRoute);
 addEventListener('pageshow',e=>{if(e.persisted)openRoute();});
-addEventListener('storage',e=>{if(e.key===key&&!root.hidden){sync();render();}});
+addEventListener('storage',e=>{if(e.key===key&&!root.hidden){sync();if(!era.recording())render();}});
 openRoute();
 $('#awLoad')?.remove();
 })();

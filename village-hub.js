@@ -67,7 +67,7 @@ function fly(id){
  if($('#villageTour')?.getAttribute('aria-pressed')==='true')$('#villageTour').click();
  if($('#avExploreSheet')?.classList.contains('av-open'))$('#avExploreBtn').click();
  document.body.classList.remove('av-search-open');
- current=id;center();target.n.click();say(target.title);
+ current=id;center();target.n.click();say(target.title);window.AtharEra?.visit(id);
  if(tab==='places')showList();return true;
 }
 const norm=s=>s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064b-\u065fـ]/g,'').trim();
@@ -119,6 +119,12 @@ function drawTrails(){
  panel.append(el('small','',t('يُحفظ ترتيب المحطات المفتوحة على هذا الجهاز.','Stops opened are saved on this device.')));
 }
 function settings(){
+ const sky=el('div','vh-options');
+ for(const [mode,ar,english] of [['clear','صافٍ','Clear'],['rain','مطر','Rain'],['mist','ضباب','Mist'],['auto','متغيّر','Auto']]){
+   const b=btn(t(ar,english),()=>{window.AtharEra?.weather(mode);draw();});
+   b.setAttribute('aria-pressed',(map.dataset.sky||'clear')===mode);sky.append(b);
+ }
+ panel.append(el('strong','',t('الطقس','Weather')),sky);
  const modes=el('div','vh-options'),light=el('div','vh-options'),tools=el('div','vh-options');
  for(const [key,ar,eng] of [['smart','تلقائي','Smart'],['all','الكل','All'],['off','إخفاء','Hide']]){
   const b=btn(t(ar,eng),()=>{labels=key;canvas.dataset.labels=labels;save();draw();});
@@ -139,6 +145,7 @@ function settings(){
  panel.append(el('strong','',t('إضاءة القرية','Village light')),light,el('strong','',t('تسميات الخريطة الثنائية','2D map labels')),modes,tools);
 }
 function drawNature(){
+ const hunt=el('a','cv-hunt',t('لغز الكنز اليومي','Daily treasure'));hunt.href='#/play/world/era/hunt';panel.append(hunt);
  const list=el('div','vh-nature');
  for(const [id,ar,eng,art] of [
   ['river','جسر النهر','River bridge','<path fill="#258883" d="M0 36h100v28H0z"/><path stroke="#76482b" stroke-width="7" fill="none" d="M0 46Q50 9 100 46"/><path stroke="#fff1be" d="M18 49h21m9 7h33"/>'],
@@ -148,7 +155,7 @@ function drawNature(){
    const title=t(ar,eng),b=btn(title,()=>{
      const evt=new CustomEvent('athar:landscape',{detail:id,cancelable:true});
      if(document.dispatchEvent(evt)){say(t('الخريطة قيد التحميل، حاول مجددًا','Map loading, try again'));return;}
-     document.body.classList.remove('av-search-open');center();say(title);
+     document.body.classList.remove('av-search-open');center();say(title);window.AtharEra?.visit(id);
      for(const c of list.children)c.setAttribute('aria-pressed',c===b);
    },null,'vh-stop');
    const artbox=el('span','vh-art');
