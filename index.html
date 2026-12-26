@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="athar-tidy.css">
 <link rel="stylesheet" href="compass.css">
 <link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="village-hub.css">
 <script defer src="village-design.js"></script>
 <script>try{if(localStorage.getItem("athar-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 </head>
@@ -227,6 +228,11 @@
     </dialog>
   </div>
   <div class="village-map-wrap" id="villageMapWrap">
+    <div class="vh-zoom">
+      <button type="button" id="villageZoomIn" aria-label="تكبير / Zoom in">+</button>
+      <button type="button" id="villageZoomOut" aria-label="تصغير / Zoom out">−</button>
+      <button type="button" id="vhPlaza" aria-label="الساحة / Plaza">⌖</button>
+    </div>
     <canvas id="villageCanvas" aria-label="خريطة قرية أَثَر التفاعلية"></canvas>
     <div id="village3d" class="village-3d hidden" aria-hidden="false"></div>
     <div id="village3dLoading" class="village-3d-loading hidden" role="status"></div>
@@ -271,7 +277,7 @@
   <div id="villageSearchMsg" role="status"></div>
   <p class="muted village-hint" data-i18n="village_hint">اسحب بإصبع واحد لتحريك الخريطة، ولفّ بإصبعين لتدويرها، واسحب بإصبعين لفوق وتحت لتغيير الزاوية، وباعد بين إصبعيك للتكبير</p>
 
-  <details class="card village-acc village-claim-card" id="villageClaimAcc" open>
+  <details class="card village-acc village-claim-card" id="villageClaimAcc">
     <summary><span id="villageClaimTitle" data-i18n="village_claim_h">🏠 ابنِ بيتي</span><span class="village-acc-chev" aria-hidden="true">▾</span></summary>
     <div class="village-acc-body">
       <div id="villageClaimOwned" class="hidden"></div>
@@ -437,6 +443,7 @@
 <script defer src="compass.js"></script>
 <script defer src="world-art.js"></script>
 <script defer src="world.js"></script>
+<script defer src="village-hub.js"></script>
 <script src="app-gate.js"></script>
 <script src="characters-c.js"></script>
 </body>
