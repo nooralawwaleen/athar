@@ -84,15 +84,31 @@ function passport(){
 }
 async function picture(share){
  const c=document.createElement('canvas');c.width=1080;c.height=1920;
- const g=c.getContext('2d'),gold='#edc37a';
- g.fillStyle='#0b3836';g.fillRect(0,0,c.width,c.height);g.strokeStyle=gold;g.lineWidth=4;
- [42,60].forEach(n=>g.strokeRect(n,n,1080-n*2,1920-n*2));
- function label(t,x,y,size,color=gold,max=870){g.font='bold '+size+'px Tajawal, sans-serif';g.direction='rtl';g.textAlign='center';g.fillStyle=color;g.fillText(t,x,y,max);}
- label('✦',540,230,128);label('جواز أَثَر',540,380,104);label(s.name||'رحّالة أَثَر',540,505,64,'#fff6dc');label(ranks[rank()]+'   ·   '+stampCount()+' ختمًا',540,598,42);
- cities.forEach((n,i)=>{const x=248+i%3*292,y=820+Math.floor(i/3)*300,ink=s.wins['city'+i]?gold:'#72958b';g.strokeStyle=ink;g.beginPath();g.arc(x,y,125,0,Math.PI*2);g.stroke();label(symbols[i],x,y,80,ink);label(n,x,y+65,35,ink,200);});
- label('أختام المغامرات',540,1360,48);
- adv.forEach((a,i)=>label((done(i)?'✓ ':'○ ')+a.titleAr.split(':')[0],245+i%3*295,1460+Math.floor(i/3)*84,32,done(i)?gold:'#93aea7',260));
- label('@nooralawwaleen',540,1780,40,'#fff6dc');
+ const {c:g,label,seal,rule,signature,gold,cream,soft}=AtharStoryArt.studio(c,'ink');
+ label('أَثَر   ·   نور الأولين',220,42,gold);
+ label('جواز الرحّالة',368,122,cream,860,540,true);
+ label(s.name||'رحّالة أَثَر',502,64,gold);
+ label(ranks[rank()]+'   ·   '+stampCount()+' من '+(cities.length+adv.length)+' ختمًا',594,42,soft);
+ rule(674,22,375);
+ cities.forEach((n,i)=>{
+   const x=832-i%3*292,y=862+Math.floor(i/3)*282,active=s.wins['city'+i];
+   const ink=active?gold:'#a5b9cc';
+   g.save();g.translate(x,y);
+   g.beginPath();g.arc(0,0,120,0,Math.PI*2);
+   g.fillStyle=active?'#a572374a':'#0611264d';g.fill();
+   g.strokeStyle=ink;g.lineWidth=3;g.stroke();
+   g.setLineDash(active?[3,7]:[12,10]);g.beginPath();g.arc(0,0,108,0,Math.PI*2);g.stroke();
+   g.restore();
+   if(active)seal(x,y-33,44,gold);
+   else label(symbols[i],y-33,51,ink,120,x);
+   label(n,y+42,36,active?cream:ink,194,x);
+ });
+ label('أختام المغامرات',1360,58,gold,840,540,true);
+ adv.forEach((a,i)=>{
+   const x=827-i%3*286,y=1456+Math.floor(i/3)*76;
+   label((done(i)?'✓  ':'○  ')+a.titleAr.split(':')[0],y,34,done(i)?gold:'#bfcede',258,x);
+ });
+ signature(1740);
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
  const file=new File([blob],'athar-passport.png',{type:'image/png'});
  if(share&&navigator.canShare?.({files:[file]})){

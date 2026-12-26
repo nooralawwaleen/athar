@@ -45,3 +45,14 @@ html.ase-zoom-1{font-size:112.5%}html.ase-zoom-2{font-size:125%}
 html.ase-zoom-3{font-size:137.5%}
 @media (prefers-reduced-motion:reduce){.ase-panel *,.ase-banner *{transition:none!important;animation:none!important}}
 @media (max-width:430px){.ase-panel{padding:12px;margin:10px}.ase-row{gap:8px}}
+.ase-dialog{box-sizing:border-box;width:min(94vw,440px);max-height:94dvh;overflow:auto;text-align:center}
+.ase-dialog h3,.ase-dialog p{margin:4px auto}
+.ase-dialog .ase-preview{width:min(72vw,29vh,300px);border:0;box-shadow:0 9px 24px #071e242e}
+.ase-dialog .ase-row,.ase-themes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ase-themes{grid-template-columns:repeat(3,1fr)}
+.ase-dialog button{min-width:0;min-height:44px;padding:6px;border-radius:12px;font:700 14px Tajawal,sans-serif;background:#f7f0df;color:#113f3b;border:1px solid #b8955944;cursor:pointer}
+.ase-dialog [data-save],.ase-dialog [data-share]{background:#103d39;color:#fff0c8}
+.ase-themes button::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#0d4743;margin-inline-end:6px;border:1px solid #937446}
+.ase-themes [data-theme=ink]::before{background:#192b4b}
+.ase-themes [data-theme=sand]::before{background:#fcf3da}
+.ase-themes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #a27331;background:#ffe9b6}

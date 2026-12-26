@@ -36,17 +36,39 @@ function house(stage){
 }
 function poster(d){
  const earned=badges.filter((_,i)=>d.medals?.[i]===true);
+ const gold='#f4d191', light=d.blue?'#293f64':'#14514b', dark=d.blue?'#08152c':'#061e24';
+ const stage=pick(d.stage,10),name=clean(d.name)||'رحّالة أَثَر';
+ const mark=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/50})" stroke="${gold}" stroke-width="2" fill="none">
+ ${Array.from({length:8},(_,i)=>`<path transform="rotate(${45*i})" d="M0 -50L13 -22L0 -9L-13 -22Z"/>`).join('')}</g>`;
+ const nameSize=Math.min(86,Math.floor(840/Math.max(1,Array.from(name).length)*1.45));
+ const nameWidth=Array.from(name).length>15?' textLength="804" lengthAdjust="spacingAndGlyphs"':'';
+ const scores=[['نقطة',pick(d.xp,99999999)],['مدن',pick(d.cities,6)],['كتب',pick(d.books,9999)]];
+ const horizon=!d.stats&&!earned.length;
+ const scene=`${horizon?`<g fill="${gold}"><path d="M550 1040a83 83 0 1 0 72 112 73 73 0 0 1-72-112Z"/>${mark(682,1072,23)+mark(365,1160,13)+mark(418,1035,18)}</g>`:''}<g fill="${light}" stroke="${gold}" stroke-width="3" opacity=".65">
+ <path d="M62 1556v-155h96v-96l46-82 46 82v96h86v155M1018 1556v-155h-96v-96l-46-82-46 82v96h-86v155"/>
+ <path d="M280 1556v-116h62q0-95 94-95v211M800 1556v-116h-62q0-95-94-95v211"/>
+ <path d="M400 1556v-130q0-76 140-138 140 62 140 138v130M477 1556v-88q0-42 63-77 63 35 63 77v88"/>
+ </g>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
- <rect width="1080" height="1920" fill="${d.blue?'#172d4a':'#0c3c39'}"/>
- <g fill="none" stroke="#dabb7a" stroke-width="5"><rect x="42" y="42" width="996" height="1836" rx="65"/><rect x="60" y="60" width="960" height="1800" rx="55"/>
- <path d="M180 730V492Q180 310 540 196Q900 310 900 492V730" opacity=".45"/></g>
- ${text(540,165,'أَثَر',86,'#efc77c')}<g transform="translate(327 270) scale(2.13)">${avatar(d).replace('<svg ','<svg width="200" height="200" ')}</g>
- ${text(540,790,clean(d.name)||'رحّالة أَثَر',75)}
- ${text(540,883,roles[pick(d.rank,4)]+'  ·  المستوى '+pick(d.lv,10),50,'#efc77c')}
- ${d.stats?text(540,1015,pick(d.xp,99999999)+' نقطة   ·   '+pick(d.cities,6)+' مدن   ·   '+pick(d.books,9999)+' كتب',43):''}
- ${earned.length?text(540,1130,earned.slice(0,3).join('  ·  '),49,'#efc77c')+text(540,1202,earned.slice(3).join('  ·  '),49,'#efc77c'):''}
- ${pick(d.stage,10)?'<g transform="translate(288 1250) scale(1.8)">'+house(d.stage).replace('<svg ','<svg width="280" height="142" ')+'</g>'+text(540,1590,'بيتي  ·  المرحلة '+d.stage,46):'<g fill="#185751" stroke="#ddb975" stroke-width="4"><path d="M115 1560V1460H218V1400H300V1460H370V1560ZM710 1560V1460H780V1400H862V1460H965V1560Z"/><path d="M350 1560V1420Q350 1330 540 1245Q730 1330 730 1420V1560Z"/><path d="M470 1560V1460Q470 1350 540 1350T610 1460V1560Z" fill="#0b3436"/></g>'+text(540,1480,'✦',80,'#eecd87')}
- ${text(540,1755,'نور الأولين',50,'#efc77c')+text(540,1820,'@nooralawwaleen',34)}</svg>`;
+ <defs><radialGradient id="storySky" cx=".5" cy=".32" r=".71"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>
+ <rect width="1080" height="1920" fill="url(#storySky)"/>
+ <g fill="none" stroke="${gold}" stroke-width="2" opacity=".7">
+ <path d="M136 58H944Q944 136 1022 136V1784Q944 1784 944 1862H136Q136 1784 58 1784V136Q136 136 136 58Z"/>
+ <path d="M215 726V572Q215 393 540 266Q865 393 865 572V726M197 726V572Q197 389 540 246Q883 389 883 572V726"/>
+ <path d="M129 727H305M775 727H951M230 946H850M200 1594H486M594 1594H880"/></g>
+ ${mark(62,62,39)+mark(1018,62,39)+mark(62,1858,39)+mark(1018,1858,39)+mark(540,1594,29)}
+ ${text(540,193,'هويّتي في أَثَر',63,gold)}
+ <g transform="translate(334 331) scale(2.06)">${avatar(d).replace('<svg ','<svg width="200" height="200" ')}</g>
+ <text x="540" y="826" direction="rtl" text-anchor="middle" font-size="${nameSize}" font-weight="bold" font-family="Tajawal,Arial,sans-serif" fill="#fff4da"${nameWidth}>${esc(name)}</text>
+ ${text(540,905,roles[pick(d.rank,4)]+'   ·   المستوى '+pick(d.lv,10),48,gold)}
+ ${d.stats?scores.map(([caption,n],i)=>text(810-270*i,1044,n,62,gold,238)+text(810-270*i,1107,caption,39)).join(''):''}
+ ${earned.length?earned.slice(0,6).map((badge,i)=>{
+ const row=Math.floor(i/3),count=Math.min(3,earned.length-row*3),x=540+((count-1)/2-i%3)*282,y=(d.stats?1196:1050)+row*82;
+ return mark(x+104,y-14,20)+text(x-20,y,badge,39,gold,204);
+ }).join(''):''}
+ ${stage?(horizon?mark(540,1126,95):'')+'<g transform="translate(344 1310) scale(1.4)">'+house(stage).replace('<svg ','<svg width="280" height="142" ')+'</g>'+text(540,1554,'بيتي  ·  المرحلة '+stage,38):scene}
+ ${text(540,1688,'نور الأولين',51,gold)}
+ <text x="540" y="1756" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="37" fill="#ffe8c1">@nooralawwaleen</text></svg>`;
 }
 if($('#sharedCard')){
  const show=()=>{
@@ -99,6 +121,7 @@ function options(){
 function shareUI(){
  return section('مشاركة هويتي',`<p>تظهر الشخصية واللقب والمستوى. اختر ما تضيفه إلى الصورة والرابط.</p>
  ${[['name','الاسم الظاهر'],['stats','النقاط والمدن والكتب'],['medals','الأوسمة'],['stage','رسم البيت ومرحلته']].map(([k,v])=>`<label><input type="checkbox" id="id-${k}"> ${v}</label>`).join('')}
+ <div id="idStorySample" role="img" aria-label="معاينة بطاقة الستوري" style="max-width:min(235px,28vh);margin:16px auto"></div>
  <p>كل من يملك الرابط يقدر يشوف هذه النسخة. ما تتحدث تلقائيًا ولا يمكن سحب النسخ المرسلة.</p>
  <div class="id-actions">${button('copy','نسخ الرابط')+button('png','حفظ ستوري')+button('send','مشاركة الصورة')}</div>
  <output id="idOut" role="status"></output>`);
@@ -140,15 +163,25 @@ function render(){
  <div class="id-actions">${button('edit','تخصيص الشخصية',editing)+button('share','مشاركة هويتي',sharing)}</div></div>
  <nav aria-label="أقسام هويتي">${titles.map((n,i)=>button('tab-'+i,n,tab===i)).join('')}</nav>
  ${failed?'<p>تعذّر حفظ التخصيص على الجهاز.</p>':''}${body()}`;
+ const sample=$('#idStorySample');
+ if(sample){
+   const refresh=()=>{sample.innerHTML=poster(shareData());sample.firstChild.style.cssText="display:block;width:100%;height:auto;border-radius:15px";};
+   ui.querySelectorAll('input[type=checkbox][id^="id-"]').forEach(el=>el.addEventListener('change',refresh));
+   refresh();
+ }
  if(tab===2)d.renderHouse($('#identity canvas'));
  if(typed!=null&&$('#idAlias'))$('#idAlias').value=typed;
 }
-async function share(op){
+function shareData(){
  const check=k=>$('#id-'+k).checked;
  const card={...profile,name:check('name')?profile.name:'رحّالة أَثَر'};
  if(check('stats'))Object.assign(card,{stats:true,xp:d.xp,books:stats.books,cities:stats.cities});
  if(check('medals'))card.medals=medals;
  if(check('stage'))card.stage=d.stage;
+ return card;
+}
+async function share(op){
+ const card=shareData();
  const out=$('#idOut');
  if(op==='copy'){
   const url=new URL('card.html',location.href);url.hash=encodeURIComponent(JSON.stringify(card));
