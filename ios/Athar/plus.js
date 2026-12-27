@@ -83,7 +83,7 @@ function search(q){
 const groupIds=[1,0,2].map((k,n)=>db.meta.map((x,i)=>i&&x[k]===db.meta[i-1][k]?-1:i).filter(i=>i>=0&& (n!==2||(db.meta[i][2]-1)%4===0)))
 function libraryBook(){
  const labels=t(['السور','الأجزاء','الصفحات','الأحزاب'],['Surahs','Juz','Pages','Hizb'])
- return header(t('القرآن الكريم','Quran'),null,t('بحث في السور والآيات','Search surahs and verses'))+list(row(jump(savedId()),icon('mark'),address(savedId()),t('متابعة','Read')))+chips(labels,'tab',tab)+(tab===2?'<div class="flex"><input id="page" type="number" min="1" max="604" placeholder="1 – 604">'+btn('goPage',t('انتقال','Go'))+'</div>':'')+(tab?list(groupIds[tab-1].map((i,j)=>row(jump(i),j+1,address(i),labels[tab])).join('')):'<input id="find" type="search" placeholder="'+t('ابحث باسم السورة أو بكلمات الآية','Surah or Arabic verse')+'"><div class="list" id="results">'+suras()+'</div>')
+ return header(t('القرآن الكريم','Quran'),null,t('بحث في السور والآيات','Search surahs and verses'))+paperLink()+list(row(jump(savedId()),icon('mark'),address(savedId()),t('متابعة','Read')))+chips(labels,'tab',tab)+(tab===2?'<div class="flex"><input id="page" type="number" min="1" max="604" placeholder="1 – 604">'+btn('goPage',t('انتقال','Go'))+'</div>':'')+(tab?list(groupIds[tab-1].map((i,j)=>row(tab===2?'folio '+(j+1):jump(i),j+1,address(i),labels[tab])).join('')):'<input id="find" type="search" placeholder="'+t('ابحث باسم السورة أو بكلمات الآية','Surah or Arabic verse')+'"><div class="list" id="results">'+suras()+'</div>')
 }
 function verseView(){
  const s=quran[idx]
@@ -193,10 +193,9 @@ function claims(){return header(t('تحقّق من الروايات','Story chec
 function extraActions(a,n,b){
  if(a==='hide'){state.hideTranslation=!state.hideTranslation;save();render(true);return true}
  if(a==='resetBead'){if(!b.dataset.sure){b.textContent=t('تأكيد؟','Confirm?');b.dataset.sure=1;return true}state.bead=0;save();render();return true}
- if(a==='goPage'){let p=+$('#page').value;if(p>0&&p<=604&&Number.isInteger(p)){[idx,verse]=pos(groupIds[1][p-1]);screenId='read';render()}return true}
+ if(a==='goPage'){let p=+$('#page').value;if(p>0&&p<=604&&Number.isInteger(p)){openPaper(p)}return true}
  return false
 }
 const originalSettings=settings
 Object.assign(views,{claims,home:dashboard,more,plans,prayer:prayerPage,month,tools,qibla,profile,library,hadith,duas,book:libraryBook,read:verseView,meaning:()=>header(title(10),'more')+box(t('افتح أي سورة واختر التفسير أو English.','Open a surah and select Tafsir or English.'))+btn(jump(savedId()),address(savedId()),'primary'),audio:readings,loop:readings,saved,khatm,self:selfPage,styles,review,games,garden,quiet,art,guide,atlas,settings:()=>originalSettings()+option('large',t('تكبير الواجهة','Larger interface'),[t('عادي','Normal'),t('كبير','Large')],state.large||0)+btn('plans',t('الباقات','Plans'),'primary')})
-render()
 if(!trial)window.webkit.messageHandlers.atharStore.postMessage(-1)
