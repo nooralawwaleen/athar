@@ -1,0 +1,47 @@
+body{max-width:1180px;padding-inline:max(env(safe-area-inset-left),16px) max(env(safe-area-inset-right),16px)}
+main{max-width:720px;margin:auto;min-width:0}
+h1{font-weight:750}header h1{font-size:29px}
+nav{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:color-mix(in srgb,var(--card) 94%,transparent);max-width:none;width:100%}
+.strip,.chips{display:flex;align-items:center;gap:4px;padding:5px;background:var(--card);border-radius:18px;margin:12px 0;border:1px solid var(--line)}
+.strip button,.chips button{flex:1;font-size:14px;text-align:center;padding:7px 1px}
+.chips{position:sticky;top:env(safe-area-inset-top);z-index:2}
+.strip small{font-variant-numeric:tabular-nums}
+.hero .art{width:44%;max-height:105%;object-fit:contain;object-position:left bottom;animation:rise .6s ease-out}
+.hero{min-height:220px}.hero h1{margin:6px 0}
+:root[data-phase=night] .hero{background:linear-gradient(135deg,#0a213a,#14515c)}
+:root[data-phase=dawn] .hero{background:linear-gradient(125deg,#b67a51,#28465b 65%)}
+:root[data-phase=dusk] .hero{background:linear-gradient(130deg,#a46049,#462844 65%)}
+@keyframes rise{from{opacity:.4;transform:translateY(10px)}}
+.grid{margin:14px 0}.tile{align-content:center;min-height:108px}
+.grid .tile{grid-template-columns:auto 1fr;align-items:center;column-gap:9px;padding:11px;font-size:15px}
+.grid .tile small{grid-column:1/-1}.tile small:empty{display:none}
+.tile .badge{margin:0;width:39px;height:39px}
+.dashboard .verse{font-size:21px;line-height:1.9;margin:9px 0}
+.catalog,.table{background:var(--card);border-radius:20px;overflow:auto}
+.plans article p{line-height:2;padding:6px 0}.chosen{border:2px solid var(--accent)}
+.dial{width:220px;height:220px;border-radius:50%;border:5px double var(--gold);margin:24px auto;position:relative;background:var(--mint)}
+.dial span{display:grid;position:absolute;inset:10px;place-items:center}.dial svg{width:92px;height:92px;color:var(--accent)}
+textarea{background:var(--card);color:var(--ink);font:inherit;width:100%;padding:12px;border-radius:14px;min-height:128px}
+.actions{display:flex;gap:10px;justify-content:space-between;color:var(--accent)}
+audio,#poster{width:100%}#poster{max-width:380px;display:block;margin:auto;border-radius:20px}
+.table .row{min-width:370px}.table small{text-align:center}
+summary{cursor:pointer;padding:10px;line-height:1.8}
+.verse,article,.row{overflow-wrap:anywhere}
+.orchard{font-size:32px}.peace{min-height:62vh;display:grid;align-content:center;padding:14px;border-radius:30px;background:linear-gradient(40deg,#0b253d,#265d51)}
+.large body,.large .row{font-size:20px}.large small{font-size:16px}
+:root[data-style="1"]{--tint:#25658b}:root[data-style="2"]{--tint:#624780}:root[data-style="3"]{--tint:#865034}:root[data-style="4"]{--tint:#973e64}:root[data-style="5"]{--tint:#586128}
+:root:not([data-style="0"]) .hero,:root:not([data-style="0"]) .primary,:root:not([data-style="0"]) .on{background:linear-gradient(120deg,#112c36,var(--tint));color:white}
+.on small{color:inherit}
+@media(min-width:740px){
+body{padding:calc(26px + env(safe-area-inset-top)) 32px calc(120px + env(safe-area-inset-bottom))}
+:root:is([data-page=home],[data-page=prayer],[data-page=more],[data-page=plans]) main{max-width:none}
+.dashboard,.catalog,.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dashboard>section{min-width:0}.grid{margin-top:0}.dashboard article:first-child{margin-top:0}
+.catalog{gap:0}.catalog .row{border-bottom:1px solid var(--line)}.hero{min-height:275px;padding:32px 22px}
+nav{width:680px;bottom:max(15px,env(safe-area-inset-bottom));border-radius:28px;padding:10px;box-shadow:0 4px 30px #001b2326}
+.plans{grid-template-columns:repeat(3,1fr)}.tile{min-height:122px}
+}
+@media(max-width:374px){.grid .tile{display:flex;flex-direction:column}.strip small,.chips button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(min-width:740px){body{padding-bottom:calc(132px + env(safe-area-inset-bottom))}.dashboard .verse{font-size:24px}.dashboard .tile{font-size:17px}}
+.chips{top:0}.row small{white-space:normal}

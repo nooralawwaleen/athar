@@ -18,8 +18,8 @@ jobs:
       - run: bash ios/build.sh
         if: hashFiles('ios/build.sh') != ''
       - uses: actions/upload-artifact@v4
-        if: hashFiles('Athar.ipa') != ''
+        if: hashFiles('Athar-1.0.ipa') != ''
         with:
           name: Athar-unsigned
-          path: Athar.ipa
+          path: Athar-1.0.ipa
           if-no-files-found: error

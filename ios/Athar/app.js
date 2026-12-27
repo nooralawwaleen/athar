@@ -35,7 +35,7 @@ function refresh(){
   const out=computePrayerTimes({...city,...c,tzOffset:(c.hour-12)*60+c.minute,method:method==='auto'?({'Asia/Dubai':'uae','Asia/Riyadh':'ummalqura','Africa/Cairo':'egyptian'}[city.tz]||'mwl'):method,madhab:state.asr?'hanafi':'shafi',hijriMonth:parts(mid,city.tz,'islamic-umalqura').month})
   return ['fajr','sunrise','dhuhr','asr','maghrib','isha'].map((k,i)=>({i,m:out[k]+1440*delta,name:t(['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'])[i]}))
  }
- times=schedule(0)
+ getTimes=schedule;times=schedule(0)
  next=times.find(x=>x.i!==1&&x.m>minutes)||schedule(1)[0]
  folder=minutes<900?0:1
  if(state.day!==day){state.day=day;state.counts={};save()}
@@ -81,26 +81,27 @@ function group(){
 }
 function counter(){return header(t('المسبحة','Tasbih'),'home')+'<section class="center"><h2>'+t('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','Glory and praise be to Allah')+'</h2>'+btn('add',state.bead||0,'counter')+'<p>'+t('اضغط على الدائرة للتسبيح','Tap the circle to count')+'</p>'+btn('minus',t('تراجع','Undo'))+btn('zero',t('تصفير','Reset'))+'</section>'}
 function settings(){
- return header(t('الإعدادات','Settings'))+option('city',t('المدينة','City'),cities.map(label),state.city||0)+option('method',t('طريقة الحساب','Calculation'),[t('تلقائي حسب المدينة','By city'),t('الإمارات','UAE'),t('أم القرى','Umm al-Qura'),t('رابطة العالم الإسلامي','MWL'),t('المصرية','Egyptian'),t('كراتشي','Karachi')],state.method||0)+option('asr',t('العصر','Asr'),[t('ظل واحد','Standard'),t('ظلّان · حنفي','Hanafi')],state.asr||0)+option('theme',t('المظهر','Appearance'),[t('حسب الجهاز','System'),t('نهاري','Light'),t('ليلي','Dark')],state.theme||0)+option('size',t('حجم خط القراءة','Reading size'),[t('عادي','Normal'),t('كبير','Large'),t('كبير جدًا','Extra large')],state.size||0)+option('en','اللغة · Language',['العربية','English'],state.en||0)+'<article><b>أَثَر · 0.1</b><p class="sub">'+t('النص القرآني من AlQuran Cloud بالخط العثماني. الأذكار من مكتبة أثر، والمصدر أسفل كل ذكر. إعداداتك وعلامة القراءة تبقى على جهازك.','Quran text from AlQuran Cloud (Uthmani). Adhkar from Athar with individual sources. Preferences and bookmark stay on this device.')+'</p></article>'
+ return header(t('الإعدادات','Settings'),'more')+option('city',t('المدينة','City'),cities.map(label),state.city||0)+option('method',t('طريقة الحساب','Calculation'),[t('تلقائي حسب المدينة','By city'),t('الإمارات','UAE'),t('أم القرى','Umm al-Qura'),t('رابطة العالم الإسلامي','MWL'),t('المصرية','Egyptian'),t('كراتشي','Karachi')],state.method||0)+option('asr',t('العصر','Asr'),[t('ظل واحد','Standard'),t('ظلّان · حنفي','Hanafi')],state.asr||0)+option('theme',t('المظهر','Appearance'),[t('حسب الجهاز','System'),t('نهاري','Light'),t('ليلي','Dark')],state.theme||0)+option('size',t('حجم خط القراءة','Reading size'),[t('عادي','Normal'),t('كبير','Large'),t('كبير جدًا','Extra large')],state.size||0)+option('en','اللغة · Language',['العربية','English'],state.en||0)+'<article><b>أَثَر · 1.0</b><p class="sub">'+t('النص القرآني من AlQuran Cloud بالخط العثماني والتفسير الميسّر وترجمة بيكثال. الأربعون النووية من Hadith API. الأذكار من مكتبة أثر، والمصدر أسفل كل ذكر. إعداداتك وعلامة القراءة تبقى على جهازك.','Quran text from AlQuran Cloud (Uthmani, Muyassar & Pickthall). Nawawi via Hadith API. Adhkar from Athar with individual sources. Preferences and bookmark stay on this device.')+'</p></article>'
 }
 const views={home,book,heart,prayer,settings,read,group,counter}
 function render(keep=false){
  let y=scrollY
+ if(player){player.pause();player=null}
  refresh()
  let doc=document.documentElement
  doc.lang=t('ar','en');doc.dir=t('rtl','ltr')
  doc.classList.toggle('dark',state.theme===2||(!state.theme&&matchMedia('(prefers-color-scheme:dark)').matches))
  doc.style.setProperty('--size',[25,30,36][state.size||0]+'px')
  $('main').innerHTML=views[screenId]()
- const active=({group:'heart',read:'book',counter:'home'})[screenId]||screenId
- $('nav').innerHTML=['home','book','heart','prayer','settings'].map((k,i)=>btn(k,icon(k)+t(['اليوم','القرآن','الأذكار','الصلاة','الإعدادات'],['Today','Quran','Adhkar','Prayer','Settings'])[i],k===active?'on':'')).join('')
+ decorate(doc);draw();const active=activePage()
+ $('nav').innerHTML=['home','book','prayer','heart','more'].map((k,i)=>btn(k,icon(k)+t(['اليوم','القرآن','الصلاة','الأذكار','المزيد'],['Today','Quran','Prayer','Adhkar','More'])[i],k===active?'on':'')).join('')
  window.scrollTo(0,keep?y:0)
- if(!keep&&screenId==='read'&&verse)$('#v'+verse).scrollIntoView()
+ if(!keep&&screenId==='read'&&verse)$('#v'+verse)?.scrollIntoView()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  const [a,n,v]=b.dataset.a.split(' ')
- if(views[a]){screenId=a;idx=+n||0;verse=+v||0;render();return}
+ if(handle(a,n,v,b))return; if(views[a]){screenId=a;idx=+n||0;verse=+v||0;render();return}
  if(a==='pin'){state.sura=idx;state.verse=+n}
  if(a==='count'||a==='undo'){
   refresh()
@@ -111,9 +112,8 @@ document.addEventListener('click',e=>{
  if(a==='zero'){if(!b.dataset.sure){b.textContent=t('تأكيد التصفير؟','Confirm reset?');b.dataset.sure=1;return}state.bead=0}
  save();render(true)
 })
-document.addEventListener('input',e=>{if(e.target.id==='find')$('#results').innerHTML=suras(e.target.value)})
+document.addEventListener('input',e=>{if(e.target.id==='find')search(e.target.value)})
 document.addEventListener('change',e=>{if(e.target.dataset.k){state[e.target.dataset.k]=+e.target.value;save();render(true)}})
-function update(){if(['home','prayer'].includes(screenId))render(true)}
-setInterval(update,15000);document.addEventListener('visibilitychange',update)
+function update(){if(['home','prayer'].includes(screenId)&&minutes!==currentMinute())render(true)}
+setInterval(()=>tick(),1000);document.addEventListener('visibilitychange',update)
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>render(true))
-render()
