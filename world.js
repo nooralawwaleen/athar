@@ -280,10 +280,17 @@ root.onclick=async e=>{
  const focus=[...root.querySelectorAll('[data-do]')].find(x=>x.dataset.do===b.dataset.do&&!x.disabled);
  focus?.focus({preventScroll:true});
 };
+const entryLabels=['Age of Civilizations · Choose a career','Explore Athar','My career and friends','Travel map','World games','My passport'];
+const entries=[];
+function localizeEntries(){
+ const en=document.documentElement.lang==='en';
+ entries.forEach((entry,i)=>{if(!entry)return;const [a,txt]=entry;a.dir=en?'ltr':'rtl';a.querySelector('.aw-caption').textContent=en?entryLabels[i]:txt;a.querySelector('strong').textContent=en?'→':'←';});
+}
 const linkIn=(selector,id,txt,where='afterend')=>{
  const host=$(selector);
- if(!host)return;
- host.insertAdjacentHTML(where,`<a class="aw-entry" href="${base+id}" dir="rtl"><b>✦</b><span>${txt}</span><strong>←</strong></a>`);
+ if(!host){entries.push(null);return;}
+ host.insertAdjacentHTML(where,`<a class="aw-entry" href="${base+id}" dir="rtl"><b>✦</b><span class="aw-caption">${txt}</span><strong>←</strong></a>`);
+ entries.push([where==="beforeend"?host.lastElementChild:host.nextElementSibling,txt]);
 };
 linkIn('#home .home-hubs','era','عصر الحضارات · اختر مهنتك وابدأ رحلتك');
 linkIn('#play > .sub','district','ادخل عالم أَثَر');
@@ -291,6 +298,8 @@ linkIn('#village .village-simple-head','era','عصر الحضارات · مهن�
 linkIn('#atlas > h2','map','خريطة الرحلات');
 linkIn('#games > h2','games','ألعاب عالم أَثَر');
 linkIn('#profileCard','passport','جواز سفري');
+localizeEntries();
+new MutationObserver(localizeEntries).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 // Small pen-and-ink vignettes leave the existing translated titles intact.
 const outlines={
  learn:'M7 15Q27 8 42 20Q56 8 77 15V59Q57 53 42 64Q26 53 7 59ZM42 20V64M15 25L32 28M15 35L32 38M52 28L68 24M52 38L68 34',
