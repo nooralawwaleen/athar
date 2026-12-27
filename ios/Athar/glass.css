@@ -63,3 +63,4 @@ main>.hero .time{font-size:62px}
 :root[data-page=home] article .verse{text-align:center;direction:rtl}
 :root[data-page=home] main>.hero{background:linear-gradient(130deg,#132f345c,#04232cd6)}
 @media(min-width:740px){:root[data-page=home] article{padding:22px 18px}:root[data-page=home] .list .row{min-height:98px}}
+.native nav{display:none!important}.native:not([data-page=folio]) body{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
