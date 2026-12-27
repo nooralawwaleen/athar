@@ -908,6 +908,40 @@
 #walkChoice{display:flex;align-items:center;gap:10px;margin:8px auto;padding:9px 12px;border-radius:12px;border:1px solid #d9a44170;background:#113a35;color:#fff2ce;font-size:14px;line-height:1.55;cursor:pointer;text-align:start}
 #walkChoice[hidden]{display:none}
 #walkVisible{accent-color:#e9bf69;flex:none;width:20px;height:20px;margin:0}
+</style><style>
+body #startCard,#panelCard:has(.setSec){background:linear-gradient(150deg,#163e39f7,#0e292afc);border:1px solid #c6a265;box-shadow:0 18px 56px #10222466,inset 0 0 0 4px #f4d38110}
+body.nightHome #startCard{border-color:#a48c65}
+#startCard #walkChoice{margin:6px auto;max-width:340px;font-size:13px;text-align:start;box-sizing:border-box}
+#startCard #accountLine{grid-column:1/-1}
+#startCard :is(.cityBtn,.modeBtn,.mainMenu button){background:#ffffff0b;border-color:#ffe1a044;color:#fff3da}
+#startCard :is(.cityBtn.active,.modeBtn.active){background:#116052;border-color:#edc47e;box-shadow:inset 0 -3px #f4cc73}
+#startCard .mainMenu button:hover,#startCard .mainMenu button:focus-visible{background:#21766a}
+#panelCard:has(.setSec) .pHead{background:#102e2c}
+#panelCard .setRow{background:#ffffff08;border-color:#ffdf9f44}
+#panelCard .setRow .seg button.active{background:#ffd98c;color:#19332e}
+#panelCard .setRow .seg{flex-wrap:wrap}
+#panelCard .setRow .seg button{min-height:38px}
+#panelCard .setRow .switch:focus-visible{outline:3px solid #fcd68c;outline-offset:4px}
+#panelCard .prefsLinks{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:3px 0 5px}
+.prefsLinks button{border-radius:12px;min-height:38px;background:#ffffff0d;color:#ffe4a5;font:inherit;font-size:13px;cursor:pointer;padding:4px 11px;border:1px solid #edc47e66}
+#panelCard .setSec{scroll-margin-top:72px}
+#panelCard :is(.setHead,.setRow,.setTxt){min-width:0;overflow-wrap:anywhere}
+#startCard .cityRow{max-width:340px;margin:8px auto}
+html.compactStage #startCard{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);row-gap:7px;column-gap:12px}
+html.compactStage #startCard .cityRow{grid-column:2;grid-row:4;min-width:0;margin:0;max-width:none;gap:4px}
+html.compactStage #startCard .cityBtn{min-width:0;min-height:43px;padding:2px;font-size:14px}
+html.compactStage #startCard #startBtn{grid-column:2;grid-row:5;min-height:47px;max-height:64px;margin:0}
+html.compactStage #startCard #walkChoice{grid-column:1/-1;grid-row:6;max-width:none;width:100%;margin:0;padding:5px 10px;font-size:12px}
+html.compactStage #startCard #worldTypeRow{grid-column:1;grid-row:7;align-self:center}
+html.compactStage #startCard :is(#roomRow,#savesRow){grid-column:2;grid-row:7;margin:0;min-width:0}
+html.compactStage #startCard #roomCodeInput{min-width:82px;max-width:100%}
+html.compactStage #startCard .startLinks{grid-row:8}
+html.compactStage #startCard .mainMenu{grid-row:9}
+html.compactStage #startCard #startMore{grid-row:10}
+html.compactStage #startCard .keys{grid-row:11}
+html.compactStage.flatWorld #startCard:before{display:none}
+html.compactStage .mainMenu button{min-width:0;overflow-wrap:anywhere}
+html[lang=en].flatWorld #startCard:before{content:"Lightweight map mode"}
 </style></head>
 <body>
 <div id="bootLoading" role="status" aria-live="polite">
@@ -5813,7 +5847,7 @@ document.getElementById("btnDayNight").addEventListener("click",function(){
   openCalendar();
 });
 document.getElementById("btnSound").addEventListener("click",function(){
-  soundOn=!soundOn; this.textContent=soundOn?"♪":"✕"; audio(); applySoundSettings(); if(soundOn)sCoin();
+  soundOn=!soundOn; this.textContent=soundOn?"♪":"✕"; rememberDevice();audio(); applySoundSettings(); if(soundOn)sCoin();
 });
 
 var selectedStartCity="village";
@@ -7908,7 +7942,9 @@ document.getElementById("startBtn").addEventListener("click",function(){
   if(playMode==="offline"&&!activeVillageId)createVillage("قريتي الأولى",true);
   var hadSave=!!readSlot(currentSaveKey())||!!readSlot(saveKey(playerName))||
     !!(typeof accountSaveCandidate==="function"&&accountSaveCandidate());
+  const chosenWorld=worldTypeSel;
   loadSlotOrFresh();
+  worldTypeSel=chosenWorld;refreshModeUI();
   /* Identity carried from ATHAR wins over an older game save, while a name
      the player edited in the box remains editable and is kept. */
   if(typed){
@@ -10550,6 +10586,7 @@ yield; /* let the boot screen breathe between build stages */
 var gfxSettings={quality:"auto",fpsCap:0,showFps:false,fogFar:190,autoLevel:0,autoGood:0};
 var QUALITY_NAMES={auto:"تلقائي",low:"منخفض",med:"متوسط",high:"عالي",ultra:"فائق"};
 function applyQualityLevel(level,announce){
+  if(typeof prefs!=="undefined"&&prefs?.battery)level=0;
   var dpr=window.devicePixelRatio||1;
   /* Phones keep a hard ceiling even on "ultra": repeatedly reallocating a
      1536/2048 shadow map and a 1.75x drawing buffer while deferred world
@@ -10583,6 +10620,7 @@ function applyQualityLevel(level,announce){
   clouds.forEach(function(c){ c.visible=p.extras; });
   birds.forEach(function(b){ b.group.visible=p.extras; });
   if(weather.season===0)flowers.visible=p.extras;
+  if(announce&&prefs.battery){toast(L("توفير البطارية مفعّل","Battery saver is on"),L("سيُطبَّق اختيارك بعد إيقاف التوفير","Your choice takes effect when disabled"));return;}
   if(announce)toast("الجرافيك: "+QUALITY_NAMES[gfxSettings.quality],
     p.shadow?"ظلال "+arNum(p.shadow)+" · دقة ×"+pixelCap.toFixed(2):"بدون ظلال لأداء أسرع");
 }
@@ -10593,7 +10631,7 @@ function applyQuality(announce){
 var autoQualityCooldown=0, autoQualityBad=0;
 document.addEventListener("visibilitychange",function(){lastFrameMs=0;fpsFrames=0;fpsTime=0;clock.getDelta();});
 function autoQualityTick(fps){
-  if(gfxSettings.quality!=="auto")return;
+  if(gfxSettings.quality!=="auto"||prefs.battery)return;
   /* Battery-aware and scene-safe: change at most one level, only after
      sustained evidence, with a long cooldown between changes, and never
      reallocate buffers repeatedly (the 2026-12-16 breakup lesson).
@@ -10634,16 +10672,45 @@ function openInventory(){
     " · أفضل نتيجة مسابقات: "+arNum(state.contestBest)+"/5",
     [{label:"تمام",fn:closeDialog}]);
 }
+function rememberDevice(){
+  const current={quality:gfxSettings.quality,fpsCap:gfxSettings.fpsCap,showFps:gfxSettings.showFps,
+    soundOn,ambienceOn,mix:soundSettings};
+  try{localStorage.setItem("athar-device-display",JSON.stringify(current));}
+  catch{toast(L("تعذر حفظ التفضيلات على الجهاز","Could not save device preferences"));}
+  refreshStartSettingsLabels();
+}
+function loadDevice(){
+  let d;
+  try{d=JSON.parse(localStorage.getItem("athar-device-display"));}catch{}
+  if(!d||typeof d!=="object")return;
+  if(Object.prototype.hasOwnProperty.call(QUALITY_NAMES,d.quality))gfxSettings.quality=d.quality;
+  if([0,30,60,90,120].includes(d.fpsCap))gfxSettings.fpsCap=d.fpsCap;
+  gfxSettings.showFps=d.showFps===true;
+  soundOn=d.soundOn!==false;ambienceOn=d.ambienceOn!==false;
+  for(const k of ["master","amb","sfx","ui","reverb"])if(Number.isFinite(d.mix?.[k]))soundSettings[k]=clamp(d.mix[k],0,1);
+  for(const k of ["nature","spatial","footsteps","uiOn"])if(typeof d.mix?.[k]==="boolean")soundSettings[k]=d.mix[k];
+  if(["quiet","balanced","immersive","custom"].includes(d.mix?.preset))soundSettings.preset=d.mix.preset;
+  document.getElementById("fpsChip").style.display=gfxSettings.showFps?"block":"none";
+  document.getElementById("btnSound").textContent=soundOn?"♪":"✕";
+  applySoundSettings();applyPrefs();refreshStartSettingsLabels();
+}
 function openSettings(){
+  document.getElementById("panelCard").classList.remove("life");
   audio();
   if(dialogOpen)closeDialog();
   document.getElementById("panelTitle").textContent="الإعدادات";
   document.getElementById("panelSub").textContent=
-    "تتطبق فورًا وتنحفظ تلقائيًا مع تقدمك باسمك «"+playerName+"».";
+    L("تُحفظ اختياراتك على هذا الجهاز. عند توفير البطارية نستخدم جودة منخفضة و٣٠ إطارًا.","Saved on this device. Battery saver uses low quality at 30 FPS.");
   var boxEl=document.getElementById("panelOpts"); boxEl.innerHTML="";
   function el(tag,cls,text){ var e=document.createElement(tag);
     if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
-  function section(t){ boxEl.appendChild(el("div","setSec",t)); }
+  const links=el("div","prefsLinks");
+  boxEl.appendChild(links);
+  function section(t){
+    const title=el("div","setSec",t),jump=el("button","",t);
+    jump.type="button";jump.onclick=()=>title.scrollIntoView({block:"start"});
+    links.appendChild(jump);boxEl.appendChild(title);
+  }
   function row(name,desc){
     var r=el("div","setRow"), h=el("div","setHead"), tx=el("span","setTxt");
     tx.appendChild(el("span","setName",name));
@@ -10661,6 +10728,7 @@ function openSettings(){
         s.querySelectorAll("button").forEach(function(x){ x.classList.remove("active"); });
         b.classList.add("active");
         onPick(o.value);
+        if(parent===g.row||parent===f.row||parent===presetRow.row){rememberDevice();autoSave();}
       });
       s.appendChild(b);
     });
@@ -10669,6 +10737,7 @@ function openSettings(){
   function toggle(parent,on,onFlip){
     var b=el("button","switch"+(on?" on":""));
     b.type="button"; b.setAttribute("role","switch");
+    b.setAttribute("aria-label",parent.querySelector(".setName").textContent);
     b.setAttribute("aria-checked",String(!!on));
     b.appendChild(el("span","knob"));
     b.addEventListener("click",function(){
@@ -10677,7 +10746,7 @@ function openSettings(){
       sClick();
       b.classList.toggle("on",now);
       b.setAttribute("aria-checked",String(now));
-      onFlip(now);
+      onFlip(now);rememberDevice();autoSave();
     });
     parent.appendChild(b);
   }
@@ -10694,6 +10763,8 @@ function openSettings(){
     input.addEventListener("input",function(){
       soundSettings[key]=Number(input.value)/100;
       soundSettings.preset="custom";
+      presetRow.row.querySelectorAll(".seg button").forEach((b,i)=>b.classList.toggle("active",i===3));
+      rememberDevice();
       val.textContent=input.value+"%";
       audio(); applySoundSettings();
       var now=performance.now();
@@ -10724,7 +10795,8 @@ function openSettings(){
   seg(f.row,[0,30,60,90,120].map(function(n){
     return {value:n,label:n===0?"بلا حد":arNum(n)};
   }),gfxSettings.fpsCap,function(n){
-    gfxSettings.fpsCap=n; fpsCap=n; lastFrameMs=0;
+    gfxSettings.fpsCap=n; fpsCap=prefs.battery?30:n; lastFrameMs=0;
+    if(prefs.battery){toast(L("تم الحفظ · توفير البطارية يحدّد ٣٠ إطارًا","Saved · Battery saver limits to 30 FPS"));return;}
     toast("الفريمات: "+(n===0?"بلا حد":arNum(n)+" إطار/ثانية"));
   });
   var c=row("إظهار عدّاد FPS","يظهر عدد الإطارات أعلى الشاشة");
@@ -10826,9 +10898,9 @@ function openSettings(){
     function(){ openCalendar(); });
   link("الطقس والفصول","الآن "+WEATHERS[weather.kind].name+" · "+SEASONS[weather.season],
     function(){ openWeather(); });
-  link("حقيبتي وتقدمي","موادك ومصنوعاتك وكتبك وطرودك ونتائجك",
+  if(state.started)link("حقيبتي وتقدمي","موادك ومصنوعاتك وكتبك وطرودك ونتائجك",
     function(){ closePanel(); openInventory(); });
-  link("العودة للقائمة الرئيسية",
+  if(state.started)link("العودة للقائمة الرئيسية",
     "ينحفظ تقدمك تلقائيًا وترجع لشاشة البداية لاختيار الوضع أو الشخصية",
     function(){ returnToMainMenu(); });
   boxEl.appendChild(el("div","setNote",
@@ -10844,6 +10916,7 @@ function returnToMainMenu(){
   if(typeof mapOpen!=="undefined"&&mapOpen)toggleMap(false);
   if(typeof closeCamPanel==="function")closeCamPanel();
   state.started=false;
+  liveSwitch();
   document.body.classList.remove("started");
   document.getElementById("start").style.display="";
   if(typeof dpadVec!=="undefined"){ dpadVec.x=0; dpadVec.z=0; }
@@ -11404,7 +11477,13 @@ function applySaveData(data){
   if(data.mode)setPlayMode(data.mode,data.room||"");
   villageName=data.village||villageName;
   state.invitedHouses=data.invited||{};
-  if(data.prefs){ Object.assign(prefs,data.prefs); applyPrefs(); }
+  if(data.prefs){
+    let localPrefs;
+    try{localPrefs=JSON.parse(localStorage.getItem("athar-prefs"));}catch{}
+    if(!localPrefs)Object.assign(prefs,data.prefs);
+    applyPrefs();
+  }
+  loadDevice();
   if(data.worldType)worldTypeSel=data.worldType;
   rebuildBlocks(data.blocks||[]);
   refreshHomeCrafts();
@@ -12391,14 +12470,9 @@ function applyPrefs(){
   document.documentElement.style.setProperty("--ctlScale",prefs.ctlScale);
   document.body.classList.toggle("swapCtl",!!prefs.swapCtl);
   document.body.classList.toggle("bigFont",!!prefs.bigFont);
-  if(prefs.battery){
-    fpsCap=30;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
-    renderer.setSize(stageW(),stageH());
-  }else{
-    fpsCap=gfxSettings.fpsCap;
-    applyQuality(false);
-  }
+  fpsCap=prefs.battery?30:gfxSettings.fpsCap;
+  lastFrameMs=0;
+  applyQuality(false);
 }
 function haptic(ms){
   if(prefs.haptics&&navigator.vibrate){
@@ -12939,7 +13013,7 @@ extraUpdate=function(dt){
 yield; /* let the boot screen breathe between build stages */
 /* ===== Remember mode/character, place search, prayer alert, night home ===== */
 var startPrefs={};
-try{ startPrefs=JSON.parse(localStorage.getItem("athar-start")||"{}"); }catch(e){}
+try{ startPrefs=JSON.parse(localStorage.getItem("athar-start")||"{}")||{}; }catch(e){}
 function saveStartPrefs(){
   try{
     localStorage.setItem("athar-start",JSON.stringify({
@@ -12957,8 +13031,7 @@ function saveStartPrefs(){
     (atharUrlIdentity.photo||atharUrlIdentity.goto==="house"||
      atharUrlIdentity.goto==="word"||
      (atharUrlIdentity.goto&&atharUrlIdentity.goto.charAt(0)==="@"));
-  if(startPrefs.mode&&startPrefs.mode!=="public"&&!deepLink)
-    setTimeout(function(){ setPlayMode(startPrefs.mode); },60);
+  if(deepLink)worldTypeSel="full";
   var nameInput=document.getElementById("playerNameInput");
   if(nameInput&&startPrefs.name&&!nameInput.value)nameInput.value=startPrefs.name;
 })();
@@ -14752,13 +14825,13 @@ document.getElementById("startLang").addEventListener("click",function(){
 document.getElementById("startGfx").addEventListener("click",function(){
   var order=["auto","low","med","high","ultra"];
   gfxSettings.quality=order[(order.indexOf(gfxSettings.quality)+1)%order.length];
-  applyQuality(true); refreshStartSettingsLabels();
+  applyQuality(true); rememberDevice();
 });
 document.getElementById("startFps").addEventListener("click",function(){
   var order=[0,30,60,90,120];
   gfxSettings.fpsCap=order[(order.indexOf(gfxSettings.fpsCap)+1)%order.length];
-  fpsCap=gfxSettings.fpsCap; lastFrameMs=0;
-  refreshStartSettingsLabels(); audio(); sCoin();
+  fpsCap=prefs.battery?30:gfxSettings.fpsCap; lastFrameMs=0;
+  rememberDevice(); audio(); sCoin();
 });
 langObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 selectCharacter("rashid",false);
@@ -14781,7 +14854,8 @@ try{
   var lv=vlist.filter(function(v){return v.id===lastVillage;})[0]||vlist[0];
   if(lv){ activeVillageId=lv.id; villageName=lv.name; }
 }catch(e){}
-setPlayMode("public");
+loadDevice();
+setPlayMode(!atharUrlIdentity.goto&&!atharUrlIdentity.photo&&["offline","room"].includes(startPrefs.mode)?startPrefs.mode:"public");
 refreshStartStats();
 if(typeof applyAtharUrlIdentityToStart==="function")
   applyAtharUrlIdentityToStart();
@@ -17004,7 +17078,7 @@ function liveJoin(){
   presenceSend(liveTopic,"phx_join",{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false},access_token:ATHAR_SUPABASE_ANON_KEY});
 }
 function liveSwitch(){
-  const next=!liveOn||playMode==="offline"?"":"realtime:athar-preview-walk-"+(playMode==="room"?"room-"+roomCode.replace(/[^A-Z0-9]/g,"").slice(0,12):"square");
+  const next=!state.started||!liveOn||playMode==="offline"?"":"realtime:athar-preview-walk-"+(playMode==="room"?"room-"+roomCode.replace(/[^A-Z0-9]/g,"").slice(0,12):"square");
   if(next===liveTopic)return;
   if(liveTopic){liveSend({id:presenceKey,out:true});presenceSend(liveTopic,"phx_leave",{});}
   liveBus?.close();liveBus=null;livePeers.forEach((_,id)=>liveRemove(id));

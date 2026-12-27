@@ -22,14 +22,6 @@
    Import applies the same filter and only accepts athar-* keys
    with string values, after an in-page summary + confirmation.
 
-   INTEGRATION NOTE (analytics): analytics.js currently honors
-   Do Not Track only; it does not read athar-analytics-optout yet.
-   One line at its top makes the toggle fully effective:
-     if (localStorage.getItem("athar-analytics-optout")==="1") return;
-   Until then the toggle stores the choice and the UI says so
-   honestly; the counter itself is anonymous (one visit/session,
-   path + language + referrer origin, no cookies/fingerprint).
-
    Public API: window.ATHAR_SETTINGS = {open, whatsNew, exportBackup,
    applyA11y, announce, version} */
 (function () {
@@ -37,11 +29,11 @@
   if (window.__atharExtrasSettingsLoaded) return;
   window.__atharExtrasSettingsLoaded = true;
 
-  var VERSION = "2026.12.19";
+  var VERSION = "2026.12.27";
   var LS_A11Y = "athar-a11y", LS_OPTOUT = "athar-analytics-optout",
       LS_SEEN = "athar-whatsnew-seen";
   var SECRET_RE = /token|auth|session|password|secret|credential|api[-_]?key/i;
-  var KEY_RE = /^athar(-|$)/;
+  var KEY_RE = /^athar(?:-|$|\.(?:compass\.1|world\.2|life\.1\.[a-zA-Z0-9_.-]+|sky)$)/;
   var IDB_PACKS = "athar-content-packs"; /* content-pack.js DB_NAME */
   var MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 
@@ -137,6 +129,31 @@
     ".axs-danger-zone{border-color:rgba(140,43,27,.5)}",
     ".axs-danger-zone h3{color:#8C2B1B}"
   ].join("\n");
+  css += `
+.ac-bar .ac-options{width:44px;height:44px;flex:none;border-radius:14px;background:var(--ac-ink);color:var(--ac-paper)}
+.ac-bar .ac-find{min-width:0}
+.axs-page{--paper:#fffdf6;--soft:#f4edd9;--main:#103d35;--hint:#49625d;--border:#dacaac;--action:#126057;background:var(--soft);color:var(--main);padding:0 14px max(80px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+html[data-theme=dark] .axs-page{--paper:#143237;--soft:#0b2327;--main:#fff1ce;--hint:#ceded9;--border:#466360;--action:#167061}
+html.athar-a11y-contrast .axs-page{--border:currentColor}
+html[data-theme=dark].athar-a11y-contrast body{--ink:#fff;--line:#c6d7d5}
+.axs-page .axs-head{position:sticky;top:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 0 12px;background:var(--soft);margin:0}
+.axs-page :is(.axs-back,.axs-card,.axs-btn.ghost,.axs-summary){background:var(--paper);border-color:var(--border);color:var(--main)}
+.axs-page :is(h2,h3,.axs-row b,.axs-status,.axs-head h2){color:var(--main)}
+.axs-page :is(.axs-card p,.axs-row small,.axs-new li){color:var(--hint)}
+.axs-page .axs-note{background:var(--soft)}
+.axs-page .axs-row{border-color:var(--border);gap:10px;overflow-wrap:anywhere}
+.axs-page .axs-btn,.axs-page .axs-back{min-height:44px;max-width:100%;white-space:normal}
+.axs-page .axs-btn.gold,.axs-page .axs-switch input:checked+span{background:var(--action);color:white}
+.axs-page .axs-switch{display:block;cursor:pointer}
+.axs-switch input{inset:0}
+.axs-switch input:focus-visible+span{outline-offset:4px}
+.axs-page .axs-switch span{pointer-events:none}
+.axs-page .axs-btn.danger{background:#8b362d;color:white}
+.axs-page .axs-jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.axs-jump button{font:inherit;font-size:14px;padding:8px 12px;border-radius:14px;border:1px solid var(--border);color:var(--main);background:var(--paper);min-height:42px;cursor:pointer}
+.axs-page .axs-card{scroll-margin-top:calc(92px + env(safe-area-inset-top))}
+@media(max-width:430px){.ac-bar{gap:4px}.axs-row .axs-btn.ghost{padding:8px 10px;flex-shrink:0;max-width:40%}}
+`;
   var styleEl = document.createElement("style");
   styleEl.id = "axs-style"; styleEl.textContent = css;
   (document.head || document.documentElement).appendChild(styleEl);
@@ -240,13 +257,13 @@
       } catch (e) { resolve(name); }
     });
   }
-  function clearPacks() {
+  function clearPacks(clearAll) {
     var jobs = [deleteIdb(IDB_PACKS)];
     lsDel("athar-packs-meta");
     if (window.caches && caches.keys) {
       jobs.push(caches.keys().then(function (names) {
         return Promise.all(names.filter(function (n) {
-          return /athar|pack/i.test(n);
+          return clearAll ? /^athar-/i.test(n) : /^athar-content-packs-v[0-9]+$/.test(n);
         }).map(function (n) { return caches.delete(n); }));
       }).catch(function () {}));
     }
@@ -263,7 +280,8 @@
       }
       sKeys.forEach(function (k) { sessionStorage.removeItem(k); });
     } catch (e) {}
-    var jobs = [clearPacks()];
+    lsDel("athar.walk.visibility.1");
+    var jobs = [clearPacks(true)];
     if (window.indexedDB && indexedDB.databases) {
       jobs.push(indexedDB.databases().then(function (dbs) {
         return Promise.all((dbs || []).filter(function (d) {
@@ -276,7 +294,11 @@
 
   /* ================= what's new ================= */
   var WHATS_NEW = [{
-    version: VERSION, date: "2026-12-19",
+    version: VERSION, date: "2026-12-27",
+    ar:["اختصار الإعدادات بجوار البحث ومفاتيح للمظهر والظهور في القرية.","حفظ تفضيلات الصوت والرسومات على الجهاز بين الجلسات.","حذف حزم المحتوى يترك تنزيلات القرآن سليمة."],
+    en:["Settings beside search, with theme and avatar visibility controls.","Game sound and display preferences persist on this device.","Clearing content packs keeps Quran downloads."]
+  },{
+    version: "2026.12.19", date: "2026-12-19",
     ar: ["محتوى داخلي جديد: صفحات تُفتح داخل أَثَر نفسه دون مغادرة التطبيق.",
          "هوية التصميم D: كحلي وذهبي وعاجي في الصفحات الجديدة.",
          "الحفظ والتلاوة: إخفاء/إظهار الآيات، صوت القارئ، خطة حفظ وسلسلة أيام.",
@@ -326,6 +348,7 @@
     if (location.hash === "#/settings" || location.hash === "#/whats-new") {
       /* Prefer real history; fall back to the profile hub. */
       var before = location.hash;
+      if(!lastAppHash){location.replace("#/profile");return;}
       history.back();
       setTimeout(function () {
         if (location.hash === before) location.hash = "#/profile";
@@ -352,10 +375,10 @@
     body.innerHTML =
       /* ---- backup / restore ---- */
       '<div class="axs-card"><h3>' + t("💾 النسخ الاحتياطي والاستعادة", "💾 Backup & restore") + "</h3>" +
-      "<p>" + t("نزّل ملفًا فيه كل بيانات أَثَر المحلية على هذا الجهاز (" +
+      "<p>" + t("نزّل ملفًا فيه بيانات التقدّم والإعدادات المحلية (" +
         (keys.length - secretCount) + " مفتاحًا: تقدمك وإعداداتك وبيتك)، واستعده على أي جهاز. " +
         "لا تُصدَّر أبدًا مفاتيح الرموز أو الجلسات أو كلمات المرور.",
-        "Download a file with all local ATHAR data on this device (" +
+        "Download a file with local ATHAR progress and settings on this device (" +
         (keys.length - secretCount) + " keys: progress, settings, your house) and restore it anywhere. " +
         "Token, session and password keys are never exported.") + "</p>" +
       '<button type="button" class="axs-btn gold" id="axsExport">' +
@@ -406,6 +429,29 @@
         t("حذف بياناتي من هذا الجهاز", "Delete my data from this device") + "</button></div>" +
       '<p class="axs-status" id="axsDeleteStatus" role="status"></p></div>';
 
+    const quick=document.createElement("div");
+    quick.className="axs-card";
+    quick.innerHTML="<h3>"+t("تفضيلاتي","Preferences")+"</h3>"+
+      switchRow("dark",document.documentElement.dataset.theme==="dark",t("الوضع الداكن","Dark mode"),t("يتغيّر مظهر الموقع فورًا.","Applies across the site."))+
+      switchRow("walk",lsGet("athar.walk.visibility.1")!=="hide",t("ظهوري في القرية","Avatar visibility"),t("يرى اللاعبون موقع شخصيتك واتجاهها داخل اللعبة دون اسمك. يُحفظ اختيارك على هذا الجهاز.","Players see your avatar position and heading without your name. Saved on this device."));
+    body.prepend(quick);
+    quick.querySelector("#axs-dark").onchange=function(){
+      const b=document.querySelector(".athar-theme-btn");
+      if(b)b.click();
+      this.checked=document.documentElement.dataset.theme==="dark";
+    };
+    quick.querySelector("#axs-walk").onchange=function(){
+      lsSet("athar.walk.visibility.1",this.checked?"show":"hide");
+      this.checked=lsGet("athar.walk.visibility.1")!=="hide";
+    };
+    const cards=Array.from(body.querySelectorAll(".axs-card"));
+    const nav=document.createElement("nav");nav.className="axs-jump";
+    [t("النسخ الاحتياطي","Backup"),t("الخصوصية","Privacy"),t("سهولة الاستخدام","Accessibility")].forEach((name,i)=>{
+      const b=document.createElement("button");b.type="button";b.textContent=name;
+      b.onclick=()=>{const card=cards[i+1];card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({block:"start"});};
+      nav.appendChild(b);
+    });
+    body.prepend(nav);
     /* backup wiring */
     body.querySelector("#axsExport").addEventListener("click", function () {
       exportBackup(body.querySelector("#axsBackupStatus"));
@@ -587,11 +633,12 @@
   }
 
   /* ================= routing / boot ================= */
+  var lastAppHash="";
   function route() {
     var h = location.hash || "";
     if (h === "#/settings") openPage("settings");
     else if (h === "#/whats-new") openPage("whats-new");
-    else if (pageEl) closePage();
+    else {lastAppHash=h||"#/home";if(pageEl)closePage();}
   }
   window.addEventListener("hashchange", route);
 

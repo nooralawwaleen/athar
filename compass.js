@@ -10,6 +10,7 @@
   const btn=(text,fn,cls='')=>{const x=el('button',cls,text);x.type='button';x.onclick=fn;return x;};
   const link=(route,label,cls='')=>{const a=el('a',cls,label);a.href='#/'+route;return a;};
   const paths={
+    gear:'M4 6h4m4 0h8M4 18h8m4 0h4M4 12h10m4 0h2M12 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M16 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
     find:'M17 17l5 5M19 10.5A8.5 8.5 0 1 1 2 10.5a8.5 8.5 0 1 1 17 0',
     mark:'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z',
     clock:'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
@@ -135,10 +136,12 @@
   }
   dialog.onclick=e=>{if(e.target.closest('a'))dialog.close();};
   function render(){
-    const find=btn(tr('وش تبي تستكشف اليوم؟','What would you like to explore?'),()=>finder(),'ac-find');
+    const find=btn(tr('ابحث في أَثَر','Explore Athar'),()=>finder(),'ac-find');
     find.prepend(icon('find'));
-    const manage=btn(tr('خصّص','Customize'),()=>finder(),'ac-edit');manage.prepend(icon('mark'));
-    bar.replaceChildren(find,manage);
+    const manage=btn(tr('خصّص','Customize'),()=>finder(pins.length?'pins':'all'),'ac-edit');manage.prepend(icon('mark'));
+    const settings=link('settings','','ac-options');
+    settings.title=tr('الإعدادات','Settings');settings.setAttribute('aria-label',settings.title);
+    settings.append(icon('gear'));bar.replaceChildren(find,manage,settings);
     const top=el('div','ac-line'),tabs=el('div','ac-tabs');
     [['pins',tr('اختصاراتي','Shortcuts')],['recent',tr('آخر زيارة','Recent')],['week',tr('أسبوعي','My week')]].forEach(([k,label])=>{
       const button=btn(label,()=>{tab=k;render();},'');
