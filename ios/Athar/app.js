@@ -81,7 +81,7 @@ function group(){
 }
 function counter(){return header(t('المسبحة','Tasbih'),'home')+'<section class="center"><h2>'+t('سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','Glory and praise be to Allah')+'</h2>'+btn('add',state.bead||0,'counter')+'<p>'+t('اضغط على الدائرة للتسبيح','Tap the circle to count')+'</p>'+btn('minus',t('تراجع','Undo'))+btn('zero',t('تصفير','Reset'))+'</section>'}
 function settings(){
- return header(t('الإعدادات','Settings'),'more')+option('city',t('المدينة','City'),cities.map(label),state.city||0)+option('method',t('طريقة الحساب','Calculation'),[t('تلقائي حسب المدينة','By city'),t('الإمارات','UAE'),t('أم القرى','Umm al-Qura'),t('رابطة العالم الإسلامي','MWL'),t('المصرية','Egyptian'),t('كراتشي','Karachi')],state.method||0)+option('asr',t('العصر','Asr'),[t('ظل واحد','Standard'),t('ظلّان · حنفي','Hanafi')],state.asr||0)+option('theme',t('المظهر','Appearance'),[t('حسب الجهاز','System'),t('نهاري','Light'),t('ليلي','Dark')],state.theme||0)+option('size',t('حجم خط القراءة','Reading size'),[t('عادي','Normal'),t('كبير','Large'),t('كبير جدًا','Extra large')],state.size||0)+option('en','اللغة · Language',['العربية','English'],state.en||0)+'<article><b>أَثَر · 3.0</b><p class="sub">'+t('النص القرآني من AlQuran Cloud بالخط العثماني والتفسير الميسّر وترجمة بيكثال. الأربعون النووية من Hadith API. الأذكار من مكتبة أثر، والمصدر أسفل كل ذكر. إعداداتك وعلامة القراءة تبقى على جهازك.','Quran text from AlQuran Cloud (Uthmani, Muyassar & Pickthall). Nawawi via Hadith API. Adhkar from Athar with individual sources. Preferences and bookmark stay on this device.')+'</p></article>'
+ return header(t('الإعدادات','Settings'),'more')+option('city',t('المدينة','City'),cities.map(label),state.city||0)+option('method',t('طريقة الحساب','Calculation'),[t('تلقائي حسب المدينة','By city'),t('الإمارات','UAE'),t('أم القرى','Umm al-Qura'),t('رابطة العالم الإسلامي','MWL'),t('المصرية','Egyptian'),t('كراتشي','Karachi')],state.method||0)+option('asr',t('العصر','Asr'),[t('ظل واحد','Standard'),t('ظلّان · حنفي','Hanafi')],state.asr||0)+option('theme',t('المظهر','Appearance'),[t('حسب الجهاز','System'),t('نهاري','Light'),t('ليلي','Dark')],state.theme||0)+option('size',t('حجم خط القراءة','Reading size'),[t('عادي','Normal'),t('كبير','Large'),t('كبير جدًا','Extra large')],state.size||0)+option('en','اللغة · Language',['العربية','English'],state.en||0)+'<article><b>أَثَر · 4.0</b><p class="sub">'+t('النص القرآني من AlQuran Cloud بالخط العثماني والتفسير الميسّر وترجمة بيكثال. الأربعون النووية من Hadith API. الأذكار من مكتبة أثر، والمصدر أسفل كل ذكر. إعداداتك وعلامة القراءة تبقى على جهازك.','Quran text from AlQuran Cloud (Uthmani, Muyassar & Pickthall). Nawawi via Hadith API. Adhkar from Athar with individual sources. Preferences and bookmark stay on this device.')+'</p></article>'
 }
 const views={home,book,heart,prayer,settings,read,group,counter}
 function render(keep=false){
@@ -101,7 +101,7 @@ function render(keep=false){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  const [a,n,v]=b.dataset.a.split(' ')
- if(paperAction(a,n,b)||handle(a,n,v,b))return; if(views[a]){screenId=a;idx=+n||0;verse=+v||0;render();return}
+ if(action4(a,n,b)||paperAction(a,n,b)||handle(a,n,v,b))return; if(views[a]){screenId=a;idx=+n||0;verse=+v||0;render();return}
  if(a==='pin'){state.sura=idx;state.verse=+n}
  if(a==='count'||a==='undo'){
   refresh()

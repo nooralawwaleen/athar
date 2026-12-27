@@ -95,7 +95,7 @@ const reciters=['ar.alafasy','ar.abdulbasitmurattal','ar.husary']
 function listen(id,loop=false){
  if(player){player.pause();player.remove()}
  let el=$('#audio'+id);if(!el)return
- player=new Audio();player.controls=true;player.loop=loop;player.src='https://cdn.islamic.network/quran/audio/128/'+reciters[state.voice||0]+'/'+(id+1)+'.mp3'
+ player=new Audio();player.controls=true;player.loop=loop;player.src=audioURL(id)
  el.replaceChildren(player)
  player.onerror=()=>el.textContent=t('تعذّر التشغيل. تحقق من الإنترنت أو غيّر القارئ.','Audio unavailable. Check your connection or change reciter.')
  player.play().catch(()=>{})

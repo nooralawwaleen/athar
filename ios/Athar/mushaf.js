@@ -22,7 +22,7 @@ function leaf(p){
 }
 views.folio=()=>{
  let f=firstLeaf()
- return '<div id="reader" class="paper'+(state.stock||0)+'"><div class="controls">'+btn('book',t('الفهرس','Index'))+btn('stock',t('لون الورق','Paper'))+btn('hideUI',t('خلوة','Focus'))+'</div><div id="leaves" dir="rtl">'+leaf(f)+(spread()?leaf(f+1):'')+'</div><div class="controls">'+btn('flip -1',t('→ السابقة','Previous'))+'<small>'+t('المس آية لفتح أدواتها','Tap a verse for tools')+'</small>'+btn('flip 1',t('التالية ←','Next'))+'</div></div>'
+ return '<div id="reader" class="paper'+(state.stock||0)+'"><div class="controls">'+(window.webkit?.messageHandlers?.atharUI?btn('navBack',icon('back'),'',t('رجوع','Back')):'')+btn('book',t('الفهرس','Index'))+btn('stock',t('لون الورق','Paper'))+btn('hideUI',t('خلوة','Focus'))+'</div><div id="leaves" dir="rtl">'+leaf(f)+(spread()?leaf(f+1):'')+'</div><div class="controls">'+btn('flip -1',t('→ السابقة','Previous'))+'<small>'+t('المس آية لفتح أدواتها','Tap a verse for tools')+'</small>'+btn('flip 1',t('التالية ←','Next'))+'</div></div>'
 }
 function fitPages(){
  for(const el of document.querySelectorAll('.ink')){
