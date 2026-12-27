@@ -1,0 +1,25 @@
+name: Athar iPhone
+on:
+  push:
+    branches: [ios/athar]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: xcrun --sdk iphoneos --show-sdk-path
+      - run: bash ios/build.sh
+        if: hashFiles('ios/build.sh') != ''
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('Athar.ipa') != ''
+        with:
+          name: Athar-unsigned
+          path: Athar.ipa
+          if-no-files-found: error
