@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو نور | Noor Studio</title>
+<meta name="description" content="جرّب تصميم مشهد متحرّك وتعلّم طريقة نور الأولين لصناعة الريلز من الصوت إلى الفيديو.">
+<meta name="theme-color" content="#fff9ec">
+<link rel="icon" href="sun.svg"><link rel="preload" as="image" href="sea.webp"><link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#home" class="brand"><img src="sun.svg" alt="" width="44" height="44"><span data-en="Noor Studio">استوديو نور</span></a>
+<nav id="nav"><a href="#demo" data-en="Try it">التجربة</a><a href="#how" data-en="How it works">طريقة العمل</a><a href="#guide" data-en="The guide">الدليل</a><a href="#faq" data-en="FAQ">الأسئلة الشائعة</a></nav>
+<div class="actions"><button id="language" lang="en">English</button><a class="btn" href="#guide" data-en="Get the guide">احصل على الدليل</a><button id="menu" aria-controls="nav" aria-expanded="false" aria-label="القائمة / Menu">☰</button></div>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap"><div class="copy">
+<div class="eyebrow" data-en="BY NOOR AL-AWWALEEN">من نور الأولين</div>
+<h1><span data-en="Your story,">قصّتك بصوتك،</span><br><em data-en="in motion.">بمشاهد تتحرّك</em></h1>
+<p data-en="Learn how we turn a voice clip into an animated reel. Try a scene, change its timing, and make it yours.">تعلّم كيف نحوّل مقطعًا صوتيًا إلى ريل متحرّك. جرّب مشهدًا بنفسك، واضبط توقيته وألوانه على ذوقك.</p>
+<div class="actions"><a class="btn" href="#demo"><i>▶</i><span data-en="Try a free scene">جرّب مشهدًا مجانًا</span></a><a class="textlink" href="#how"><span data-en="See how">كيف نشتغل؟</span> ↓</a></div>
+</div></div></section>
+<section class="demo" id="demo"><div class="wrap">
+<div class="intro"><div class="eyebrow" data-en="LIVE PREVIEW">تجربة مباشرة</div><h2 data-en="Start with a scene">ابدأ بمشهد واحد</h2>
+<p data-en="Pick a scene and change the words. Your edits stay in this browser.">اختر مشهدًا وغيّر كلماته. كل تعديل يظهر أمامك مباشرة ويبقى على جهازك.</p></div>
+<div class="workspace">
+<div class="editor">
+<div class="choices"><button data-id="0" aria-pressed="true" data-en="Seed">البذرة</button><button data-id="1" aria-pressed="false" data-en="Lake">البحيرة</button><button data-id="2" aria-pressed="false" data-en="Baghdad">بغداد</button></div>
+<label for="caption" data-en="Your caption">عبارتك</label><input dir="auto" id="caption" maxlength="32">
+<label for="handle" data-en="Channel handle">اسم حسابك</label><input dir="ltr" id="handle" maxlength="26" placeholder="@yourname">
+<div class="line"><b data-en="Caption color">لون العبارة</b><div class="swatches"><button style="--c:#ffda82" aria-label="ذهبي / Gold" aria-pressed="true"></button><button style="--c:#fffdf2" aria-label="عاجي / Ivory" aria-pressed="false"></button><button style="--c:#85f1ce" aria-label="نعناعي / Mint" aria-pressed="false"></button><button style="--c:#ffab92" aria-label="مرجاني / Coral" aria-pressed="false"></button></div></div>
+<div class="line"><label for="length" data-en="Duration">مدة الحركة</label><output id="duration" dir="ltr">4 s</output></div>
+<input id="length" type="range" min="2" max="10" value="4" dir="ltr">
+<div class="actions"><button class="btn" id="save" data-en="Save frame · PNG">حفظ لقطة PNG</button><button class="textlink" id="reset" data-en="Reset">إعادة ضبط</button></div>
+<small data-en="This preview saves a still. The guide includes editable projects with silent MP4 export.">تحفظ التجربة صورة ثابتة. مشاريع الدليل تتيح تصدير فيديو MP4 صامت.</small>
+</div>
+<div class="stage"><canvas id="scene" width="1080" height="1920" aria-label="معاينة المشهد / Scene preview"></canvas><button id="play" aria-label="تشغيل أو إيقاف / Play or pause">Ⅱ</button><input type="range" id="scrub" step=".001" min="0" max="1" dir="ltr" aria-label="موضع الحركة / Seek"></div>
+</div></div></section>
+<section id="how" class="wrap pad">
+<div class="eyebrow" data-en="BEHIND THE SCENES">خلف المشاهد</div><h2 data-en="From audio to reel">من الصوت إلى الريل</h2>
+<div class="cols">
+<div><strong>01</strong><h3 data-en="Find the timing">حدّد توقيت الكلمات</h3><p data-en="Send Muse an audio clip you can use. Review the transcript and mark when each phrase starts and ends.">أرسل إلى Muse صوتًا مسموحًا لك باستخدامه. راجع التفريغ وحدّد بداية كل عبارة ونهايتها.</p></div>
+<div><strong>02</strong><h3 data-en="Direct each shot">ارسم الحركة بالكلمات</h3><p data-en="Refine the motion prompt in ChatGPT. Use ChatGPT or Claude to build a timed HTML animation.">حسّن وصف الحركة في ChatGPT، ثم استخدم ChatGPT أو Claude لبناء المشاهد في ملف HTML.</p></div>
+<div><strong>03</strong><h3 data-en="Bring the audio back">ركّب الصوت وراجع</h3><p data-en="Check the silent export against your audio in Muse if available, or in your video editor.">طابق الفيديو الصامت مع الصوت الأصلي في Muse إذا توفّر المونتاج بحسابك، أو استخدم محرّر فيديو.</p></div></div>
+<a class="textlink" href="https://www.instagram.com/reel/Dhl_OfRsSG0/" data-en="Watch our Yunus reel on Instagram ↗">شاهد تطبيق الفكرة في ريل دعاء يونس ↗</a>
+</section>
+<section id="guide"><div class="wrap pad">
+<div class="eyebrow" data-en="THE DIGITAL GUIDE">الدليل الرقمي</div><h2 data-en="How I make animated reels">أسرار صناعة مقاطع نور الأولين</h2>
+<p data-en="A 32-page guide, visual walkthrough, 15 prompts, timing tools and four practice projects — Seed, Baghdad, Ad-Duha and Fasting. Download the V2 ZIP after purchase.">كتاب من ٣٢ صفحة، وشرح مصوّر، و١٥ أمرًا، وأدوات للتوقيت، وأربعة مشاريع للتدريب تشمل البذرة وبغداد والضحى والصيام. حمّل ملف V2 بعد الشراء.</p>
+<div class="offers">
+<a href="https://ko-fi.com/s/9ce343364f"><b data-en="Arabic">النسخة العربية</b><strong>$7.99</strong><span data-en="Buy on Ko-fi ↗">شراء عبر Ko-fi ↗</span></a>
+<a href="https://ko-fi.com/s/41b12e6b64"><b data-en="English">النسخة الإنجليزية</b><strong>$7.99</strong><span data-en="Buy on Ko-fi ↗">شراء عبر Ko-fi ↗</span></a>
+<a href="https://ko-fi.com/s/b645c2bb0b"><b data-en="Both languages">النسختان معًا</b><strong>$11.99</strong><span data-en="Save $3.99 · Buy on Ko-fi ↗">وفّر 3.99 دولار · شراء عبر Ko-fi ↗</span></a>
+</div>
+<small data-en="One-time payment in USD for the guide. AI subscriptions and audio are separate.">دفعة واحدة بالدولار للدليل. الاشتراكات والتسجيلات الصوتية غير مشمولة.</small>
+</div></section>
+<section class="wrap pad" id="faq"><h2 data-en="Before you start">قبل ما تبدأ</h2>
+<details><summary data-en="Can I use my phone?">هل أقدر أجرّب من الجوال؟</summary><p data-en="Yes. For editing the downloaded projects and exporting MP4, we recommend Chrome on a computer.">نعم، تقدر تجرّب هنا من الجوال. لتعديل المشاريع بعد التحميل وتصدير MP4 ننصح بمتصفح كروم على الكمبيوتر.</p></details>
+<details><summary data-en="Do I need all three platforms?">هل لازم أشترك بالمنصات الثلاث؟</summary><p data-en="The demo and included practice files run locally. For new AI scenes choose the tools you have access to. Features depend on your plan. This site does not connect to your accounts.">التجربة وملفات التدريب تعمل محليًا. لتوليد مشاهد جديدة اختر الأدوات المتاحة لك. تختلف المزايا حسب حسابك، والموقع لا يتصل بحساباتك تلقائيًا.</p></details>
+<details><summary data-en="Where do I start after buying?">وش أفتح بعد الشراء؟</summary><p data-en="Extract the V2 ZIP, open 00-START.html and try Seed first. The Yunus reel is a channel example and is not in the download.">فكّ ضغط ملف V2 وافتح 00-START.html ثم جرّب مشروع البذرة. ريل دعاء يونس مثال من القناة ولا يدخل ضمن الحزمة.</p></details>
+<details><summary data-en="How do I get help?">كيف أطلب المساعدة؟</summary><p data-en="After purchase, DM the word مساعدة and tell us which step you reached.">بعد الشراء أرسل كلمة «مساعدة» على الخاص واذكر الخطوة اللي وقفت معك.</p><a class="textlink" href="https://www.instagram.com/nooralawwaleen/" dir="ltr">@nooralawwaleen ↗</a></details>
+</section></main><footer><div class="wrap bar"><b>© Noor Al-Awwaleen</b><a href="#home" data-en="Back to top ↑">العودة للأعلى ↑</a></div></footer>
+<script src="preview.js"></script><script src="site.js"></script></body></html>
